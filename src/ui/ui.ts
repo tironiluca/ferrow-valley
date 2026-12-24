@@ -1,6 +1,8 @@
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
-import type { Creature, ElementId, LetterKind } from '../core/types.ts';
+import type { View } from '../core/projection.ts';
+import type { Creature, ElementId, LetterKind, SpeciesId } from '../core/types.ts';
 import { LETTERS, SPECIES } from '../data/creatures.ts';
+import { t } from '../text/index.ts';
 import { MAX_SPEND, MAX_STAMPS, type Side } from '../core/battle.ts';
 
 /*
@@ -113,19 +115,20 @@ export class Ui {
     });
   }
 
-  renderHud(party: readonly Creature[], goal: string, viewLabel: string, toSpend: number): void {
+  renderHud(party: readonly Creature[], goal: string, view: View, toSpend: number): void {
+    const text = t().hud;
     this.partyList.replaceChildren(
       ...party.map((creature, index) => {
         const button = el('button', 'member', SPECIES[creature.species].name);
         button.dataset.index = String(index);
-        button.title = index === 0 ? 'Leads the party' : 'Tap to put in the lead';
-        button.append(el('span', '', `Lv ${creature.level}`), hpBar(creature), xpBar(creature));
+        button.title = index === 0 ? text.leads : text.makeLead;
+        button.append(el('span', '', t().common.level(creature.level)), hpBar(creature), xpBar(creature));
         return button;
       }),
     );
     this.goal.textContent = goal;
-    this.viewButton.textContent = `View: ${viewLabel}`;
-    this.menuButton.textContent = toSpend > 0 ? `Menu (${toSpend} to spend)` : 'Menu';
+    this.viewButton.textContent = text.view[view];
+    this.menuButton.textContent = text.menu(toSpend);
     this.menuButton.className = toSpend > 0 ? 'hot' : '';
   }
 
@@ -234,8 +237,8 @@ export class Ui {
       slots.forEach((slot, i) => {
         slot.className = i >= purse.held ? 'empty' : i >= purse.held - purse.spend ? 'spent' : '';
       });
-      button.textContent = purse.spend > 0 ? `Boost ×${purse.spend}` : 'Boost (B)';
-      button.setAttribute('aria-label', `Boost. Using ${purse.spend} of ${purse.held} stamps`);
+      button.textContent = t().battle.boost(purse.spend);
+      button.setAttribute('aria-label', t().battle.boostLabel(purse.spend, purse.held));
       for (const option of grid.querySelectorAll<HTMLButtonElement>('[data-no-stamps]')) option.disabled = purse.spend > 0;
     };
     button.disabled = purse.held === 0;
@@ -253,7 +256,7 @@ export class Ui {
     const button = el('button', 'letter');
     const kinds = (Object.keys(LETTERS) as LetterKind[]).filter((kind) => tray.held[kind] > 0);
     const render = () => {
-      button.textContent = `${LETTERS[tray.use].name}, ${tray.held[tray.use]} left${kinds.length > 1 ? ' (L)' : ''}`;
+      button.textContent = t().battle.letterButton(tray.use, tray.held[tray.use], kinds.length > 1);
       button.dataset.kind = tray.use;
     };
     button.addEventListener('click', () => {
@@ -269,12 +272,13 @@ export class Ui {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu book');
       const pages = el('div', 'pages');
+      const text = t().book;
       for (const { name, note, picture, status } of entries) {
         const page = el('div', `page ${status}`);
-        page.append(picture, el('b', '', status === 'unknown' ? '???' : name), el('small', '', status === 'met' ? note : status === 'seen' ? 'Seen, not met' : ''));
+        page.append(picture, el('b', '', status === 'unknown' ? text.unknown : name), el('small', '', status === 'met' ? note : status === 'seen' ? text.onlySeen : ''));
         pages.append(page);
       }
-      const close = el('button', '', 'Close');
+      const close = el('button', '', t().common.close);
       const row = el('div', 'choices');
       row.append(close);
       close.addEventListener('click', () => {
@@ -302,12 +306,12 @@ export class Ui {
   }
 
   showPlate(side: Side, creature: Creature): void {
-    const { name, element } = SPECIES[creature.species];
+    const { name } = SPECIES[creature.species];
     const plate = this.plates[side];
-    plate.replaceChildren(el('b', '', name), el('span', '', `Lv ${creature.level}`), hpBar(creature), el('small'));
+    plate.replaceChildren(el('b', '', name), el('span', '', t().common.level(creature.level)), hpBar(creature), el('small'));
     if (side === 'ally') plate.append(xpBar(creature));
     plate.dataset.max = String(statsOf(creature).hp);
-    plate.dataset.element = element;
+    plate.dataset.species = creature.species;
     plate.hidden = false;
     this.setHp(side, creature.hp);
   }
@@ -316,7 +320,7 @@ export class Ui {
     const plate = this.plates[side];
     const max = Number(plate.dataset.max);
     setBar(plate.querySelector('.bar')!, hp, max);
-    plate.querySelector('small')!.textContent = `${plate.dataset.element}, ${hp}/${max} HP`;
+    plate.querySelector('small')!.textContent = `${t().elements[SPECIES[plate.dataset.species as SpeciesId].element]}, ${t().common.hp(hp, max)}`;
   }
 
   hideBattle(): void {

@@ -6,6 +6,7 @@ import type { Cell } from './core/world.ts';
 import { START, type MapId } from './data/map.ts';
 import type { SkillBook } from './data/skills.ts';
 import type { Flag } from './data/story.ts';
+import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
@@ -28,6 +29,8 @@ export interface Session {
 }
 
 const KEY = 'ferrow-valley.save';
+/** Not part of the save: a new game shouldn't change your language. */
+const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
@@ -107,4 +110,30 @@ export function saveSession(session: Session): void {
   } catch {
     // Playing without saves is better than not playing.
   }
+}
+
+/** A link such as "?lang=it" first, then your own choice, then what the browser asks for. */
+export function loadLanguage(): void {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(LANGUAGE_KEY);
+  } catch {
+    // No storage: the browser's language is a good guess.
+  }
+  apply(bestLanguage([new URLSearchParams(location.search).get('lang'), saved, ...navigator.languages]));
+}
+
+export function saveLanguage(language: Language): void {
+  apply(language);
+  try {
+    localStorage.setItem(LANGUAGE_KEY, language);
+  } catch {
+    // It still changes now, it just won't be remembered.
+  }
+}
+
+function apply(language: Language): void {
+  setLanguage(language);
+  // Screen readers choose their voice by this.
+  document.documentElement.lang = language;
 }

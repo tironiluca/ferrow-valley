@@ -82,7 +82,7 @@ export type Tile =
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', '_', 'R']);
 
 /** Where a new game begins, and where the cat is waiting. */
-export const START = { map: 'postOffice', cell: { x: 4, y: 2 }, cat: { x: 7, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
+export const START = { map: 'postOffice', cell: { x: 4, y: 2 }, cat: { x: 6, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
 /** Where you wake up after losing: next to the kettle in the village. */
 export const SAFE_SPOT: Cell = { x: 8, y: 11 };
 

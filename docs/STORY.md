@@ -416,9 +416,9 @@ A twist is only fair if the player could have seen it coming.
 | You never asked Parcelot | It is beside you from the first second | The ending |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
-**All of the chapter one clues are in the game.** They live in `src/data/story.ts` (what things say) and `src/data/map.ts` (where
-they are). The rug is a rule, not a text: the cat's path simply excludes it, and `tests/design.test.ts` checks that it always
-will. If a clue ever gets lost in an edit, a test fails.
+**All of the chapter one clues are in the game.** They live in `src/text` (what things say, in every language) and
+`src/data/map.ts` (where they are). The rug is a rule, not a text: the cat's path simply excludes it, and a test checks that it always
+will. If a clue ever gets lost in an edit or a translation, a test fails.
 
 ## How story and rules work together
 

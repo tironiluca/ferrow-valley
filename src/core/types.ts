@@ -31,20 +31,20 @@ export type Effect =
   /** The target's next attack rolls twice and keeps the worse. */
   | { kind: 'jinx' };
 
+/** Names and descriptions live in src/text, one file per language. */
 export interface Move {
-  name: string;
+  id: MoveId;
   element: ElementId;
   /** 0 = not an attack. */
   power: number;
   /** 0..1 */
   accuracy: number;
   effect?: Effect;
-  /** Shown on the button when the numbers alone don't explain the move. */
-  note?: string;
 }
 
 /** The "class": shared, read-only design data. */
 export interface Species {
+  /** A proper name, so it is the same in every language. */
   name: string;
   element: ElementId;
   /** Stats at level 5. See statsOf() for how they grow. */
@@ -56,7 +56,6 @@ export interface Species {
   /** 1 = normal. Lower is harder to convince. */
   recruitRate: number;
   legendary?: boolean;
-  job: string;
 }
 
 /** The "instance": one particular creature. Plain data, so saving the game is JSON.stringify. */

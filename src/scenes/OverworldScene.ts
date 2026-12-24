@@ -13,8 +13,9 @@ import { directionTo, findPath, followStep, neighbour, same, type Cell, type Dir
 import { DESK_LETTERS, SPECIES } from '../data/creatures.ts';
 import { ENCOUNTERS, exitAt, isWalkable, LEGENDARY, MAPS, SAFE_SPOT, START, tileAt, type Exit, type Tile } from '../data/map.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, statusOf, type SkillId } from '../data/skills.ts';
-import { CHAPTER_END, EXAMINE, INTRO, LEGENDARY_JOINED, NPCS, PARCELOT_REFUSES, objective, talkTo, type NpcId } from '../data/story.ts';
-import { newSession, saveSession, type Session } from '../state.ts';
+import { examine, NPCS, objective, talkTo, type NpcId } from '../data/story.ts';
+import { newSession, saveLanguage, saveSession, type Session } from '../state.ts';
+import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 import type { EvolutionData } from './EvolutionScene.ts';
 
@@ -251,11 +252,11 @@ export class OverworldScene extends Phaser.Scene {
     const npc = [...this.people.keys()].find((id) => same(NPCS[id].cell, cell));
     if (npc) return this.talk(npc);
     // What you face comes first, then what you stand on.
-    const found = EXAMINE[this.tile(cell)] ?? EXAMINE[this.tile(this.session.cell)];
+    const found = examine(this.tile(cell)) ?? examine(this.tile(this.session.cell));
     if (found) return this.pause(() => this.ui.say('', [...found, ...(this.tile(cell) === 'D' ? this.writeLetters() : [])]));
     if (this.tile(cell) !== 'k') return;
     this.healParty();
-    await this.pause(() => this.ui.say('', ['You put the kettle on. Everybody sits down for a bit.', 'The whole party feels better.']));
+    await this.pause(() => this.ui.say('', t().world.kettle));
   }
 
   private async talk(npc: NpcId): Promise<void> {
@@ -282,13 +283,14 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private async intro(): Promise<void> {
-    await this.ui.say('', INTRO);
+    await this.ui.say('', t().story.intro);
     this.session.flags.introSeen = true;
   }
 
   private leaveValley(): Promise<void> {
     return this.pause(async () => {
-      await this.ui.card(CHAPTER_END.title, CHAPTER_END.lines, 'Back to the valley');
+      const { title, lines, button } = t().story.chapterEnd;
+      await this.ui.card(title, lines, button);
       this.session.flags.chapterDone = true;
       this.session.cell = { x: this.session.cell.x, y: 2 };
       this.buildWorld();
@@ -306,7 +308,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private refresh(): void {
     const goal = objective(this.session);
-    this.ui.renderHud(this.session.party, goal.text, this.session.view === 'iso' ? 'isometric' : 'top-down', this.toSpend());
+    this.ui.renderHud(this.session.party, goal.text, this.session.view, this.toSpend());
     const sprite = goal.npc && this.people.get(goal.npc);
     this.marker.setVisible(!!sprite);
     if (sprite) this.marker.setPosition(sprite.x, sprite.y - 17).setDepth(sprite.depth + 1);
@@ -321,9 +323,9 @@ export class OverworldScene extends Phaser.Scene {
 
   private writeLetters(): string[] {
     const { letters } = this.session;
-    if (letters.plain >= DESK_LETTERS) return ['You have plenty of letters with you.'];
+    if (letters.plain >= DESK_LETTERS) return [t().world.enoughLetters];
     letters.plain = DESK_LETTERS;
-    return [`You sit down and write until the ink runs out. You now have ${DESK_LETTERS} plain letters.`];
+    return [t().world.writeLetters(DESK_LETTERS)];
   }
 
   private setLead(index: number): void {
@@ -350,36 +352,46 @@ export class OverworldScene extends Phaser.Scene {
       for (;;) {
         const { skills, letters, party, met } = this.session;
         const training = party.reduce((sum, c) => sum + c.points, 0);
-        const choice = await this.ui.choose(`Letters: ${letters.plain} plain, ${letters.express} express, ${letters.gold} gold-edged.`, [
-          { label: 'Team', detail: training > 0 ? `${training} to train (T)` : 'Train and swap (T)', active: training > 0, value: 'team' as const },
+        const text = t().menu;
+        const choice = await this.ui.choose(text.letters(letters), [
+          { label: text.team, detail: text.teamDetail(training), active: training > 0, value: 'team' as const },
           {
-            label: 'Skills',
-            detail: !this.hasHandbook ? 'You need a handbook' : skills.points > 0 ? `${skills.points} to spend (K)` : 'Swap for free (K)',
+            label: text.skills,
+            detail: this.hasHandbook ? text.skillsDetail(skills.points) : text.noHandbook,
             active: this.hasHandbook && skills.points > 0,
             disabled: !this.hasHandbook,
             value: 'skills' as const,
           },
-          { label: 'Address book', detail: `${met.length} of ${Object.keys(SPECIES).length} met`, value: 'book' as const },
-          { label: 'New game', detail: 'Start from the first day', value: 'restart' as const },
-          { label: 'Close', value: undefined },
+          { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
+          { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
+          { label: text.restart, detail: text.restartDetail, value: 'restart' as const },
+          { label: t().common.close, value: undefined },
         ]);
         if (choice === 'team') await this.openTeam();
         else if (choice === 'skills') await this.openSkills();
         else if (choice === 'book') await this.openBook();
+        else if (choice === 'language') await this.openLanguages();
         else if (choice === 'restart') return this.confirmRestart();
         else return;
       }
     });
   }
 
+  private async openLanguages(): Promise<void> {
+    const ids = Object.keys(LANGUAGES) as Language[];
+    const options = ids.map((id) => ({ label: LANGUAGES[id], active: id === language(), value: id }));
+    saveLanguage(await this.ui.choose(t().menu.language, options, { focus: ids.indexOf(language()) }));
+    this.refresh();
+  }
+
   private openBook(): Promise<void> {
     const { seen, met } = this.session;
     const ids = Object.keys(SPECIES) as SpeciesId[];
     return this.ui.book(
-      `Address book. ${met.length} of ${ids.length} met, ${seen.length} seen.`,
+      t().book.title(met.length, ids.length, seen.length),
       ids.map((id) => ({
         name: SPECIES[id].name,
-        note: SPECIES[id].job,
+        note: t().jobs[id],
         picture: spriteCanvas(CREATURE_SPRITES[id]),
         status: met.includes(id) ? 'met' : seen.includes(id) ? 'seen' : 'unknown',
       })),
@@ -389,17 +401,18 @@ export class OverworldScene extends Phaser.Scene {
   private async openTeam(): Promise<void> {
     for (;;) {
       const { party, lodge } = this.session;
+      const text = t().team;
       const row = (creature: Creature, home: boolean) => ({
-        label: `${SPECIES[creature.species].name}, Lv ${creature.level}`,
-        detail: [home ? 'At the post office' : `${creature.hp}/${statsOf(creature).hp} HP`, creature.points > 0 ? `${creature.points} to train` : ''].filter(Boolean).join(', '),
+        label: t().common.creature(creature.species, creature.level),
+        detail: [home ? text.atHome : t().common.hp(creature.hp, statsOf(creature).hp), creature.points > 0 ? text.toTrain(creature.points) : ''].filter(Boolean).join(', '),
         element: SPECIES[creature.species].element,
         active: creature.points > 0 && !home,
         value: creature,
       });
-      const chosen = await this.ui.choose<Creature | undefined>(`${party.length} of ${PARTY_LIMIT} travel with you.`, [
+      const chosen = await this.ui.choose<Creature | undefined>(text.title(party.length, PARTY_LIMIT), [
         ...party.map((c) => row(c, false)),
         ...lodge.map((c) => row(c, true)),
-        { label: 'Done', value: undefined },
+        { label: t().common.done, value: undefined },
       ]);
       if (!chosen) return;
       await this.openMember(chosen.species);
@@ -416,29 +429,33 @@ export class OverworldScene extends Phaser.Scene {
       if (!creature) return;
       const home = lodge.includes(creature);
       const stats = statsOf(creature);
-      const { name, evolution } = SPECIES[species];
-      const growing = creature.level >= MAX_LEVEL ? 'Fully grown.' : `Next level in ${xpToNext(creature.level) - creature.xp} XP.`;
-      const hint = evolution && creature.level < evolution.level ? ` Something stirs at level ${evolution.level}.` : '';
-      const trainable = (stat: TrainedStat, label: string) => ({
-        label: `Train ${label}`,
-        detail: `Now ${stats[stat].toFixed(1)}, +4%`,
+      const text = t().team;
+      const { evolution } = SPECIES[species];
+      const about = [
+        text.member(species, creature.level, creature.points),
+        creature.level >= MAX_LEVEL ? text.fullyGrown : text.nextLevel(xpToNext(creature.level) - creature.xp),
+        evolution && creature.level < evolution.level ? text.stirs(evolution.level) : '',
+      ];
+      const trainable = (stat: TrainedStat) => ({
+        label: text.train[stat],
+        detail: text.trainDetail(stats[stat]),
         disabled: creature.points <= 0,
         value: stat,
       });
       const change = changeOf(creature);
       const choice = await this.ui.choose<TrainedStat | 'lead' | 'move' | 'evolve' | undefined>(
-        `${name}, level ${creature.level}. ${creature.points} training point${creature.points === 1 ? '' : 's'}. ${growing}${hint}`,
+        about.filter(Boolean).join(' '),
         [
-          trainable('attack', 'attack'),
-          trainable('defence', 'defence'),
-          trainable('speed', 'speed'),
+          trainable('attack'),
+          trainable('defence'),
+          trainable('speed'),
           home
-            ? { label: 'Bring along', detail: party.length < PARTY_LIMIT ? 'Joins the party' : 'The party is full', disabled: party.length >= PARTY_LIMIT, value: 'move' }
-            : { label: 'Send home', detail: species === 'parcelot' ? 'It looks at you. No' : canSendHome(creature, party) ? 'Waits at the post office' : 'Nobody else can stand', disabled: !canSendHome(creature, party), value: 'move' },
+            ? { label: text.bring, detail: party.length < PARTY_LIMIT ? text.bringDetail : text.full, disabled: party.length >= PARTY_LIMIT, value: 'move' }
+            : { label: text.sendHome, detail: species === 'parcelot' ? text.parcelotStays : canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse, disabled: !canSendHome(creature, party), value: 'move' },
           change?.kind === 'evolve' && !home
-            ? { label: 'Let it change', detail: 'It has been waiting', active: true, value: 'evolve' }
-            : { label: 'Put in the lead', detail: 'Goes first in battle', disabled: home || party[0] === creature, value: 'lead' },
-          { label: 'Back', value: undefined },
+            ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
+            : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
+          { label: t().common.back, value: undefined },
         ],
         { focus },
       );
@@ -483,13 +500,13 @@ export class OverworldScene extends Phaser.Scene {
       const change = changeOf(creature);
       if (change?.kind === 'refuse' && !this.session.flags.parcelotRefused) {
         this.session.flags.parcelotRefused = true;
-        await this.ui.say('', PARCELOT_REFUSES);
+        await this.ui.say('', t().story.parcelotRefuses);
       }
       if (change?.kind !== 'evolve' || creature.level <= (creature.waitedAt ?? 0)) continue;
-      const { name } = SPECIES[creature.species];
-      const yes = await this.ui.choose(`${name} is standing very straight. It wants to show you something.`, [
-        { label: 'Go on, then', detail: `${name} will change`, value: true },
-        { label: 'Not yet', detail: 'It can wait. Ask it from the team menu', value: false },
+      const text = t().evolution;
+      const yes = await this.ui.choose(text.ask(creature.species), [
+        { label: text.yes, detail: text.yesDetail(creature.species), value: true },
+        { label: text.no, detail: text.noDetail, value: false },
       ]);
       if (yes) await this.playEvolution(creature, change.into);
       else this.replace(creature, { ...creature, waitedAt: creature.level });
@@ -516,23 +533,22 @@ export class OverworldScene extends Phaser.Scene {
     let focus = 0;
     for (;;) {
       const book = this.session.skills;
-      const label = { locked: 'Needs', affordable: 'Learn for', learned: 'Learned', equipped: 'Equipped' };
+      const text = t().skillBook;
       const chosen = await this.ui.choose<SkillId | undefined>(
-        `${book.points} skill point${book.points === 1 ? '' : 's'}. ${book.equipped.length} of ${SLOTS} slots in use. Swapping is free.`,
+        text.title(book.points, book.equipped.length, SLOTS),
         [
           ...ids.map((id) => {
             const status = statusOf(book, id);
-            const { name, detail, cost } = SKILLS[id];
-            const price = status === 'locked' || status === 'affordable' ? ` ${cost} point${cost > 1 ? 's' : ''}` : '';
+            const { name, detail } = t().skills[id];
             return {
               label: name,
-              detail: `${detail}\n${label[status]}${price}`,
+              detail: `${detail}\n${text.status(status, SKILLS[id].cost)}`,
               active: status === 'equipped',
               disabled: status === 'locked' || (status === 'learned' && book.equipped.length >= SLOTS),
               value: id,
             };
           }),
-          { label: 'Done', value: undefined },
+          { label: t().common.done, value: undefined },
         ],
         { focus },
       );
@@ -549,9 +565,10 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private async confirmRestart(): Promise<void> {
-    const yes = await this.ui.choose('Start again from the first day? This deletes your save.', [
-      { label: 'Keep playing', value: false },
-      { label: 'Start again', value: true },
+    const text = t().restart;
+    const yes = await this.ui.choose(text.prompt, [
+      { label: text.no, value: false },
+      { label: text.yes, value: true },
     ]);
     if (!yes) return;
     this.session = { ...newSession(), view: this.session.view };
@@ -598,12 +615,12 @@ export class OverworldScene extends Phaser.Scene {
       this.healParty();
       this.session.cell = { ...SAFE_SPOT };
       this.buildWorld();
-      return this.pause(() => this.ui.say('', ['You wake up next to the kettle. Somebody put a blanket on you.', 'Everyone is rested. Maybe try a different approach.']));
+      return this.pause(() => this.ui.say('', t().world.wakeUp));
     }
     return this.pause(async () => {
-      if (result.phase === 'recruited' && result.wild.species === LEGENDARY.species) await this.ui.say('', LEGENDARY_JOINED);
+      if (result.phase === 'recruited' && result.wild.species === LEGENDARY.species) await this.ui.say('', t().story.legendaryJoined);
       for (const { species } of sentHome) {
-        await this.ui.say('', [`Your party is full, so the ${SPECIES[species].name} goes ahead to the post office. You can swap in the team menu.`]);
+        await this.ui.say('', [t().team.sentHome(species)]);
       }
       await this.checkGrowth();
     });

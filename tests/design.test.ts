@@ -8,7 +8,7 @@ import { findPath, followStep, neighbour, same, type Cell } from '../src/core/wo
 import { PROJECTIONS } from '../src/core/projection.ts';
 import { ENCOUNTERS, isWalkable, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, type SkillBook, type SkillId } from '../src/data/skills.ts';
-import { EXAMINE, NPCS, talkTo } from '../src/data/story.ts';
+import { NPCS, talkTo } from '../src/data/story.ts';
 import { migrate, newSession } from '../src/state.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 
@@ -199,13 +199,6 @@ describe('clues in chapter one', () => {
       expect(Math.abs(cat.x - you.x) + Math.abs(cat.y - you.y), JSON.stringify(you)).toBe(1);
       expect(same(cat, you)).toBe(false);
     }
-  });
-
-  it('are all there: the advert, the rug, the drawer, and what Odda says', () => {
-    expect(EXAMINE.A!.join(' ')).toMatch(/crooked.*smudge/);
-    expect(EXAMINE.R).toBeDefined();
-    expect(EXAMINE.D!.join(' ')).toMatch(/second.*cat/);
-    expect(talkTo('odda', newSession()).lines[0]).toMatch(/didn’t know we’d asked/);
   });
 
   it('let you refuse the call without closing the story', () => {

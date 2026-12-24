@@ -4,10 +4,11 @@ import './ui/ui.css';
 import { BattleScene } from './scenes/BattleScene.ts';
 import { EvolutionScene } from './scenes/EvolutionScene.ts';
 import { OverworldScene } from './scenes/OverworldScene.ts';
-import { loadSession } from './state.ts';
+import { loadLanguage, loadSession } from './state.ts';
 import { Ui } from './ui/ui.ts';
 
 // Composition root: the only place that knows about everything.
+loadLanguage();
 const ui = new Ui(document.getElementById('ui')!);
 
 new Phaser.Game({

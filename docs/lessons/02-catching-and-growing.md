@@ -80,7 +80,7 @@ ask what it does to the first two.
 
 1. **Tune it.** Double `TRAINING` in `src/core/formulas.ts` and run `npm test`. Everything still
    passes. Is that right, or is a test missing? If one is missing, write it: what should training never be able to do?
-2. **Add a letter.** A "chain letter" in `src/data/creatures.ts`: weak, but comes back when it is refused. What does it do to
+2. **Add a letter.** A "chain letter" in `src/data/creatures.ts` (the compiler then lists everything else it needs): weak, but comes back when it is refused. What does it do to
    the decision?
 3. **Give Ballotross an evolution**, or explain why she shouldn't have one.
 4. **Design a rule.** Two creatures that evolve only while travelling together. How would a player find out, without a guide?

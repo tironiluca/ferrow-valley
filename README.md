@@ -1,8 +1,11 @@
 # Ferrow Valley
 
+*[Leggi in italiano](README.it.md)*
+
 A small creature-recruiting RPG for the browser, with an original story.
 
-**[Play it here](https://tironiluca.github.io/retro-monster-trainer/)**. There is nothing to install, and it works on phones too.
+**[Play it here](https://tironiluca.github.io/retro-monster-trainer/)**. There is nothing to install, it works on phones,
+and you can play in English or [Italian](https://tironiluca.github.io/retro-monster-trainer/?lang=it).
 
 ![The village: a post office, a mill, a river, and long grass](public/preview.png)
 
@@ -53,10 +56,17 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 | Folder | What it is | Knows about Phaser? |
 | --- | --- | --- |
 | `src/data` | Creatures, moves, skills, map, story. **Start here**: most of the game changes by editing these. | No |
+| `src/text` | Everything the player reads, one file per language | No |
 | `src/core` | The rules: battles, formulas, encounters, grid | No |
 | `src/scenes` | What you see: asks `core` what happened, then animates it | Yes |
 | `src/ui` | Menus and text, as plain DOM | No |
 | `src/art` | Pixel art, generated from code | Barely |
+
+### Add a language
+
+Copy `src/text/it.ts`, translate it, and list it in `src/text/index.ts`. English defines which texts exist, so if one is
+missing the project doesn't compile. Texts that need grammar are small functions, because languages disagree about
+articles and plurals. The game picks the language of your browser, and you can change it in the menu.
 
 ## Learn from it
 
@@ -64,6 +74,8 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 - [Lesson 2: catching and growing](docs/lessons/02-catching-and-growing.md): bets, levels, evolution
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
+
+These documents are in English only.
 
 ## Credits
 

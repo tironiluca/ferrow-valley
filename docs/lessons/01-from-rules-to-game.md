@@ -73,7 +73,8 @@ more of it. None of that is a rule, and yet the battle feels dead without it. To
   and returns the new state plus a list of events. The scene then plays the events as animations.
 - `rng` is **injected**, like a clock, so a seeded one makes any battle repeatable.
 - Skills never appear in the formulas. Each one edits a `Modifiers` record, and the formulas read only that
-  (`src/core/modifiers.ts`). A new skill is usually one line of data.
+  (`src/core/modifiers.ts`). A new skill is usually one line of data, plus its
+  name in `src/text`.
 
 ## Exercises
 

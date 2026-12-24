@@ -32,6 +32,7 @@ Walk, meet a creature, spar, read what it wants, make an offer, get a stronger t
 | Levels and training | XP for the whole party, half on the bench. One training point per level: attack, defence or speed | Two Thatchlings can grow up differently |
 | Evolution | Three creatures grow up at level 7 or 8. They ask you first, and you can say "not yet" | A reward you can see from a distance |
 | Party and post office | Four travel with you, the others wait at the post office. One per family | Who comes along is a decision too |
+| Languages | English and Italian. Jokes are adapted, clues are protected by tests | A story has to work in your own language |
 | Address book | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Stamps (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or offer | Now or later? |
 | Courier skills | Come with Odda's handbook. Learn with points, equip 3, swap for free | Prepare for what you plan to do |

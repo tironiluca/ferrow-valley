@@ -166,6 +166,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .plate.ally { right: 4%; bottom: max(292px, calc(var(--menu, 0px) + 22px)); }
 
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; margin-bottom: 12px; }
+/* The book gets longer with every chapter, so the way out stays in sight. */
+.book .choices { position: sticky; bottom: -16px; margin: 0 -20px -16px; padding: 10px 20px 16px; background: var(--paper); }
 .page { padding: 10px; background: var(--soft); text-align: center; line-height: 1.1; }
 .page canvas { display: block; width: 72px; height: 72px; margin: 0 auto 6px; object-fit: contain; image-rendering: pixelated; }
 .page b { display: block; font-weight: 400; }
@@ -188,6 +190,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   .stamps .letter { margin-left: 0; width: 100%; }
   .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page { padding: 6px; }
+  .page canvas { width: 56px; height: 56px; }
+  .book .choices { bottom: -12px; margin: 0 -14px -12px; padding: 10px 14px 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel .next { animation: none; }

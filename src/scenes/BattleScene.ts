@@ -6,7 +6,8 @@ import { effectiveness, movesOf, respect } from '../core/formulas.ts';
 import { pick } from '../core/rng.ts';
 import { relativeOf } from '../core/team.ts';
 import type { Creature, LetterKind, Want } from '../core/types.ts';
-import { LETTERS, OFFERS, SPECIES } from '../data/creatures.ts';
+import { LETTERS, SPECIES } from '../data/creatures.ts';
+import { t } from '../text/index.ts';
 import type { LetterTray, Purse, Ui } from '../ui/ui.ts';
 
 const PIXEL = 4;
@@ -33,7 +34,7 @@ export class BattleScene extends Phaser.Scene {
   create(data: { party: Creature[]; wild: Creature; setup: BattleSetup; explainBoost: boolean }): void {
     this.explainBoost = data.explainBoost;
     this.state = startBattle(data.party, data.wild, data.setup);
-    this.tell = pick(OFFERS[data.wild.want].tells, Math.random);
+    this.tell = pick(t().offers[data.wild.want].tells, Math.random);
 
     this.backdrop = this.add.image(0, 0, '__DEFAULT').setOrigin(0);
     const shadow = () => this.add.image(0, 0, texture.shadow);
@@ -51,13 +52,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async run(): Promise<void> {
-    const wild = SPECIES[this.state.wild.species];
-    if (wild.legendary) {
+    const { species } = this.state.wild;
+    if (SPECIES[species].legendary) {
       this.cameras.main.shake(500, 0.004);
-      await this.ui.announce('The grass goes quiet. Something very large and very white looks down at you.');
-      await this.ui.announce(`It’s the ${wild.name}. She has a ballot box, and she is guarding it.`);
+      for (const line of t().battle.legendary) await this.ui.announce(line);
     } else {
-      await this.ui.announce(`A wild ${wild.name} steps out to see what you’re made of.`);
+      await this.ui.announce(t().battle.appears(species));
     }
     while (!isOver(this.state)) {
       const { state, events } = step(this.state, await this.askAction(), Math.random);
@@ -66,10 +66,10 @@ export class BattleScene extends Phaser.Scene {
       // Teach a mechanic when it first becomes useful, not in a wall of text at the start.
       if (this.explainBoost && state.phase === 'choose' && state.stamps >= 2) {
         this.explainBoost = false;
-        await this.ui.say('', ['You gain a stamp every turn. Press Boost to put up to three on one action.', 'Boosted moves hit harder and miss less. Boosted offers are more convincing.']);
+        await this.ui.say('', t().battle.boostLesson);
       }
     }
-    if (this.state.phase === 'lost') await this.ui.announce('Nobody left standing. You sit down in the grass for a moment.');
+    if (this.state.phase === 'lost') await this.ui.announce(t().battle.lost);
     this.ui.hideBattle();
     this.scene.stop();
     this.scene.wake('overworld', this.state);
@@ -78,11 +78,11 @@ export class BattleScene extends Phaser.Scene {
   // ---------------------------------------------------------------- choosing
 
   private async askAction(): Promise<BattleAction> {
-    if (this.state.phase === 'mustSwitch') return (await this.askSwitch('Who goes next?', false))!;
+    if (this.state.phase === 'mustSwitch') return (await this.askSwitch(t().battle.whoNext, false))!;
     const purse: Purse = { held: this.state.stamps, spend: 0 };
     for (;;) {
       const choice = await this.ui.choose<BattleAction | 'offer' | 'switch'>(this.tell, this.mainMenu(), { purse });
-      const action = choice === 'offer' ? await this.askOffer(purse) : choice === 'switch' ? await this.askSwitch('Send in who?', true) : choice;
+      const action = choice === 'offer' ? await this.askOffer(purse) : choice === 'switch' ? await this.askSwitch(t().battle.sendWho, true) : choice;
       if (!action) continue;
       return action.type === 'move' || action.type === 'offer' ? { ...action, stamps: purse.spend } : action;
     }
@@ -90,35 +90,37 @@ export class BattleScene extends Phaser.Scene {
 
   private mainMenu() {
     const { state } = this;
+    const text = t().battle;
     const target = SPECIES[state.wild.species].element;
     const relative = relativeOf(state.wild.species, state.known);
     const canOffer = this.letterKinds().length > 0 && !relative;
-    const mood = respect(state.wild) > 0.65 ? 'It is listening' : respect(state.wild) > 0.3 ? 'It is curious' : 'It is not impressed yet';
+    const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
     return [
       ...movesOf(activeOf(state)).map((move, index) => {
         const factor = move.power > 0 ? effectiveness(move.element, target) : 1;
-        const note = [factor > 1 ? 'strong here' : factor < 1 ? 'weak here' : '', move.note].filter(Boolean).join(', ');
+        const { name, note } = t().moves[move.id];
+        const hints = [factor > 1 ? text.strongHere : factor < 1 ? text.weakHere : '', note].filter(Boolean).join(', ');
         return {
-          label: move.name,
-          detail: note || move.element,
+          label: name,
+          detail: hints || t().elements[move.element],
           element: move.element,
           noStamps: !canDo({ ...state, stamps: MAX_SPEND }, { type: 'move', index, stamps: 1 }),
           value: { type: 'move', index } as const,
         };
       }),
       {
-        label: 'Make an offer',
-        detail: canOffer ? mood : relative ? `You already work with a ${SPECIES[relative].name}` : 'No letters. Write more at your desk',
+        label: text.offer,
+        detail: canOffer ? mood : relative ? text.known(relative) : text.noLetters,
         disabled: !canOffer,
         value: 'offer' as const,
       },
       {
-        label: 'Switch',
-        detail: 'Costs a turn',
+        label: text.switch,
+        detail: text.switchDetail,
         disabled: !state.party.some((_, index) => canDo(state, { type: 'switch', index })),
         value: 'switch' as const,
       },
-      { label: 'Walk away', detail: 'No hard feelings', value: { type: 'run' } as const },
+      { label: text.leave, detail: text.leaveDetail, value: { type: 'run' } as const },
     ];
   }
 
@@ -128,10 +130,10 @@ export class BattleScene extends Phaser.Scene {
 
   private async askOffer(purse: Purse): Promise<BattleAction | undefined> {
     const letters: LetterTray = { held: this.state.letters, use: this.letterKinds()[0]! };
-    const offers = Object.entries(OFFERS) as [Want, (typeof OFFERS)[Want]][];
-    const action = await this.ui.choose<BattleAction | undefined>(`${this.tell} What do you write?`, [
+    const offers = Object.entries(t().offers) as [Want, { label: string; detail: string }][];
+    const action = await this.ui.choose<BattleAction | undefined>(`${this.tell} ${t().battle.whatToWrite}`, [
       ...offers.map(([offer, { label, detail }]) => ({ label, detail, value: { type: 'offer', offer } as const })),
-      { label: 'Back', value: undefined },
+      { label: t().common.back, value: undefined },
     ], { purse, letters });
     return action?.type === 'offer' ? { ...action, letter: letters.use } : action;
   }
@@ -139,13 +141,13 @@ export class BattleScene extends Phaser.Scene {
   private askSwitch(prompt: string, canCancel: boolean): Promise<BattleAction | undefined> {
     return this.ui.choose<BattleAction | undefined>(prompt, [
       ...this.state.party.map((creature, index) => ({
-        label: `${SPECIES[creature.species].name}, Lv ${creature.level}`,
-        detail: creature.hp > 0 ? `${SPECIES[creature.species].element}, ${creature.hp} HP` : 'Needs the kettle',
+        label: t().common.creature(creature.species, creature.level),
+        detail: creature.hp > 0 ? t().battle.fit(SPECIES[creature.species].element, creature.hp) : t().battle.needsKettle,
         element: SPECIES[creature.species].element,
         disabled: !canDo(this.state, { type: 'switch', index }),
         value: { type: 'switch', index } as const,
       })),
-      ...(canCancel ? [{ label: 'Back', value: undefined }] : []),
+      ...(canCancel ? [{ label: t().common.back, value: undefined }] : []),
     ]);
   }
 
@@ -153,59 +155,59 @@ export class BattleScene extends Phaser.Scene {
 
   /** `next` is the state after the whole turn. HP on the way there comes from the events. */
   private async play(event: BattleEvent, next: BattleState): Promise<void> {
-    const wildName = SPECIES[next.wild.species].name;
-    const nameOf = (side: Side) => (side === 'wild' ? `The ${wildName}` : SPECIES[activeOf(next).species].name);
+    const text = t().battle;
+    const who = (side: Side) => (side === 'wild' ? text.who(next.wild.species, true) : text.who(activeOf(next).species, false));
 
     switch (event.type) {
       case 'attack': {
-        await this.ui.announce(`${nameOf(event.side)} uses ${event.move.name}${'!'.repeat(event.stamps) || '.'}`);
+        await this.ui.announce(text.uses(who(event.side), event.move.id, event.stamps));
         if (event.move.power === 0) return;
         const sprite = this.sprites[event.side];
         await this.tween({ targets: sprite, x: sprite.x + (event.side === 'ally' ? 34 : -34), duration: 90, yoyo: true, ease: 'Quad.in' });
         return;
       }
       case 'miss':
-        return this.ui.announce('It misses.');
+        return this.ui.announce(text.misses);
       case 'hit':
         this.ui.setHp(event.target, event.hp);
         await this.impact(this.sprites[event.target], event.effectiveness);
-        if (event.effectiveness > 1) await this.ui.announce('That really worked.');
-        if (event.effectiveness < 1) await this.ui.announce('That barely did anything.');
+        if (event.effectiveness > 1) await this.ui.announce(text.strong);
+        if (event.effectiveness < 1) await this.ui.announce(text.weak);
         return;
       case 'heal':
         this.ui.setHp(event.side, event.hp);
         await this.tween({ targets: this.sprites[event.side], y: '-=10', duration: 140, yoyo: true, repeat: 1 });
-        return this.ui.announce(`${nameOf(event.side)} looks better already.`);
+        return this.ui.announce(text.heals(who(event.side)));
       case 'stamps':
-        return this.ui.announce(`Everything in order. ${event.amount} more stamps.`);
+        return this.ui.announce(text.gainsStamps(event.amount));
       case 'jinx':
-        return this.ui.announce(`${nameOf(event.target)} is soaked. Its next hit will go badly.`);
+        return this.ui.announce(text.jinxed(who(event.target)));
       case 'faint':
         await this.tween({ targets: [this.sprites[event.side], this.shadows[event.side]], alpha: 0, scaleY: 0, duration: 320 });
-        return this.ui.announce(event.side === 'wild' ? `${nameOf('wild')} has had enough and wanders off.` : `${nameOf('ally')} needs a rest.`);
+        return this.ui.announce(event.side === 'wild' ? text.wildFaints(who('wild')) : text.allyFaints(who('ally')));
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
         this.sprites.ally.setTexture(texture.creature(creature.species));
         this.layout();
         this.ui.showPlate('ally', creature);
-        return this.ui.announce(`${SPECIES[creature.species].name}, you’re up.`);
+        return this.ui.announce(text.switchIn(creature.species));
       }
       case 'offer': {
-        await this.ui.announce(`You write: ${OFFERS[event.offer].label.toLowerCase()}. ${LETTERS[event.letter].name}, handed over with care.`);
+        await this.ui.announce(text.writes(event.offer, event.letter));
         return this.deliver(event.letter, event.beats, event.accepted, async () => {
-          if (event.accepted) return this.ui.announce(`The ${wildName} folds it and puts it away. It’s part of the team!`);
-          return this.ui.announce(event.fits ? 'Return to sender. Tempting, but you haven’t earned it yet.' : 'Return to sender. That isn’t what it’s after.');
+          if (event.accepted) return this.ui.announce(text.accepts(who('wild')));
+          return this.ui.announce(event.fits ? text.notYet : text.wrongOffer);
         });
       }
       case 'found':
-        return this.ui.announce(`It leaves something in the grass: one ${LETTERS[event.letter].name.toLowerCase()}.`);
+        return this.ui.announce(text.finds(event.letter));
       case 'xp':
         if (event.index === next.active) this.ui.showPlate('ally', event.creature);
-        if (event.levels > 0) await this.ui.announce(`${SPECIES[event.creature.species].name} is now level ${event.creature.level}!`);
-        for (const move of event.learned) await this.ui.announce(`${SPECIES[event.creature.species].name} learned ${move.name}!`);
+        if (event.levels > 0) await this.ui.announce(text.levelUp(event.creature.species, event.creature.level));
+        for (const move of event.learned) await this.ui.announce(text.learns(event.creature.species, move.id));
         return;
       case 'fled':
-        return this.ui.announce('You tip your cap and walk away.');
+        return this.ui.announce(text.fled);
     }
   }
 

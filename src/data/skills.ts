@@ -8,9 +8,8 @@ import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
 export type SkillId =
   | 'softShoes' | 'loudWhistle' | 'steadyHand' | 'silverTongue' | 'smallTalk' | 'earlyBird' | 'nightSchool' | 'oldStories';
 
+/** Names and descriptions are in src/text. */
 export interface Skill {
-  name: string;
-  detail: string;
   cost: number;
   apply: (m: Modifiers) => Partial<Modifiers>;
 }
@@ -18,15 +17,15 @@ export interface Skill {
 export const SLOTS = 3;
 
 export const SKILLS: Record<SkillId, Skill> = {
-  softShoes: { name: 'Soft Shoes', detail: 'Half as many encounters', cost: 1, apply: (m) => ({ encounterRate: m.encounterRate * 0.5 }) },
-  loudWhistle: { name: 'Loud Whistle', detail: 'Twice as many encounters', cost: 1, apply: (m) => ({ encounterRate: m.encounterRate * 2 }) },
-  steadyHand: { name: 'Steady Hand', detail: 'Damage rolls twice, keeps the best', cost: 2, apply: (m) => ({ extraDice: m.extraDice + 1 }) },
-  silverTongue: { name: 'Silver Tongue', detail: 'Offers are 30% more convincing', cost: 2, apply: (m) => ({ offerRate: m.offerRate * 1.3 }) },
-  smallTalk: { name: 'Small Talk', detail: 'A wrong offer still half works', cost: 1, apply: (m) => ({ wrongOffer: m.wrongOffer * 2 }) },
+  softShoes: { cost: 1, apply: (m) => ({ encounterRate: m.encounterRate * 0.5 }) },
+  loudWhistle: { cost: 1, apply: (m) => ({ encounterRate: m.encounterRate * 2 }) },
+  steadyHand: { cost: 2, apply: (m) => ({ extraDice: m.extraDice + 1 }) },
+  silverTongue: { cost: 2, apply: (m) => ({ offerRate: m.offerRate * 1.3 }) },
+  smallTalk: { cost: 1, apply: (m) => ({ wrongOffer: m.wrongOffer * 2 }) },
   // One, not two: with two you could open every battle with a full three-stamp hit, and that was the whole fight.
-  earlyBird: { name: 'Early Bird', detail: 'Start battles with 1 more stamp', cost: 1, apply: (m) => ({ startingStamps: m.startingStamps + 1 }) },
-  nightSchool: { name: 'Night School', detail: '50% more XP', cost: 2, apply: (m) => ({ xpRate: m.xpRate * 1.5 }) },
-  oldStories: { name: 'Old Stories', detail: 'Legendary three times as likely', cost: 3, apply: (m) => ({ legendaryRate: m.legendaryRate * 3 }) },
+  earlyBird: { cost: 1, apply: (m) => ({ startingStamps: m.startingStamps + 1 }) },
+  nightSchool: { cost: 2, apply: (m) => ({ xpRate: m.xpRate * 1.5 }) },
+  oldStories: { cost: 3, apply: (m) => ({ legendaryRate: m.legendaryRate * 3 }) },
 };
 
 /** Folds the equipped skills into one record. They only add or multiply, so the order never matters. */

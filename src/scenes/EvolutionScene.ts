@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { texture } from '../art/textures.ts';
 import type { SpeciesId } from '../core/types.ts';
-import { SPECIES } from '../data/creatures.ts';
+import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 
 export interface EvolutionData {
@@ -40,7 +40,7 @@ export class EvolutionScene extends Phaser.Scene {
     const glow = this.add.circle(x, y - 8 * scale, 10 * scale, 0xffd75a, 0.18);
     const sprite = this.add.image(x, y, texture.creature(from)).setOrigin(0.5, 1).setScale(scale);
 
-    await this.ui.announce(`${SPECIES[from].name} is changing...`);
+    await this.ui.announce(t().evolution.changing(from));
     // Repeated flashing can be unpleasant or worse, so with reduced motion it simply fades from one to the other.
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       await this.tween({ targets: sprite, alpha: 0, duration: 500 });
@@ -62,7 +62,7 @@ export class EvolutionScene extends Phaser.Scene {
       this.sparks(x, y - 9 * scale, scale);
       await this.tween({ targets: sprite, scale, duration: 260, ease: 'Back.out' });
     }
-    await this.ui.say('', [`${SPECIES[from].name} is now a ${SPECIES[into].name}!`, SPECIES[into].job]);
+    await this.ui.say('', [t().evolution.changed(from, into), t().jobs[into]]);
   }
 
   private sparks(x: number, y: number, scale: number): void {
