@@ -1,7 +1,7 @@
 import { createCreature } from './core/formulas.ts';
 import type { View } from './core/projection.ts';
 import { PARTY_LIMIT } from './core/team.ts';
-import type { Creature, LetterKind, SpeciesId } from './core/types.ts';
+import type { Creature, SpeciesId, VowKind } from './core/types.ts';
 import type { Cell } from './core/world.ts';
 import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
 import type { SkillBook } from './data/skills.ts';
@@ -10,12 +10,12 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 4;
+  version: 5;
   /** Up to PARTY_LIMIT creatures. The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
-  letters: Record<LetterKind, number>;
-  /** For the address book. */
+  vows: Record<VowKind, number>;
+  /** For the Roll of Honour. */
   seen: SpeciesId[];
   met: SpeciesId[];
   flags: Record<Flag, boolean>;
@@ -38,12 +38,12 @@ const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
-    version: 4,
-    party: [createCreature('parcelot', 5)],
+    version: 5,
+    party: [createCreature('lancelynx', 5)],
     lodge: [],
-    letters: { plain: 5, express: 0, gold: 0 },
-    seen: ['parcelot'],
-    met: ['parcelot'],
+    vows: { plain: 5, solemn: 0, gold: 0 },
+    seen: ['lancelynx'],
+    met: ['lancelynx'],
     flags: Object.fromEntries(FLAGS.map((flag) => [flag, false])) as Record<Flag, boolean>,
     map: START.map,
     cell: { ...START.cell },
@@ -94,6 +94,23 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       beatTobin: false, sootkitAsked: false, sootkitLeft: false, lampsThanked: false, orderRead: false, chapterTwoDone: false,
     },
   }),
+  // Until version 4 you were a courier, and your cat was called Parcelot. Same story, other words: like renaming columns.
+  4: ({ letters, ...save }) => {
+    const { parcelotRefused, ...flags } = save.flags;
+    const renamed = (id: string) => (id === 'parcelot' ? 'lancelynx' : id);
+    const renameAll = (creatures: Creature[]) => creatures.map((c) => ({ ...c, species: renamed(c.species) }));
+    return {
+      ...save,
+      version: 5,
+      party: renameAll(save.party),
+      lodge: renameAll(save.lodge),
+      seen: save.seen.map(renamed),
+      met: save.met.map(renamed),
+      vows: { plain: letters.plain, solemn: letters.express, gold: letters.gold },
+      map: save.map === 'postOffice' ? 'guild' : save.map,
+      flags: { ...flags, lancelynxRefused: parcelotRefused },
+    };
+  },
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

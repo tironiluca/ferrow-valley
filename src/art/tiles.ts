@@ -188,13 +188,13 @@ export const BLOCKS = {
       return [6, 9].includes(down - crooked) && along > 4 && along < 11 && along % 2 === 0 ? '#23263a' : '#fdf9f0';
     },
   },
-  // A pale patch where something used to hang, the size of a cap.
+  // A pale patch where something used to hang, narrow at the shoulders and wide at the hem.
   hook: {
     height: 22,
     roof: () => WALL_TOP,
     wall: (along, down) => {
-      if (along === 8 && down > 2 && down < 6) return '#5c3a2c';
-      return ((along - 8) / 4.5) ** 2 + ((down - 9) / 3.5) ** 2 < 1 ? '#f7f0dd' : room(along, down);
+      if ((along === 7 || along === 8) && (down === 3 || down === 4)) return '#5c3a2c';
+      return down > 4 && down < 15 && Math.abs(along - 7.5) < 1.6 + (down - 4) * 0.35 ? '#f9f3e3' : room(along, down);
     },
   },
   table: {
@@ -210,6 +210,19 @@ export const BLOCKS = {
     height: 15,
     roof: (u, v) => ((u - 7.5) ** 2 + (v - 7.5) ** 2 < 12 ? '#8fa3b5' : (u - 7.5) ** 2 + (v - 7.5) ** 2 < 20 ? '#23263a' : '#3a3e4f'),
     wall: (along, down) => (along > 3 && along < 12 && down > 4 && down < 12 ? (down > 9 || (along + down) % 3 === 0 ? '#ffd75a' : '#f08a3a') : '#2f3240'),
+  },
+  ballads: {
+    height: 21,
+    roof: () => '#7a5238',
+    wall: (along, down) => {
+      if (along === 0 || along === 15 || down % 7 === 0 || down > 19) return '#7a5238';
+      const book = along >> 1;
+      const shelf = Math.floor(down / 7);
+      // Not every ballad is the same length.
+      if (down % 7 === 1 && hash(book, shelf, 31) > 0.5) return '#4b3226';
+      const spine = ['#9c3b46', '#3f6b8c', '#5b7a52', '#c98a3a', '#7a5a8c'][Math.floor(hash(book, shelf, 32) * 5)]!;
+      return along % 2 === 0 ? shade(spine, 0.72) : down % 7 === 3 ? '#f7cf5e' : spine;
+    },
   },
   shelves: {
     height: 21,

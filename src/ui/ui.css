@@ -11,7 +11,13 @@
   /* Every size in the game follows from this one. The font was made for people who find most fonts hard to read. */
   --text: 20px;
   --note: calc(var(--text) * 0.8);
-  --airmail: repeating-linear-gradient(-55deg, var(--red) 0 14px, var(--paper) 14px 24px, var(--blue) 24px 38px, var(--paper) 38px 48px);
+  --gold: #f2b632;
+  /* A string with red and blue pennants: two rows of triangles, half a step apart. */
+  --bunting:
+    linear-gradient(var(--ink) 0 0) 0 0 / 100% 2px no-repeat,
+    conic-gradient(from -42deg at 50% 100%, var(--red) 84deg, transparent 0) 0 0 / 40px 12px repeat-x,
+    conic-gradient(from -42deg at 50% 100%, var(--blue) 84deg, transparent 0) 20px 0 / 40px 12px repeat-x;
+  --star: polygon(50% 2%, 64% 33%, 98% 37%, 73% 60%, 80% 95%, 50% 78%, 20% 95%, 27% 60%, 2% 37%, 36% 33%);
 }
 
 * { box-sizing: border-box; }
@@ -96,7 +102,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .plate .bar.xp { height: 7px; }
 .bar.xp i { background: #4f8fd0; box-shadow: none; transition: none; }
 
-/* Every box is a piece of post: paper, with an airmail stripe along the top. */
+/* Every box is a proclamation: paper, hung with bunting. */
 .panel {
   position: absolute;
   left: 50%;
@@ -104,7 +110,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   translate: -50% 0;
   width: min(760px, calc(100% - 20px));
   padding: 22px 20px 16px;
-  background: var(--airmail) top / 100% 9px no-repeat var(--paper);
+  background: var(--bunting), var(--paper);
   box-shadow: 0 0 0 4px var(--ink), 0 10px 0 4px rgb(20 25 40 / 0.35);
 }
 .panel .who {
@@ -137,16 +143,20 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .choices .active { background: #cfe6c4; }
 .menu { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; }
 
-/* Stamps: perforated edges come from a dotted border in the paper colour. */
-.stamps { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.stamps .boost { min-width: 122px; min-height: 40px; margin-right: 4px; padding: 2px 12px; border: 0; background: var(--ink); color: var(--paper); }
-.stamps .boost:disabled { opacity: 0.45; }
-.stamps .letter { min-height: 40px; margin-left: auto; padding: 2px 12px; border: 0; background: var(--soft); box-shadow: 0 0 0 2px var(--ink); font-size: var(--note); }
-.stamps .letter[data-kind='express'] { background: #dbe8f7; }
-.stamps .letter[data-kind='gold'] { background: #ffe08a; }
-.stamps i { width: 24px; height: 28px; border: 3px dotted var(--paper); background: var(--blue); transition: translate 0.12s; }
-.stamps i.spent { background: var(--red); translate: 0 -5px; }
-.stamps i.empty { background: #ddd6c8; }
+/* Glory comes in stars: a dark one, with a smaller bright one on top. */
+.glory i, .saved i { position: relative; background: var(--ink); clip-path: var(--star); }
+.glory i::before, .saved i::before { content: ''; position: absolute; inset: 17%; background: var(--gold); clip-path: var(--star); }
+.glory i.spent::before, .saved.full i::before { background: var(--red); }
+.glory i.empty, .saved i.empty { background: #aaa292; }
+.glory i.empty::before, .saved i.empty::before { background: var(--soft); }
+.glory { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.glory .boost { min-width: 122px; min-height: 40px; margin-right: 4px; padding: 2px 12px; border: 0; background: var(--ink); color: var(--paper); }
+.glory .boost:disabled { opacity: 0.45; }
+.glory .vow { min-height: 40px; margin-left: auto; padding: 2px 12px; border: 0; background: var(--soft); box-shadow: 0 0 0 2px var(--ink); font-size: var(--note); }
+.glory .vow[data-kind='solemn'] { background: #dbe8f7; }
+.glory .vow[data-kind='gold'] { background: #ffe08a; }
+.glory i { width: 28px; height: 28px; transition: translate 0.12s; }
+.glory i.spent { translate: 0 -5px; }
 
 .choices small { display: block; white-space: pre-line; margin-top: 1px; font-size: var(--note); }
 .choices .ember { box-shadow: inset 7px 0 0 var(--ember), 0 0 0 2px var(--ink); padding-left: 17px; }
@@ -166,10 +176,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .plate small { font-size: var(--note); }
 .plate .bar { height: 12px; }
 .plate.wild { left: 4%; top: 6%; }
-.plate .saved { display: flex; gap: 5px; margin-top: 6px; }
-.plate .saved i { width: 15px; height: 18px; border: 2px dotted var(--paper); background: var(--blue); }
-.plate .saved i.empty { background: #ddd6c8; }
-.plate .saved.full i { background: var(--red); }
+.plate .saved { display: flex; gap: 4px; margin-top: 5px; }
+.plate .saved i { width: 21px; height: 21px; }
 /* Always just above the menu, however many lines its text needs. */
 .plate.ally { right: 4%; bottom: max(292px, calc(var(--menu, 0px) + 22px)); }
 
@@ -194,8 +202,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   .panel { padding: 20px 14px 12px; }
   .plate.ally { bottom: max(402px, calc(var(--menu, 0px) + 22px)); }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stamps { flex-wrap: wrap; }
-  .stamps .letter { margin-left: 0; width: 100%; }
+  .glory { flex-wrap: wrap; }
+  .glory .vow { margin-left: 0; width: 100%; }
   .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page { padding: 6px; }
   .page canvas { width: 56px; height: 56px; }
@@ -208,7 +216,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   .menu p { margin-bottom: 6px; }
   .choices { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
   .choices button { padding: 5px 8px; }
-  .stamps { margin-bottom: 6px; }
+  .glory { margin-bottom: 6px; }
   .book .choices { bottom: -10px; margin: 0 -14px -10px; padding: 8px 14px 10px; }
   .plate { min-width: 0; width: 25%; padding: 6px 10px; }
   .plate.wild { left: 2%; }

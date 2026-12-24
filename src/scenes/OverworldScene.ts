@@ -8,10 +8,10 @@ import { changeOf, createCreature, evolve, MAX_LEVEL, statsOf, train, xpToNext }
 import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { canSendHome, glowOf, PARTY_LIMIT } from '../core/team.ts';
-import type { Creature, LetterKind, SpeciesId, TrainedStat, Want } from '../core/types.ts';
+import type { Creature, VowKind, SpeciesId, TrainedStat, Want } from '../core/types.ts';
 import { directionTo, findPath, followStep, neighbour, same, type Cell, type Direction } from '../core/world.ts';
-import { DESK_LETTERS, SPECIES } from '../data/creatures.ts';
-import { exitAt, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, START, tileAt, type Exit, type Tile } from '../data/map.ts';
+import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
+import { catCell, exitAt, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, START, tileAt, type Exit, type Tile } from '../data/map.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, statusOf, type SkillId } from '../data/skills.ts';
 import { examine, isAround, NPCS, objective, SOOTKIT, talkTo, TOBINS_TEAM, type NpcId, type Outcome, type PersonNpc } from '../data/story.ts';
 import { newSession, saveLanguage, saveSession, type Session } from '../state.ts';
@@ -59,7 +59,7 @@ export class OverworldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Container;
   private body!: Phaser.GameObjects.Sprite;
   private darkness!: Darkness;
-  /** Parcelot follows you. Not saved: after loading, it simply starts next to you. */
+  /** Lancelynx follows you. Not saved: after loading, it simply starts next to you. */
   private cat!: { sprite: Phaser.GameObjects.Container; image: Phaser.GameObjects.Image; cell: Cell; moving: boolean };
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
@@ -104,7 +104,7 @@ export class OverworldScene extends Phaser.Scene {
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.animateWater() });
 
     this.darkness = new Darkness(this);
-    this.buildWorld(this.session.flags.introSeen ? undefined : START.cat);
+    this.buildWorld(this.session.flags.introSeen ? catCell(this.session.map, this.session.cell) : START.cat);
     if (!this.session.flags.introSeen) void this.pause(() => this.intro());
   }
 
@@ -294,7 +294,7 @@ export class OverworldScene extends Phaser.Scene {
     const { map } = this.session;
     const tile = this.tile(cell);
     const found = examine(map, tile) ?? examine(map, this.tile(this.session.cell));
-    if (found) return this.pause(() => this.ui.say('', [...found, ...('Du'.includes(tile) ? this.writeLetters() : [])]));
+    if (found) return this.pause(() => this.ui.say('', [...found, ...('Du'.includes(tile) ? this.writeVows() : [])]));
     if (tile === '*') return this.pause(() => this.ui.say('', this.useLamp(cell)));
     if (!'ke'.includes(tile)) return;
     this.healParty();
@@ -303,7 +303,7 @@ export class OverworldScene extends Phaser.Scene {
 
   /** Lights the lamp if somebody can, and says what happened. */
   private useLamp(cell: Cell): string[] {
-    const { map, lamps, party, letters, flags } = this.session;
+    const { map, lamps, party, vows, flags } = this.session;
     const text = t().world;
     const id = lampId(map, cell);
     if (lamps.includes(id)) return text.lampBurning;
@@ -317,8 +317,8 @@ export class OverworldScene extends Phaser.Scene {
     flags.lampExplained = true;
     if (map === 'road') {
       const isLast = lampsOf(map).every((lamp) => lamps.includes(lampId(map, lamp)));
-      const kind: LetterKind = isLast ? 'gold' : 'express';
-      letters[kind] += 1;
+      const kind: VowKind = isLast ? 'gold' : 'solemn';
+      vows[kind] += 1;
       lines.push(text.lampFound(kind));
     }
     return lines;
@@ -348,9 +348,9 @@ export class OverworldScene extends Phaser.Scene {
       this.session.flags[sets] = true;
       if (sets === 'millRunning') {
         this.session.skills.points += 2;
-        this.session.letters.gold += 1;
+        this.session.vows.gold += 1;
       }
-      if (sets === 'lampsThanked') this.session.letters.gold += 1;
+      if (sets === 'lampsThanked') this.session.vows.gold += 1;
       if (sets === MAPS[this.session.map].gate) this.buildWorld(this.cat.cell);
     });
     if (then === 'duel') await this.duel();
@@ -420,11 +420,11 @@ export class OverworldScene extends Phaser.Scene {
     this.session.lodge = this.session.lodge.map(heal);
   }
 
-  private writeLetters(): string[] {
-    const { letters } = this.session;
-    if (letters.plain >= DESK_LETTERS) return [t().world.enoughLetters];
-    letters.plain = DESK_LETTERS;
-    return [t().world.writeLetters(DESK_LETTERS)];
+  private writeVows(): string[] {
+    const { vows } = this.session;
+    if (vows.plain >= DESK_VOWS) return [t().world.enoughVows];
+    vows.plain = DESK_VOWS;
+    return [t().world.writeVows(DESK_VOWS)];
   }
 
   private setLead(index: number): void {
@@ -449,10 +449,10 @@ export class OverworldScene extends Phaser.Scene {
   private openMenu(): Promise<void> {
     return this.pause(async () => {
       for (;;) {
-        const { skills, letters, party, met } = this.session;
+        const { skills, vows, party, met } = this.session;
         const training = party.reduce((sum, c) => sum + c.points, 0);
         const text = t().menu;
-        const choice = await this.ui.choose(text.letters(letters), [
+        const choice = await this.ui.choose(text.vows(vows), [
           { label: text.team, detail: text.teamDetail(training), active: training > 0, value: 'team' as const },
           {
             label: text.skills,
@@ -550,7 +550,7 @@ export class OverworldScene extends Phaser.Scene {
           trainable('speed'),
           home
             ? { label: text.bring, detail: party.length < PARTY_LIMIT ? text.bringDetail : text.full, disabled: party.length >= PARTY_LIMIT, value: 'move' }
-            : { label: text.sendHome, detail: species === 'parcelot' ? text.parcelotStays : canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse, disabled: !canSendHome(creature, party), value: 'move' },
+            : { label: text.sendHome, detail: species === 'lancelynx' ? text.squireStays : canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse, disabled: !canSendHome(creature, party), value: 'move' },
           change?.kind === 'evolve' && !home
             ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
             : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
@@ -597,9 +597,9 @@ export class OverworldScene extends Phaser.Scene {
   private async checkGrowth(): Promise<void> {
     for (const creature of [...this.session.party]) {
       const change = changeOf(creature);
-      if (change?.kind === 'refuse' && !this.session.flags.parcelotRefused) {
-        this.session.flags.parcelotRefused = true;
-        await this.ui.say('', t().story.parcelotRefuses);
+      if (change?.kind === 'refuse' && !this.session.flags.lancelynxRefused) {
+        this.session.flags.lancelynxRefused = true;
+        await this.ui.say('', t().story.lancelynxRefuses);
       }
       if (change?.kind !== 'evolve' || creature.level <= (creature.waitedAt ?? 0)) continue;
       const text = t().evolution;
@@ -691,7 +691,7 @@ export class OverworldScene extends Phaser.Scene {
       reserve: [],
       ...how,
       modifiers: modifiersOf(this.session.skills.equipped),
-      letters: this.session.letters,
+      vows: this.session.vows,
       known: [...this.session.party, ...this.session.lodge].map((c) => c.species),
     };
     const { party, flags, map } = this.session;
@@ -711,7 +711,7 @@ export class OverworldScene extends Phaser.Scene {
     // Keys released during the battle never told this scene, so forget them all.
     this.input.keyboard?.resetKeys();
     this.session.party = result.party.slice(0, PARTY_LIMIT);
-    this.session.letters = result.letters;
+    this.session.vows = result.vows;
     const sentHome = result.party.slice(PARTY_LIMIT);
     this.session.lodge.push(...sentHome);
     if (result.phase === 'recruited') this.meet(result.wild.species);
@@ -806,7 +806,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     if (tile === 'T') stand(texture.tree((hash(cell.x, cell.y, 3) > 0.5 ? 1 : 0) + (autumn && hash(cell.x, cell.y, 4) > 0.35 ? 2 : 0)), Math.round(hash(cell.x, cell.y, 1) * 4 - 2), Math.round(hash(cell.x, cell.y, 2) * 3 - 1), 6);
     if (tile === 'k') stand(texture.prop('kettle'));
-    if (tile === 'p') stand(texture.prop('post'));
+    if (tile === 'p') stand(texture.prop('pleas'));
     if (tile === '*') stand(texture.prop(lamps.includes(lampId(map, cell)) ? 'lampLit' : 'lamp'));
     if (tile === 'i') stand(texture.prop('sign'));
     if (tile === 'q') stand(texture.prop('floodStone'));
@@ -826,6 +826,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private blockOf(tile: Tile, cell: Cell): keyof typeof BLOCKS | undefined {
     if (tile === '^') return hash(cell.x, cell.y) > 0.5 ? 'rock0' : 'rock1';
+    if (tile === 'S' && this.session.map === 'guild') return 'ballads';
     const isCorner = this.session.view === 'topdown' && tile === 'W' && 'WV'.includes(this.tile(neighbour(cell, 'down')));
     return isCorner ? 'corner' : BLOCK_OF[tile];
   }

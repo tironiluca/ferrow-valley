@@ -15,7 +15,7 @@ import type { Flag } from './story.ts';
  *
  * Indoors
  *   W wall      A wall with the advert   _ floor     R rug       x doormat
- *   S shelves   D desk      p pile of post   C wall with a hook   u table   e stove
+ *   S shelves   D desk      p pile of pleas  C wall with a hook   u table   e stove
  *   V wall towards the camera: drawn from above, left out in isometric so you can see into the room
  */
 
@@ -39,7 +39,7 @@ const VILLAGE = [
 ] as const;
 
 /** The straight line from the advert to the door runs over the rug, so everybody crosses it in the first minute. */
-const POST_OFFICE = [
+const GUILD = [
   'WWWWAWWWWW',
   'W_SS__pp_V',
   'W______p_V',
@@ -103,7 +103,7 @@ const TALLOW = [
 ] as const;
 
 const JOSPERS = [
-  'WWWWCWWW',
+  'WWWWWCWW',
   'W_SSS__V',
   'W_____eV',
   'W___u__V',
@@ -111,7 +111,7 @@ const JOSPERS = [
   'VVVxVVVV',
 ] as const;
 
-export type MapId = 'village' | 'postOffice' | 'road' | 'tallow' | 'jospers';
+export type MapId = 'village' | 'guild' | 'road' | 'tallow' | 'jospers';
 
 export interface Place {
   map: MapId;
@@ -139,7 +139,7 @@ export interface GameMap {
   /** Lights that are always on, besides the kettle. */
   lights?: readonly Light[];
   autumn?: boolean;
-  /** Parcelot stays outside. It has its reasons. */
+  /** Lancelynx stays outside. It has its reasons. */
   catWaits?: boolean;
 }
 
@@ -154,13 +154,13 @@ export const MAPS: Record<MapId, GameMap> = {
     indoor: false,
     gate: 'gateOpen',
     exits: [
-      { at: { x: 4, y: 10 }, to: 'postOffice', arrive: { x: 4, y: 5 }, facing: 'up' },
+      { at: { x: 4, y: 10 }, to: 'guild', arrive: { x: 4, y: 5 }, facing: 'up' },
       { at: { x: 11, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
       { at: { x: 12, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
     ],
   },
-  postOffice: {
-    tiles: POST_OFFICE,
+  guild: {
+    tiles: GUILD,
     indoor: true,
     exits: [{ at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' }],
   },
@@ -203,7 +203,9 @@ export type Tile =
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', '_', 'R']);
 
 /** Where a new game begins, and where the cat is waiting. */
-export const START = { map: 'postOffice', cell: { x: 4, y: 2 }, cat: { x: 6, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
+export const START = { map: 'guild', cell: { x: 4, y: 2 }, cat: { x: 6, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
+/** Next to you, normally. If you saved while standing on the rug, the cat is not going to join you there. */
+export const catCell = (map: MapId, you: Cell): Cell => (tileAt(map, you) === 'R' ? START.cat : you);
 /** Outside the map counts as trees or nothing, so nobody can walk off the edge. */
 export function tileAt(map: MapId, { x, y }: Cell): Tile {
   const { tiles, indoor } = MAPS[map];
@@ -259,7 +261,7 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
   rows: readonly EncounterRow[];
-  /** Up here they have learned to save up stamps. */
+  /** Up here they have learned to save up glory. */
   saving?: boolean;
 }
 

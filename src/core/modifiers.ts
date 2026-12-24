@@ -16,8 +16,8 @@ export interface Modifiers {
   wrongOffer: number;
   /** Multiplies XP. */
   xpRate: number;
-  /** Stamps in hand when a battle starts. */
-  startingStamps: number;
+  /** Glory in hand when a battle starts. */
+  startingGlory: number;
 }
 
 export const NO_MODIFIERS: Readonly<Modifiers> = {
@@ -27,5 +27,5 @@ export const NO_MODIFIERS: Readonly<Modifiers> = {
   offerRate: 1,
   wrongOffer: 0.4,
   xpRate: 1,
-  startingStamps: 1,
+  startingGlory: 1,
 };

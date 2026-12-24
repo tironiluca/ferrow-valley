@@ -13,9 +13,9 @@ export interface Matchup {
 }
 
 /** Stand-in for a sensible player: the attack with the best expected damage. */
-function bestMove(state: BattleState, stamps: number): number {
+function bestMove(state: BattleState, glory: number): number {
   const target = SPECIES[state.wild.species].element;
-  const scores = movesOf(activeOf(state)).map((m) => m.power * hitChance(m, stamps) * effectiveness(m.element, target));
+  const scores = movesOf(activeOf(state)).map((m) => m.power * hitChance(m, glory) * effectiveness(m.element, target));
   return scores.indexOf(Math.max(...scores));
 }
 
@@ -43,8 +43,8 @@ export function simulate(
 type Fighter = { species: SpeciesId; level: number };
 
 /**
- * careful: the best attack, saved-up stamps, and whoever suits the opponent goes in next.
- * careless: any attack, no stamps, next in line. Real players are somewhere in between, so look at both.
+ * careful: the best attack, saved-up glory, and whoever suits the opponent goes in next.
+ * careless: any attack, no glory, next in line. Real players are somewhere in between, so look at both.
  */
 export type Player = 'careful' | 'careless';
 
@@ -69,9 +69,9 @@ export function simulateTeams(
         state = step(state, { type: 'switch', index }, rng).state;
         continue;
       }
-      const stamps = player === 'careful' && state.stamps >= MAX_SPEND ? MAX_SPEND : 0;
-      const index = player === 'careful' ? bestMove(state, stamps) : anyAttack(state, rng);
-      state = step(state, { type: 'move', index, stamps }, rng).state;
+      const glory = player === 'careful' && state.glory >= MAX_SPEND ? MAX_SPEND : 0;
+      const index = player === 'careful' ? bestMove(state, glory) : anyAttack(state, rng);
+      state = step(state, { type: 'move', index, glory }, rng).state;
       turns++;
     }
     if (state.phase === 'won') wins++;

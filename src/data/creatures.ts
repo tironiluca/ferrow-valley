@@ -1,4 +1,4 @@
-import type { ElementId, LetterKind, Move, MoveId, Species, SpeciesId } from '../core/types.ts';
+import type { ElementId, VowKind, Move, MoveId, Species, SpeciesId } from '../core/types.ts';
 
 /*
  * This file is the "database" of the game. Everything here is meant to be edited.
@@ -9,7 +9,7 @@ import type { ElementId, LetterKind, Move, MoveId, Species, SpeciesId } from '..
 export const MOVES: { [Id in MoveId]: Move & { id: Id } } = {
   // Weak but reliable. Better than an elemental move that is being resisted.
   nudge: { id: 'nudge', element: 'plain', power: 54, accuracy: 1 },
-  hotStamp: { id: 'hotStamp', element: 'ember', power: 70, accuracy: 0.95 },
+  burningZeal: { id: 'burningZeal', element: 'ember', power: 70, accuracy: 0.95 },
   wickFlick: { id: 'wickFlick', element: 'ember', power: 74, accuracy: 0.85 },
   strawWhip: { id: 'strawWhip', element: 'moss', power: 70, accuracy: 0.95 },
   sluice: { id: 'sluice', element: 'tide', power: 70, accuracy: 0.95 },
@@ -20,7 +20,7 @@ export const MOVES: { [Id in MoveId]: Move & { id: Id } } = {
   cinders: { id: 'cinders', element: 'ember', power: 60, accuracy: 1 },
 
   // The stronger version that comes with growing up.
-  specialDelivery: { id: 'specialDelivery', element: 'ember', power: 84, accuracy: 0.95 },
+  grandFinale: { id: 'grandFinale', element: 'ember', power: 84, accuracy: 0.95 },
   roofSlam: { id: 'roofSlam', element: 'moss', power: 84, accuracy: 0.95 },
   lighthouse: { id: 'lighthouse', element: 'ember', power: 88, accuracy: 0.85 },
   millrace: { id: 'millrace', element: 'tide', power: 84, accuracy: 0.95 },
@@ -28,7 +28,7 @@ export const MOVES: { [Id in MoveId]: Move & { id: Id } } = {
   cleanSweep: { id: 'cleanSweep', element: 'plain', power: 84, accuracy: 0.95 },
 
   // Signature moves. Each one is a different way of handling luck.
-  sortPost: { id: 'sortPost', element: 'plain', power: 0, accuracy: 1, effect: { kind: 'stamps', amount: 3 } },
+  heroicPose: { id: 'heroicPose', element: 'plain', power: 0, accuracy: 1, effect: { kind: 'glory', amount: 3 } },
   patchUp: { id: 'patchUp', element: 'moss', power: 0, accuracy: 1, effect: { kind: 'heal', ratio: 0.4 } },
   longShot: { id: 'longShot', element: 'ember', power: 105, accuracy: 0.5 },
   floodgate: { id: 'floodgate', element: 'tide', power: 52, accuracy: 1, effect: { kind: 'jinx' } },
@@ -40,15 +40,15 @@ export const MOVES: { [Id in MoveId]: Move & { id: Id } } = {
 };
 
 export const SPECIES: Record<SpeciesId, Species> = {
-  parcelot: {
-    name: 'Parcelot',
+  lancelynx: {
+    name: 'Lancelynx',
     element: 'ember',
     stats: { hp: 32, attack: 11, defence: 10, speed: 11 },
     moves: [
-      { id: 'hotStamp', level: 1, until: 9 },
-      { id: 'specialDelivery', level: 9 },
+      { id: 'burningZeal', level: 1, until: 9 },
+      { id: 'grandFinale', level: 9 },
       { id: 'nudge', level: 1 },
-      { id: 'sortPost', level: 6 },
+      { id: 'heroicPose', level: 6 },
     ],
     // It could. It won't. See docs/STORY.md.
     evolution: { level: 10 },
@@ -159,10 +159,10 @@ export function rootOf(species: SpeciesId): SpeciesId {
 }
 
 /** Every attempt uses one up. That is what makes "now, or wear it down first?" a real question. */
-export const LETTERS: Record<LetterKind, { rate: number }> = {
+export const VOWS: Record<VowKind, { rate: number }> = {
   plain: { rate: 1 },
-  express: { rate: 1.5 },
+  solemn: { rate: 1.5 },
   gold: { rate: 2.5 },
 };
-/** Your desk always fills you up to this many plain letters, so nobody can ever get stuck without. */
-export const DESK_LETTERS = 8;
+/** Your desk always fills you up to this many plain vows, so nobody can ever get stuck without. */
+export const DESK_VOWS = 8;

@@ -1,7 +1,7 @@
 import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
 
 /*
- * Courier skills: learned once with skill points, then equipped in a few slots, and swapped for free.
+ * Hero skills: learned once with skill points, then equipped in a few slots, and swapped for free.
  * Points decide what you can do. Slots decide what you do today. The second one is where the choices are.
  */
 
@@ -22,8 +22,8 @@ export const SKILLS: Record<SkillId, Skill> = {
   steadyHand: { cost: 2, apply: (m) => ({ extraDice: m.extraDice + 1 }) },
   silverTongue: { cost: 2, apply: (m) => ({ offerRate: m.offerRate * 1.3 }) },
   smallTalk: { cost: 1, apply: (m) => ({ wrongOffer: m.wrongOffer * 2 }) },
-  // One, not two: with two you could open every battle with a full three-stamp hit, and that was the whole fight.
-  earlyBird: { cost: 1, apply: (m) => ({ startingStamps: m.startingStamps + 1 }) },
+  // One, not two: with two you could open every battle with a hit worth three glory, and that was the whole fight.
+  earlyBird: { cost: 1, apply: (m) => ({ startingGlory: m.startingGlory + 1 }) },
   nightSchool: { cost: 2, apply: (m) => ({ xpRate: m.xpRate * 1.5 }) },
   oldStories: { cost: 3, apply: (m) => ({ legendaryRate: m.legendaryRate * 3 }) },
 };

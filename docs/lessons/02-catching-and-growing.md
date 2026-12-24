@@ -8,36 +8,36 @@ Lesson 1 had one loop. A game that keeps you playing has several, of different l
 
 | How often | Loop | What you get |
 | --- | --- | --- |
-| Every turn | Pick a move | A hit, and a stamp |
-| Every battle | Win, or find a new colleague | XP, a letter, perhaps a friend |
+| Every turn | Pick a move | A hit, and 1 glory |
+| Every battle | Win, or find a new colleague | XP, a blank vow, perhaps a friend |
 | Every battle or two | A level | A training point, sometimes a new move |
-| Every handful of battles | A creature grows up | A new shape, a new page in the address book |
-| The whole game | The address book, the story | "Who else is out there?" |
+| Every handful of battles | A creature grows up | A new shape, a new entry in the Roll of Honour |
+| The whole game | The Roll of Honour, the story | "Who else is out there?" |
 
 "Just one more" happens when a longer loop is nearly done at the moment a shorter one ends. The thin blue XP bar is
 there for exactly that: it shows you how close you are.
 
 ## 2. Catching is a bet
 
-A letter is used up whether the answer is yes or no. These are the real chances for a wild Thatchling:
+A vow is used up whether the answer is yes or no. These are the real chances for a wild Thatchling:
 
-| Its condition | Right offer, plain letter | Right offer, gold-edged | Wrong offer, plain letter |
+| Its condition | Right thing, plain vow | Right thing, gold-edged vow | Wrong thing, plain vow |
 | --- | --- | --- | --- |
 | Fresh | 13% | 31% | 4% |
 | Half its HP | 49% | 95% | 16% |
 | Nearly beaten | 76% | 95% | 24% |
 
-- **The right offer is worth about three letters.** Watching beats spending, and that is pillar 2.
+- **Vowing the right thing is worth about three vows.** Watching beats spending, and that is pillar 2.
 - **Waiting is a risk too.** One hit too many, and it leaves. That tension is the whole mechanic.
-- **The gold-edged letter is wasted on a tired Thatchling,** where 76% was already fine. On the tired legendary it turns 34%
+- **The gold-edged vow is wasted on a tired Thatchling,** where 76% was already fine. On the tired legendary it turns 34%
   into 85%. Nobody tells the player that. Discovering what a rare thing is *for* is a pleasure, so don't explain it away.
 
-**Never let the player get stuck.** If letters could simply run out, a careless player would have to start again. The desk
-in the post office always fills you up to eight, for free. The cost is the walk.
+**Never let the player get stuck.** If vows could simply run out, a careless player would have to start again. The desk
+in the Guild always fills you up to eight, for free. The cost is the walk.
 
 ## 3. Honest suspense
 
-After you hand over a letter, the creature reads it in up to three beats before it decides. Those beats come from the real
+After you hand over a vow, the creature reads it in up to three beats before it decides. Those beats come from the real
 roll: three means yes, two means you were close. Many slot machines show near misses that never happened, because "almost"
 keeps people paying. It works, and it is a lie. Here a near miss is information: try again, you are close.
 
@@ -59,7 +59,7 @@ own scene, built like a joke: **anticipation** (the shapes trade places, faster 
 Two decisions behind it:
 
 - **It asks you first.** In a game about asking, the creature has to be the one who asks here. "Not yet" is a real answer.
-- **One creature won't.** Take Parcelot to level 10. A rule that is broken exactly once stops being a rule and becomes a story.
+- **One creature won't.** Take Lancelynx to level 10. A rule that is broken exactly once stops being a rule and becomes a story.
 
 An evolved creature beats its younger self more than 85% of the time, but the elements still decide: a Lampyre almost
 never beats a Weirwolf.
@@ -68,7 +68,7 @@ never beats a Weirwolf.
 
 1. **Two of the same.** "One of each species" sounded complete. But a Thatchling grows into a Gableback, then you recruit
    another Thatchling, and that one grows up too. The rule is now one of each *family* (`relativeOf` in `src/core/team.ts`).
-2. **An empty party.** Parcelot had fainted, and everyone healthy was sent home: the next battle had nobody in it.
+2. **An empty party.** Lancelynx had fainted, and everyone healthy was sent home: the next battle had nobody in it.
    See `canSendHome`.
 3. **Old saves.** Every new system changes what a save looks like. `MIGRATIONS` in `src/state.ts` upgrades them one version
    at a time, just like database migrations. Once a version is out, its step is never edited again.
@@ -80,7 +80,7 @@ ask what it does to the first two.
 
 1. **Tune it.** Double `TRAINING` in `src/core/formulas.ts` and run `npm test`. Everything still
    passes. Is that right, or is a test missing? If one is missing, write it: what should training never be able to do?
-2. **Add a letter.** A "chain letter" in `src/data/creatures.ts` (the compiler then lists everything else it needs): weak, but comes back when it is refused. What does it do to
-   the decision?
+2. **Add a vow.** A "New Year's vow" in `src/data/creatures.ts` (the compiler then lists everything else it needs): weak,
+   but it comes back when it is refused. What does it do to the decision?
 3. **Give Ballotross an evolution**, or explain why she shouldn't have one.
 4. **Design a rule.** Two creatures that evolve only while travelling together. How would a player find out, without a guide?

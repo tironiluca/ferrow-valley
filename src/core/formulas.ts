@@ -1,5 +1,5 @@
-import { BEATS, LETTERS, MOVES, SPECIES, STRONG, WEAK } from '../data/creatures.ts';
-import type { Creature, ElementId, LetterKind, Move, SpeciesId, Stats, TrainedStat, Want } from './types.ts';
+import { BEATS, VOWS, MOVES, SPECIES, STRONG, WEAK } from '../data/creatures.ts';
+import type { Creature, ElementId, VowKind, Move, SpeciesId, Stats, TrainedStat, Want } from './types.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import type { Rng } from './rng.ts';
 
@@ -46,20 +46,20 @@ export function effectiveness(attack: ElementId, target: ElementId): number {
  * `luck` is 0..1 and swings damage by 30% either way. That is wide on purpose: with a narrow spread
  * the same side wins nearly every time, and an underdog has no hope. See docs/lessons/01.
  */
-export function damage(attacker: Creature, defender: Creature, move: Move, luck: number, stamps = 0): number {
+export function damage(attacker: Creature, defender: Creature, move: Move, luck: number, glory = 0): number {
   const ratio = statsOf(attacker).attack / statsOf(defender).defence;
   const type = effectiveness(move.element, SPECIES[defender.species].element);
   const spread = 0.7 + 0.6 * luck;
-  return Math.max(1, Math.round((move.power / 10) * ratio * type * spread * (1 + STAMP_POWER * stamps)));
+  return Math.max(1, Math.round((move.power / 10) * ratio * type * spread * (1 + GLORY_POWER * glory)));
 }
 
-/** What one stamp adds. Spending also costs you the stamp you would have gained, so saving up pays off. */
-export const STAMP_POWER = 0.35;
-export const STAMP_ACCURACY = 0.1;
-export const STAMP_PERSUASION = 0.25;
+/** What one glory adds. Spending also costs you the one you would have gained, so saving up pays off. */
+export const GLORY_POWER = 0.35;
+export const GLORY_ACCURACY = 0.1;
+export const GLORY_PERSUASION = 0.25;
 
-export function hitChance(move: Move, stamps: number): number {
-  return Math.min(1, move.accuracy + STAMP_ACCURACY * stamps);
+export function hitChance(move: Move, glory: number): number {
+  return Math.min(1, move.accuracy + GLORY_ACCURACY * glory);
 }
 
 /**
@@ -83,13 +83,13 @@ export function respect(wild: Creature): number {
 export function recruitChance(
   wild: Creature,
   offer: Want,
-  stamps = 0,
+  glory = 0,
   m: Modifiers = NO_MODIFIERS,
-  letter: LetterKind = 'plain',
+  vow: VowKind = 'plain',
 ): number {
   const fit = offer === wild.want ? 1.25 : m.wrongOffer;
-  const base = (0.1 + 0.6 * respect(wild)) * fit * SPECIES[wild.species].recruitRate * LETTERS[letter].rate;
-  return Math.min(0.95, base * m.offerRate * (1 + STAMP_PERSUASION * stamps));
+  const base = (0.1 + 0.6 * respect(wild)) * fit * SPECIES[wild.species].recruitRate * VOWS[vow].rate;
+  return Math.min(0.95, base * m.offerRate * (1 + GLORY_PERSUASION * glory));
 }
 
 /** The first levels come quickly and later ones take longer, but rewards grow too, so it never becomes a wall. */

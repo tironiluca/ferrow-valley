@@ -4,7 +4,7 @@ Play chapter one before reading this. The rest will mean more.
 
 ## 1. The loop
 
-A game is a small cycle that you want to repeat. Here: walk, meet, spar, offer, get stronger, go further.
+A game is a small cycle that you want to repeat. Here: walk, meet, spar, make a vow, get stronger, go further.
 If one lap is fun, you have a game. If it isn't, more content will not save it. That is why this repo has
 one finished chapter and not ten empty towns.
 
@@ -14,9 +14,9 @@ A choice is interesting when no option is always right and you can make an infor
 
 | Choice | Boring version | What this game does |
 | --- | --- | --- |
-| Recruiting | Throw a ball, hope | Read the behaviour, pick one of three offers |
+| Recruiting | Throw a ball, hope | Read the behaviour, pick one of three vows |
 | Attacking | Always the strongest move | The strong one is resisted here, so the weak one is better |
-| Stamps | "Press for more damage" | Spending also costs you the next stamp, so *when* matters |
+| Glory | "Press for more damage" | Spending also costs you the next one, so *when* matters |
 | Skills | Collect them all, use them all | Three slots |
 
 Notice the pattern: **a limit creates the decision.** Take away the three slots and skills become a checklist.
@@ -38,7 +38,7 @@ The lesson: players don't experience probability, they experience streaks.
 
 ## 4. Walls and doors
 
-Nothing stops you from walking into the reeds with only Parcelot. You will probably lose, because tide beats ember.
+Nothing stops you from walking into the reeds with only Lancelynx. You will probably lose, because tide beats ember.
 Bring a Thatchling and it is easy. That is a **soft gate**: the player finds the key by understanding the game.
 The wooden gate up north is a **hard gate**: it simply stays shut until the story says so. Use hard gates for the
 plot and soft gates for teaching.
@@ -52,8 +52,8 @@ Three things it caught while this chapter was being built:
    fixes barely helped, because they were guesses. Trying variants against the real rules showed two causes:
    levels grew too steeply, and damage had so little randomness that the same side won every time.
 2. **A broken combo.** Boosted opening hit plus Long Shot won in exactly 1.0 turns. Fun once, then the only thing
-   anyone does. Early Bird now gives one stamp, not two.
-3. **A wall that had become a door.** Adding stamps took Parcelot's chances against a level 5 Weirling from 9% to 38%.
+   anyone does. Early Bird now gives 1 glory, not 2.
+3. **A wall that had become a door.** Adding glory took Lancelynx's chances against a level 5 Weirling from 9% to 38%.
    The reeds are home to higher levels now.
 
 The intentions are written down as tests in `tests/design.test.ts`. When one fails, the question isn't "what broke?"
@@ -78,9 +78,9 @@ more of it. None of that is a rule, and yet the battle feels dead without it. To
 
 ## Exercises
 
-1. **Break it.** Give Early Bird two stamps in `src/data/skills.ts` and run `npm test`. Which intention did you violate?
+1. **Break it.** Give Early Bird 2 glory in `src/data/skills.ts` and run `npm test`. Which intention did you violate?
 2. **Tune it.** Change one stat of the Weirling. Predict the effect, then run `npm run balance`. How close were you?
-3. **Write a skill.** Add "Underdog" with a drawback, for example more XP but worse offers. Skills with a price are
+3. **Write a skill.** Add "Underdog" with a drawback, for example more XP but less convincing vows. Skills with a price are
    often the most interesting ones.
 4. **Design a rule.** Add critical hits. Decide first what they are *for*: excitement, or hope for the underdog?
 5. **Add a creature.** Give it a job in the valley first, then stats that fit the job.

@@ -47,33 +47,34 @@ describe('Italian', () => {
     expect(italian.battle.appears('smokestoat')).toMatch(/^Uno Smokestoat selvatico/);
     expect(italian.battle.who('smokestoat', true)).toBe('Lo Smokestoat');
     expect(italian.battle.who('sootkit', true)).toBe('Il Sootkit');
-    expect(italian.menu.letters({ plain: 1, express: 2, gold: 0 })).toBe('Lettere: 1 semplice, 2 prioritarie, 0 bordate d’oro.');
+    expect(italian.menu.vows({ plain: 1, solemn: 2, gold: 0 })).toBe('Giuramenti: 1 semplice, 2 solenni, 0 bordati d’oro.');
     expect(italian.skillBook.status('locked', 1)).toBe('Serve 1 punto');
     expect(italian.skillBook.status('locked', 2)).toBe('Servono 2 punti');
   });
 });
 
 describe('the clues for the ending', () => {
-  const clues: Record<Language, { advert: RegExp; drawer: RegExp; odda: RegExp; letter: RegExp }> = {
-    en: { advert: /crooked.*smudge/, drawer: /second.*cat/, odda: /didn’t know we’d asked/, letter: /open it later/ },
-    it: { advert: /storte.*macchia/, drawer: /secondo.*gatto/, odda: /Non sapevo che ne avessimo chiesto/, letter: /aprirai più tardi/ },
+  const clues: Record<Language, { advert: RegExp; drawer: RegExp; odda: RegExp; letter: RegExp; quest: RegExp }> = {
+    en: { advert: /crooked.*smudge/, drawer: /second.*cat/, odda: /didn’t know we’d asked/, letter: /open it later/, quest: /stamped: QUEST/ },
+    it: { advert: /storte.*macchia/, drawer: /secondo.*gatto/, odda: /Non sapevo che ne avessimo chiesto/, letter: /aprirai più tardi/, quest: /timbro: IMPRESA/ },
   };
 
   it.each(Object.keys(LANGUAGES) as Language[])('are all there in "%s"', (language) => {
     setLanguage(language);
-    const { advert, drawer, odda, letter } = clues[language];
-    expect(examine('postOffice', 'A')!.join(' ')).toMatch(advert);
-    expect(examine('postOffice', 'R')).toHaveLength(2);
-    expect(examine('postOffice', 'D')!.join(' ')).toMatch(drawer);
+    const { advert, drawer, odda, letter, quest } = clues[language];
+    expect(examine('guild', 'A')!.join(' ')).toMatch(advert);
+    expect(examine('guild', 'R')).toHaveLength(2);
+    expect(examine('guild', 'D')!.join(' ')).toMatch(drawer);
     expect(talkTo('odda', newSession()).lines[0]).toMatch(odda);
     expect(t().story.intro.join(' ')).toMatch(letter);
+    expect(examine('guild', 'p')!.join(' ')).toMatch(quest);
   });
 });
 
 describe('the clues in chapter two', () => {
-  const clues: Record<Language, { drawer: RegExp; doorstep: RegExp; hill: RegExp; oil: RegExp; hook: RegExp; flood: RegExp; upsideDown: RegExp }> = {
-    en: { drawer: /second drawer/, doorstep: /wouldn’t, either/, hill: /up the hill, towards the dam/, oil: /Eleven/, hook: /height of a cap/, flood: /over all of them/, upsideDown: /upside down/ },
-    it: { drawer: /secondo cassetto/, doorstep: /nemmeno io/, hill: /su per la collina, verso la diga/, oil: /Undici/, hook: /altezza di un berretto/, flood: /superate tutte/, upsideDown: /sottosopra/ },
+  const clues: Record<Language, { drawer: RegExp; doorstep: RegExp; hill: RegExp; oil: RegExp; hook: RegExp; flood: RegExp; upsideDown: RegExp; stamps: RegExp }> = {
+    en: { drawer: /second drawer/, doorstep: /wouldn’t, either/, hill: /up the hill, towards the dam/, oil: /Eleven/, hook: /shape of a cape/, flood: /over all of them/, upsideDown: /upside down/, stamps: /two stamps/ },
+    it: { drawer: /secondo cassetto/, doorstep: /nemmeno io/, hill: /su per la collina, verso la diga/, oil: /Undici/, hook: /forma di un mantello/, flood: /superate tutte/, upsideDown: /sottosopra/, stamps: /due timbri/ },
   };
   const after = (...flags: Flag[]) => {
     const session = newSession();
@@ -93,6 +94,7 @@ describe('the clues in chapter two', () => {
     expect(examine('road', 'q')!.join(' ')).toMatch(clue.flood);
     expect(talkTo('tobin', newSession()).lines.join(' ')).toMatch(clue.upsideDown);
     expect(talkTo('registrar', after('beatTobin', 'metJosper')).lines.join(' ')).toMatch(clue.hill);
+    expect(talkTo('josper', after('beatTobin', 'metJosper', 'orderRead')).lines.join(' ')).toMatch(clue.stamps);
   });
 
   it('keep "please" for letters and ballots, so it stays worth something', () => {

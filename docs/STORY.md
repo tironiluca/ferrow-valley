@@ -6,10 +6,10 @@
 
 ## The story in one paragraph
 
-You are a courier who carries other people's letters and never opens your own. You arrive in a valley where every creature
-has walked off the job, and you set out to bring them back by asking, one at a time. You learn that they had been asking
-first, for years, in letters nobody could read, and that those letters are lying under your own post office. The one who
-knew was your cat. In the end you have to ask the oldest creature in the valley a question where "no" could drown everyone,
+You are the new Hero of a valley that did not know it had ordered one. You answer everybody's call, except the letter in your
+own bag. Every creature here has walked off the job, and you set out to bring them back by asking, one at a time. You learn
+that they had been asking first, for years, in pleas nobody could read, and that those pleas are lying under your own Guild,
+each one stamped NOT A QUEST. The one who knew was your squire, who is a cat. In the end you have to ask the oldest creature in the valley a question where "no" could drown everyone,
 and accept the answer. Then there are two things left: the one creature you never asked anything, and the letter in your bag.
 
 ## What it is about
@@ -23,9 +23,21 @@ Every chapter tests that sentence a little harder:
 | 1. Immediate Start | Will you ask at all? |
 | 2. The Unlit Road | Is a signature the same as a yes? |
 | 3. The High Meadow | What if they are happier without you? |
-| 4. Dead Letters | What if they already asked, and you never heard? |
+| 4. Not a Quest | What if they already asked, and you never heard? |
 | 5. First Snow | Can you say sorry without wanting something back? |
 | 6. The Count | Can you live with a no? |
+
+## The tone: a mock-epic
+
+A mock-epic uses the grandest voice available for the smallest things. Alexander Pope did it for a stolen lock of hair, and
+Alessandro Tassoni for a stolen bucket. Here it is a loaf of bread. Three rules keep it from turning into mere silliness:
+
+1. **The joke is on the Hero, never on whoever needs something.** Your cape catches in doors. Nobody's sore foot is funny.
+2. **The big voice goes quiet when somebody is hurt.** There are no jokes in the cellar, and none at the dam.
+3. **The grand words are promises.** Hero, vow, quest, glory: every one of them starts as a joke and is meant seriously by the end.
+
+The third rule is the reason for the whole costume. "Who decides what counts as a quest?" is a funny question in chapter one,
+and the worst one in the game in chapter four.
 
 ## The shape: a hero's journey
 
@@ -34,20 +46,20 @@ they find, and comes back able to give something they couldn't give before. Twel
 
 | Stage | In this story | Chapter |
 | --- | --- | --- |
-| 1. Ordinary world | A small post office, a new job, and a letter you won't open | 1 |
+| 1. Ordinary world | A small, dusty Heroes' Guild, a new job, and a letter you won't open | 1 |
 | 2. Call to adventure | The mill is still. The whole valley has stopped | 1 |
 | 3. Refusal of the call | The noon cart. You may take it | 1 |
-| 4. Meeting the mentor | Odda, and the last courier's handbook | 1 |
+| 4. Meeting the mentor | Odda, and the last hero's handbook | 1 |
 | 5. Crossing the threshold | Bram opens the north gate | 1 |
 | 6. Tests, allies, enemies | The dark road, Josper, Tobin, the Registrar, the High Meadow | 2, 3 |
 | 7. Approach to the inmost cave | The road leads back to your own front door | 4 |
-| 8. Ordeal | The cellar. Parcelot leaves you | 4 |
-| 9. Reward | The letters, and you can understand creatures by yourself | 4, 5 |
-| 10. The road back | You deliver every letter, and the dam begins to crack | 5 |
+| 8. Ordeal | The cellar. Lancelynx leaves you | 4 |
+| 9. Reward | The pleas, and you can understand creatures by yourself | 4, 5 |
+| 10. The road back | You answer every plea, and the dam begins to crack | 5 |
 | 11. Resurrection | You ask, you hear "no", and the night on the dam | 6 |
 | 12. Return with the elixir | The second drawer. You open your own letter | Ending |
 
-**The hero's flaw.** A hero needs something to overcome that isn't outside them. The courier's flaw is small and human:
+**The hero's flaw.** A hero needs something to overcome that isn't outside them. Yours is small and human:
 *you don't open the letters that matter.* You have one in your bag from the first minute of the game. That makes the valley's
 problem your own problem, seen from the other side. You aren't better than these people. You are one of them.
 
@@ -63,7 +75,7 @@ no refusal and a hero without a flaw. Comparing it with these twelve stages is h
 ## The world
 
 Ferrow Valley is long and narrow, with one river running through it. At the bottom is the **village**: a mill, a gate,
-a post office. Halfway up is **Tallow**, a hillside town of lamps and chimneys. Above that is the **High Meadow**,
+and the smallest branch of the Heroes' Guild. Halfway up is **Tallow**, a hillside town of lamps and chimneys. Above that is the **High Meadow**,
 where nobody has had a reason to go for years. At the very top stands the **Ferrow Dam**, which people think of as
 scenery.
 
@@ -71,30 +83,34 @@ People and creatures have worked side by side here for about a hundred years. It
 into a habit. Nobody was cruel. They just stopped looking.
 
 **Creatures do not talk.** They show, and people have to pay attention. They can write, in paw prints, and only other
-creatures can read it. Parcelot has lived among people long enough to pass the meaning on to you. That arrangement works
-perfectly, right up to the moment you wonder whether Parcelot is telling you everything.
+creatures can read it. Lancelynx has lived among people long enough to pass the meaning on to you. That arrangement works
+perfectly, right up to the moment you wonder whether your squire is telling you everything.
+
+**The Heroes' Guild** has a branch in every valley. Anybody can send it a plea. The Registrar's office reads them first and
+stamps them: QUEST, or NOT A QUEST. A quest needs a dragon, a duchess or a deadline. In practice, it needs a person.
 
 ---
 
 ## The people
 
-**You, the courier.** The hero. New in the valley. You came because of an advert that said "immediate start", and an
-immediate start is also a way of leaving somewhere quickly. You have no name in the game. You do have one letter in your bag
+**You, the Hero.** New in the valley, in a tin helmet and a cape cut for somebody taller. You have no sword. You came because of
+an advert that said "immediate start", and an immediate start is also a way of leaving somewhere quickly. You have no name in
+the game. You do have one letter in your bag
 that isn't for the valley: it is for you, you know the handwriting, and you will open it "later".
 *What you want:* a simple job. *What you need:* to answer.
 
 **Odda, the miller.** The mentor. Practical, dry, honest. She gives you the handbook and the only rule that matters: watch. She is the first to admit the truth: "I'd have said yes, if anyone had
 asked me." She becomes the conscience of the village.
 
-**Pim.** A child who notices everything and is believed by nobody. Pim is right every single time.
+**Pim.** The bard. A child who notices everything, puts it in your ballad, and is believed by nobody. Pim is right every single time.
 
-**Bram, the gatekeeper.** The threshold guardian. Follows rules until he is hungry, and wants to know if you mean it. He is comic relief until chapter five, when his letter
-arrives.
+**Bram, the gatekeeper.** The threshold guardian. Follows rules until he is hungry, and wants to know if you mean it. He is comic relief until chapter five, when a plea
+arrives for him.
 
 **Josper Quill.** A gentle old man in Tallow who buys too much lamp oil and asks odd questions about your cat.
-He was the courier before you, the second mentor, and a picture of what you become if you keep your letter shut.
+He was the hero before you, the second mentor, and a picture of what you become if you keep your letter shut.
 
-**Tobin Rook.** The rival. A young clerk. Quick, polite and proud of his paperwork. His creatures sign contracts.
+**Tobin Rook.** The rival. Knight-Clerk, second class. Quick, polite and proud of his paperwork. His creatures sign contracts.
 He has never noticed that they cannot read them.
 
 **Registrar Adela Ferrow.** The shadow. The last of the family that gave the valley its name. She wants every creature back at work
@@ -103,9 +119,9 @@ and she has told nobody what it is.
 
 ## The creatures who matter
 
-**Parcelot** *(ember, courier).* The herald: the one who calls the hero. The post office cat, and the only creature that
+**Lancelynx** *(ember, squire).* The herald: the one who calls the hero. The Guild cat, and the only creature that
 did not walk out. "It has not explained itself." It takes six chapters to do so. Other creatures grow into something
-bigger when they feel at home. Parcelot begins to, and stops itself.
+bigger when they feel at home. Lancelynx begins to, and stops itself.
 
 **The Ballotross** *(plain, returning officer).* A huge white bird who counted the votes. She is fair, silent, and
 slightly terrifying.
@@ -114,7 +130,7 @@ slightly terrifying.
 working day in the valley. It called the vote. *New.*
 
 **The Oxbough** *(moss, keeper of the dam).* An ox the size of a barn, with branches for horns. It has been holding the
-dam shut for a hundred years, on the strength of one promise made to one person. *New.*
+dam shut for a hundred years, on the strength of one vow made by one person. *New.*
 
 ---
 
@@ -123,19 +139,19 @@ dam shut for a hundred years, on the strength of one promise made to one person.
 This is the true order of events. The player finds it out backwards.
 
 1. **A hundred years ago**, the first Ferrow built a dam that was not strong enough. The Oxbough put its shoulder against
-   the wall and stayed. The first Ferrow promised: "Only until we mend it." Then the first Ferrow died, and the promise
+   the wall and stayed. The first Ferrow made it a vow: "Only until we mend it." Then the first Ferrow died, and the vow
    was forgotten. The dam was never mended.
-2. **Over many years**, people stopped asking creatures and started expecting them. Creatures began to write letters about
-   it. Small ones. *Could I have Sundays. My foot hurts. I made you something. Did you like it?*
-3. **Josper Quill**, the courier, could not read paw prints. He asked the Registrar's office what to do. The answer was a
-   rubber stamp: **UNREADABLE**. He was told to burn them. He couldn't, so he hid them in the cellar.
-4. **Parcelot** had carried every one of those letters. It could read them all, and it saw where they ended up. It never
-   told the others. They believed that people had read their letters and chosen not to answer.
-5. **Two months before the game begins**, Josper retired, ashamed. The post office stood empty, except for a cat.
-6. **Someone put up an advert** for a new courier. "Immediate start." Nobody in the valley knows who.
+2. **Over many years**, people stopped asking creatures and started expecting them. Creatures began to write to the Heroes'
+   Guild about it. Small pleas. *Could I have Sundays. My foot hurts. I made you something. Did you like it?*
+3. **Josper Quill**, the Hero of the day, could not read paw prints. He asked the Registrar's office what to do. The answer was a
+   rubber stamp: **NOT A QUEST**. He was told to burn them. He couldn't, so he hid them in the cellar.
+4. **Lancelynx** had carried every one of those pleas to his desk, because that is what a squire does. It could read them all,
+   and it saw where they ended up. It never told the others. They believed that a hero had read their pleas and chosen not to come.
+5. **Two months before the game begins**, Josper hung up his cape, ashamed. The Guild stood empty, except for a cat.
+6. **Someone put up an advert** for a new hero. "Immediate start." Nobody in the valley knows who.
 7. **Nine days before the game begins**, the Tollwether rang its bell in the middle of the night. Every creature in the
    valley came. There was one question on the ballot: *What do we say to them?* They voted in secret, and
-   **every slip had the same word on it: "Please."** It was how every one of their letters had ended.
+   **every slip had the same word on it: "Please."** It was how every one of their pleas had ended.
 8. They left a copy of the result on Odda's doorstep, and they walked up the hill to wait for an answer.
 9. **You arrive.**
 
@@ -145,73 +161,77 @@ This is the true order of events. The player finds it out backwards.
 
 *Late summer. The village. Playable now, exactly as described here.*
 
-**Ordinary world.** Your first morning, inside the post office. Dust, glue, cat. An empty set of pigeonholes, nine days of
-post in piles, and an advert on the wall. The straight line from the advert to the door runs over an ugly rug. Everybody
-walks across it. Parcelot, following you, goes round.
+**Ordinary world.** "Sing, O Muse, of the mighty Hero of Ferrow Valley!" The Muse isn't in today. It is your first morning in the
+Heroes' Guild, valley branch. Dust, brass polish, cat. There is a shelf of ballads, one for every hero this branch has had, and
+the last one stops halfway. There are nine days of pleas in piles, mostly about gutters, every one stamped QUEST. And there is
+an advert on the wall: HERO WANTED. IMMEDIATE START. Own sword preferred. You don't have a sword. Nobody has asked. The straight line from the advert to the door runs over an ugly rug. Everybody
+walks across it. Lancelynx, following you, goes round.
 
 **The call.** Outside, nothing moves. The mill has stopped and the lamps are out. Odda is standing in front of a wheel
 that doesn't turn.
 
-> **Odda:** New courier, are you? Funny. I didn't know we'd asked for one.
+> **Odda:** New hero, are you? Funny. I didn't know we'd asked for one.
 
 **The refusal.** She tells you the cart south leaves at noon, and that nobody would blame you. The player can really take
 it. You get as far as the bend:
 
-> *(Parcelot is sitting there. It has carried your cap all the way, and puts it down.)*
+> *(Lancelynx is sitting there. It has dragged your cape all the way, and puts it down.)*
 > *(It isn't blocking the road. It's only waiting to see what you do.)*
 
 You come back, and you will think it was your own idea. Later, Bram will ask: "Weren't you on the noon cart?"
 
-**The mentor.** Odda gives you the last courier's handbook, which opens the skills. "He left it on my counter and couldn't
+**The mentor.** Odda gives you the last hero's handbook, which opens the skills. "He left it on my counter and couldn't
 look at me." And one piece of advice: watch what they do.
 
-**First allies.** Pim sings you the rule of the three elements. The reeds are too much for Parcelot alone, so you first
+**First allies.** Pim is writing your ballad, and its first verse is the rule of the three elements. The reeds are too much for Lancelynx alone, so you first
 befriend a Thatchling and then a Weirling, and each time you do the one thing nobody here has done for years: you ask what it
 wants. The wheel turns. Odda gives you a sheet covered in paw prints that was left on her step.
 
-> *(Parcelot reads it. It goes very still.)*
+> *(Lancelynx reads it. It goes very still.)*
 > *(They didn't run away. They held a vote.)*
 
 **Crossing the threshold.** You bring Bram his bread. He doesn't fight you, he asks you something:
 
 > **Bram:** You know that once you're through there, it stops being our problem and starts being yours?
 
-The gate opens. You could still go home. Parcelot has already started up the hill.
+The gate opens. You could still go home. Lancelynx has already started up the hill.
 
 **If the player finds the Ballotross**, she opens the box: *Please.* You take it to mean "please ask us". That is true,
 and it is only half of it.
 
-**Hook:** what did they vote for, and why did Parcelot freeze?
+**Hook:** what did they vote for, and why did Lancelynx freeze?
 
 ## Chapter two: The Unlit Road
 
 *Tests, allies, enemies. Early autumn. The road to Tallow, and the town itself. Playable now, exactly as described here.*
 
-**The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Parcelot
+**The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Lancelynx
 won't either. A Wickit in your party lights a small circle around you, and you cross from lamp post to lamp post. Every lamp
 you light stays lit. By the bridge stands a flood stone, with a line for every high water in a hundred years. The river
 is over all of them.
 
-**Tallow.** A whole town built for making light, and every window is dark except one. Nell sells candles, and ran out on the
+**Tallow.** A whole town built for making light, and every window is dark except one. "A hero? That's nice. What I ordered was
+lamp oil." Nell sells candles, and ran out on the
 second day. "Only old Mr Quill still has oil. Eleven bottles a month, for one lamp. I don't ask."
 
-**Josper Quill** has the lit window. Parcelot sits down on his doorstep and will not go in. He asks how the post office is,
-whether the roof still leaks, and then:
+**Josper Quill** has the lit window. Lancelynx sits down on his doorstep and will not go in. "You'll be the new hero. Your cape is
+caught in my door. They always do that." He asks whether the Guild roof still leaks on the ballads, and then:
 
 > **Josper:** And the cat? Does it still sleep in the second drawer?
 > *You have never told him about a drawer.*
 
 A player who looked at the desk on the first morning will feel the floor move a little: the second drawer had a cat-shaped dent
-in it. If you ask him how he knows, he pours more tea into a full cup. There is a hook on his wall, at the height of a cap, and
-nothing hangs on it. And when you leave: "It didn't want to come in, I suppose. No. I wouldn't, either."
+in it. If you ask him how he knows, he pours more tea into a full cup. There is an empty hook on his wall, and
+the wallpaper under it has kept its colour, in the shape of a cape. And when you leave: "It didn't want to come in, I suppose. No. I wouldn't, either."
 
-**Tobin Rook** is standing in the square with four of his nine creatures, and has already "solved" the problem.
+**Tobin Rook**, Knight-Clerk, second class, is standing in the square with four of his nine creatures. You may stand down: he has
+already "solved" the problem.
 
 > **Tobin:** They signed. Look. Paw print, bottom right.
 > *(You notice that the contract is upside down.)*
 
 His Thatchling is level eleven and still small. "They usually grow. I have filled in a form." They do as they are told, and
-nothing more. In battle they always use the same move, and they never boost, because they have nothing saved up for you or
+nothing more. In battle they always use the same move, and they never boost. There is no glory in it, for them or
 for anyone.
 
 **The one who waits.** You beat Tobin. "They did everything I said. Everything!" A **Sootkit** steps out of line, tears its contract
@@ -226,12 +246,17 @@ creature in the game that the player can lose by assuming, and there are two kin
 
 No Sootkit lives anywhere else in the valley.
 
-**Registrar Adela Ferrow** stands by the top gate, with her back to you. She reads out the Standing Order: from the first snow,
-every creature returns to its post. She keeps looking up the hill, towards the dam. Then she gives it to you, because you are
-the courier. You put it in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
+**Registrar Adela Ferrow** stands by the top gate, with her back to you. She reads out her Decree: from the first snow,
+every creature returns to its post. She keeps looking up the hill, towards the dam. "You're the hero. That makes it a quest." She
+has a stamp for that, and she uses it. You put the Decree in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
 
 > *(For a moment she looks at you, and not at the hill.)*
 > **Adela Ferrow:** No. I don't suppose anybody ever told them what any of it said.
+
+And if you go back to Josper with it:
+
+> **Josper:** There are two stamps in that box. That's the one that says QUEST.
+> *(He doesn't tell you what the other one says.)*
 
 **Hook:** above the gate, the mud is full of tracks. They all go up. None of them come back. And you are carrying two papers:
 one they can't read, and one you won't.
@@ -245,44 +270,44 @@ lamps in patterns, for fun. Someone has made a mill wheel that isn't attached to
 
 They never stopped working. They stopped working *for you*.
 
-You have the Standing Order in your bag, and it is your job to deliver it. Nobody up here can read it, so somebody will have
+You have the Decree in your bag, and it has been stamped QUEST. Nobody up here can read it, so somebody will have
 to tell them what it says. The game never tells you to. It only leaves it in your bag.
 
 Here, the grass has no random battles. Creatures come up to you and decide whether they want to spar. The player, used to
 hunting, is now the one being looked over.
 
-The **Tollwether** agrees to a meeting. It scratches its answer into a slate, and Parcelot reads it out:
+The **Tollwether** agrees to a meeting. It scratches its answer into a slate, and Lancelynx reads it out:
 
 > *(They say: we are waiting for an answer.)*
 > **You:** An answer to what?
-> *(The Tollwether looks at you. Then, for a long time, it looks at Parcelot.)*
-> *(Parcelot says that is all it wrote.)*
+> *(The Tollwether looks at you. Then, for a long time, it looks at Lancelynx.)*
+> *(Lancelynx says that is all it wrote.)*
 
-The slate is full from edge to edge. Parcelot translated five words. An attentive player will see that. An inattentive one
+The slate is full from edge to edge. Lancelynx translated five words. An attentive player will see that. An inattentive one
 will remember it later, and that may be even better.
 
 You spar with the Tollwether, not to win it over but to be taken seriously. It does not join you. It gives you its bell,
-and one line that Parcelot cannot avoid translating, because the ram points at the picture on your bag: a **letter**.
+and one line that Lancelynx cannot avoid translating, because the ram points at the badge on your cape: the **Guild**.
 
 **Hook:** *we asked first.*
 
-## Chapter four: Dead Letters
+## Chapter four: Not a Quest
 
 *The inmost cave and the ordeal. Late autumn. Back where you started.*
 
 The road leads home. The Registrar's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
-been. The post office has a trapdoor under the rug. You have walked over it since the first minute of the game, and Parcelot never has.
+been. The Guild has a trapdoor under the rug. You have walked over it since the first minute of the game, and Lancelynx never has.
 
-Parcelot will not go down. You have seen that before, on a doorstep in Tallow. Josper is at the bottom of these stairs, too.
+Lancelynx will not go down. You have seen that before, on a doorstep in Tallow. Josper is at the bottom of these stairs, too.
 
-The cellar is one long room with shelves to the ceiling, and on them are **hundreds of letters**, each stamped UNREADABLE.
-The player walks through them in silence. There is no battle here and no music. Now and then there is a drawing instead
+The cellar is one long room with shelves to the ceiling, and on them are **hundreds of pleas**, all in paw
+prints, each one stamped **NOT A QUEST**. Upstairs, somebody's gutter was a quest. The player walks through them in silence. There is no battle here and no music. Now and then there is a drawing instead
 of paw prints, and those anybody can understand: a roof, a sun, two figures, one large and one small.
 
 He came to see them one last time.
 
-> "I couldn't read them, and I was too proud to say so twice. So I kept them. As if keeping a letter were the same as
-> delivering it."
+> "I couldn't read them, and I was too proud to say so twice. So I kept them. As if keeping a plea were the same as
+> answering it."
 
 There is a lamp next to him, and a sheet covered in his own handwriting: rows and rows of paw prints, copied out by somebody
 who wants to learn. That is where the oil went. He has got as far as one word.
@@ -291,12 +316,12 @@ And then, gently:
 
 > "It could read them, you know. The cat. It carried every one."
 
-One shelf is empty. It has a label in Josper's handwriting: *New courier.* It is exactly as wide as the letter in your bag.
+One shelf is empty. It has a label in Josper's handwriting: *The next one.* It is exactly as wide as the letter in your bag.
 
-You come back up. Parcelot is sitting by the door. It does not defend itself. It puts its bag down in front of you, and it
+You come back up. Lancelynx is sitting by the door. It does not defend itself. It puts its shield down in front of you, and it
 walks out.
 
-This is the lowest point of the journey, and it hurts because you can't be angry. It hid letters out of shame. So do you.
+This is the lowest point of the journey, and it hurts because you can't be angry. It hid something out of shame. So do you.
 
 **The player loses their starter.** The slot in the party stays open, with its name crossed out. Whatever team they have
 now, they have because they asked for it.
@@ -308,19 +333,20 @@ now, they have because they asked for it.
 *The reward and the road back. Early winter. The whole valley.*
 
 At noon, the cart is waiting at the bend again. This time nobody offers it to you, and nobody is sitting in the road. You
-stand there for a moment. Then you go and fetch the first letter.
+stand there for a moment. Then you go down to the cellar and fetch the first plea. You find the other stamp, and you use it.
 
-At last you do your actual job. You deliver the letters, years too late.
+At last you do your actual job. These are the smallest quests in the history of heroism, and they are years too late. Most of
+them only need one thing: to be read out to the right person.
 
-This chapter is open: any door, any order. Parcelot is gone, so nobody translates for you any more. Instead, a creature from
-your party acts each letter out, and you find that you can follow. You have spent four chapters watching what creatures do.
-You don't need a translator now. Every delivery is a small scene. Some are funny, some hurt.
+This chapter is open: any door, any order. Lancelynx is gone, so nobody translates for you any more. Instead, a creature from
+your party acts each plea out, and you find that you can follow. You have spent four chapters watching what creatures do.
+You don't need a translator now. Every quest is a small scene. Some are funny, some hurt.
 
-| To | From | The letter |
+| For | From | The plea |
 | --- | --- | --- |
 | Odda | her old Weirling | *The wheel squeaks on the left. I can fix it, if you say when. Please.* |
 | Bram | the gate-lifter | *You always say good morning to the gate. I am behind the gate. Please.* |
-| Pim | a Thatchling | *Thank you for the song. We sing it too. Is there a third verse? Please.* |
+| Pim | a Thatchling | *Thank you for the ballad. We sing it too. Is there a third verse? Please.* |
 | Tobin | one of his contracted Thatchlings | *What does this paper say? Please.* |
 | The Registrar | nobody will tell you | It is very old, it is enormous, and it is a single hoof print. |
 
@@ -330,11 +356,11 @@ somebody answers.
 Tobin asks to see his twice. He opens his folder and hands every contract back. He expects to be left alone in the snow.
 Five of the eight stay.
 
-No creature you have can make out the Registrar's letter. It is too old. She takes it from your hands and goes pale,
+No creature you have can make out the Registrar's plea. It is too old. She takes it from your hands and goes pale,
 because she does recognise the hoof. She has known for years. She tells you about the dam, and about the one creature
 nobody dares to ask:
 
-> "If I ask, it can say no. If it says no, there is no valley. So tell me, courier, how do I *ask*?"
+> "If I ask, it can say no. If it says no, there is no valley. So tell me, hero, how do I *ask*?"
 
 She was never fighting the creatures. She was hiding a question.
 
@@ -344,21 +370,21 @@ She was never fighting the creatures. She was hiding a question.
 
 *The resurrection. Deep winter. The Ferrow Dam.*
 
-Everyone climbs the hill: villagers with letters in their pockets, creatures from the High Meadow, the Registrar without
-her order. The **Ballotross** lands on the wall and sets down her box. This time the people vote, on the same question:
+Everyone climbs the hill: villagers with pleas in their pockets, creatures from the High Meadow, the Registrar without
+her Decree. The **Ballotross** lands on the wall and sets down her box. This time the people vote, on the same question:
 *What do we say to them?*
 
 The creatures all wrote the same word. The people can't even agree on the size of the paper. *Sorry. Thank you. Come
 back. Good morning.* Pim has drawn a picture. Tobin's slip is blank, with a note: "I would like to listen first." The
 Ballotross counts every one, closes the lid, and for the first time bows her head.
 
-Then you stand in front of the **Oxbough**, and the offer menu opens, exactly as it has since the first meadow:
+Then you stand in front of the **Oxbough**, and the vow menu opens, exactly as it has since the first meadow:
 
 > *It has not moved in a hundred years. It is watching your hands, to see whether you are holding a paper.*
 >
 > `A hot meal`  `Proper rest`  `Good company`  `Ask`
 
-The first three do nothing. Not because they are too small, but because they are offers, and it was promised something
+The first three do nothing. Not because they are too small, but because they are vows, and somebody made it one
 already. The only thing left is the question.
 
 > **You:** Do you want to stay?
@@ -367,7 +393,7 @@ already. The only thing left is the question.
 
 Everything you learned was for getting to yes. It is the first real "no" in the game, and there is no way around it. The Registrar shuts her eyes.
 
-Nothing breaks. The Oxbough gives a long breath, a hundred years long, and leans in again. Parcelot, who has come up the
+Nothing breaks. The Oxbough gives a long breath, a hundred years long, and leans in again. Lancelynx, who has come up the
 hill behind everyone, reads out the rest:
 
 > *(It says no. It says it wants to go and lie down in a field.)*
@@ -384,23 +410,25 @@ The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies
 
 ## The ending: the second drawer
 
-*The return with the elixir. Spring. The post office.*
+*The return with the elixir. Spring. The Guild.*
 
-The room is the one you started in, down to the rug, which somebody has rolled up. There are two things left to do.
+The room is the one you started in, down to the rug, which somebody has rolled up. On the shelf, the last ballad doesn't stop
+halfway any more: Pim has written Josper an ending. There are two things left to do.
 
-In the whole game you have made dozens of offers. You never made one to **Parcelot**. It was simply there when you started,
+In the whole game you have made dozens of vows. You never made one to **Lancelynx**. It was simply there when you started,
 and you never wondered about it. The game never mentioned it, and neither did you.
 
-It is sitting on the counter. The offer menu opens for the last time, and it has only one button.
+It is sitting on the desk. The vow menu opens for the last time, and it has only one button.
 
 > `Ask`
 
-Parcelot goes to the second drawer and takes out a sheet of paper. It is the advert, the original. The words are made with
-post office rubber stamps, all slightly crooked. **IMMEDIATE START.** In the corner, where a signature should be, is a paw
+Lancelynx goes to the second drawer and takes out a sheet of paper. It is the advert, the original. The words are made with
+the Guild's rubber stamps, all slightly crooked. **HERO WANTED. IMMEDIATE START.** In the corner, where a signature should be, is a paw
 print.
 
-The council never hired you. Nobody in the valley knew who had. Parcelot had carried hundreds of letters it was too ashamed
-to explain, so it wrote one more, and addressed it to someone who might do better.
+The Guild never hired you. Nobody in the valley knew who had. Lancelynx had carried hundreds of pleas it was too ashamed
+to explain, so it wrote one of its own, and addressed it to someone who might do better. Every epic has a chosen one. This one
+was chosen by a cat.
 
 It stayed that night because it was waiting for you to arrive.
 
@@ -411,7 +439,7 @@ by now without any help.
 
 > *Please.*
 
-Parcelot begins to glow, as it did once before, when it threw the shadow of something much bigger than a cat. This time
+Lancelynx begins to glow, as it did once before, when it threw the shadow of something much bigger than a cat. This time
 nothing is holding it back, because it has nothing left to hide. It looks at the light on its paws, thinks about it, and
 goes out again. It stays a cat. Not because it has to: because somebody asked what it wanted, and this is the answer.
 
@@ -419,11 +447,11 @@ goes out again. It stays a cat. Not because it has to: because somebody asked wh
 only the player can. The game never shows what it says. You see the paper from behind, with the light through it, and the last
 word is one you can read from here.
 
-You take a clean sheet. You pick up the pen. The credits start.
+You take a clean sheet. You pick up the pen. Somewhere outside, Pim starts the third verse. The credits start.
 
 That is what you brought home: not the creatures, not the valley, but the ability to answer.
 
-**After the credits**, Parcelot is asleep in the second drawer. It can join the party again, but only if you ask. Some
+**After the credits**, Lancelynx is asleep in the second drawer. It can join the party again, but only if you ask. Some
 mornings it says no.
 
 ---
@@ -434,22 +462,23 @@ A twist is only fair if the player could have seen it coming.
 
 | Secret | Planted | Revealed |
 | --- | --- | --- |
-| The cellar | Ch. 1: the rug without dust. Parcelot walks around it | Ch. 4 |
+| The cellar | Ch. 1: the rug without dust. Lancelynx walks around it | Ch. 4 |
+| Somebody decides what counts as a quest | Ch. 1: every plea in the pile is stamped QUEST. Ch. 2: so is the Decree, and there are "two stamps in that box" | Ch. 4, the cellar |
 | Creatures had been writing for years | Ch. 1: "It's all paw prints. I can't read it." | Ch. 4, the cellar |
-| Parcelot knew | Ch. 1: "It goes very still." Ch. 3: the short translation | Ch. 4, Josper |
-| Josper was the courier | Ch. 1: the drawer, the handbook. Ch. 2: he asks about the drawer. An empty hook at the height of a cap | Ch. 4 |
-| Parcelot and Josper share something | Ch. 2: it won't go into his house, and "I wouldn't, either" | Ch. 4 |
+| Lancelynx knew | Ch. 1: "It goes very still." Ch. 3: the short translation | Ch. 4, Josper |
+| Josper was the hero | Ch. 1: the drawer, the handbook, the unfinished ballad. Ch. 2: he asks about the drawer, and knows what capes do in doors. The shape of one on his wall | Ch. 4 |
+| Lancelynx and Josper share something | Ch. 2: it won't go into his house, and "I wouldn't, either" | Ch. 4 |
 | Josper has been trying to learn to read | Ch. 2: eleven bottles of oil a month, for one lamp | Ch. 4 |
 | The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone | Ch. 5, the Registrar |
 | Why the Registrar will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
-| Parcelot wrote the advert | Ch. 1: crooked stamps, a smudge, Odda's "I didn't know we'd asked for one", the cap on the road | The ending |
-| Why Parcelot won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
-| You never asked Parcelot | It is beside you from the first second | The ending |
+| Lancelynx wrote the advert | Ch. 1: crooked stamps, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road | The ending |
+| Why Lancelynx won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
+| You never asked Lancelynx | It is beside you from the first second | The ending |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
 **All of the clues for chapters one and two are in the game.** They live in `src/text` (what things say, in every language) and
 `src/data/map.ts` (where they are). The rug is a rule, not a text: the cat's path simply excludes it, and a test checks that it always
-will. If a clue ever gets lost in an edit or a translation, a test fails.
+will. Another test walks through every room to make sure you can get to everything there is to look at. If a clue ever gets lost in an edit or a translation, a test fails.
 
 ## How story and rules work together
 
@@ -457,29 +486,29 @@ The strongest moments are the ones where a rule the player already knows suddenl
 
 | Rule the player has learned | What the story does with it |
 | --- | --- |
-| You always choose from three offers | At the dam, none of the three is right |
+| You always choose from three vows | At the dam, none of the three is right |
 | Recruiting works in the end, if you keep trying | The Oxbough says no, and that is the right ending |
 | A "no, thanks" button does nothing in most games | Take the cart, and the world answers |
 | Your creatures evolve when they hit a level | They ask you first. You can say "not yet", and they wait |
 | The cat follows you everywhere | Except over one rug, and into one house. In chapter four, it stops following |
 | You talk to a creature, and it joins | The Sootkit goes, unless you ask it |
-| You need Parcelot to understand creatures | In chapter five, you find that you don't |
+| You need Lancelynx to understand creatures | In chapter five, you find that you don't |
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |
-| Creatures save up stamps and boost | Contracted creatures never do. Their row of stamps is there, and it stays empty |
+| Creatures save up glory and boost | Contracted creatures never do. Their row of stars is there, and it stays empty |
 | The final battle is against the strongest enemy | There is no enemy, and everyone you were kind to turns up |
 
 ## Writing rules
 
 1. **Nobody is evil.** Everyone has a reason, and the player should be able to say it out loud.
 2. **Short lines.** Two sentences per box at most. If a line works without its last sentence, cut that sentence.
-3. **Jokes first, then the knife.** Bram is funny for four chapters so that his letter can hurt.
-4. **Creatures never speak.** Brackets are for what Parcelot passes on, and Parcelot is not always telling the whole truth.
+3. **Jokes first, then the knife.** Bram is funny for four chapters so that his plea can hurt.
+4. **Creatures never speak.** Brackets are for what Lancelynx passes on, and Lancelynx is not always telling the whole truth.
 5. **Never explain the theme.** No character says "asking only counts if the answer can be no". They show it.
-6. **"Please" is precious.** Outside letters and ballots nobody uses the word casually, so it stays worth something.
+6. **"Please" is precious.** Outside pleas and ballots nobody uses the word casually, so it stays worth something.
 
 ## Still to decide
 
-- **Can the player fail with Parcelot?** In this version it always comes back in the end. It would be braver if it could
+- **Can the player fail with Lancelynx?** In this version it always comes back in the end. It would be braver if it could
   say no for good, and sadder.
 - **Who wrote your letter?** The game should probably never say. Each player will have somebody in mind.
 - **How long is the game?** Six chapters is a complete arc. Chapters two and three could be merged for a shorter version.

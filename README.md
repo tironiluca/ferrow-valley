@@ -7,17 +7,22 @@ A small creature-recruiting RPG for the browser, with an original story.
 **[Play it here](https://tironiluca.github.io/ferrow-valley/)**. There is nothing to install, it works on phones,
 and you can play in English or [Italian](https://tironiluca.github.io/ferrow-valley/?lang=it).
 
-![The village: a post office, a mill, a river, and long grass](public/preview.png)
+![The village: the Heroes' Guild, a mill, a river, and long grass](public/preview.png)
+
+> HERO WANTED. IMMEDIATE START. Own sword preferred.
 
 Every creature in Ferrow Valley walked off the job on the same night. The mill has stopped, the lamps are out, and you are
-the new courier. You can't force anyone to come back. You have to work out what they want, and ask.
+the new Hero of a valley that did not know it had ordered one. There is no dragon. Your squire is a cat. You can't force anyone
+to come back: you have to work out what they want, and ask.
+
+The tone is mock-epic: a grand heroic saga that keeps tripping over its own cape.
 
 | | |
 | --- | --- |
-| ![Writing an offer to a wild creature](docs/images/offer.png) | ![The mountain road at night, lit by lamps](docs/images/road.png) |
+| ![Making a vow to a wild creature](docs/images/offer.png) | ![The mountain road at night, lit by lamps](docs/images/road.png) |
 
-- **Ask, don't capture.** Watch how a creature behaves, pick the right offer, and choose which letter to spend on it.
-- **Luck you can manage.** Save up stamps to boost a move or an offer, and equip skills that change the odds.
+- **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
+- **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
 - **Grow a team.** Levels, training, evolution, and a legendary bird with a ballot box.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
 - **Two views.** Switch between top-down and isometric whenever you like.
@@ -32,10 +37,10 @@ design decisions are written down as [lessons](#learn-from-it).
 | Walk | Arrows or WASD | Tap where you want to go |
 | Talk, look | Space, Enter or E | Tap the person or thing, or yourself for what you stand on |
 | Boost in battle | B | Boost button |
-| Change letter | L | Letter button, while making an offer |
+| Change the kind of vow | V | Vow button, while making a vow |
 | Menu | M | Menu button |
 | Team, skills | T, K | In the menu |
-| Switch view | V | View button |
+| Switch view | V, outside battle | View button |
 
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
 
@@ -74,6 +79,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 1: from rules to a game](docs/lessons/01-from-rules-to-game.md): loops, decisions, luck, balance
 - [Lesson 2: catching and growing](docs/lessons/02-catching-and-growing.md): bets, levels, evolution
 - [Lesson 3: light and warnings](docs/lessons/03-light-and-warnings.md): teaching without text, fair difficulty, rules that tell a story (some chapter two spoilers)
+- [Lesson 4: changing the costume](docs/lessons/04-changing-the-costume.md): what a theme is for, and who the joke is on (spoilers for chapter four)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 

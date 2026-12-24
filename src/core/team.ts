@@ -16,7 +16,7 @@ export function glowOf(party: readonly Creature[]): number {
   return Math.max(0, ...party.map((c) => SPECIES[c.species].glow ?? 0));
 }
 
-/** Parcelot never stays behind, and somebody in the party has to be on their feet. */
+/** Lancelynx never stays behind, and somebody in the party has to be on their feet. */
 export function canSendHome(creature: Creature, party: readonly Creature[]): boolean {
-  return creature.species !== 'parcelot' && party.some((other) => other !== creature && other.hp > 0);
+  return creature.species !== 'lancelynx' && party.some((other) => other !== creature && other.hp > 0);
 }

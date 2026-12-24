@@ -3,14 +3,14 @@ import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
 import { legendaryChance } from '../src/core/encounter.ts';
 import { createCreature, recruitChance, statsOf } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
-import { DESK_LETTERS, MOVES, rootOf, SPECIES } from '../src/data/creatures.ts';
+import { DESK_VOWS, MOVES, rootOf, SPECIES } from '../src/data/creatures.ts';
 import { battlesToReach, encountersUntilLegendary, simulate, simulateTeams } from '../src/core/simulate.ts';
 import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
-import { habitatAt, isPitchDark, isWalkable, lampId, lampsOf, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
+import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, type SkillBook, type SkillId } from '../src/data/skills.ts';
-import { isAround, NPCS, objective, talkTo, TOBINS_TEAM, type Flag, type NpcId } from '../src/data/story.ts';
+import { examine, isAround, NPCS, objective, talkTo, TOBINS_TEAM, type Flag, type NpcId } from '../src/data/story.ts';
 import { migrate, newSession } from '../src/state.ts';
 import { glowOf } from '../src/core/team.ts';
 import type { SpeciesId } from '../src/core/types.ts';
@@ -25,21 +25,21 @@ describe('balance', () => {
 
   it('makes the first meadow safe for the starter', () => {
     for (const row of habitatAt('village', { x: 6, y: 5 }, [])!.rows) {
-      expect(rate({ species: 'parcelot', level: 5 }, { species: row.species, level: row.max })).toBeGreaterThan(0.9);
+      expect(rate({ species: 'lancelynx', level: 5 }, { species: row.species, level: row.max })).toBeGreaterThan(0.9);
     }
   });
 
   it('makes the reeds a wall for the starter alone, and a door for a fresh Thatchling', () => {
-    expect(rate({ species: 'parcelot', level: 5 }, { species: 'weirling', level: 6 })).toBeLessThan(0.25);
+    expect(rate({ species: 'lancelynx', level: 5 }, { species: 'weirling', level: 6 })).toBeLessThan(0.25);
     expect(rate({ species: 'thatchling', level: 3 }, { species: 'weirling', level: 7 })).toBeGreaterThan(0.8);
   });
 
   it('leaves an underdog some hope in an even match', () => {
-    expect(rate({ species: 'parcelot', level: 4 }, { species: 'parcelot', level: 5 })).toBeGreaterThan(0.2);
+    expect(rate({ species: 'lancelynx', level: 4 }, { species: 'lancelynx', level: 5 })).toBeGreaterThan(0.2);
   });
 
   it('keeps fights between 3 and 7 turns', () => {
-    for (const species of ['parcelot', 'thatchling', 'weirling'] as const) {
+    for (const species of ['lancelynx', 'thatchling', 'weirling'] as const) {
       const { turns } = simulate({ species, level: 5 }, { species, level: 5 });
       expect(turns).toBeGreaterThan(3);
       expect(turns).toBeLessThan(7);
@@ -83,8 +83,8 @@ describe('growth', () => {
     expect(talkTo('odda', session).sets).toBe('millRunning');
   });
 
-  it('never leaves you without letters', () => {
-    expect(DESK_LETTERS).toBeGreaterThan(newSession().letters.plain);
+  it('never leaves you without vows', () => {
+    expect(DESK_VOWS).toBeGreaterThan(newSession().vows.plain);
   });
 });
 
@@ -102,10 +102,10 @@ describe('skills', () => {
   });
 
   it('help, without any combination ending even fights in one turn', () => {
-    const plain = simulate({ species: 'parcelot', level: 5 }, { species: 'parcelot', level: 5 });
+    const plain = simulate({ species: 'lancelynx', level: 5 }, { species: 'lancelynx', level: 5 });
     const built = modifiersOf(['steadyHand', 'earlyBird']);
-    expect(simulate({ species: 'parcelot', level: 5 }, { species: 'parcelot', level: 5 }, built).winRate).toBeGreaterThan(plain.winRate);
-    for (const species of ['parcelot', 'thatchling', 'wickit', 'weirling', 'ballotross'] as SpeciesId[]) {
+    expect(simulate({ species: 'lancelynx', level: 5 }, { species: 'lancelynx', level: 5 }, built).winRate).toBeGreaterThan(plain.winRate);
+    for (const species of ['lancelynx', 'thatchling', 'wickit', 'weirling', 'ballotross'] as SpeciesId[]) {
       const { turns } = simulate({ species, level: 8 }, { species, level: 8 }, built, 500);
       expect(turns, species).toBeGreaterThan(1.8);
     }
@@ -131,7 +131,7 @@ describe('legendary', () => {
     expect(encountersUntilLegendary(0.5, modifiersOf(['oldStories']))).toBeLessThan(7);
   });
 
-  it('needs the right offer, stamps and skills together to be a safe bet', () => {
+  it('needs the right offer, glory and skills together to be a safe bet', () => {
     const tired = { ...createCreature('ballotross', 8, 'company'), hp: 5 };
     expect(recruitChance(tired, 'company')).toBeLessThan(0.45);
     expect(recruitChance(tired, 'company', 3, modifiersOf(['silverTongue']))).toBeGreaterThan(0.75);
@@ -142,7 +142,7 @@ describe('legendary', () => {
 describe('map', () => {
   const people = Object.values(NPCS).filter((npc) => npc.map === 'village').map((npc) => npc.cell);
   const MAP = MAPS.village.tiles;
-  const DOORSTEP = MAPS.postOffice.exits[0]!.arrive;
+  const DOORSTEP = MAPS.guild.exits[0]!.arrive;
   const open = (gateOpen: boolean) => (c: Cell) =>
     isWalkable('village', c, gateOpen) && !people.some((p) => p.x === c.x && p.y === c.y);
   const find = (tile: string): Cell => {
@@ -169,6 +169,16 @@ describe('map', () => {
     }
   });
 
+  it('has nothing to look at that you cannot walk up to', () => {
+    for (const [id, map] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
+      const from = Object.values(MAPS).flatMap((m) => m.exits).find((exit) => exit.to === id)!.arrive;
+      const cells = map.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
+      const reached = cells.filter((c) => isWalkable(id, c, true) && (same(c, from) || findPath(from, c, (to) => isWalkable(id, to, true))));
+      const beside = new Set(reached.flatMap((c) => [c, ...(['up', 'down', 'left', 'right'] as const).map((dir) => neighbour(c, dir))]).map((c) => tileAt(id, c)));
+      for (const tile of new Set(cells.map((c) => tileAt(id, c)))) if (examine(id, tile)) expect([...beside], `${tile} in ${id}`).toContain(tile);
+    }
+  });
+
   it('can be finished, but not before the gate opens', () => {
     for (const goal of [...people, find('o'), find('r'), find('k')]) {
       expect(findPath(DOORSTEP, goal, open(false)), JSON.stringify(goal)).toBeDefined();
@@ -180,18 +190,18 @@ describe('map', () => {
 });
 
 describe('clues in chapter one', () => {
-  const inRoom = (c: Cell) => isWalkable('postOffice', c, false);
-  const rug = (c: Cell) => tileAt('postOffice', c) === 'R';
+  const inRoom = (c: Cell) => isWalkable('guild', c, false);
+  const rug = (c: Cell) => tileAt('guild', c) === 'R';
 
   it('sends everybody over the rug on the way out', () => {
-    const door = MAPS.postOffice.exits[0]!.at;
+    const door = MAPS.guild.exits[0]!.at;
     let cell: Cell = START.cell;
     const crossed = findPath(cell, door, inRoom)!.map((dir) => (cell = neighbour(cell, dir))).some(rug);
     expect(crossed).toBe(true);
   });
 
   it('never lets the cat step on it, wherever you go, and never loses the cat', () => {
-    const cells = MAPS.postOffice.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).filter(inRoom);
+    const cells = MAPS.guild.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).filter(inRoom);
     let cat: Cell = START.cat;
     for (const you of cells) {
       for (let i = 0; i < 40; i++) {
@@ -203,6 +213,11 @@ describe('clues in chapter one', () => {
       expect(Math.abs(cat.x - you.x) + Math.abs(cat.y - you.y), JSON.stringify(you)).toBe(1);
       expect(same(cat, you)).toBe(false);
     }
+  });
+
+  it('keeps the cat off the rug even if you save and load while standing on it', () => {
+    expect(rug(catCell('guild', { x: 4, y: 4 }))).toBe(false);
+    expect(catCell('guild', { x: 4, y: 2 })).toEqual({ x: 4, y: 2 });
   });
 
   it('let you refuse the call without closing the story', () => {
@@ -264,20 +279,20 @@ describe('chapter two', () => {
 
   it('makes creatures that save up a real threat, but only in an even fight', () => {
     const fight = (foe: 'saving' | 'calm', ally: SpeciesId, wild: SpeciesId) => simulateTeams([{ species: ally, level: 8 }], [{ species: wild, level: 8 }], { foe }).winRate;
-    expect(fight('calm', 'parcelot', 'wickit') - fight('saving', 'parcelot', 'wickit')).toBeGreaterThan(0.15);
-    expect(fight('saving', 'parcelot', 'potmole')).toBeGreaterThan(0.9);
+    expect(fight('calm', 'lancelynx', 'wickit') - fight('saving', 'lancelynx', 'wickit')).toBeGreaterThan(0.15);
+    expect(fight('saving', 'lancelynx', 'potmole')).toBeGreaterThan(0.9);
   });
 
   it('rewards digging in at the right moment, and only then', () => {
-    const play = (digs: (foeStamps: number, stamps: number) => boolean) => {
+    const play = (digs: (foeGlory: number, glory: number) => boolean) => {
       const rng = seededRng(9);
       let won = 0;
       for (let i = 0; i < 800; i++) {
         let state = startBattle([createCreature('potmole', 8)], createCreature('potmole', 8), { foe: 'saving' });
         while (!isOver(state)) {
-          const move = digs(state.foeStamps, state.stamps)
+          const move = digs(state.foeGlory, state.glory)
             ? { type: 'move' as const, index: 2 }
-            : { type: 'move' as const, index: 0, stamps: state.stamps >= MAX_SPEND ? MAX_SPEND : 0 };
+            : { type: 'move' as const, index: 0, glory: state.glory >= MAX_SPEND ? MAX_SPEND : 0 };
           state = step(state, move, rng).state;
         }
         if (state.phase === 'won') won += 1;
@@ -287,12 +302,12 @@ describe('chapter two', () => {
     const never = play(() => false);
     expect(play((foe) => foe >= MAX_SPEND)).toBeGreaterThan(never + 0.08);
     expect(play((foe) => foe === 1)).toBeLessThan(never - 0.08);
-    // Hiding until you have three stamps yourself is not a strategy.
+    // Hiding until you have three glory yourself is not a strategy.
     expect(play((_, own) => own < MAX_SPEND)).toBeLessThan(0.4);
   });
 
   it('has a rival you beat by thinking, not by pressing buttons', () => {
-    const team = [['parcelot', 8], ['gableback', 8], ['weirling', 7], ['wickit', 7]].map(([species, level]) => ({ species: species as SpeciesId, level: level as number }));
+    const team = [['lancelynx', 8], ['gableback', 8], ['weirling', 7], ['wickit', 7]].map(([species, level]) => ({ species: species as SpeciesId, level: level as number }));
     expect(simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }).winRate).toBeGreaterThan(0.85);
     const careless = simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }, 1000, 'careless').winRate;
     expect(careless).toBeGreaterThan(0.35);
@@ -329,6 +344,22 @@ describe('chapter two', () => {
 });
 
 describe('saves', () => {
+  /** What version 4 saved, when the hero was still a courier. */
+  const courierSave = () => {
+    const { vows: _vows, flags: { lancelynxRefused: _refused, ...flags }, ...same } = newSession();
+    return {
+      ...same,
+      version: 4,
+      party: [{ ...createCreature('lancelynx', 9), species: 'parcelot' }],
+      lodge: [createCreature('wickit', 6)],
+      seen: ['parcelot', 'wickit'],
+      met: ['parcelot', 'wickit'],
+      map: 'postOffice',
+      letters: { plain: 2, express: 3, gold: 1 },
+      flags: { ...flags, parcelotRefused: true },
+    };
+  };
+
   it('keeps the progress of a version 1 save', () => {
     // Written out by hand on purpose: this is what version 1 really saved.
     const creature = (species: string, level: number) => ({ species, level, xp: 3, hp: 20, want: 'rest' });
@@ -342,9 +373,9 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 4, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { learned: ['softShoes'] } });
-    expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, parcelotRefused: false });
-    expect(next.party).toHaveLength(4);
+    expect(next).toMatchObject({ version: 5, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { learned: ['softShoes'] } });
+    expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
+    expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
     expect(statsOf(next.party[0]!).attack).toBeGreaterThan(0);
     expect(Object.keys(next).sort()).toEqual(Object.keys(newSession()).sort());
@@ -352,12 +383,23 @@ describe('saves', () => {
   });
 
   it('lets somebody who finished chapter one walk straight on', () => {
-    const { rest: _rest, lamps: _lamps, ...old } = newSession();
-    const chapterOne: Flag[] = ['introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'parcelotRefused'];
+    const { rest: _rest, lamps: _lamps, ...old } = courierSave();
+    const chapterOne = ['introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'parcelotRefused'];
     const next = migrate({ ...old, version: 3, map: 'village', cell: { x: 11, y: 2 }, flags: Object.fromEntries(chapterOne.map((f) => [f, true])) })!;
     expect(Object.keys(next).sort()).toEqual(Object.keys(newSession()).sort());
     expect(Object.keys(next.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
     expect(objective(next).text).toMatch(/north road/);
+  });
+
+  it('turns a courier into a hero, with everything they were carrying', () => {
+    const next = migrate(courierSave())!;
+    expect(next).toMatchObject({ version: 5, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
+    expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
+    expect(next.flags.lancelynxRefused).toBe(true);
+    expect(JSON.stringify(next)).not.toMatch(/parcelot|postOffice|letters|express/);
+    expect(Object.keys(next).sort()).toEqual(Object.keys(newSession()).sort());
+    expect(Object.keys(next.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
   });
 
   it('starts over instead of crashing on nonsense', () => {

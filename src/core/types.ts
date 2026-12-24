@@ -1,18 +1,18 @@
 export type ElementId = 'plain' | 'ember' | 'moss' | 'tide';
 export type SpeciesId =
-  | 'parcelot' | 'thatchling' | 'gableback' | 'wickit' | 'lampyre' | 'weirling' | 'weirwolf'
+  | 'lancelynx' | 'thatchling' | 'gableback' | 'wickit' | 'lampyre' | 'weirling' | 'weirwolf'
   | 'potmole' | 'tarmole' | 'sootkit' | 'smokestoat' | 'ballotross';
 export type MoveId =
-  | 'nudge' | 'hotStamp' | 'strawWhip' | 'wickFlick' | 'sluice' | 'castVote'
+  | 'nudge' | 'burningZeal' | 'strawWhip' | 'wickFlick' | 'sluice' | 'castVote'
   | 'pothole' | 'brushOff' | 'cinders'
-  | 'specialDelivery' | 'roofSlam' | 'lighthouse' | 'millrace' | 'roadworks' | 'cleanSweep'
-  | 'sortPost' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide' | 'digIn' | 'upTheFlue';
+  | 'grandFinale' | 'roofSlam' | 'lighthouse' | 'millrace' | 'roadworks' | 'cleanSweep'
+  | 'heroicPose' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide' | 'digIn' | 'upTheFlue';
 
 /** What an individual creature wants from you. Recruiting is reading this correctly. */
 export type Want = 'meal' | 'rest' | 'company';
 
-/** What you hand over with an offer. Better letters are more convincing, and rarer. */
-export type LetterKind = 'plain' | 'express' | 'gold';
+/** What you put an offer in. Better vows are more convincing, and rarer. */
+export type VowKind = 'plain' | 'solemn' | 'gold';
 
 /** The stats you can train. HP is left out: it would be the right answer every time. */
 export type TrainedStat = 'attack' | 'defence' | 'speed';
@@ -27,7 +27,7 @@ export interface Stats {
 /** What a move does besides damage. Most of these bend the dice instead of just adding power. */
 export type Effect =
   | { kind: 'heal'; ratio: number }
-  | { kind: 'stamps'; amount: number }
+  | { kind: 'glory'; amount: number }
   /** Roll the damage dice twice, keep the better. */
   | { kind: 'lucky' }
   /** The target's next attack rolls twice and keeps the worse. */

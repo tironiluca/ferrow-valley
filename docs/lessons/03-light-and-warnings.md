@@ -12,7 +12,7 @@ The road to Tallow has one new idea: light. This is the order in which you meet 
 | The first dark step, without a Wickit | "You need somebody who glows" | The rule |
 | The tall grass next to the kettle | Mostly Wickits, and no way to miss it | The answer is within reach |
 | Beyond the camp | A lamp post you can just about make out | Where to go |
-| The first lamp | A new circle, a letter | Lamps are worth it |
+| The first lamp | A new circle, a vow | Lamps are worth it |
 | The way back | A lit road, and nobody jumps out | They stay lit |
 
 This is a common recipe for a level: **show an idea where it is safe, use it where it isn't, then let the player own it.**
@@ -30,13 +30,13 @@ an unlit one could be harmless. Now the darkness *is* the tall grass. What you s
 | None | 41 | 34 |
 | All four | 41 | 6 |
 
-Each lamp is a small investment: a risky detour now for a safe road later. The four letters are there for players who
+Each lamp is a small investment: a risky detour now for a safe road later. The four vows are there for players who
 haven't worked that out yet.
 
 ## 3. Warn before you hit
 
 In chapter one, wild creatures only attack. The road should be harder, and the obvious idea is "sometimes they hit twice as
-hard". But a big hit out of nowhere isn't difficult, it is bad luck. So they save up stamps like you do, **where you can see
+hard". But a big hit out of nowhere isn't difficult, it is bad luck. So they save up glory like you do, **where you can see
 them**, and spend three at once. Designers call this a *telegraph*: the game tells you what is
 coming, and leaves you one turn to do something about it.
 
@@ -47,9 +47,9 @@ for the lost turn. These are wins for a Potmole against another Potmole:
 | When it digs in | 40% gets through | 25% gets through |
 | --- | --- | --- |
 | Never | 72% | 72% |
-| When the other has three stamps | 66% | **86%** |
+| When the other has 3 glory | 66% | **86%** |
 | At the wrong moment | 50% | 55% |
-| All the time, until it has three stamps itself | 4% | 13% |
+| All the time, until it has 3 glory itself | 4% | 13% |
 
 On the left, the clever move loses. A player who reads the warning correctly is punished for it, and learns to stop
 reading. On the right, timing is worth 14 points, and hiding is still no strategy. **Both columns look fine in the code.** You
@@ -57,9 +57,9 @@ only find out by measuring.
 
 ## 4. A mechanic nobody sees doesn't exist
 
-At first, wild creatures started with no stamps, so the big hit came on turn four. Most fights were over by then:
+At first, wild creatures started with no glory, so the big hit came on turn four. Most fights were over by then:
 
-| Parcelot, level 8, against a level 8 Wickit | Starts with 0 stamps | Starts with 1 |
+| Lancelynx, level 8, against a level 8 Wickit | Starts with 0 glory | Starts with 1 |
 | --- | --- | --- |
 | Fights in which you see the big hit | 3% | 100% |
 | Fights you win | 96% | 65% |
@@ -72,16 +72,16 @@ actually happens.
 ## 5. A rule can tell a story
 
 Tobin's creatures use the same battle system as everybody else, with three things taken away. They always use their first
-move. They never save a stamp. You can't make them an offer. Their stamp row is there, and it stays empty.
+move. They never save any glory. You can't make them a vow. Their row of stars is there, and it stays empty.
 
 Nobody says "these creatures have given up". You fight them for five minutes and you know. This is the strongest tool
 games have, and other media don't: the player doesn't hear it, the player works it out.
 
 It also means that a sad battle has to be a good battle. Two kinds of simulated player keep it honest:
 
-| Your team | Careful player | Any move, no stamps |
+| Your team | Careful player | Any move, no glory |
 | --- | --- | --- |
-| Parcelot alone, level 9 | 0% | 0% |
+| Lancelynx alone, level 9 | 0% | 0% |
 | Three young ones, level 6 and 7 | 16% | 0% |
 | Four young ones, level 6 to 8 | 95% | 47% |
 | Four, one of them grown up, level 7 and 8 | 98% | 69% |
@@ -109,7 +109,7 @@ Players who had finished chapter one have a save without lamps and without a roa
 
 1. **Move a lamp.** They are the `*` in `ROAD`, in `src/data/map.ts`. Can you find four places that leave no dark steps at all?
    Would that be better?
-2. **Break the telegraph.** Hide the foe's stamps: `showFoeStamps` in `src/ui/ui.ts`. Play three fights in the dark. Nothing about the
+2. **Break the telegraph.** Hide the foe's glory: `showFoeGlory` in `src/ui/ui.ts`. Play three fights in the dark. Nothing about the
    rules has changed. What has?
-3. **Add an answer.** Invent a move that *steals* a stamp. Who should have it, and which fight does it ruin?
+3. **Add an answer.** Invent a move that *steals* glory. Who should have it, and which fight does it ruin?
 4. **Write a fifth answer for the Sootkit.** It has to be kind, and it has to be wrong.

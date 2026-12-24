@@ -5,10 +5,10 @@ import { activeOf, canDo, isOver, MAX_SPEND, startBattle, step, type BattleActio
 import { effectiveness, movesOf, respect } from '../core/formulas.ts';
 import { pick } from '../core/rng.ts';
 import { relativeOf } from '../core/team.ts';
-import type { Creature, LetterKind, SpeciesId, Want } from '../core/types.ts';
-import { LETTERS, SPECIES } from '../data/creatures.ts';
+import type { Creature, VowKind, SpeciesId, Want } from '../core/types.ts';
+import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
-import type { LetterTray, Purse, Ui } from '../ui/ui.ts';
+import type { VowTray, Purse, Ui } from '../ui/ui.ts';
 
 /** What the overworld hands over when a battle starts. */
 export interface BattleData {
@@ -23,7 +23,7 @@ export interface BattleData {
 type Lesson = 'boost' | 'saving';
 
 const PIXEL = 4;
-const LETTER_ART = { plain: 'letterPlain', express: 'letterExpress', gold: 'letterGold' } as const;
+const VOW_ART = { plain: 'vowPlain', solemn: 'vowSolemn', gold: 'vowGold' } as const;
 
 /**
  * Asks the player for an action, gives it to the rules, then acts out the events that come back.
@@ -66,7 +66,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.cameras.main.fadeIn(220, 35, 38, 58);
     this.ui.showPlate('wild', this.state.wild);
-    if (this.state.foe !== 'calm') this.ui.showFoeStamps(this.state.foeStamps);
+    if (this.state.foe !== 'calm') this.ui.showFoeGlory(this.state.foeGlory);
     this.ui.showPlate('ally', activeOf(this.state));
     void this.run();
   }
@@ -86,7 +86,7 @@ export class BattleScene extends Phaser.Scene {
       for (const event of events) await this.play(event, state);
       this.state = state;
       // Teach a mechanic when it first becomes useful, not in a wall of text at the start.
-      if (state.phase === 'choose' && state.stamps >= 2) await this.teach('boost', t().battle.boostLesson);
+      if (state.phase === 'choose' && state.glory >= 2) await this.teach('boost', t().battle.boostLesson);
       if (state.phase === 'choose' && state.foe === 'saving') await this.teach('saving', t().battle.savingLesson);
     }
     if (this.state.phase === 'lost') await this.ui.announce(t().battle.lost);
@@ -112,12 +112,12 @@ export class BattleScene extends Phaser.Scene {
 
   private async askAction(): Promise<BattleAction> {
     if (this.state.phase === 'mustSwitch') return (await this.askSwitch(t().battle.whoNext, false))!;
-    const purse: Purse = { held: this.state.stamps, spend: 0 };
+    const purse: Purse = { held: this.state.glory, spend: 0 };
     for (;;) {
       const choice = await this.ui.choose<BattleAction | 'offer' | 'switch'>(this.tell, this.mainMenu(), { purse });
       const action = choice === 'offer' ? await this.askOffer(purse) : choice === 'switch' ? await this.askSwitch(t().battle.sendWho, true) : choice;
       if (!action) continue;
-      return action.type === 'move' || action.type === 'offer' ? { ...action, stamps: purse.spend } : action;
+      return action.type === 'move' || action.type === 'offer' ? { ...action, glory: purse.spend } : action;
     }
   }
 
@@ -127,7 +127,7 @@ export class BattleScene extends Phaser.Scene {
     const target = SPECIES[state.wild.species].element;
     const relative = relativeOf(state.wild.species, state.known);
     const underContract = state.foe === 'contract';
-    const canOffer = this.letterKinds().length > 0 && !relative && !underContract;
+    const canOffer = this.vowKinds().length > 0 && !relative && !underContract;
     const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
     return [
       ...movesOf(activeOf(state)).map((move, index) => {
@@ -138,13 +138,13 @@ export class BattleScene extends Phaser.Scene {
           label: name,
           detail: hints || t().elements[move.element],
           element: move.element,
-          noStamps: !canDo({ ...state, stamps: MAX_SPEND }, { type: 'move', index, stamps: 1 }),
+          noGlory: !canDo({ ...state, glory: MAX_SPEND }, { type: 'move', index, glory: 1 }),
           value: { type: 'move', index } as const,
         };
       }),
       {
         label: text.offer,
-        detail: canOffer ? mood : underContract ? text.underContract : relative ? text.known(relative) : text.noLetters,
+        detail: canOffer ? mood : underContract ? text.underContract : relative ? text.known(relative) : text.noVows,
         disabled: !canOffer,
         value: 'offer' as const,
       },
@@ -158,18 +158,18 @@ export class BattleScene extends Phaser.Scene {
     ];
   }
 
-  private letterKinds(): LetterKind[] {
-    return (Object.keys(LETTERS) as LetterKind[]).filter((kind) => this.state.letters[kind] > 0);
+  private vowKinds(): VowKind[] {
+    return (Object.keys(VOWS) as VowKind[]).filter((kind) => this.state.vows[kind] > 0);
   }
 
   private async askOffer(purse: Purse): Promise<BattleAction | undefined> {
-    const letters: LetterTray = { held: this.state.letters, use: this.letterKinds()[0]! };
+    const vows: VowTray = { held: this.state.vows, use: this.vowKinds()[0]! };
     const offers = Object.entries(t().offers) as [Want, { label: string; detail: string }][];
-    const action = await this.ui.choose<BattleAction | undefined>(`${this.tell} ${t().battle.whatToWrite}`, [
+    const action = await this.ui.choose<BattleAction | undefined>(`${this.tell} ${t().battle.whatToVow}`, [
       ...offers.map(([offer, { label, detail }]) => ({ label, detail, value: { type: 'offer', offer } as const })),
       { label: t().common.back, value: undefined },
-    ], { purse, letters });
-    return action?.type === 'offer' ? { ...action, letter: letters.use } : action;
+    ], { purse, vows });
+    return action?.type === 'offer' ? { ...action, vow: vows.use } : action;
   }
 
   private askSwitch(prompt: string, canCancel: boolean): Promise<BattleAction | undefined> {
@@ -194,7 +194,7 @@ export class BattleScene extends Phaser.Scene {
 
     switch (event.type) {
       case 'attack': {
-        await this.ui.announce(text.uses(who(event.side), event.move.id, event.stamps));
+        await this.ui.announce(text.uses(who(event.side), event.move.id, event.glory));
         if (event.move.power === 0) return;
         const sprite = this.sprites[event.side];
         await this.tween({ targets: sprite, x: sprite.x + (event.side === 'ally' ? 34 : -34), duration: 90, yoyo: true, ease: 'Quad.in' });
@@ -212,13 +212,13 @@ export class BattleScene extends Phaser.Scene {
         this.ui.setHp(event.side, event.hp);
         await this.tween({ targets: this.sprites[event.side], y: '-=10', duration: 140, yoyo: true, repeat: 1 });
         return this.ui.announce(text.heals(who(event.side)));
-      case 'stamps':
-        return this.ui.announce(text.gainsStamps(event.amount));
+      case 'glory':
+        return this.ui.announce(text.gainsGlory(event.amount));
       case 'brace':
         await this.tween({ targets: this.sprites[event.side], scaleY: '*=0.85', duration: 110, yoyo: true });
         return this.ui.announce(text.digsIn(who(event.side)));
-      case 'foeStamps':
-        this.ui.showFoeStamps(event.held);
+      case 'foeGlory':
+        this.ui.showFoeGlory(event.held);
         if (event.held === MAX_SPEND && !isOver(next)) await this.ui.announce(text.savedUp);
         return;
       case 'jinx':
@@ -234,7 +234,7 @@ export class BattleScene extends Phaser.Scene {
         this.sprites.wild.setTexture(texture.creature(this.foe));
         this.layout();
         this.ui.showPlate('wild', event.creature);
-        this.ui.showFoeStamps(0);
+        this.ui.showFoeGlory(0);
         return this.ui.announce(text.stepsForward(this.foe));
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
@@ -244,14 +244,14 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.switchIn(creature.species));
       }
       case 'offer': {
-        await this.ui.announce(text.writes(event.offer, event.letter));
-        return this.deliver(event.letter, event.beats, event.accepted, async () => {
+        await this.ui.announce(text.vow(event.offer, event.vow));
+        return this.deliver(event.vow, event.beats, event.accepted, async () => {
           if (event.accepted) return this.ui.announce(text.accepts(who('wild')));
           return this.ui.announce(event.fits ? text.notYet : text.wrongOffer);
         });
       }
       case 'found':
-        return this.ui.announce(text.finds(event.letter));
+        return this.ui.announce(text.finds(event.vow));
       case 'xp':
         if (event.index === next.active) this.ui.showPlate('ally', event.creature);
         if (event.levels > 0) await this.ui.announce(text.levelUp(event.creature.species, event.creature.level));
@@ -263,29 +263,29 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * The letter flies over, and the creature reads it line by line. Up to three beats, and it can stop at any of them.
+   * The vow flies over, and the creature reads it line by line. Up to three beats, and it can stop at any of them.
    * The beats come from the real roll, so "almost" really means almost. Faking that would be a slot machine's trick.
    */
-  private async deliver(kind: LetterKind, beats: number, accepted: boolean, verdict: () => Promise<void>): Promise<void> {
+  private async deliver(kind: VowKind, beats: number, accepted: boolean, verdict: () => Promise<void>): Promise<void> {
     const { ally, wild } = this.sprites;
     const top = wild.y - wild.displayHeight - 12;
-    const letter = this.add.image(ally.x, ally.y - ally.displayHeight / 2, texture.prop(LETTER_ART[kind])).setScale(wild.scaleX * 0.75);
-    this.tweens.add({ targets: letter, angle: 360, duration: 420 });
-    await this.tween({ targets: letter, x: wild.x, y: top, duration: 420, ease: 'Quad.out' });
+    const vow = this.add.image(ally.x, ally.y - ally.displayHeight / 2, texture.prop(VOW_ART[kind])).setScale(wild.scaleX * 0.75);
+    this.tweens.add({ targets: vow, angle: 360, duration: 420 });
+    await this.tween({ targets: vow, x: wild.x, y: top, duration: 420, ease: 'Quad.out' });
     for (let beat = 0; beat < beats; beat++) {
       await this.wait(330);
       this.cameras.main.shake(60, 0.002);
-      await this.tween({ targets: letter, y: top + 9, duration: 90, yoyo: true });
+      await this.tween({ targets: vow, y: top + 9, duration: 90, yoyo: true });
       await this.tween({ targets: wild, angle: beat % 2 ? 5 : -5, duration: 90, yoyo: true });
     }
     await this.wait(380);
     if (accepted) {
-      this.tweens.add({ targets: letter, y: wild.y - wild.displayHeight / 2, scale: 0, duration: 240 });
+      this.tweens.add({ targets: vow, y: wild.y - wild.displayHeight / 2, scale: 0, duration: 240 });
       await this.tween({ targets: wild, y: '-=26', duration: 150, yoyo: true, repeat: 1, ease: 'Quad.out' });
     } else {
-      await this.tween({ targets: letter, x: ally.x + ally.displayWidth, y: ally.y, angle: -200, alpha: 0, duration: 380, ease: 'Quad.in' });
+      await this.tween({ targets: vow, x: ally.x + ally.displayWidth, y: ally.y, angle: -200, alpha: 0, duration: 380, ease: 'Quad.in' });
     }
-    letter.destroy();
+    vow.destroy();
     await verdict();
   }
 

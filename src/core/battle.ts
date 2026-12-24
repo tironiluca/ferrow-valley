@@ -2,7 +2,7 @@ import { damage, effectiveness, gainXp, hitChance, movesOf, recruitChance, rollL
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { relativeOf } from './team.ts';
-import type { Creature, LetterKind, Move, SpeciesId, Want } from './types.ts';
+import type { Creature, VowKind, Move, SpeciesId, Want } from './types.ts';
 import { pick, type Rng } from './rng.ts';
 
 /*
@@ -11,19 +11,19 @@ import { pick, type Rng } from './rng.ts';
  * So the rules know nothing about time or pixels, and can be simulated thousands of times.
  */
 
-/** Stamps: gain one per turn, save them up, then spend several on a single action. */
-export const MAX_STAMPS = 5;
+/** Glory: gain one per turn, save it up, then spend several on a single action. */
+export const MAX_GLORY = 5;
 export const MAX_SPEND = 3;
 
 export type Side = 'ally' | 'wild';
 /**
  * How the other side fights.
- * calm: just attacks. saving: collects stamps like you do, in plain sight, and then uses three at once.
+ * calm: just attacks. saving: collects glory like you do, in plain sight, and then uses three at once.
  * contract: somebody else's creatures, one after the other. They do as they are told: always the same move, never a boost.
  */
 export type FoeStyle = 'calm' | 'saving' | 'contract';
 /**
- * It arrives with one stamp, so the big hit comes on its third turn. Starting from zero it came on the fourth, and by then
+ * It arrives with one glory, so the big hit comes on its third turn. Starting from zero it came on the fourth, and by then
  * most fights were over: nobody ever saw the mechanic. See docs/lessons/03.
  */
 const FOE_HEAD_START = 1;
@@ -39,43 +39,43 @@ export interface BattleState {
   foe: FoeStyle;
   /** Who steps forward when `wild` is out. Only contracted creatures come in a line. */
   reserve: Creature[];
-  stamps: number;
-  foeStamps: number;
+  glory: number;
+  foeGlory: number;
   /** Whose next attack rolls badly. */
   jinxed: Record<Side, boolean>;
   /** Who has dug in for the next hit. */
   braced: Record<Side, boolean>;
-  letters: Record<LetterKind, number>;
+  vows: Record<VowKind, number>;
   /** Species you already work with, in the party or not. One of each family is enough. */
   known: readonly SpeciesId[];
   /** Your equipped skills, already folded into numbers. Fixed for the whole battle. */
   modifiers: Modifiers;
 }
 
-export type BattleSetup = Pick<BattleState, 'letters' | 'known' | 'modifiers' | 'foe' | 'reserve'>;
+export type BattleSetup = Pick<BattleState, 'vows' | 'known' | 'modifiers' | 'foe' | 'reserve'>;
 
 export type BattleAction =
-  | { type: 'move'; index: number; stamps?: number }
-  | { type: 'offer'; offer: Want; letter?: LetterKind; stamps?: number }
+  | { type: 'move'; index: number; glory?: number }
+  | { type: 'offer'; offer: Want; vow?: VowKind; glory?: number }
   | { type: 'switch'; index: number }
   | { type: 'run' };
 
 export type BattleEvent =
-  | { type: 'attack'; side: Side; move: Move; stamps: number }
+  | { type: 'attack'; side: Side; move: Move; glory: number }
   | { type: 'miss'; side: Side }
   | { type: 'hit'; target: Side; hp: number; effectiveness: number }
   | { type: 'heal'; side: Side; hp: number }
   | { type: 'jinx'; target: Side }
   | { type: 'brace'; side: Side }
-  | { type: 'stamps'; amount: number }
-  /** The other side's stamps, after its turn. */
-  | { type: 'foeStamps'; held: number }
+  | { type: 'glory'; amount: number }
+  /** The other side's glory, after its turn. */
+  | { type: 'foeGlory'; held: number }
   | { type: 'faint'; side: Side }
   | { type: 'switchIn'; index: number }
   | { type: 'nextFoe'; creature: Creature }
   /** `beats` is how far it got, 0 to 3, before deciding. A near miss really was near. */
-  | { type: 'offer'; offer: Want; letter: LetterKind; accepted: boolean; fits: boolean; beats: number }
-  | { type: 'found'; letter: LetterKind }
+  | { type: 'offer'; offer: Want; vow: VowKind; accepted: boolean; fits: boolean; beats: number }
+  | { type: 'found'; vow: VowKind }
   | { type: 'xp'; index: number; amount: number; levels: number; creature: Creature; learned: Move[] }
   | { type: 'fled' };
 
@@ -90,11 +90,11 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     wild: structuredClone(wild),
     foe: setup.foe ?? 'calm',
     reserve: structuredClone(setup.reserve ?? []),
-    foeStamps: setup.foe === 'saving' ? FOE_HEAD_START : 0,
-    stamps: Math.min(MAX_STAMPS, modifiers.startingStamps),
+    foeGlory: setup.foe === 'saving' ? FOE_HEAD_START : 0,
+    glory: Math.min(MAX_GLORY, modifiers.startingGlory),
     jinxed: { ally: false, wild: false },
     braced: { ally: false, wild: false },
-    letters: { plain: 5, express: 0, gold: 0, ...setup.letters },
+    vows: { plain: 5, solemn: 0, gold: 0, ...setup.vows },
     known: [...new Set([...(setup.known ?? []), ...party.map((c) => c.species)])],
     modifiers: { ...modifiers },
   };
@@ -120,17 +120,17 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
   if (state.phase === 'mustSwitch') return false;
   if (action.type === 'run') return true;
 
-  const stamps = action.stamps ?? 0;
-  if (!Number.isInteger(stamps) || stamps < 0 || stamps > Math.min(MAX_SPEND, state.stamps)) return false;
+  const glory = action.glory ?? 0;
+  if (!Number.isInteger(glory) || glory < 0 || glory > Math.min(MAX_SPEND, state.glory)) return false;
   if (action.type === 'move') {
     const move = movesOf(activeOf(state))[action.index];
-    return !!move && (stamps === 0 || takesStamps(move));
+    return !!move && (glory === 0 || takesGlory(move));
   }
-  return state.foe !== 'contract' && !relativeOf(state.wild.species, state.known) && state.letters[action.letter ?? 'plain'] > 0;
+  return state.foe !== 'contract' && !relativeOf(state.wild.species, state.known) && state.vows[action.vow ?? 'plain'] > 0;
 }
 
-/** Stamps would do nothing for these two. Offering that would be a trap. */
-const takesStamps = (move: Move): boolean => move.effect?.kind !== 'stamps' && move.effect?.kind !== 'brace';
+/** Glory would do nothing for these two. Offering that would be a trap. */
+const takesGlory = (move: Move): boolean => move.effect?.kind !== 'glory' && move.effect?.kind !== 'brace';
 const goesFirst = (move: Move): boolean => move.effect?.kind === 'first' || move.effect?.kind === 'brace';
 
 export function step(
@@ -141,9 +141,9 @@ export function step(
   if (!canDo(previous, action)) throw new Error(`Illegal ${action.type} during ${previous.phase}`);
   const state = structuredClone(previous);
   const events: BattleEvent[] = [];
-  const stamps = (action.type === 'move' || action.type === 'offer' ? action.stamps : 0) ?? 0;
+  const glory = (action.type === 'move' || action.type === 'offer' ? action.glory : 0) ?? 0;
   const costsTurn = !(action.type === 'switch' && state.phase === 'mustSwitch');
-  state.stamps -= stamps;
+  state.glory -= glory;
 
   switch (action.type) {
     case 'run':
@@ -163,13 +163,13 @@ export function step(
     }
 
     case 'offer': {
-      const letter = action.letter ?? 'plain';
-      state.letters[letter] -= 1;
-      const chance = recruitChance(state.wild, action.offer, stamps, state.modifiers, letter);
+      const vow = action.vow ?? 'plain';
+      state.vows[vow] -= 1;
+      const chance = recruitChance(state.wild, action.offer, glory, state.modifiers, vow);
       const roll = rng();
       const accepted = roll < chance;
       const beats = accepted ? 3 : 2 - Math.min(2, Math.floor(((roll - chance) / (1 - chance)) * 3));
-      events.push({ type: 'offer', offer: action.offer, letter, accepted, fits: action.offer === state.wild.want, beats });
+      events.push({ type: 'offer', offer: action.offer, vow, accepted, fits: action.offer === state.wild.want, beats });
       if (accepted) {
         state.phase = 'recruited';
         grantXp(state, events);
@@ -187,17 +187,17 @@ export function step(
       const allyFirst = goesFirst(move) || (mine === theirs ? rng() < 0.5 : mine > theirs);
       const { wild } = state;
       if (allyFirst) {
-        act(state, 'ally', move, stamps, events, rng);
+        act(state, 'ally', move, glory, events, rng);
         // Whoever steps forward next needs a moment, so it doesn't get this turn.
         if (state.phase === 'choose' && state.wild === wild) wildTurn(state, events, rng);
       } else {
         wildTurn(state, events, rng);
-        if (state.phase === 'choose') act(state, 'ally', move, stamps, events, rng);
+        if (state.phase === 'choose') act(state, 'ally', move, glory, events, rng);
       }
       break;
     }
   }
-  if (costsTurn && stamps === 0 && !isOver(state)) state.stamps = Math.min(MAX_STAMPS, state.stamps + 1);
+  if (costsTurn && glory === 0 && !isOver(state)) state.glory = Math.min(MAX_GLORY, state.glory + 1);
   return { state, events };
 }
 
@@ -207,22 +207,22 @@ function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
   const move = state.foe === 'contract' ? attacks[0]! : pick(attacks, rng);
   if (state.foe !== 'saving') return act(state, 'wild', move, 0, events, rng);
 
-  const spend = state.foeStamps >= MAX_SPEND ? MAX_SPEND : 0;
-  state.foeStamps += spend > 0 ? -spend : 1;
+  const spend = state.foeGlory >= MAX_SPEND ? MAX_SPEND : 0;
+  state.foeGlory += spend > 0 ? -spend : 1;
   act(state, 'wild', move, spend, events, rng);
-  events.push({ type: 'foeStamps', held: state.foeStamps });
+  events.push({ type: 'foeGlory', held: state.foeGlory });
 }
 
-function act(state: BattleState, side: Side, move: Move, stamps: number, events: BattleEvent[], rng: Rng): void {
+function act(state: BattleState, side: Side, move: Move, glory: number, events: BattleEvent[], rng: Rng): void {
   const ally = activeOf(state);
   const [attacker, defender] = side === 'ally' ? [ally, state.wild] : [state.wild, ally];
   const target: Side = side === 'ally' ? 'wild' : 'ally';
 
-  events.push({ type: 'attack', side, move, stamps });
+  events.push({ type: 'attack', side, move, glory });
 
   if (move.effect?.kind === 'heal') {
     const max = statsOf(attacker).hp;
-    attacker.hp = Math.min(max, attacker.hp + Math.round(max * move.effect.ratio * (1 + 0.5 * stamps)));
+    attacker.hp = Math.min(max, attacker.hp + Math.round(max * move.effect.ratio * (1 + 0.5 * glory)));
     events.push({ type: 'heal', side, hp: attacker.hp });
     return;
   }
@@ -231,20 +231,20 @@ function act(state: BattleState, side: Side, move: Move, stamps: number, events:
     events.push({ type: 'brace', side });
     return;
   }
-  if (move.effect?.kind === 'stamps') {
-    state.stamps = Math.min(MAX_STAMPS, state.stamps + move.effect.amount);
-    events.push({ type: 'stamps', amount: move.effect.amount });
+  if (move.effect?.kind === 'glory') {
+    state.glory = Math.min(MAX_GLORY, state.glory + move.effect.amount);
+    events.push({ type: 'glory', amount: move.effect.amount });
     return;
   }
 
   const edge =
     (side === 'ally' ? state.modifiers.extraDice : 0) + (move.effect?.kind === 'lucky' ? 1 : 0) - (state.jinxed[side] ? 1 : 0);
   state.jinxed[side] = false;
-  if (rng() >= hitChance(move, stamps)) {
+  if (rng() >= hitChance(move, glory)) {
     events.push({ type: 'miss', side });
     return;
   }
-  const full = damage(attacker, defender, move, rollLuck(edge, rng), stamps);
+  const full = damage(attacker, defender, move, rollLuck(edge, rng), glory);
   defender.hp = Math.max(0, defender.hp - (state.braced[target] ? Math.ceil(full * BRACED) : full));
   state.braced[target] = false;
   events.push({
@@ -274,9 +274,9 @@ function act(state: BattleState, side: Side, move: Move, stamps: number, events:
     state.phase = 'won';
     if (state.foe === 'contract') return;
     // Winning pays for the next attempt at recruiting.
-    const letter = rng() < 0.25 ? 'express' : 'plain';
-    state.letters[letter] += 1;
-    events.push({ type: 'found', letter });
+    const vow = rng() < 0.25 ? 'solemn' : 'plain';
+    state.vows[vow] += 1;
+    events.push({ type: 'found', vow });
   } else {
     state.phase = state.party.some((c) => c.hp > 0) ? 'mustSwitch' : 'lost';
   }

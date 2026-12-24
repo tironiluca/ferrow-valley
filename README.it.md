@@ -6,13 +6,18 @@ Un piccolo gioco di ruolo per il browser, con una storia originale: qui le creat
 
 **[Gioca qui](https://tironiluca.github.io/ferrow-valley/?lang=it)**. Non c'è niente da installare e funziona anche sul telefono.
 
-![Il villaggio: un ufficio postale, un mulino, un fiume e l'erba alta](public/preview.png)
+![Il villaggio: la Gilda degli Eroi, un mulino, un fiume e l'erba alta](public/preview.png)
+
+> CERCASI EROE. INIZIO IMMEDIATO. Gradita spada propria.
 
 Tutte le creature di Ferrow Valley hanno smesso di lavorare nella stessa notte. Il mulino è fermo, i lampioni sono spenti,
-e il nuovo corriere sei tu. Non puoi costringere nessuno a tornare. Devi capire che cosa vogliono, e chiederlo.
+e il nuovo eroe sei tu, in una valle che non sapeva di averne ordinato uno. Draghi non ce ne sono. Il tuo scudiero è un gatto.
+Non puoi costringere nessuno a tornare: devi capire che cosa vogliono, e chiederlo.
 
-- **Chiedi, non catturare.** Osserva come si comporta una creatura, scegli l'offerta giusta e decidi quale lettera usare.
-- **Una fortuna che si può governare.** Metti da parte i francobolli per potenziare una mossa o un'offerta, e scegli le abilità
+Il tono è eroicomico: una grande saga che continua a inciampare nel proprio mantello.
+
+- **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
+- **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
   che cambiano le probabilità.
 - **Fai crescere la squadra.** Livelli, allenamento, evoluzioni e un uccello leggendario con un'urna elettorale.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
@@ -27,10 +32,10 @@ Il gioco è in lavorazione: i primi due capitoli di sei si possono giocare dall'
 | Camminare | Frecce o WASD | Tocca il punto in cui vuoi andare |
 | Parlare, guardare | Spazio, Invio o E | Tocca la persona o la cosa, oppure te per quello su cui stai |
 | Potenziare in battaglia | B | Pulsante Potenzia |
-| Cambiare lettera | L | Pulsante della lettera, mentre fai un'offerta |
+| Cambiare tipo di giuramento | V | Pulsante del giuramento, mentre giuri |
 | Menu | M | Pulsante Menu |
 | Squadra, abilità | T, K | Nel menu |
-| Cambiare vista | V | Pulsante Vista |
+| Cambiare vista | V, fuori dalle battaglie | Pulsante Vista |
 
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.

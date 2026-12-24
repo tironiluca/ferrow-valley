@@ -13,7 +13,7 @@ import { lampId, lampsOf, type MapId, type Tile } from './map.ts';
 
 export const FLAGS = [
   // Chapter one
-  'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'parcelotRefused',
+  'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'lancelynxRefused',
   // Chapter two
   'roadSeen', 'savingExplained', 'lampExplained', 'inTallow', 'metJosper', 'metTobin', 'beatTobin',
   'sootkitAsked', 'sootkitLeft', 'lampsThanked', 'orderRead', 'chapterTwoDone',
@@ -26,7 +26,7 @@ export type NpcId = PersonNpc | 'contractThatchling' | 'contractWeirling' | 'con
 export interface StoryState {
   flags: Record<Flag, boolean>;
   party: readonly Creature[];
-  /** Those who joined you but are staying at the post office for now. */
+  /** Those who joined you but are staying at the Guild for now. */
   lodge: readonly Creature[];
   lamps: readonly string[];
 }
@@ -95,9 +95,9 @@ export const SOOTKIT = TOBINS_TEAM[3]!;
 
 /** What you find when you look at something. */
 export function examine(map: MapId, tile: Tile): readonly string[] | undefined {
-  const { advert, rug, desk, shelves, post, sign, floodStone, townDoor, hall, oil, hook, table } = t().story.examine;
+  const { advert, rug, desk, shelves, pleas, sign, floodStone, townDoor, hall, oil, hook, table } = t().story.examine;
   const found: Partial<Record<Tile, readonly string[]>> = {
-    A: advert, R: rug, D: desk, S: map === 'jospers' ? oil : shelves, p: post,
+    A: advert, R: rug, D: desk, S: map === 'jospers' ? oil : shelves, p: pleas,
     i: sign, q: floodStone, N: townDoor, I: hall, H: hall, C: hook, u: table,
   };
   return found[tile];

@@ -1,9 +1,9 @@
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import type { View } from '../core/projection.ts';
-import type { Creature, ElementId, LetterKind, SpeciesId } from '../core/types.ts';
-import { LETTERS, SPECIES } from '../data/creatures.ts';
+import type { Creature, ElementId, VowKind, SpeciesId } from '../core/types.ts';
+import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
-import { MAX_SPEND, MAX_STAMPS, type Side } from '../core/battle.ts';
+import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
 
 /*
  * Menus and text are plain DOM on top of the canvas: sharp text, CSS layout and focus handling for free.
@@ -16,26 +16,26 @@ export interface Option<T> {
   detail?: string;
   element?: ElementId;
   disabled?: boolean;
-  /** Greyed out while stamps are being spent. */
-  noStamps?: boolean;
+  /** Greyed out while glory is being spent. */
+  noGlory?: boolean;
   /** Drawn as switched on. */
   active?: boolean;
   value: T;
 }
 
-/** Stamps in hand, and how many the player is putting on the next action. */
+/** Glory in hand, and how many the player is putting on the next action. */
 export interface Purse {
   held: number;
   spend: number;
 }
 
-/** Letters in hand, and the kind that goes with the next offer. */
-export interface LetterTray {
-  held: Record<LetterKind, number>;
-  use: LetterKind;
+/** Vows in hand, and the kind that goes with the next offer. */
+export interface VowTray {
+  held: Record<VowKind, number>;
+  use: VowKind;
 }
 
-/** One page of the address book. */
+/** One entry in the Roll of Honour. */
 export interface BookEntry {
   name: string;
   note: string;
@@ -201,8 +201,8 @@ export class Ui {
     catcher.remove();
   }
 
-  /** A menu. With a `purse`, it also shows the stamps, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, letters, focus = 0 }: { purse?: Purse; letters?: LetterTray; focus?: number } = {}): Promise<T> {
+  /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
+  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0 }: { purse?: Purse; vows?: VowTray; focus?: number } = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu');
       const grid = el('div', 'choices');
@@ -210,7 +210,7 @@ export class Ui {
       for (const option of options) {
         const button = el('button', option.element ?? '', option.label);
         button.classList.toggle('active', option.active ?? false);
-        if (option.noStamps) button.dataset.noStamps = '';
+        if (option.noGlory) button.dataset.noGlory = '';
         if (option.detail) button.append(el('small', '', option.detail));
         button.disabled = option.disabled ?? false;
         button.addEventListener('click', () => {
@@ -219,8 +219,8 @@ export class Ui {
         });
         grid.append(button);
       }
-      if (purse) panel.insertBefore(this.stampRow(purse, grid), grid);
-      if (letters) panel.querySelector('.stamps')?.append(this.letterButton(letters));
+      if (purse) panel.insertBefore(this.gloryRow(purse, grid), grid);
+      if (vows) panel.querySelector('.glory')?.append(this.vowButton(vows));
       this.root.append(panel);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       const enabled = grid.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
@@ -228,18 +228,18 @@ export class Ui {
     });
   }
 
-  /** Tap the button (or press B) to put 0, 1, 2 or 3 stamps on whatever you pick next. */
-  private stampRow(purse: Purse, grid: HTMLElement): HTMLElement {
-    const row = el('div', 'stamps');
+  /** Tap the button (or press B) to put 0, 1, 2 or 3 glory on whatever you pick next. */
+  private gloryRow(purse: Purse, grid: HTMLElement): HTMLElement {
+    const row = el('div', 'glory');
     const button = el('button', 'boost');
-    const slots = Array.from({ length: MAX_STAMPS }, () => el('i'));
+    const slots = Array.from({ length: MAX_GLORY }, () => el('i'));
     const render = () => {
       slots.forEach((slot, i) => {
         slot.className = i >= purse.held ? 'empty' : i >= purse.held - purse.spend ? 'spent' : '';
       });
       button.textContent = t().battle.boost(purse.spend);
       button.setAttribute('aria-label', t().battle.boostLabel(purse.spend, purse.held));
-      for (const option of grid.querySelectorAll<HTMLButtonElement>('[data-no-stamps]')) option.disabled = purse.spend > 0;
+      for (const option of grid.querySelectorAll<HTMLButtonElement>('[data-no-glory]')) option.disabled = purse.spend > 0;
     };
     button.disabled = purse.held === 0;
     button.addEventListener('click', () => {
@@ -251,12 +251,12 @@ export class Ui {
     return row;
   }
 
-  /** Tap (or press L) to change which kind of letter goes with the offer. */
-  private letterButton(tray: LetterTray): HTMLElement {
-    const button = el('button', 'letter');
-    const kinds = (Object.keys(LETTERS) as LetterKind[]).filter((kind) => tray.held[kind] > 0);
+  /** Tap (or press V) to change which kind of vow goes with the offer. */
+  private vowButton(tray: VowTray): HTMLElement {
+    const button = el('button', 'vow');
+    const kinds = (Object.keys(VOWS) as VowKind[]).filter((kind) => tray.held[kind] > 0);
     const render = () => {
-      button.textContent = t().battle.letterButton(tray.use, tray.held[tray.use], kinds.length > 1);
+      button.textContent = t().battle.vowButton(tray.use, tray.held[tray.use], kinds.length > 1);
       button.dataset.kind = tray.use;
     };
     button.addEventListener('click', () => {
@@ -267,7 +267,7 @@ export class Ui {
     return button;
   }
 
-  /** The address book: everybody there is to meet. A shape without a name is an invitation. */
+  /** The Roll of Honour: everybody there is to meet. A shape without a name is an invitation. */
   book(title: string, entries: readonly BookEntry[]): Promise<void> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu book');
@@ -324,7 +324,7 @@ export class Ui {
   }
 
   /** What the other side has saved up. Always in plain sight: a surprise you could have seen coming is a fair one. */
-  showFoeStamps(held: number): void {
+  showFoeGlory(held: number): void {
     const plate = this.plates.wild;
     plate.querySelector('.saved')?.remove();
     const row = el('div', 'saved');
@@ -363,7 +363,7 @@ export class Ui {
       else (menu!.contains(document.activeElement) ? (document.activeElement as HTMLElement) : menu!.querySelector('button'))?.click();
       return;
     }
-    const shortcut = { b: '.boost:not(:disabled)', l: '.letter' }[event.key.toLowerCase()];
+    const shortcut = { b: '.boost:not(:disabled)', v: '.vow' }[event.key.toLowerCase()];
     if (shortcut) return menu?.querySelector<HTMLButtonElement>(shortcut)?.click();
 
     const grid = menu?.querySelector('.choices');

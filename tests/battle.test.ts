@@ -7,7 +7,7 @@ import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { MOVES } from '../src/data/creatures.ts';
 
-const cat = (level = 5) => createCreature('parcelot', level);
+const cat = (level = 5) => createCreature('lancelynx', level);
 const always = () => 0; // hits, minimum damage, every offer accepted
 const never = () => 0.999; // misses anything below 100%, every offer refused
 
@@ -18,11 +18,11 @@ describe('opponents of chapter two', () => {
     let state = startBattle([createCreature('gableback', 20)], createCreature('weirling', 9), { foe: 'saving' });
     const spent: number[] = [];
     for (let i = 0; i < 4; i++) {
-      const seen = state.foeStamps;
+      const seen = state.foeGlory;
       // Healing, so that the fight lasts long enough to see it start again.
       const turn = step(state, { type: 'move', index: 2 }, never);
       const hit = turn.events.find((e) => e.type === 'attack' && e.side === 'wild');
-      spent.push(hit?.type === 'attack' ? hit.stamps : -1);
+      spent.push(hit?.type === 'attack' ? hit.glory : -1);
       // Whatever it uses was on the card before you chose.
       if (spent.at(-1)! > 0) expect(seen).toBe(3);
       state = turn.state;
@@ -49,7 +49,7 @@ describe('opponents of chapter two', () => {
     for (let i = 0; i < 3; i++) {
       const { state: next, events } = step(state, { type: 'move', index: 2 }, rng);
       const attack = events.find((e) => e.type === 'attack' && e.side === 'wild');
-      expect(attack).toMatchObject({ move: { id: 'brushOff' }, stamps: 0 });
+      expect(attack).toMatchObject({ move: { id: 'brushOff' }, glory: 0 });
       state = next;
     }
   });
@@ -64,7 +64,7 @@ describe('opponents of chapter two', () => {
     const dug = step(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2 }, always);
     expect(dug.events.map((e) => e.type).slice(0, 2)).toEqual(['attack', 'brace']);
     expect(dug.state.braced.ally).toBe(false);
-    expect(canDo(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2, stamps: 1 })).toBe(false);
+    expect(canDo(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2, glory: 1 })).toBe(false);
 
     const sweep = step(startBattle([createCreature('sootkit', 9)], createCreature('smokestoat', 20)), { type: 'move', index: 2 }, always);
     expect(sweep.events[0]).toMatchObject({ type: 'attack', side: 'ally' });
@@ -123,27 +123,27 @@ describe('battle', () => {
   });
 });
 
-describe('letters', () => {
+describe('vows', () => {
   const wild = createCreature('thatchling', 4, 'rest');
 
   it('are used up by every attempt, and you cannot offer without one', () => {
-    const start = startBattle([cat()], wild, { letters: { plain: 1, express: 0, gold: 0 } });
+    const start = startBattle([cat()], wild, { vows: { plain: 1, solemn: 0, gold: 0 } });
     const { state } = step(start, { type: 'offer', offer: 'rest' }, never);
-    expect(state.letters.plain).toBe(0);
+    expect(state.vows.plain).toBe(0);
     expect(canDo(state, { type: 'offer', offer: 'rest' })).toBe(false);
-    expect(canDo(state, { type: 'offer', offer: 'rest', letter: 'gold' })).toBe(false);
+    expect(canDo(state, { type: 'offer', offer: 'rest', vow: 'gold' })).toBe(false);
   });
 
   it('come back as a reward for winning', () => {
     const { state, events } = step(startBattle([cat()], { ...wild, hp: 1 }), { type: 'move', index: 0 }, always);
-    expect(events.at(-1)).toEqual({ type: 'found', letter: 'express' });
-    expect(state.letters.express).toBe(1);
+    expect(events.at(-1)).toEqual({ type: 'found', vow: 'solemn' });
+    expect(state.vows.solemn).toBe(1);
   });
 
-  it('matter: gold beats express beats plain', () => {
-    const chance = (letter: 'plain' | 'express' | 'gold') => recruitChance({ ...wild, hp: 25 }, 'rest', 0, NO_MODIFIERS, letter);
-    expect(chance('gold')).toBeGreaterThan(chance('express'));
-    expect(chance('express')).toBeGreaterThan(chance('plain'));
+  it('matter: gold beats solemn beats plain', () => {
+    const chance = (vow: 'plain' | 'solemn' | 'gold') => recruitChance({ ...wild, hp: 25 }, 'rest', 0, NO_MODIFIERS, vow);
+    expect(chance('gold')).toBeGreaterThan(chance('solemn'));
+    expect(chance('solemn')).toBeGreaterThan(chance('plain'));
   });
 
   it('show honest suspense: more beats means the roll really was closer', () => {
@@ -188,8 +188,8 @@ describe('growing up', () => {
   });
 
   it('replaces the starter move instead of adding a fourth button', () => {
-    expect(movesOf(cat(9))).toContain(MOVES.specialDelivery);
-    expect(movesOf(cat(9))).not.toContain(MOVES.hotStamp);
+    expect(movesOf(cat(9))).toContain(MOVES.grandFinale);
+    expect(movesOf(cat(9))).not.toContain(MOVES.burningZeal);
   });
 
   it('never leaves you travelling with nobody on their feet', () => {
@@ -200,23 +200,23 @@ describe('growing up', () => {
     expect(canSendHome(fainted, [fainted, roofer])).toBe(false);
   });
 
-  it('is something Parcelot refuses', () => {
+  it('is something Lancelynx refuses', () => {
     expect(changeOf(cat(10))).toEqual({ kind: 'refuse' });
   });
 });
 
-describe('stamps', () => {
-  const start = () => ({ ...startBattle([cat()], createCreature('thatchling', 5)), stamps: 3 });
+describe('glory', () => {
+  const start = () => ({ ...startBattle([cat()], createCreature('thatchling', 5)), glory: 3 });
 
   it('gains one per turn, but not on a turn where you spend', () => {
-    expect(step(start(), { type: 'move', index: 1 }, never).state.stamps).toBe(4);
-    expect(step(start(), { type: 'move', index: 1, stamps: 2 }, never).state.stamps).toBe(1);
+    expect(step(start(), { type: 'move', index: 1 }, never).state.glory).toBe(4);
+    expect(step(start(), { type: 'move', index: 1, glory: 2 }, never).state.glory).toBe(1);
   });
 
   it('never goes over the limit or spends what you do not have', () => {
-    expect(step({ ...start(), stamps: 5 }, { type: 'move', index: 1 }, never).state.stamps).toBe(5);
-    expect(canDo({ ...start(), stamps: 1 }, { type: 'move', index: 0, stamps: 2 })).toBe(false);
-    expect(canDo({ ...start(), stamps: 5 }, { type: 'move', index: 0, stamps: 4 })).toBe(false);
+    expect(step({ ...start(), glory: 5 }, { type: 'move', index: 1 }, never).state.glory).toBe(5);
+    expect(canDo({ ...start(), glory: 1 }, { type: 'move', index: 0, glory: 2 })).toBe(false);
+    expect(canDo({ ...start(), glory: 5 }, { type: 'move', index: 0, glory: 4 })).toBe(false);
   });
 
   it('makes hits harder and offers more convincing', () => {
@@ -232,13 +232,13 @@ describe('signature moves', () => {
   it('unlock by level and are announced once', () => {
     const almost = { ...cat(5), xp: 49 };
     const { events } = step(startBattle([almost], { ...at('thatchling', 3), hp: 1 }), { type: 'move', index: 0 }, always);
-    expect(events.find((e) => e.type === 'xp')).toMatchObject({ levels: 1, learned: [MOVES.sortPost] });
+    expect(events.find((e) => e.type === 'xp')).toMatchObject({ levels: 1, learned: [MOVES.heroicPose] });
   });
 
-  it('Sort the Post fills your stamps and cannot be boosted itself', () => {
-    const start = startBattle([at('parcelot', 6)], at('thatchling', 3));
-    expect(step(start, { type: 'move', index: 2 }, never).state.stamps).toBe(5);
-    expect(canDo(start, { type: 'move', index: 2, stamps: 1 })).toBe(false);
+  it('Heroic Pose fills your glory and cannot be boosted itself', () => {
+    const start = startBattle([at('lancelynx', 6)], at('thatchling', 3));
+    expect(step(start, { type: 'move', index: 2 }, never).state.glory).toBe(5);
+    expect(canDo(start, { type: 'move', index: 2, glory: 1 })).toBe(false);
   });
 
   it('Patch Up heals without going over the maximum', () => {
@@ -247,7 +247,7 @@ describe('signature moves', () => {
     const before = events.find((e) => e.type === 'hit');
     const heal = events.find((e) => e.type === 'heal');
     expect(heal!.hp).toBeGreaterThan(before!.hp);
-    const healthy = step(startBattle([at('thatchling', 5)], at('wickit', 3)), { type: 'move', index: 2, stamps: 1 }, never);
+    const healthy = step(startBattle([at('thatchling', 5)], at('wickit', 3)), { type: 'move', index: 2, glory: 1 }, never);
     expect(healthy.state.party[0]!.hp).toBeLessThanOrEqual(statsOf(at('thatchling', 5)).hp);
   });
 
@@ -269,7 +269,7 @@ describe('formulas', () => {
   });
 
   it('applies the element triangle', () => {
-    const hit = (target: 'thatchling' | 'weirling') => damage(cat(), createCreature(target, 5), MOVES.hotStamp, 0.5);
+    const hit = (target: 'thatchling' | 'weirling') => damage(cat(), createCreature(target, 5), MOVES.burningZeal, 0.5);
     expect(hit('thatchling')).toBeGreaterThan(hit('weirling') * 2);
   });
 
