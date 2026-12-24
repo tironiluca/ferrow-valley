@@ -1,15 +1,8 @@
-import { rootOf, SPECIES } from '../data/creatures.ts';
-import type { Creature, SpeciesId } from './types.ts';
+import { SPECIES } from '../data/creatures.ts';
+import { gradeOf, GRADES } from './gifts.ts';
+import { ELEMENTS, type Creature } from './types.ts';
 
 export const PARTY_LIMIT = 6;
-
-/**
- * One of each family. A Gableback is a grown Thatchling, so while you have one, you can't recruit the other.
- * It keeps the party varied, and it means a species is always enough to say who you mean.
- */
-export function relativeOf(species: SpeciesId, known: readonly SpeciesId[]): SpeciesId | undefined {
-  return known.find((id) => rootOf(id) === rootOf(species));
-}
 
 /** How far your party lights the way, in tiles. Being tired doesn't matter: you can always walk out of the dark again. */
 export function glowOf(party: readonly Creature[]): number {
@@ -19,4 +12,17 @@ export function glowOf(party: readonly Creature[]): number {
 /** Lancelynx never stays behind, and somebody in the party has to be on their feet. */
 export function canSendHome(creature: Creature, party: readonly Creature[]): boolean {
   return creature.species !== 'lancelynx' && party.some((other) => other !== creature && other.hp > 0);
+}
+
+/** Two of them you can't say goodbye to: one wouldn't go, and of the other there is only one. */
+export const canLeave = (creature: Creature): boolean => creature.species !== 'lancelynx' && !SPECIES[creature.species].legendary;
+
+/** Ways to put the Guild in order. Taking in the same creature twice is allowed, so sooner or later somebody has to look for the better one. */
+export const SORTS = ['level', 'grade', 'element', 'newest'] as const;
+export type Sort = (typeof SORTS)[number];
+export function sorted(lodge: readonly Creature[], by: Sort): Creature[] {
+  const latest = [...lodge].reverse();
+  if (by === 'newest') return latest;
+  const score = (c: Creature): number => (by === 'level' ? c.level : by === 'grade' ? GRADES.indexOf(gradeOf(c)) : -ELEMENTS.indexOf(SPECIES[c.species].element));
+  return latest.sort((a, b) => score(b) - score(a) || b.level - a.level);
 }

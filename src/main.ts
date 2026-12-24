@@ -5,6 +5,7 @@ import './ui/ui.css';
 import { BattleScene } from './scenes/BattleScene.ts';
 import { EvolutionScene } from './scenes/EvolutionScene.ts';
 import { OverworldScene } from './scenes/OverworldScene.ts';
+import { density, fillWindow } from './scenes/screen.ts';
 import { loadLanguage, loadSession } from './state.ts';
 import { Ui } from './ui/ui.ts';
 
@@ -12,13 +13,13 @@ import { Ui } from './ui/ui.ts';
 loadLanguage();
 const ui = new Ui(document.getElementById('ui')!);
 
-new Phaser.Game({
+fillWindow(new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#2c5a45',
   pixelArt: true,
-  scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+  scale: { mode: Phaser.Scale.NONE, width: Math.ceil(innerWidth * density()), height: Math.ceil(innerHeight * density()), zoom: 1 / density() },
   banner: false,
   audio: { noAudio: true },
   scene: [new OverworldScene(loadSession(), ui), new BattleScene(ui), new EvolutionScene(ui)],
-});
+}));

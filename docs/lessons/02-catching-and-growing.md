@@ -23,14 +23,14 @@ A vow is used up whether the answer is yes or no. These are the real chances for
 
 | Its condition | Right thing, plain vow | Right thing, gold-edged vow | Wrong thing, plain vow |
 | --- | --- | --- | --- |
-| Fresh | 13% | 31% | 4% |
-| Half its HP | 49% | 95% | 16% |
-| Nearly beaten | 76% | 95% | 24% |
+| Fresh | 15% | 37% | 5% |
+| Half its HP | 59% | 95% | 19% |
+| Nearly beaten | 94% | 95% | 30% |
 
 - **Vowing the right thing is worth about three vows.** Watching beats spending, and that is pillar 2.
 - **Waiting is a risk too.** One hit too many, and it leaves. That tension is the whole mechanic.
-- **The gold-edged vow is wasted on a tired Thatchling,** where 76% was already fine. On the tired legendary it turns 34%
-  into 85%. Nobody tells the player that. Discovering what a rare thing is *for* is a pleasure, so don't explain it away.
+- **The gold-edged vow is wasted on a tired Thatchling,** where 94% was already fine. On the tired legendary it turns 40%
+  into 95%. Nobody tells the player that. Discovering what a rare thing is *for* is a pleasure, so don't explain it away.
 
 **Never let the player get stuck.** If vows could simply run out, a careless player would have to start again. The desk
 in the Guild always fills you up to eight, for free. The cost is the walk.
@@ -44,7 +44,7 @@ keeps people paying. It works, and it is a lie. Here a near miss is information:
 ## 4. Numbers that grow
 
 - **A level** gives a little of everything, so you never regret one.
-- **A training point** gives 4% in one stat, so it is a choice. HP is missing on purpose: it would be the right answer
+- **A training point** gives 4% in one of seven stats, so it is a choice. HP is missing on purpose: it would be the right answer
   every time, and a choice with a right answer is a quiz.
 - **The bench earns half.** With nothing, you would only ever use one creature. With everything, it wouldn't matter who fights.
 
@@ -66,8 +66,10 @@ never beats a Weirwolf.
 
 ## 6. Three bugs worth knowing
 
-1. **Two of the same.** "One of each species" sounded complete. But a Thatchling grows into a Gableback, then you recruit
-   another Thatchling, and that one grows up too. The rule is now one of each *family* (`relativeOf` in `src/core/team.ts`).
+1. **Two of the same.** For a while you could only have one of each kind. It sounded simple. But a Thatchling grows into a Gableback, then you
+   recruit another Thatchling, and that one grows up too. So the rule became one of each *family*, and then it became nothing at all: now you can have
+   as many as you like. But two of a kind still caused one more bug. They shared one portrait on the team page, so one of the two was
+   always invisible (`unshared` in `src/ui/ui.ts`).
 2. **An empty party.** Lancelynx had fainted, and everyone healthy was sent home: the next battle had nobody in it.
    See `canSendHome`.
 3. **Old saves.** Every new system changes what a save looks like. `MIGRATIONS` in `src/state.ts` upgrades them one version

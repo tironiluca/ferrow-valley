@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { examine, FLAGS, NPCS, objective, talkTo, type Flag, type NpcId } from '../src/data/story.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
+import { GEAR_IDS, improvements, wearing, type GearId } from '../src/data/smithy.ts';
 import { maxRank, modifiersOf, SKILL_IDS, type SkillId } from '../src/data/skills.ts';
 import { newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
@@ -164,8 +165,21 @@ describe('what the buttons promise', () => {
     expect(checked).toBeGreaterThan(20);
   });
 
+  /** The same promise for what the smith makes. */
+  const worth = (id: GearId, rank: number): number => {
+    const m = wearing(NO_MODIFIERS, { [id]: rank });
+    return { sword: (m.dealt - 1) * 100, shield: (1 - m.taken) * 100, helmet: (1 - m.foeLuck) * 100, boots: m.dodge * 100, satchel: m.bag }[id];
+  };
+  it.each([['en', en], ['it', italian]] as const)('says what the smith’s work does, in "%s"', (_, messages) => {
+    for (const id of GEAR_IDS) for (let rank = 0; rank <= improvements(id); rank++) {
+      const text = messages.gear[id].detail(rank);
+      expect(text, `${id} ${rank}`).toBeTruthy();
+      if (rank > 0) expect(Number(/\d+/.exec(text)![0]), `${id} ${rank}`).toBe(Math.round(worth(id, rank)));
+    }
+  });
+
   it.each([['en', en], ['it', italian]] as const)('has a name of its own for every move and item, in "%s"', (_, messages) => {
-    const names = [...Object.values(messages.moves), ...Object.values(messages.items)].map((entry) => entry.name);
+    const names = [...Object.values(messages.moves), ...Object.values(messages.items).map((item) => item.name)];
     expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
     // Two of these fit next to each other on a small phone.
     for (const name of names) expect(name.length, name).toBeLessThanOrEqual(26);

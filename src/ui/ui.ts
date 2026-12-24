@@ -1,3 +1,5 @@
+import { ELEMENT_COLOURS } from '../art/colour.ts';
+import { gradeOf, type Grade } from '../core/gifts.ts';
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import type { View } from '../core/projection.ts';
 import type { Creature, ElementId, VowKind, SpeciesId } from '../core/types.ts';
@@ -21,11 +23,20 @@ export interface Option<T> {
   noGlory?: boolean;
   /** Drawn as switched on. */
   active?: boolean;
+  /** How strong somebody is for their level, as a letter. */
+  grade?: Grade;
   /** At the end of the line. For lists. */
   aside?: string;
   /** Filled and empty dots: how far you have come with something. */
   pips?: { now: number; max: number };
   icon?: Icon;
+  /** Drawn when it comes into view, next to the text. */
+  picture?: () => HTMLCanvasElement;
+  hp?: { now: number; max: number };
+  /** A heading above this one. */
+  section?: string;
+  /** Over the whole width, for something that isn't one of the crowd. */
+  slim?: boolean;
   /** The way out: a slim button over the whole width, and what Escape does. */
   back?: boolean;
   value: T;
@@ -64,6 +75,30 @@ export interface BookEntry {
   alone?: boolean;
 }
 
+/** The page about one creature. */
+export interface Sheet {
+  name: string;
+  about: string;
+  matchups: string;
+  picture: HTMLCanvasElement;
+  grade: Grade;
+  verdict: string;
+  overall: string;
+  /** `now` and `normal` go from 0 to 1. `gift` is in percent, above or below normal. */
+  rows: readonly { name: string; value: string; gift: number; now: number; normal: number }[];
+  note: string;
+  /** They have only just joined, so the grade is news. */
+  fresh?: boolean;
+}
+
+/** One line in the table of elements. */
+export interface ChartRow {
+  id: ElementId;
+  beats: readonly ElementId[];
+  fears: readonly ElementId[];
+  why: string;
+}
+
 export interface MenuLook {
   purse?: Purse;
   vows?: VowTray;
@@ -73,6 +108,8 @@ export interface MenuLook {
   columns?: number;
   /** One line per option, over the whole width. */
   list?: boolean;
+  /** Cards with a portrait on them. */
+  roster?: boolean;
 }
 
 export interface HudHandlers {
@@ -88,11 +125,68 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text 
   return node;
 }
 
-function hpBar(creature: Creature): HTMLElement {
+/** Gives something the colour of its element. What that looks like is up to the stylesheet. */
+function tint<T extends HTMLElement>(node: T, element: ElementId): T {
+  node.classList.add('element');
+  node.style.setProperty('--element', ELEMENT_COLOURS[element]);
+  return node;
+}
+
+/** A page can only show a canvas in one place. Two of a kind on the same page need two of them. */
+function unshared(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  if (!canvas.isConnected) return canvas;
+  const copy = el('canvas');
+  [copy.width, copy.height] = [canvas.width, canvas.height];
+  copy.getContext('2d')!.drawImage(canvas, 0, 0);
+  return copy;
+}
+
+/**
+ * Draws pictures one at a time, and only when they come into view. A hundred portraits at once would freeze a phone.
+ * Whoever scrolls past quickly doesn't wait for the pages in between.
+ */
+function gallery(root: HTMLElement) {
+  const drawings = new Map<Element, () => HTMLCanvasElement>();
+  const waiting: Element[] = [];
+  const drawNext = () => {
+    const frame = waiting.shift();
+    if (!frame || !root.isConnected) return;
+    if (!frame.hasChildNodes()) frame.append(unshared(drawings.get(frame)!()));
+    requestAnimationFrame(drawNext);
+  };
+  const watcher = new IntersectionObserver((seen) => {
+    const idle = waiting.length === 0;
+    for (const { target, isIntersecting } of seen) {
+      if (isIntersecting && !target.hasChildNodes()) waiting.push(target);
+      else if (waiting.includes(target)) waiting.splice(waiting.indexOf(target), 1);
+    }
+    if (idle) requestAnimationFrame(drawNext);
+  }, { root, rootMargin: '200px' });
+  return {
+    frame(picture: () => HTMLCanvasElement): HTMLElement {
+      const frame = el('span', 'frame');
+      frame.setAttribute('aria-hidden', 'true');
+      drawings.set(frame, picture);
+      watcher.observe(frame);
+      return frame;
+    },
+    close: () => watcher.disconnect(),
+  };
+}
+
+/** A letter that says how strong somebody is for their level. Without a grade, you don't know yet. */
+function gradeBadge(grade?: Grade): HTMLElement {
+  const badge = el('span', 'grade', grade ?? '?');
+  badge.dataset.grade = grade ?? '?';
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', grade ? t().info.grade(grade) : t().info.unknown);
+  return badge;
+}
+
+function hpBar(now: number, max: number): HTMLElement {
   const bar = el('div', 'bar');
-  const fill = el('i');
-  bar.append(fill);
-  setBar(bar, creature.hp, statsOf(creature).hp);
+  bar.append(el('i'));
+  setBar(bar, now, max);
   return bar;
 }
 
@@ -155,8 +249,9 @@ export class Ui {
         button.dataset.index = String(index);
         button.title = index === 0 ? text.leads : text.makeLead;
         const line = el('span', 'line');
-        line.append(el('span', 'name', SPECIES[creature.species].name), ' ', el('span', '', t().common.level(creature.level)));
-        button.append(line, hpBar(creature), xpBar(creature));
+        button.setAttribute('aria-label', t().common.creature(creature.species, creature.level));
+        line.append(el('span', 'name', SPECIES[creature.species].name), ' ', el('span', 'level', String(creature.level)));
+        button.append(line, hpBar(creature.hp, statsOf(creature).hp), xpBar(creature));
         return button;
       }),
     );
@@ -236,19 +331,25 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false }: MenuLook = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false, roster = false }: MenuLook = {}): Promise<T> {
     return new Promise((resolve) => {
-      const panel = el('div', 'panel menu');
-      const grid = el('div', list ? 'choices list' : 'choices');
+      const panel = el('div', `panel menu${roster ? ' wide' : ''}`);
+      const grid = el('div', `choices${list ? ' list' : roster ? ' roster' : ''}`);
+      const pictures = gallery(panel);
       grid.style.setProperty('--columns', String(columns));
       grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
       panel.append(el('p', '', prompt), grid);
       for (const option of options) {
-        const button = el('button', option.element ?? '');
+        if (option.section) grid.append(el('h2', '', option.section));
+        const button = el('button');
+        if (option.element) tint(button, option.element);
+        if (option.picture) button.append(pictures.frame(option.picture));
+        if (option.grade) button.append(gradeBadge(option.grade));
         if (option.aside) button.append(el('span', 'aside', option.aside));
-        button.append(option.label);
+        button.append(roster ? el('b', '', option.label) : option.label);
         button.classList.toggle('active', option.active ?? false);
         button.classList.toggle('back', option.back ?? false);
+        button.classList.toggle('slim', option.slim ?? false);
         if (option.icon) {
           button.classList.add('big');
           button.style.setProperty('--icon', `path('${ICONS[option.icon]}')`);
@@ -260,9 +361,11 @@ export class Ui {
         }
         if (option.noGlory) button.dataset.noGlory = '';
         const { detail } = option;
+        if (option.hp) button.append(hpBar(option.hp.now, option.hp.max));
         if (detail) button.append(el('small', '', typeof detail === 'string' ? detail : detail(0)));
         button.disabled = option.disabled ?? false;
         button.addEventListener('click', () => {
+          pictures.close();
           panel.remove();
           resolve(option.value);
         });
@@ -290,7 +393,7 @@ export class Ui {
       button.setAttribute('aria-label', t().battle.boostLabel(purse.spend, purse.held));
       for (const option of grid.querySelectorAll<HTMLButtonElement>('[data-no-glory]')) option.disabled = purse.spend > 0;
       options.forEach(({ detail }, i) => {
-        if (typeof detail === 'function') grid.children[i]!.querySelector('small')!.textContent = detail(purse.spend);
+        if (typeof detail === 'function') grid.querySelectorAll('button')[i]!.querySelector('small')!.textContent = detail(purse.spend);
       });
     };
     button.disabled = purse.held === 0;
@@ -324,42 +427,87 @@ export class Ui {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu book');
       const pages = el('div', 'pages');
-      const drawings = new Map<Element, () => void>();
-      const waiting: Element[] = [];
-      const drawNext = () => {
-        const frame = waiting.shift();
-        if (!frame || !panel.isConnected) return;
-        drawings.get(frame)!();
-        requestAnimationFrame(drawNext);
-      };
-      // Whoever scrolls past quickly doesn't wait for the pages in between.
-      const watcher = new IntersectionObserver((seen) => {
-        const idle = waiting.length === 0;
-        for (const { target, isIntersecting } of seen) {
-          if (isIntersecting && !target.hasChildNodes()) waiting.push(target);
-          else if (waiting.includes(target)) waiting.splice(waiting.indexOf(target), 1);
-        }
-        if (idle) requestAnimationFrame(drawNext);
-      }, { root: panel, rootMargin: '200px' });
+      const pictures = gallery(panel);
       const text = t().book;
       for (const { name, note, picture, status, alone } of entries) {
         const page = el('div', `page ${status}${alone ? ' alone' : ''}`);
-        const frame = el('div', 'frame');
-        frame.setAttribute('aria-hidden', 'true');
-        page.append(frame, el('b', '', status === 'unknown' ? text.unknown : name), el('small', '', note));
+        page.append(pictures.frame(picture), el('b', '', status === 'unknown' ? text.unknown : name), el('small', '', note));
         pages.append(page);
-        drawings.set(frame, () => frame.childElementCount === 0 && frame.append(picture()));
-        watcher.observe(frame);
       }
       const close = el('button', 'back', t().common.close);
       const row = el('div', 'choices');
       row.append(close);
       close.addEventListener('click', () => {
-        watcher.disconnect();
+        pictures.close();
         panel.remove();
         resolve();
       });
       panel.append(el('p', '', title), pages, row);
+      this.root.append(panel);
+      close.focus({ preventScroll: true });
+    });
+  }
+
+  /** Who beats whom. Three columns of coloured names say it faster than a wheel full of arrows. */
+  chart(title: string, rows: readonly ChartRow[]): Promise<void> {
+    return new Promise((resolve) => {
+      const text = t().chart;
+      const panel = el('div', 'panel menu wide');
+      const table = el('div', 'chart');
+      const gem = (id: ElementId) => tint(el('span', 'gem', t().elements[id]), id);
+      const list = (label: string, ids: readonly ElementId[]) => {
+        const cell = el('div', 'against');
+        cell.append(el('small', '', label), ...(ids.length > 0 ? ids.map(gem) : [el('span', '', text.nobody)]));
+        return cell;
+      };
+      for (const { id, beats, fears, why } of rows) {
+        const row = el('div', 'row');
+        row.append(gem(id), list(text.beats, beats), list(text.loses, fears), el('small', 'why', why));
+        table.append(row);
+      }
+      const close = el('button', 'back', t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+      panel.append(el('p', '', title), table, choices);
+      this.root.append(panel);
+      close.focus({ preventScroll: true });
+    });
+  }
+
+  /** One creature: its portrait, its grade, and every stat next to what is usual for its kind. */
+  sheet({ name, about, matchups, picture, grade, verdict, overall, rows, note, fresh = false }: Sheet): Promise<void> {
+    return new Promise((resolve) => {
+      const panel = el('div', `panel menu sheet${fresh ? ' fresh' : ''}`);
+      const frame = el('div', 'frame');
+      frame.dataset.grade = grade;
+      frame.append(picture, gradeBadge(grade));
+      const words = el('div', 'words');
+      words.append(el('b', '', name), el('p', '', about), el('p', 'matchups', matchups));
+      const judged = el('div', 'verdict');
+      judged.append(el('p', '', verdict), el('p', 'overall', overall));
+      const table = el('div', 'stats');
+      for (const row of rows) {
+        const bar = el('div', 'bar');
+        const fill = el('i');
+        const usual = el('u');
+        fill.style.width = `${Math.min(100, row.now * 100)}%`;
+        usual.style.left = `${row.normal * 100}%`;
+        bar.append(fill, usual);
+        const gift = el('span', row.gift > 0 ? 'more' : row.gift < 0 ? 'less' : '', `${row.gift > 0 ? '+' : row.gift < 0 ? '−' : '±'}${Math.abs(row.gift)}%`);
+        table.append(el('span', '', row.name), bar, el('b', '', row.value), gift);
+      }
+      const close = el('button', 'back', fresh ? t().common.done : t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+      panel.append(frame, words, judged, table, el('small', 'note', note), choices);
       this.root.append(panel);
       close.focus({ preventScroll: true });
     });
@@ -382,8 +530,10 @@ export class Ui {
   showPlate(side: Side, creature: Creature): void {
     const { name } = SPECIES[creature.species];
     const plate = this.plates[side];
-    plate.replaceChildren(el('b', '', name), el('span', '', t().common.level(creature.level)), hpBar(creature), el('small'));
+    plate.replaceChildren(el('b', '', name), el('span', '', t().common.level(creature.level)), hpBar(creature.hp, statsOf(creature).hp), el('small'));
     if (side === 'ally') plate.append(xpBar(creature));
+    // Whoever is still standing in the grass keeps it to themselves. How brightly they burn is all you get.
+    plate.append(gradeBadge(side === 'ally' ? gradeOf(creature) : undefined));
     plate.dataset.max = String(statsOf(creature).hp);
     plate.dataset.species = creature.species;
     plate.hidden = false;
@@ -459,14 +609,22 @@ export class Ui {
     const shortcut = { b: '.boost:not(:disabled)', v: '.vow', escape: '.back', backspace: '.back' }[event.key.toLowerCase()];
     if (shortcut) return menu?.querySelector<HTMLButtonElement>(shortcut)?.click();
 
-    const grid = menu?.querySelector('.choices');
-    const columns = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
-    const step = { ArrowRight: 1, ArrowDown: columns, ArrowLeft: -1, ArrowUp: -columns }[event.key];
-    if (!menu || step === undefined) return;
+    const way = { ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowUp: [0, -1] }[event.key];
+    if (!menu || !way) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const buttons = [...(grid ?? menu).querySelectorAll('button')].filter((b) => !b.disabled);
-    const now = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    buttons[Math.max(0, Math.min(buttons.length - 1, now + step))]?.focus();
+    const [dx, dy] = way as [number, number];
+    const buttons = [...(menu.querySelector('.choices') ?? menu).querySelectorAll('button')].filter((b) => !b.disabled);
+    const now = document.activeElement as HTMLButtonElement;
+    if (!buttons.includes(now)) return buttons[0]?.focus();
+    // Rows are not all equally long, so this goes by what you see and not by counting. Off the end of a row, on to the next.
+    const from = now.getBoundingClientRect();
+    const near = buttons.flatMap((button) => {
+      const to = button.getBoundingClientRect();
+      const [across, down] = [to.x + to.width / 2 - from.x - from.width / 2, to.y - from.y];
+      const [ahead, aside] = dx ? [across * dx, Math.abs(down)] : [down * dy, Math.abs(across)];
+      return button !== now && ahead > 4 && (dx ? aside < from.height / 2 : true) ? [{ button, cost: ahead * (dy ? 4 : 1) + aside }] : [];
+    }).sort((a, b) => a.cost - b.cost)[0];
+    (near?.button ?? buttons[buttons.indexOf(now) + dx + dy])?.focus();
   }
 }

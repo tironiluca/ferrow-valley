@@ -6,7 +6,7 @@ Play chapter one before reading this. The rest will mean more.
 
 A game is a small cycle that you want to repeat. Here: walk, meet, spar, make a vow, get stronger, go further.
 If one lap is fun, you have a game. If it isn't, more content will not save it. That is why this repo has
-one finished chapter and not ten empty towns.
+a few finished chapters and not ten empty towns.
 
 ## 2. Interesting decisions
 
@@ -17,9 +17,9 @@ A choice is interesting when no option is always right and you can make an infor
 | Recruiting | Throw a ball, hope | Read the behaviour, pick one of three vows |
 | Attacking | Always the strongest move | The strong one is resisted here, so the weak one is better |
 | Glory | "Press for more damage" | Spending also costs you the next one, so *when* matters |
-| Skills | Collect them all, use them all | Three slots |
+| Skills | Collect them all, use them all | Five slots |
 
-Notice the pattern: **a limit creates the decision.** Take away the three slots and skills become a checklist.
+Notice the pattern: **a limit creates the decision.** Take away the five slots and skills become a checklist.
 
 ## 3. Luck
 
@@ -88,7 +88,6 @@ more of it. None of that is a rule, and yet the battle feels dead without it. To
 ## Next lessons
 
 2. [Catching and growing](02-catching-and-growing.md): why people play "just one more"
-3. Break and weaknesses: giving a battle a rhythm
-4. Map design: leading the eye, hiding things, rewarding curiosity
-5. Story through play: showing instead of telling
-6. Real art and sound
+3. [Light and warnings](03-light-and-warnings.md): teaching without text
+4. [Changing the costume](04-changing-the-costume.md): what a theme is for
+5. [More, and better](05-more-and-better.md): numbers that keep meaning something

@@ -1,5 +1,6 @@
-export type ElementId = 'plain' | 'ember' | 'moss' | 'tide';
-/** One line per family, from small to grown. The two on their own at the end have their reasons. */
+/** Every element beats two others and loses to two others, except for plain, which has no opinion. See BEATS in data/creatures.ts. */
+export const ELEMENTS = ['plain', 'ember', 'moss', 'tide', 'gale', 'stone', 'iron', 'dusk', 'lore', 'brew'] as const;
+export type ElementId = (typeof ELEMENTS)[number];
 /** One line per family, from small to grown. The two on their own at the end have their reasons. */
 export type SpeciesId =
   | 'thatchling' | 'gableback' | 'mansaurd'
@@ -40,8 +41,20 @@ export type SpeciesId =
 export type MoveId =
   // For everybody, and for whoever needs an answer to another element.
   | 'nudge' | 'cinders' | 'hotFoot' | 'quill' | 'hayFever' | 'coldShower' | 'bucket'
+  | 'draught' | 'pebble' | 'looseScrew' | 'badDream' | 'wellActually' | 'lukewarmTea'
+  // What everybody of an element, or with an interest in it, can learn later on. From handy to unreasonable.
+  | 'elbowGrease' | 'secondWind' | 'plainSpeaking' | 'firmHandshake' | 'averageApocalypse'
+  | 'slowBurn' | 'smokeScreen' | 'hotTopic' | 'spontaneousCombustion' | 'biblicalBarbecue'
+  | 'lateBloomer' | 'deepRoots' | 'hedgeYourBets' | 'hostileGardening' | 'natureCalls'
+  | 'coldFeet' | 'undertow' | 'risingDamp' | 'forceMajeure' | 'chanceOfFlood'
+  | 'hotAir' | 'tailwind' | 'windOfChange' | 'weatherWarning' | 'stormInATeacup'
+  | 'stonewall' | 'firstStone' | 'rockBottom' | 'moveMountains' | 'geologicalGrudge'
+  | 'strikeWhileHot' | 'nervesOfSteel' | 'heavyMetal' | 'ironFist' | 'finalNail'
+  | 'skeletonInTheCloset' | 'bumpInTheNight' | 'darkThoughts' | 'midnightOvertime' | 'lightsOut'
+  | 'footnote' | 'moralOfTheStory' | 'outOfContext' | 'unabridged' | 'plotTwist'
+  | 'spillTheBeans' | 'oneForTheRoad' | 'strongStuff' | 'secretRecipe' | 'morningAfter'
   // A trade, used in anger: young, grown, and fully grown.
-  | 'burningZeal' | 'grandFinale' | 'castVote'
+  | 'burningZeal' | 'grandFinale' | 'curtainCall' | 'castVote'
   | 'strawWhip' | 'roofSlam' | 'fullHouse'
   | 'wickFlick' | 'lighthouse' | 'daybreak'
   | 'sluice' | 'millrace' | 'highWater'
@@ -104,6 +117,8 @@ export const TRAINED_STATS = ['attack', 'defence', 'spirit', 'resolve', 'speed',
 export type TrainedStat = (typeof TRAINED_STATS)[number];
 export type Stats = Record<'hp' | TrainedStat, number>;
 export type Training = Record<TrainedStat, number>;
+/** What somebody was born with, as a percentage of what is normal for the species. See core/gifts.ts. */
+export type Gifts = Record<keyof Stats, number>;
 
 /** What a move does besides damage. Most of these bend the dice instead of just adding power. */
 export type Effect =
@@ -126,12 +141,14 @@ export type Effect =
   /** Half of the damage comes back as HP. */
   | { kind: 'drain' };
 
+export type Way = 'body' | 'spirit';
+
 /** Names and descriptions live in src/text, one file per language. */
 export interface Move {
   id: MoveId;
   element: ElementId;
   /** body: Attack against Defence. spirit: Spirit against Resolve. This has nothing to do with the element. */
-  by: 'body' | 'spirit';
+  by: Way;
   /** 0 = not an attack. */
   power: number;
   /** 0..1. A move with 1 can't be dodged either. */
@@ -146,8 +163,8 @@ export interface Species {
   element: ElementId;
   /** Stats at level 5. See statsOf() for how they grow. */
   stats: Stats;
-  /** Moves unlock by level, so there is something to look forward to. */
-  moves: readonly { id: MoveId; level: number; until?: number }[];
+  /** What there is to learn, and at which level. The first one is its trade. `replaces`: the same thing again, only bigger. */
+  moves: readonly { id: MoveId; level: number; replaces?: MoveId }[];
   /** Without `into`, it starts to change at that level and then decides not to. */
   evolution?: { level: number; into?: SpeciesId };
   /** 1 = normal. Lower is harder to convince. */
@@ -164,7 +181,12 @@ export interface Creature {
   xp: number;
   hp: number;
   want: Want;
-  /** Points put into each stat, and points still to spend. One point per level gained. */
+  gifts: Gifts;
+  /** The ones it has ready, five at most. It can know many more: see repertoire() in core/moves.ts. */
+  moves: MoveId[];
+  /** Learned, but there was no room. You are asked about these after the fight. */
+  offered: MoveId[];
+  /** Points put into each stat, and points still to spend. See pointsAt(). */
   training: Training;
   points: number;
   /** The level at which you last said "not yet" to evolving. It asks again after the next level. */

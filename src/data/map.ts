@@ -14,6 +14,7 @@ import type { Flag } from './story.ts';
  *   h hut       d its door  m mill       M its door  w mill wheel
  *   k kettle    G gate      * lamp post  ^ rock          i signpost  q flood stone
  *   n town house, N its door      j Josper's house, J its door      H town hall, I its door
+ *   f smithy, F its fire          l anvil     B barrel     X crate
  *
  * Indoors
  *   W wall      A wall with the advert   _ floor     R rug       x doormat
@@ -30,13 +31,18 @@ const VILLAGE = [
   'T..oooooo..::..mmmw~...T',
   'T..ooooo...::.,mMm~~.T.T',
   'TT..ooo....::...:.~~...T',
-  'T.,........::::::*~~.rrT',
-  'T..hhh.....::.....~~rrrT',
+  'T.,........::::::.~~.rrT',
+  'T..hhh.....::..*..~~rrrT',
   'T..hdh..k..::..,..~~rrrT',
   'TTi.:......::.....~~.rrT',
   '::::::::::::::::::==::rT',
   'T.....,....:*.....~~.rrT',
-  'TT..T....,.....T..~~rrrT',
+  'TT..T....,.:......~~rrrT',
+  'T...,......:..fff.~~.rrT',
+  'T..........:.XfFfB~~..TT',
+  'TT...,.....:::::.l~~.TTT',
+  'TT..T....*..,.....~~TTTT',
+  'TTTTT..T..,..T..TT~~TTTT',
   'TTTTTTTTTTTTTTTTTT~~TTTT',
 ] as const;
 
@@ -184,8 +190,21 @@ export interface GameMap {
   /** Lights that are always on, besides the kettle. */
   lights?: readonly Light[];
   autumn?: boolean;
+  /** Cobbles instead of a dirt road. */
+  paved?: boolean;
   /** Lancelynx stays outside. It has its reasons. */
   catWaits?: boolean;
+  /** Whoever lives here grows along with your team, up to this level. Everywhere else, a second visit is a walk in the park. */
+  keepsUp?: number;
+}
+
+/** What is behind a fight. */
+export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night';
+export function sceneryAt(map: MapId, cell: Cell): Scenery {
+  if (map === 'road') return 'night';
+  if (map === 'tallow' || map === 'jospers') return 'town';
+  if (tileAt(map, cell) === 'c') return 'gold';
+  return map === 'further' ? 'jungle' : 'meadow';
 }
 
 /** Where you wake up after losing: next to the kettle in the village. */
@@ -213,6 +232,7 @@ export const MAPS: Record<MapId, GameMap> = {
   commons: {
     tiles: COMMONS,
     indoor: false,
+    keepsUp: 30,
     exits: [
       { at: { x: 25, y: 8 }, to: 'village', arrive: { x: 1, y: 12 }, facing: 'right' },
       { at: { x: 0, y: 8 }, to: 'further', arrive: { x: 26, y: 10 }, facing: 'left', rest: { map: 'further', cell: { x: 11, y: 10 } } },
@@ -221,6 +241,7 @@ export const MAPS: Record<MapId, GameMap> = {
   further: {
     tiles: FURTHER,
     indoor: false,
+    keepsUp: 100,
     exits: [{ at: { x: 27, y: 10 }, to: 'commons', arrive: { x: 1, y: 8 }, facing: 'right', rest: { map: 'village', cell: SAFE_SPOT } }],
   },
   road: {
@@ -237,6 +258,7 @@ export const MAPS: Record<MapId, GameMap> = {
     tiles: TALLOW,
     indoor: false,
     autumn: true,
+    paved: true,
     gate: 'orderRead',
     darkness: 0.5,
     // The only warm window in town.
@@ -257,7 +279,7 @@ export const MAPS: Record<MapId, GameMap> = {
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
 
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', '_', 'R']);
 
@@ -287,8 +309,8 @@ export interface EncounterRow {
   weight: number;
 }
 
-/** Turns up in any tall grass, but only once the story has mentioned the vote. */
-export const LEGENDARY = { species: 'ballotross', level: 8 } as const;
+/** Turns up in any tall grass, but only once the story has mentioned the vote. `talent`: see rollGifts(). Nobody becomes a legend by being average. */
+export const LEGENDARY = { species: 'ballotross', level: 8, talent: 8 } as const;
 
 // ---------------------------------------------------------------- light
 
@@ -331,7 +353,7 @@ export interface Habitat {
 /** One line per creature: who, from level, to level, how often. */
 const row = (species: SpeciesId, min: number, max: number, weight: number): EncounterRow => ({ species, min, max, weight });
 
-/** Small ones, mostly. The further from home, the more often somebody has already grown. The third stage you only get by raising it. */
+/** Small ones, mostly. The further from home, the more often somebody has already grown. Where a place keeps up with you, so do they. */
 const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> = {
   village: {
     o: { haunt: 'meadow', rows: [row('thatchling', 3, 4, 45), row('wickit', 3, 4, 28), row('tickadee', 2, 2, 14), row('turnibble', 3, 3, 13)] },

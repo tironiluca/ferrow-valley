@@ -19,8 +19,6 @@ export const ITEM_EFFECTS: Record<ItemId, ItemEffect> = {
   trumpet: { kind: 'glory', amount: 3 },
 };
 
-/** Things you are saving "for later" stay in the bag forever, so the bag is small. */
-export const BAG_LIMIT = 9;
 /** A kettle fills your flask. */
 export const KETTLE_TEA = 3;
 

@@ -1,4 +1,4 @@
-import type { Effect, ElementId, Move, MoveId, Species, SpeciesId, Stats, VowKind } from '../core/types.ts';
+import type { Effect, ElementId, Move, MoveId, Species, SpeciesId, Stats, VowKind, Way } from '../core/types.ts';
 
 /*
  * This file is the "database" of the game. Everything here is meant to be edited.
@@ -8,12 +8,23 @@ import type { Effect, ElementId, Move, MoveId, Species, SpeciesId, Stats, VowKin
 
 // ---------------------------------------------------------------- moves
 
-type Row = Omit<Move, 'id'>;
-const move = (element: ElementId, by: Move['by'], power: number, accuracy: number, effect?: Effect): Row => ({ element, by, power, accuracy, ...(effect && { effect }) });
+/** best: with whatever its owner is better at, body or spirit. */
+type Row = Omit<Move, 'id' | 'by'> & { by: Way | 'best' };
+const move = (element: ElementId, by: Row['by'], power: number, accuracy: number, effect?: Effect): Row => ({ element, by, power, accuracy, ...(effect && { effect }) });
 
 /** A trade, used in anger. The same move three times, a size bigger each time its owner grows. */
-const trade = <A extends MoveId, B extends MoveId, C extends MoveId>(element: ElementId, by: Move['by'], small: A, grown: B, great: C) =>
+const trade = <A extends MoveId, B extends MoveId, C extends MoveId>(element: ElementId, by: Way, small: A, grown: B, great: C) =>
   ({ [small]: move(element, by, 70, 0.95), [grown]: move(element, by, 84, 0.95), [great]: move(element, by, 96, 0.95) }) as Record<A | B | C, Row>;
+
+/** What every element has to teach, from handy to unreasonable. The last one misses one time in four, and everybody remembers the other three. */
+const school = <A extends MoveId, B extends MoveId, C extends MoveId, D extends MoveId, E extends MoveId>(element: ElementId, handy: A, trick: readonly [id: B, power: number, effect: Effect], good: C, great: D, unreasonable: E) =>
+  ({
+    [handy]: move(element, 'best', 66, 1),
+    [trick[0]]: move(element, 'best', trick[1], 1, trick[2]),
+    [good]: move(element, 'best', 84, 0.95),
+    [great]: move(element, 'best', 110, 0.9),
+    [unreasonable]: move(element, 'best', 140, 0.75),
+  }) as Record<A | B | C | D | E, Row>;
 
 const ROWS: Record<MoveId, Row> = {
   // Weak but reliable. Better than an elemental move that is being resisted.
@@ -26,6 +37,23 @@ const ROWS: Record<MoveId, Row> = {
   quill: move('moss', 'body', 52, 1),
   coldShower: move('tide', 'spirit', 52, 1),
   bucket: move('tide', 'body', 52, 1),
+  draught: move('gale', 'best', 52, 1),
+  pebble: move('stone', 'best', 52, 1),
+  looseScrew: move('iron', 'best', 52, 1),
+  badDream: move('dusk', 'best', 52, 1),
+  wellActually: move('lore', 'best', 52, 1),
+  lukewarmTea: move('brew', 'best', 52, 1),
+
+  ...school('plain', 'elbowGrease', ['secondWind', 0, { kind: 'heal', ratio: 0.4 }], 'plainSpeaking', 'firmHandshake', 'averageApocalypse'),
+  ...school('ember', 'slowBurn', ['smokeScreen', 62, { kind: 'jinx' }], 'hotTopic', 'spontaneousCombustion', 'biblicalBarbecue'),
+  ...school('moss', 'lateBloomer', ['deepRoots', 66, { kind: 'drain' }], 'hedgeYourBets', 'hostileGardening', 'natureCalls'),
+  ...school('tide', 'coldFeet', ['undertow', 72, { kind: 'pierce' }], 'risingDamp', 'forceMajeure', 'chanceOfFlood'),
+  ...school('gale', 'hotAir', ['tailwind', 62, { kind: 'first' }], 'windOfChange', 'weatherWarning', 'stormInATeacup'),
+  ...school('stone', 'stonewall', ['firstStone', 52, { kind: 'mark' }], 'rockBottom', 'moveMountains', 'geologicalGrudge'),
+  ...school('iron', 'strikeWhileHot', ['nervesOfSteel', 74, { kind: 'lucky' }], 'heavyMetal', 'ironFist', 'finalNail'),
+  ...school('dusk', 'skeletonInTheCloset', ['bumpInTheNight', 62, { kind: 'jinx' }], 'darkThoughts', 'midnightOvertime', 'lightsOut'),
+  ...school('lore', 'footnote', ['moralOfTheStory', 0, { kind: 'glory', amount: 3 }], 'outOfContext', 'unabridged', 'plotTwist'),
+  ...school('brew', 'spillTheBeans', ['oneForTheRoad', 66, { kind: 'drain' }], 'strongStuff', 'secretRecipe', 'morningAfter'),
 
   ...trade('moss', 'body', 'strawWhip', 'roofSlam', 'fullHouse'),
   // The lamplighters hit harder, and miss more.
@@ -37,44 +65,45 @@ const ROWS: Record<MoveId, Row> = {
   ...trade('moss', 'body', 'rootVegetable', 'reapWhatYouSow', 'trickNoTreat'),
   ...trade('tide', 'body', 'paddle', 'broadside', 'gunboatDiplomacy'),
   ...trade('moss', 'body', 'rakeOver', 'heapOfTrouble', 'rotAndRuin'),
-  ...trade('plain', 'body', 'slamShut', 'gateCrash', 'underSiege'),
-  ...trade('moss', 'body', 'needlepoint', 'cableStitch', 'fabricOfReality'),
+  ...trade('iron', 'body', 'slamShut', 'gateCrash', 'underSiege'),
+  ...trade('lore', 'body', 'needlepoint', 'cableStitch', 'fabricOfReality'),
   ...trade('ember', 'body', 'hotRolls', 'upperCrust', 'breadwinner'),
-  ...trade('moss', 'spirit', 'lastStraw', 'coatOfArms', 'mobRule'),
+  ...trade('dusk', 'spirit', 'lastStraw', 'coatOfArms', 'mobRule'),
   ...trade('ember', 'spirit', 'hotWax', 'buzzOff', 'swordInTheComb'),
   ...trade('ember', 'body', 'pepperMill', 'openGrill', 'infernalRelish'),
   ...trade('ember', 'spirit', 'sparkler', 'jumpingJack', 'theBigBang'),
-  ...trade('tide', 'spirit', 'hotSoup', 'soupOfTheDay', 'twelveCourses'),
-  ...trade('tide', 'spirit', 'bitterPill', 'openWide', 'fieldSurgery'),
+  ...trade('brew', 'spirit', 'hotSoup', 'soupOfTheDay', 'twelveCourses'),
+  ...trade('brew', 'spirit', 'bitterPill', 'openWide', 'fieldSurgery'),
   ...trade('tide', 'body', 'rinse', 'offTheTop', 'closeShave'),
   ...trade('moss', 'body', 'tableLeg', 'topDrawer', 'seatOfPower'),
-  ...trade('tide', 'spirit', 'lightDrizzle', 'downpour', 'perfectStorm'),
-  ...trade('ember', 'body', 'hotIron', 'hammerAndTongs', 'meltdown'),
+  ...trade('gale', 'spirit', 'lightDrizzle', 'downpour', 'perfectStorm'),
+  ...trade('iron', 'body', 'hotIron', 'hammerAndTongs', 'meltdown'),
   ...trade('ember', 'body', 'hotHeaded', 'burningBridges', 'blowYourTop'),
-  ...trade('moss', 'body', 'pothole', 'roadworks', 'rushHour'),
-  ...trade('plain', 'spirit', 'clang', 'deadRinger', 'eveningService'),
-  ...trade('moss', 'spirit', 'funeralWreath', 'sixFeetUnder', 'restInPieces'),
-  ...trade('plain', 'body', 'wrongTurn', 'offTheMap', 'theWholeWorld'),
-  ...trade('moss', 'spirit', 'bitterBeans', 'highPour', 'deathByChocolate'),
-  ...trade('ember', 'body', 'potShot', 'crackpot', 'kilnTime'),
+  ...trade('stone', 'body', 'pothole', 'roadworks', 'rushHour'),
+  ...trade('dusk', 'spirit', 'clang', 'deadRinger', 'eveningService'),
+  ...trade('dusk', 'spirit', 'funeralWreath', 'sixFeetUnder', 'restInPieces'),
+  ...trade('gale', 'body', 'wrongTurn', 'offTheMap', 'theWholeWorld'),
+  ...trade('brew', 'spirit', 'bitterBeans', 'highPour', 'deathByChocolate'),
+  ...trade('stone', 'body', 'potShot', 'crackpot', 'kilnTime'),
   ...trade('plain', 'body', 'smallChange', 'hiddenFees', 'hostileTakeover'),
-  ...trade('plain', 'spirit', 'spellingTest', 'popQuiz', 'finalExam'),
-  ...trade('plain', 'spirit', 'shrillNote', 'slowMovement', 'fullOrchestra'),
-  ...trade('tide', 'spirit', 'poisonPen', 'overdueNotice', 'throwTheBook'),
+  ...trade('lore', 'spirit', 'spellingTest', 'popQuiz', 'finalExam'),
+  ...trade('gale', 'spirit', 'shrillNote', 'slowMovement', 'fullOrchestra'),
+  ...trade('lore', 'spirit', 'poisonPen', 'overdueNotice', 'throwTheBook'),
   ...trade('tide', 'body', 'smallLeak', 'wrenchLoose', 'mainsPressure'),
-  ...trade('plain', 'body', 'brushOff', 'cleanSweep', 'holeInTheSky'),
+  ...trade('dusk', 'body', 'brushOff', 'cleanSweep', 'holeInTheSky'),
   // The two who have no family.
   burningZeal: move('ember', 'spirit', 70, 0.95),
   grandFinale: move('ember', 'spirit', 84, 0.95),
+  curtainCall: move('ember', 'spirit', 96, 0.95),
   castVote: move('plain', 'spirit', 80, 0.95),
 
   // Signature moves. Each one is a different way of handling luck.
   heroicPose: move('plain', 'spirit', 0, 1, { kind: 'glory', amount: 3 }),
   compoundInterest: move('plain', 'spirit', 0, 1, { kind: 'glory', amount: 3 }),
   patchUp: move('moss', 'body', 0, 1, { kind: 'heal', ratio: 0.4 }),
-  secondHelping: move('tide', 'spirit', 0, 1, { kind: 'heal', ratio: 0.4 }),
-  houseCall: move('tide', 'spirit', 0, 1, { kind: 'heal', ratio: 0.5 }),
-  condolences: move('moss', 'spirit', 56, 1, { kind: 'drain' }),
+  secondHelping: move('brew', 'spirit', 0, 1, { kind: 'heal', ratio: 0.4 }),
+  houseCall: move('brew', 'spirit', 0, 1, { kind: 'heal', ratio: 0.5 }),
+  condolences: move('dusk', 'spirit', 56, 1, { kind: 'drain' }),
   fiveADay: move('moss', 'body', 56, 1, { kind: 'drain' }),
   longShot: move('ember', 'spirit', 105, 0.5),
   bigScare: move('plain', 'spirit', 110, 0.5),
@@ -84,15 +113,15 @@ const ROWS: Record<MoveId, Row> = {
   crescendo: move('plain', 'spirit', 100, 0.6),
   floodgate: move('tide', 'spirit', 52, 1, { kind: 'jinx' }),
   muckSpreading: move('moss', 'spirit', 52, 1, { kind: 'jinx' }),
-  glazedOver: move('ember', 'body', 52, 1, { kind: 'jinx' }),
-  tangledUp: move('moss', 'body', 52, 1, { kind: 'jinx' }),
-  inkBlot: move('tide', 'spirit', 52, 1, { kind: 'jinx' }),
+  glazedOver: move('stone', 'body', 52, 1, { kind: 'jinx' }),
+  tangledUp: move('lore', 'body', 52, 1, { kind: 'jinx' }),
+  inkBlot: move('lore', 'spirit', 52, 1, { kind: 'jinx' }),
   recount: move('plain', 'spirit', 68, 1, { kind: 'lucky' }),
   dingDong: move('plain', 'spirit', 64, 1, { kind: 'lucky' }),
   measureTwice: move('plain', 'body', 64, 1, { kind: 'lucky' }),
   doubleShot: move('plain', 'spirit', 64, 1, { kind: 'lucky' }),
   // Two answers to somebody who is saving up for a big hit: soften it, or be there first.
-  digIn: move('moss', 'body', 0, 1, { kind: 'brace' }),
+  digIn: move('stone', 'body', 0, 1, { kind: 'brace' }),
   lockUp: move('plain', 'body', 0, 1, { kind: 'brace' }),
   upTheFlue: move('plain', 'body', 50, 1, { kind: 'first' }),
   earlyAlarm: move('plain', 'spirit', 50, 1, { kind: 'first' }),
@@ -103,13 +132,13 @@ const ROWS: Record<MoveId, Row> = {
   redInk: move('plain', 'spirit', 42, 1, { kind: 'mark' }),
   canOpener: move('plain', 'body', 62, 1, { kind: 'pierce' }),
   upTheNose: move('plain', 'body', 62, 1, { kind: 'pierce' }),
-  soakedThrough: move('tide', 'spirit', 60, 1, { kind: 'pierce' }),
+  soakedThrough: move('gale', 'spirit', 60, 1, { kind: 'pierce' }),
   puppyEyes: move('plain', 'spirit', 0, 1, { kind: 'sway' }),
   lookingFabulous: move('plain', 'spirit', 0, 1, { kind: 'sway' }),
 };
 
 const named = <T extends object>(rows: T) => Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { id, ...row }]));
-export const MOVES = named(ROWS) as { [Id in MoveId]: Move & { id: Id } };
+export const MOVES = named(ROWS) as { [Id in MoveId]: Row & { id: Id } };
 
 // ---------------------------------------------------------------- creatures
 
@@ -146,6 +175,43 @@ interface Trade {
   glow?: readonly number[];
 }
 
+/**
+ * What there is to learn after the first few levels. The two others are the elements that beat whoever resists you, so nobody is ever
+ * stuck, and which ones you keep is what makes your Weirwolf yours. The last lesson is at 85, so level 100 is not only a number.
+ */
+type School = readonly [handy: MoveId, trick: MoveId, good: MoveId, great: MoveId, unreasonable: MoveId];
+export const SCHOOLS: Record<ElementId, School> = {
+  plain: ['elbowGrease', 'secondWind', 'plainSpeaking', 'firmHandshake', 'averageApocalypse'],
+  ember: ['slowBurn', 'smokeScreen', 'hotTopic', 'spontaneousCombustion', 'biblicalBarbecue'],
+  moss: ['lateBloomer', 'deepRoots', 'hedgeYourBets', 'hostileGardening', 'natureCalls'],
+  tide: ['coldFeet', 'undertow', 'risingDamp', 'forceMajeure', 'chanceOfFlood'],
+  gale: ['hotAir', 'tailwind', 'windOfChange', 'weatherWarning', 'stormInATeacup'],
+  stone: ['stonewall', 'firstStone', 'rockBottom', 'moveMountains', 'geologicalGrudge'],
+  iron: ['strikeWhileHot', 'nervesOfSteel', 'heavyMetal', 'ironFist', 'finalNail'],
+  dusk: ['skeletonInTheCloset', 'bumpInTheNight', 'darkThoughts', 'midnightOvertime', 'lightsOut'],
+  lore: ['footnote', 'moralOfTheStory', 'outOfContext', 'unabridged', 'plotTwist'],
+  brew: ['spillTheBeans', 'oneForTheRoad', 'strongStuff', 'secretRecipe', 'morningAfter'],
+};
+const INTERESTS: Record<ElementId, readonly [ElementId, ElementId]> = {
+  // Against whoever beats you, mostly. Every element is somebody's first interest and somebody's second.
+  plain: ['ember', 'tide'],
+  ember: ['moss', 'stone'],
+  moss: ['tide', 'ember'],
+  tide: ['iron', 'gale'],
+  gale: ['brew', 'moss'],
+  stone: ['lore', 'iron'],
+  iron: ['gale', 'dusk'],
+  dusk: ['stone', 'brew'],
+  lore: ['dusk', 'plain'],
+  brew: ['plain', 'lore'],
+};
+function curriculum(element: ElementId): Species['moves'] {
+  const [, trick, , great, unreasonable] = SCHOOLS[element];
+  const [first, second] = INTERESTS[element].map((other) => SCHOOLS[other]) as [School, School];
+  const at = (level: number, id: MoveId) => ({ id, level });
+  return [at(13, second[0]), at(18, trick), at(33, first[2]), at(40, second[2]), at(48, great), at(58, second[1]), at(70, first[3]), at(85, unreasonable)];
+}
+
 /** Three stages from one row of numbers, so a family always stays recognisable. */
 function family<A extends SpeciesId, B extends SpeciesId, C extends SpeciesId>(
   element: ElementId, base: Stats, { own, at = 6, second = 'nudge', answer, glow }: Trade, ...stages: readonly [Stage<A>, Stage<B>, Stage<C>]
@@ -161,6 +227,7 @@ function family<A extends SpeciesId, B extends SpeciesId, C extends SpeciesId>(
         { id: second, level: 1 },
         { id: own, level: stage === 0 ? at : 1 },
         { id: answer, level: ANSWER_LEVEL },
+        ...curriculum(element),
       ],
       ...(into && growsAt && { evolution: { level: growsAt, into } }),
       recruitRate: RECRUIT[stage]!,
@@ -176,11 +243,15 @@ export const SPECIES: Record<SpeciesId, Species> = {
     name: 'Lancelynx', element: 'ember',
     stats: stats(32, 10, 10, 11.5, 10, 11, 12, 11),
     moves: [
-      { id: 'burningZeal', level: 1, until: 9 },
-      { id: 'grandFinale', level: 9 },
+      { id: 'burningZeal', level: 1 },
       { id: 'nudge', level: 1 },
       { id: 'heroicPose', level: 6 },
+      // Everybody else gets a bigger act by growing up. This one just practises.
+      { id: 'grandFinale', level: 9, replaces: 'burningZeal' },
       { id: 'quill', level: 10 },
+      ...curriculum('ember').slice(0, 2),
+      { id: 'curtainCall', level: 26, replaces: 'grandFinale' },
+      ...curriculum('ember').slice(2),
     ],
     // It could. It won't. See docs/STORY.md.
     evolution: { level: 10 },
@@ -188,47 +259,47 @@ export const SPECIES: Record<SpeciesId, Species> = {
   },
 
   // The village.
-  ...family('moss', stats(34, 10.5, 12, 8.5, 10, 7, 9, 11), { own: 'patchUp', at: 5, answer: 'bucket' }, ['thatchling', 'strawWhip', 7], ['gableback', 'roofSlam', 13], ['mansaurd', 'fullHouse']),
-  ...family('ember', stats(28, 8.5, 8, 13, 9.5, 15, 10.5, 10.5), { own: 'longShot', at: 5, answer: 'hayFever', glow: [2.7, 4.2, 5.5] }, ['wickit', 'wickFlick', 7], ['lampyre', 'lighthouse', 13], ['beamoth', 'daybreak']),
-  ...family('tide', stats(35, 9.5, 9, 11.5, 11, 9, 10, 9), { own: 'floodgate', answer: 'cinders' }, ['weirling', 'sluice', 8], ['weirwolf', 'millrace', 14], ['fenriver', 'highWater']),
-  ...family('plain', stats(28, 8, 8.5, 12, 10, 15, 9, 10), { own: 'earlyAlarm', second: 'coldShower', answer: 'cinders' }, ['tickadee', 'tickOff', 8], ['clockatoo', 'strikeTwelve', 14], ['grandfeather', 'backInMyDay']),
-  ...family('moss', stats(33, 12, 10.5, 7.5, 9, 6, 11, 9), { own: 'fiveADay', answer: 'bucket' }, ['turnibble', 'rootVegetable', 9], ['harevest', 'reapWhatYouSow', 14], ['jackalantern', 'trickNoTreat']),
-  ...family('tide', stats(36, 10.5, 10, 8.5, 9.5, 10, 10, 15), { own: 'puppyEyes', answer: 'hotFoot' }, ['canoodle', 'paddle', 9], ['barkentine', 'broadside', 14], ['dreadnoodle', 'gunboatDiplomacy']),
+  ...family('moss', stats(34, 10.5, 12, 8.5, 10, 7, 9, 11), { own: 'patchUp', at: 5, answer: 'bucket' }, ['thatchling', 'strawWhip', 7], ['gableback', 'roofSlam', 24], ['mansaurd', 'fullHouse']),
+  ...family('ember', stats(28, 8.5, 8, 13, 9.5, 15, 10.5, 10.5), { own: 'longShot', at: 5, answer: 'hayFever', glow: [2.7, 4.2, 5.5] }, ['wickit', 'wickFlick', 7], ['lampyre', 'lighthouse', 24], ['beamoth', 'daybreak']),
+  ...family('tide', stats(35, 9.5, 9, 11.5, 11, 9, 10, 9), { own: 'floodgate', answer: 'cinders' }, ['weirling', 'sluice', 8], ['weirwolf', 'millrace', 26], ['fenriver', 'highWater']),
+  ...family('plain', stats(28, 8, 8.5, 12, 10, 15, 9, 10), { own: 'earlyAlarm', second: 'coldShower', answer: 'cinders' }, ['tickadee', 'tickOff', 8], ['clockatoo', 'strikeTwelve', 26], ['grandfeather', 'backInMyDay']),
+  ...family('moss', stats(33, 12, 10.5, 7.5, 9, 6, 11, 9), { own: 'fiveADay', answer: 'draught' }, ['turnibble', 'rootVegetable', 9], ['harevest', 'reapWhatYouSow', 26], ['jackalantern', 'trickNoTreat']),
+  ...family('tide', stats(36, 10.5, 10, 8.5, 9.5, 10, 10, 15), { own: 'puppyEyes', answer: 'badDream' }, ['canoodle', 'paddle', 9], ['barkentine', 'broadside', 26], ['dreadnoodle', 'gunboatDiplomacy']),
 
   // The Commons.
-  ...family('moss', stats(37, 10.5, 10.5, 9.5, 11, 8, 8, 8), { own: 'muckSpreading', answer: 'bucket' }, ['peatchick', 'rakeOver', 8], ['compostrich', 'heapOfTrouble', 14], ['mulchiraptor', 'rotAndRuin']),
-  ...family('plain', stats(31, 10.5, 14, 8, 9, 6, 9, 7), { own: 'lockUp', second: 'quill', answer: 'hotFoot' }, ['hedgelock', 'slamShut', 10], ['portcupine', 'gateCrash', 15], ['drawbristle', 'underSiege']),
-  ...family('moss', stats(30, 11, 10, 8, 9.5, 11, 13, 8), { own: 'tangledUp', answer: 'bucket' }, ['bobbinsect', 'needlepoint', 9], ['arachknit', 'cableStitch', 14], ['tarantuloom', 'fabricOfReality']),
-  ...family('ember', stats(40, 10.5, 10, 8, 9, 6, 9, 13), { own: 'bellyFlop', answer: 'quill' }, ['doughmouse', 'hotRolls', 9], ['bruinoche', 'upperCrust', 14], ['ursourdough', 'breadwinner']),
-  ...family('moss', stats(32, 9.5, 9, 13, 8.5, 14, 7, 9), { own: 'bigScare', answer: 'coldShower' }, ['scaredycrow', 'lastStraw', 9], ['scarecrew', 'coatOfArms', 14], ['scarecrowd', 'mobRule']),
-  ...family('ember', stats(28, 11, 9, 12.5, 9, 13, 15.5, 11), { own: 'waggleDance', answer: 'hayFever' }, ['beeswhacks', 'hotWax', 9], ['bumblaze', 'buzzOff', 14], ['waxcalibur', 'swordInTheComb']),
-  ...family('ember', stats(29, 12.5, 9.5, 9, 8.5, 9, 13, 9), { own: 'upTheNose', answer: 'quill' }, ['paprigka', 'pepperMill', 9], ['hamburner', 'openGrill', 14], ['swinferno', 'infernalRelish']),
-  ...family('ember', stats(27, 8.5, 7.5, 14, 8.5, 15.5, 11.5, 10.5), { own: 'rocketStart', answer: 'hayFever' }, ['sparrocket', 'sparkler', 8], ['crackaw', 'jumpingJack', 13], ['peacrackatoa', 'theBigBang']),
-  ...family('tide', stats(38, 8.5, 9, 11, 11.5, 8, 9, 12), { own: 'secondHelping', answer: 'cinders' }, ['stewt', 'hotSoup', 9], ['axoladle', 'soupOfTheDay', 14], ['gourmander', 'twelveCourses']),
-  ...family('tide', stats(33, 8, 9.5, 12, 13.5, 8, 11, 12), { own: 'houseCall', answer: 'cinders' }, ['apothecarp', 'bitterPill', 10], ['barracurer', 'openWide', 15], ['sturgeneral', 'fieldSurgery']),
-  ...family('tide', stats(34, 11, 11, 8, 9, 11, 9, 15), { own: 'lookingFabulous', answer: 'hotFoot' }, ['shrimpoo', 'rinse', 9], ['lobstyler', 'offTheTop', 14], ['crabarossa', 'closeShave']),
-  ...family('moss', stats(30, 10.5, 12, 8, 10, 6, 12.5, 8), { own: 'measureTwice', answer: 'bucket' }, ['tadstool', 'tableLeg', 10], ['croakabinet', 'topDrawer', 15], ['toadthrone', 'seatOfPower']),
-  ...family('tide', stats(35, 7.5, 8, 12, 12.5, 8, 10, 10), { own: 'soakedThrough', answer: 'cinders' }, ['drizzelly', 'lightDrizzle', 9], ['umbrellyfish', 'downpour', 14], ['tempestacle', 'perfectStorm']),
+  ...family('moss', stats(37, 10.5, 10.5, 9.5, 11, 8, 8, 8), { own: 'muckSpreading', answer: 'bucket' }, ['peatchick', 'rakeOver', 8], ['compostrich', 'heapOfTrouble', 26], ['mulchiraptor', 'rotAndRuin']),
+  ...family('iron', stats(31, 10.5, 14, 8, 9, 6, 9, 7), { own: 'lockUp', answer: 'bucket' }, ['hedgelock', 'slamShut', 10], ['portcupine', 'gateCrash', 28], ['drawbristle', 'underSiege']),
+  ...family('lore', stats(30, 11, 10, 8, 9.5, 11, 13, 8), { own: 'tangledUp', answer: 'quill' }, ['bobbinsect', 'needlepoint', 9], ['arachknit', 'cableStitch', 26], ['tarantuloom', 'fabricOfReality']),
+  ...family('ember', stats(40, 10.5, 10, 8, 9, 6, 9, 13), { own: 'bellyFlop', answer: 'lukewarmTea' }, ['doughmouse', 'hotRolls', 9], ['bruinoche', 'upperCrust', 26], ['ursourdough', 'breadwinner']),
+  ...family('dusk', stats(32, 9.5, 9, 13, 8.5, 14, 7, 9), { own: 'bigScare', answer: 'cinders' }, ['scaredycrow', 'lastStraw', 9], ['scarecrew', 'coatOfArms', 26], ['scarecrowd', 'mobRule']),
+  ...family('ember', stats(28, 11, 9, 12.5, 9, 13, 15.5, 11), { own: 'waggleDance', answer: 'hayFever' }, ['beeswhacks', 'hotWax', 9], ['bumblaze', 'buzzOff', 26], ['waxcalibur', 'swordInTheComb']),
+  ...family('ember', stats(29, 12.5, 9.5, 9, 8.5, 9, 13, 9), { own: 'upTheNose', answer: 'quill' }, ['paprigka', 'pepperMill', 9], ['hamburner', 'openGrill', 26], ['swinferno', 'infernalRelish']),
+  ...family('ember', stats(27, 8.5, 7.5, 14, 8.5, 15.5, 11.5, 10.5), { own: 'rocketStart', answer: 'hayFever' }, ['sparrocket', 'sparkler', 8], ['crackaw', 'jumpingJack', 24], ['peacrackatoa', 'theBigBang']),
+  ...family('brew', stats(38, 8.5, 9, 11, 11.5, 8, 9, 12), { own: 'secondHelping', answer: 'wellActually' }, ['stewt', 'hotSoup', 9], ['axoladle', 'soupOfTheDay', 26], ['gourmander', 'twelveCourses']),
+  ...family('brew', stats(33, 8, 9.5, 12, 13.5, 8, 11, 12), { own: 'houseCall', answer: 'pebble' }, ['apothecarp', 'bitterPill', 10], ['barracurer', 'openWide', 28], ['sturgeneral', 'fieldSurgery']),
+  ...family('tide', stats(34, 11, 11, 8, 9, 11, 9, 15), { own: 'lookingFabulous', answer: 'hotFoot' }, ['shrimpoo', 'rinse', 9], ['lobstyler', 'offTheTop', 26], ['crabarossa', 'closeShave']),
+  ...family('moss', stats(30, 10.5, 12, 8, 10, 6, 12.5, 8), { own: 'measureTwice', answer: 'bucket' }, ['tadstool', 'tableLeg', 10], ['croakabinet', 'topDrawer', 28], ['toadthrone', 'seatOfPower']),
+  ...family('gale', stats(35, 7.5, 8, 12, 12.5, 8, 10, 10), { own: 'soakedThrough', answer: 'hayFever' }, ['drizzelly', 'lightDrizzle', 9], ['umbrellyfish', 'downpour', 26], ['tempestacle', 'perfectStorm']),
 
   // The north road.
-  ...family('ember', stats(29, 13, 10.5, 8.5, 8, 11, 9, 10), { own: 'canOpener', answer: 'quill' }, ['tinkerrier', 'hotIron', 10], ['ironmongrel', 'hammerAndTongs', 15], ['cerburnace', 'meltdown']),
-  ...family('ember', stats(32, 11.5, 9, 9, 12, 12, 8, 9), { own: 'signalFire', answer: 'quill' }, ['kindlekid', 'hotHeaded', 10], ['cabrazier', 'burningBridges', 15], ['ibexplosion', 'blowYourTop']),
-  ...family('moss', stats(33, 10.5, 13, 8, 10, 6, 10, 9), { own: 'digIn', answer: 'bucket' }, ['potmole', 'pothole', 10], ['tarmole', 'roadworks', 15], ['moletorway', 'rushHour']),
-  ...family('plain', stats(26, 8.5, 8.5, 12.5, 9, 15, 11.5, 8.5), { own: 'dingDong', second: 'hayFever', answer: 'coldShower' }, ['dingbat', 'clang', 10], ['belfright', 'deadRinger', 15], ['cathedracula', 'eveningService']),
-  ...family('moss', stats(35, 8, 9, 11.5, 13, 8, 7, 12), { own: 'condolences', answer: 'coldShower' }, ['fawneral', 'funeralWreath', 10], ['cariburial', 'sixFeetUnder', 15], ['moosoleum', 'restInPieces']),
+  ...family('iron', stats(29, 13, 10.5, 8.5, 8, 11, 9, 10), { own: 'canOpener', answer: 'bucket' }, ['tinkerrier', 'hotIron', 10], ['ironmongrel', 'hammerAndTongs', 28], ['cerburnace', 'meltdown']),
+  ...family('ember', stats(32, 11.5, 9, 9, 12, 12, 8, 9), { own: 'signalFire', answer: 'quill' }, ['kindlekid', 'hotHeaded', 10], ['cabrazier', 'burningBridges', 28], ['ibexplosion', 'blowYourTop']),
+  ...family('stone', stats(33, 10.5, 13, 8, 10, 6, 10, 9), { own: 'digIn', answer: 'hotFoot' }, ['potmole', 'pothole', 10], ['tarmole', 'roadworks', 28], ['moletorway', 'rushHour']),
+  ...family('dusk', stats(26, 8.5, 8.5, 12.5, 9, 15, 11.5, 8.5), { own: 'dingDong', answer: 'cinders' }, ['dingbat', 'clang', 10], ['belfright', 'deadRinger', 28], ['cathedracula', 'eveningService']),
+  ...family('dusk', stats(35, 8, 9, 11.5, 13, 8, 7, 12), { own: 'condolences', answer: 'cinders' }, ['fawneral', 'funeralWreath', 10], ['cariburial', 'sixFeetUnder', 28], ['moosoleum', 'restInPieces']),
 
   // Slightly further.
-  ...family('plain', stats(28, 12, 8.5, 10, 9.5, 14, 10, 12), { own: 'shortCut', second: 'hotFoot', answer: 'quill' }, ['quetzel', 'wrongTurn', 11], ['quetzalcoat', 'offTheMap', 16], ['quetzalcoatlas', 'theWholeWorld']),
-  ...family('moss', stats(30, 10, 7.5, 12.5, 8.5, 15, 9, 10), { own: 'doubleShot', answer: 'coldShower' }, ['ocelatte', 'bitterBeans', 11], ['jaguarnache', 'highPour', 16], ['balamocha', 'deathByChocolate']),
-  ...family('ember', stats(36, 11.5, 13, 8, 8.5, 6, 9, 9), { own: 'glazedOver', answer: 'quill' }, ['claygator', 'potShot', 11], ['crockodile', 'crackpot', 16], ['kilnosaur', 'kilnTime']),
-  ...family('plain', stats(27, 10.5, 10.5, 8, 9.5, 10, 15, 9), { own: 'compoundInterest', second: 'quill', answer: 'bucket' }, ['acorntant', 'smallChange', 10], ['squirrency', 'hiddenFees', 15], ['treasurrel', 'hostileTakeover']),
-  ...family('plain', stats(27, 8, 9, 13, 12, 9, 9, 8), { own: 'redInk', second: 'coldShower', answer: 'hayFever' }, ['owlphabet', 'spellingTest', 10], ['owlmanac', 'popQuiz', 15], ['owlmighty', 'finalExam']),
-  ...family('plain', stats(32, 9, 8.5, 12, 10, 10, 9, 14), { own: 'crescendo', second: 'cinders', answer: 'hayFever' }, ['recordadder', 'shrillNote', 10], ['oboa', 'slowMovement', 15], ['symphython', 'fullOrchestra']),
-  ...family('tide', stats(32, 8.5, 9, 12.5, 10.5, 10, 10, 8), { own: 'inkBlot', answer: 'cinders' }, ['squidoodle', 'poisonPen', 11], ['calamarchive', 'overdueNotice', 16], ['manuskraken', 'throwTheBook']),
-  ...family('tide', stats(34, 12, 9, 9, 8, 13, 10, 11), { own: 'waterHammer', answer: 'hotFoot' }, ['dripphin', 'smallLeak', 11], ['narwrench', 'wrenchLoose', 16], ['leviatap', 'mainsPressure']),
+  ...family('gale', stats(28, 12, 8.5, 10, 9.5, 14, 10, 12), { own: 'shortCut', answer: 'quill' }, ['quetzel', 'wrongTurn', 11], ['quetzalcoat', 'offTheMap', 30], ['quetzalcoatlas', 'theWholeWorld']),
+  ...family('brew', stats(30, 10, 7.5, 12.5, 8.5, 15, 9, 10), { own: 'doubleShot', answer: 'wellActually' }, ['ocelatte', 'bitterBeans', 11], ['jaguarnache', 'highPour', 30], ['balamocha', 'deathByChocolate']),
+  ...family('stone', stats(36, 11.5, 13, 8, 8.5, 6, 9, 9), { own: 'glazedOver', answer: 'looseScrew' }, ['claygator', 'potShot', 11], ['crockodile', 'crackpot', 30], ['kilnosaur', 'kilnTime']),
+  ...family('plain', stats(27, 10.5, 10.5, 8, 9.5, 10, 15, 9), { own: 'compoundInterest', second: 'quill', answer: 'bucket' }, ['acorntant', 'smallChange', 10], ['squirrency', 'hiddenFees', 28], ['treasurrel', 'hostileTakeover']),
+  ...family('lore', stats(27, 8, 9, 13, 12, 9, 9, 8), { own: 'redInk', answer: 'hayFever' }, ['owlphabet', 'spellingTest', 10], ['owlmanac', 'popQuiz', 28], ['owlmighty', 'finalExam']),
+  ...family('gale', stats(32, 9, 8.5, 12, 10, 10, 9, 14), { own: 'crescendo', answer: 'lukewarmTea' }, ['recordadder', 'shrillNote', 10], ['oboa', 'slowMovement', 28], ['symphython', 'fullOrchestra']),
+  ...family('lore', stats(32, 8.5, 9, 12.5, 10.5, 10, 10, 8), { own: 'inkBlot', answer: 'hayFever' }, ['squidoodle', 'poisonPen', 11], ['calamarchive', 'overdueNotice', 30], ['manuskraken', 'throwTheBook']),
+  ...family('tide', stats(34, 12, 9, 9, 8, 13, 10, 11), { own: 'waterHammer', answer: 'looseScrew' }, ['dripphin', 'smallLeak', 11], ['narwrench', 'wrenchLoose', 30], ['leviatap', 'mainsPressure']),
 
   // Not found in the wild. You meet exactly one, and how that goes is up to you. See src/data/story.ts.
-  ...family('plain', stats(26, 11.5, 8.5, 10, 9.5, 14.5, 13.5, 10), { own: 'upTheFlue', second: 'cinders', answer: 'quill' }, ['sootkit', 'brushOff', 11], ['smokestoat', 'cleanSweep', 16], ['stoatosphere', 'holeInTheSky']),
+  ...family('dusk', stats(26, 11.5, 8.5, 10, 9.5, 14.5, 13.5, 10), { own: 'upTheFlue', answer: 'hotFoot' }, ['sootkit', 'brushOff', 11], ['smokestoat', 'cleanSweep', 30], ['stoatosphere', 'holeInTheSky']),
 
   ballotross: {
     name: 'Ballotross', element: 'plain',
@@ -238,6 +309,7 @@ export const SPECIES: Record<SpeciesId, Species> = {
       { id: 'recount', level: 1 },
       { id: 'landslide', level: 8 },
       { id: 'coldShower', level: ANSWER_LEVEL },
+      ...curriculum('plain'),
     ],
     recruitRate: 0.6,
     legendary: true,
@@ -247,11 +319,24 @@ export const SPECIES: Record<SpeciesId, Species> = {
 export const STRONG = 1.6;
 export const WEAK = 0.6;
 
-/** Attacker -> what it beats. A three-way loop, so no element is simply best. */
-export const BEATS: Partial<Record<ElementId, ElementId>> = {
-  ember: 'moss',
-  moss: 'tide',
-  tide: 'ember',
+/**
+ * Attacker -> what it beats. Each one beats two and loses to two, so no element is simply best, and each has a reason you can remember:
+ * fire takes the leaves and melts the iron, roots drink the water and split the rock, water puts out the fire and ruins the books,
+ * wind blows out candles and cools the soup, rock stops the wind and blunts the blade, iron mows the lawn and keeps ghosts away,
+ * night turns castles into ruins and the milk sour, knowledge explains the ghost and forecasts the weather,
+ * and one more cup turns water into tea and professors into poets.
+ */
+export const BEATS: Record<ElementId, readonly ElementId[]> = {
+  plain: [],
+  ember: ['moss', 'iron'],
+  moss: ['tide', 'stone'],
+  tide: ['ember', 'lore'],
+  gale: ['ember', 'brew'],
+  stone: ['gale', 'iron'],
+  iron: ['moss', 'dusk'],
+  dusk: ['stone', 'brew'],
+  lore: ['dusk', 'gale'],
+  brew: ['tide', 'lore'],
 };
 
 const YOUNGER = new Map((Object.keys(SPECIES) as SpeciesId[]).flatMap((id) => (SPECIES[id].evolution?.into ? [[SPECIES[id].evolution.into, id] as const] : [])));

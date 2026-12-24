@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { canDo, startBattle, step } from '../src/core/battle.ts';
 import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
-import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, movesOf, recruitChance, softSpot, statsOf, train, untrain, untrained } from '../src/core/formulas.ts';
+import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, train, untrain, untrained } from '../src/core/formulas.ts';
+import { moveOf, movesOf } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
 import type { Creature, MoveId, SpeciesId, Want } from '../src/core/types.ts';
 import { MOVES, SPECIES } from '../src/data/creatures.ts';
-import { BAG_LIMIT } from '../src/data/items.ts';
 
 const cat = (level = 5) => createCreature('lancelynx', level);
 const always = () => 0; // hits, lucky, minimum damage, every offer accepted
@@ -21,7 +21,7 @@ describe('opponents of chapter two', () => {
   const nudge = { type: 'move', index: 1 } as const;
 
   it('save up in plain sight, and the big hit comes on the third turn', () => {
-    let state = startBattle([createCreature('gableback', 20)], createCreature('weirling', 9), { foe: 'saving' });
+    let state = startBattle([createCreature('gableback', 20)], { ...createCreature('weirling', 9), hp: 900 }, { foe: 'saving' });
     const spent: number[] = [];
     for (let i = 0; i < 4; i++) {
       const seen = state.foeGlory;
@@ -122,7 +122,7 @@ describe('battle', () => {
   });
 
   it('refuses illegal actions', () => {
-    const twoCats = startBattle([cat()], cat());
+    const twoCats = startBattle([cat()], cat(), { foe: 'contract' });
     expect(canDo(twoCats, { type: 'offer', offer: 'rest' })).toBe(false);
     expect(() => step(twoCats, { type: 'switch', index: 0 }, always)).toThrow(/Illegal/);
   });
@@ -159,11 +159,9 @@ describe('vows', () => {
     expect([beats(0), beats(0.25), beats(0.6), beats(0.95)]).toEqual([3, 2, 1, 0]);
   });
 
-  it('are not needed for somebody who already works with you, grown up or at home', () => {
-    for (const known of ['thatchling', 'gableback', 'mansaurd'] as const) {
-      expect(canDo(startBattle([cat()], wild, { known: [known] }), { type: 'offer', offer: 'rest' })).toBe(false);
-    }
-    expect(canDo(startBattle([cat()], wild, { known: ['weirwolf'] }), { type: 'offer', offer: 'rest' })).toBe(true);
+  it('work on somebody you already know, because the second one may be the better one', () => {
+    const { state } = step(startBattle([cat(), createCreature('thatchling', 5)], wild), { type: 'offer', offer: 'rest' }, always);
+    expect(state.phase).toBe('recruited');
   });
 });
 
@@ -194,14 +192,15 @@ describe('growing up', () => {
   });
 
   it('happens twice, for everybody who is part of a family', () => {
-    const middle = createCreature('gableback', 13);
+    const middle = createCreature('gableback', SPECIES.gableback.evolution!.level);
     expect(changeOf(middle)).toEqual({ kind: 'evolve', into: 'mansaurd' });
     expect(changeOf(evolve(middle, 'mansaurd'))).toBeUndefined();
   });
 
   it('replaces the starter move instead of adding another button', () => {
-    expect(movesOf(cat(9))).toContain(MOVES.grandFinale);
-    expect(movesOf(cat(9))).not.toContain(MOVES.burningZeal);
+    const grown = gainXp(cat(8), 90).creature;
+    expect(grown).toMatchObject({ level: 9, offered: [] });
+    expect(grown.moves).toEqual(['grandFinale', ...cat(8).moves.slice(1)]);
   });
 
   it('never leaves you travelling with nobody on their feet', () => {
@@ -233,7 +232,7 @@ describe('glory', () => {
 
   it('makes hits harder and offers more convincing', () => {
     const wild = { ...createCreature('thatchling', 5, 'rest'), hp: 17 };
-    expect(damage(cat(), wild, MOVES.burningZeal, 0.5, 3)).toBeGreaterThan(damage(cat(), wild, MOVES.burningZeal, 0.5) * 1.8);
+    expect(damage(cat(), wild, moveOf('burningZeal', 'lancelynx'), 0.5, 3)).toBeGreaterThan(damage(cat(), wild, moveOf('burningZeal', 'lancelynx'), 0.5) * 1.8);
     expect(chanceOf(wild, 'rest', 3)).toBeGreaterThan(chanceOf(wild, 'rest') * 1.6);
   });
 });
@@ -281,7 +280,7 @@ describe('formulas', () => {
   });
 
   it('applies the element triangle', () => {
-    const hit = (target: 'thatchling' | 'weirling') => damage(cat(), createCreature(target, 5), MOVES.burningZeal, 0.5);
+    const hit = (target: 'thatchling' | 'weirling') => damage(cat(), createCreature(target, 5), moveOf('burningZeal', 'lancelynx'), 0.5);
     expect(hit('thatchling')).toBeGreaterThan(hit('weirling') * 2);
   });
 
@@ -305,7 +304,7 @@ describe('the seven stats', () => {
     return { ...creature, training: { ...creature.training, [stat]: points } };
   };
   const plain = (species: SpeciesId) => createCreature(species, 9);
-  const average = (a: Creature, b: Creature, id: MoveId) => damage(a, b, MOVES[id], 0.5);
+  const average = (a: Creature, b: Creature, id: MoveId) => damage(a, b, moveOf(id, a.species), 0.5);
 
   it('come in pairs: Attack meets Defence, Spirit meets Resolve', () => {
     const [me, you] = [plain('lancelynx'), plain('gableback')];
@@ -338,7 +337,7 @@ describe('the seven stats', () => {
   it('piercing moves look for the weaker guard, and the hint on the card names the same one', () => {
     for (const id of Object.keys(SPECIES) as SpeciesId[]) {
       const creature = plain(id);
-      expect([undefined, guardAgainst(MOVES.canOpener, creature)], id).toContain(softSpot(creature));
+      expect([undefined, guardAgainst(moveOf('canOpener', id), creature)], id).toContain(softSpot(creature));
     }
   });
 });
@@ -356,10 +355,10 @@ describe('moves with a trick', () => {
   const tank = () => createCreature('mansaurd', 20);
 
   it('a marked creature takes a lucky hit next, exactly once', () => {
-    const me = knows('redInk');
+    const me = { ...knows('redInk'), hp: 900 };
     const first = step(startBattle([me], tank()), use(me, 'redInk'), () => 0.6);
     expect(first.state.marked.wild).toBe(true);
-    const second = step(first.state, use(me, 'redInk'), () => 0.6);
+    const second = step({ ...first.state, wild: tank() }, use(me, 'redInk'), () => 0.6);
     expect(hitOn(first.events, 'wild')).toMatchObject({ lucky: false });
     expect(hitOn(second.events, 'wild')).toMatchObject({ lucky: true });
   });
@@ -370,7 +369,7 @@ describe('moves with a trick', () => {
     const { events } = step(startBattle([me], slow), use(me, 'condolences'), always);
     const hit = hitOn(events, 'wild');
     if (hit?.type !== 'hit') throw new Error('It should have hit');
-    expect(events).toContainEqual({ type: 'heal', side: 'ally', hp: 9 + Math.ceil((500 - hit.hp) / 2) });
+    expect(events).toContainEqual({ type: 'heal', side: 'ally', hp: 9 + Math.ceil((500 - hit.hp) / 2), drained: MOVES.condolences.element });
   });
 
   it('puppy eyes make the next vow go down better, and only the next one', () => {
@@ -413,7 +412,8 @@ describe('the satchel', () => {
   });
 
   it('never holds more than it can', () => {
-    const full = { tea: BAG_LIMIT, salts: BAG_LIMIT, biscuit: BAG_LIMIT, trumpet: BAG_LIMIT };
+    const { bag } = NO_MODIFIERS;
+    const full = { tea: bag, salts: bag, biscuit: bag, trumpet: bag };
     const { events } = step(startBattle([cat()], { ...wild, hp: 1 }, { items: full }), { type: 'move', index: 0 }, always);
     expect(events.some((e) => e.type === 'foundItem')).toBe(false);
   });

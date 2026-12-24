@@ -15,7 +15,7 @@ export interface Skill {
   apply: (m: Modifiers, rank: number) => Partial<Modifiers>;
 }
 
-export const SLOTS = 4;
+export const SLOTS = 5;
 
 /** One value per rank. Rank 0 never gets here. */
 const at = (rank: number, ...values: number[]): number => values[rank - 1]!;

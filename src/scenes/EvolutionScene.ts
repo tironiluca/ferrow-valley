@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
-import { battler, feetOf } from '../art/textures.ts';
+import { DETAIL } from '../art/sculpt.ts';
+import { battler, clearStage, feetOf } from '../art/textures.ts';
 import type { SpeciesId } from '../core/types.ts';
 import { stageOf } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
+import { calm, pageSize, usePageSize } from './screen.ts';
 
 export interface EvolutionData {
   from: SpeciesId;
@@ -26,6 +28,7 @@ export class EvolutionScene extends Phaser.Scene {
   }
 
   create({ from, into, done }: EvolutionData): void {
+    this.events.once('shutdown', () => clearStage(this));
     void this.perform(from, into).then(() => {
       this.scene.stop();
       done();
@@ -33,13 +36,16 @@ export class EvolutionScene extends Phaser.Scene {
   }
 
   private async perform(from: SpeciesId, into: SpeciesId): Promise<void> {
-    const { width, height } = this.scale;
+    usePageSize(this);
+    const { width, height } = pageSize(this);
     const x = width / 2;
     const y = height * 0.58;
-    const scale = Math.max(1, Math.min(4, Math.floor(Math.min(width / 200, height / 260))));
+    /** Pixels for one unit of the drawing. */
+    const unit = Math.max(1.6, Math.min(8, width / 120, height / 170));
+    const scale = unit / DETAIL;
     const look = { from: battler(this, from, false), into: battler(this, into, false) };
     this.cameras.main.setBackgroundColor(INK);
-    const glow = this.add.circle(x, y - 60 * scale, 76 * scale, 0xffd75a, 0.18);
+    const glow = this.add.circle(x, y - 30 * unit, 38 * unit, 0xffd75a, 0.18);
     // The two pictures differ in size, so the feet have to stay put every time they swap.
     const show = (key: string) => sprite.setTexture(key).setOrigin(0.5, feetOf(this, key));
     const sprite = this.add.image(x, y, look.from).setScale(scale);
@@ -47,7 +53,7 @@ export class EvolutionScene extends Phaser.Scene {
 
     await this.ui.announce(stageOf(from) === 0 ? t().evolution.changing(from) : t().evolution.changingAgain(from));
     // Repeated flashing can be unpleasant or worse, so with reduced motion it simply fades from one to the other.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (calm()) {
       await this.tween({ targets: sprite, alpha: 0, duration: 500 });
       show(look.into);
       await this.tween({ targets: sprite, alpha: 1, duration: 500 });
@@ -64,7 +70,7 @@ export class EvolutionScene extends Phaser.Scene {
       show(look.into).setScale(scale * 1.15);
       await this.wait(260);
       sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-      this.sparks(x, y - 64 * scale, scale * 5);
+      this.sparks(x, y - 32 * unit, unit * 2.5);
       await this.tween({ targets: sprite, scale, duration: 260, ease: 'Back.out' });
     }
     await this.ui.say('', [t().evolution.changed(from, into), t().jobs[into]]);

@@ -1,20 +1,27 @@
 import { createCreature, untrained } from './core/formulas.ts';
+import { firstMoves } from './core/moves.ts';
+import { evenGifts } from './core/gifts.ts';
 import type { View } from './core/projection.ts';
-import type { Creature, ItemId, SpeciesId, VowKind } from './core/types.ts';
+import type { Creature, Gifts, ItemId, SpeciesId, Training, VowKind } from './core/types.ts';
 import type { Cell } from './core/world.ts';
 import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
 import type { SkillBook } from './data/skills.ts';
+import type { Outfit } from './data/smithy.ts';
 import { FLAGS, type Flag } from './data/story.ts';
 import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 6;
+  version: 7;
   /** Up to PARTY_LIMIT creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
   vows: Record<VowKind, number>;
   items: Record<ItemId, number>;
+  /** What the smith takes. */
+  nails: number;
+  /** What the smith has improved. */
+  gear: Outfit;
   /** For the Roll of Honour. */
   seen: SpeciesId[];
   met: SpeciesId[];
@@ -32,17 +39,22 @@ export interface Session {
   missedLegendary: number;
 }
 
+/** Lucky and quick, and no talent for flattery. It adds up to exactly average, which nobody has told it. */
+const CAT: Gifts = { hp: 100, attack: 96, defence: 96, spirit: 104, resolve: 100, speed: 106, luck: 108, charm: 90 };
+
 const KEY = 'ferrow-valley.save';
 /** Not part of the save: a new game shouldn't change your language. */
 const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
-    version: 6,
-    party: [createCreature('lancelynx', 5)],
+    version: 7,
+    party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     vows: { plain: 5, solemn: 0, gold: 0 },
     items: { tea: 2, salts: 0, biscuit: 1, trumpet: 0 },
+    nails: 0,
+    gear: {},
     seen: ['lancelynx'],
     met: ['lancelynx'],
     flags: Object.fromEntries(FLAGS.map((flag) => [flag, false])) as Record<Flag, boolean>,
@@ -55,6 +67,15 @@ export function newSession(): Session {
     skills: { points: 1, ranks: {}, equipped: [] },
     missedLegendary: 0,
   };
+}
+
+/** Spotted is not the same as on your side. The Roll of Honour keeps both lists. */
+export function see(session: Session, species: SpeciesId): void {
+  if (!session.seen.includes(species)) session.seen.push(species);
+}
+export function meet(session: Session, species: SpeciesId): void {
+  see(session, species);
+  if (!session.met.includes(species)) session.met.push(species);
 }
 
 type Save = Record<string, unknown> & { version: number };
@@ -130,6 +151,19 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       skills: { ...skills, ranks: Object.fromEntries(learned.map((id) => [id, worth[id]!])) },
       items: { tea: 3, salts: 1, biscuit: 2, trumpet: 1 },
     };
+  },
+  // Until version 6 everybody of a species was the same. Whoever has been with you since then gets between 100% and 110% of everything:
+  // a new idea shouldn't make an old friend weaker. No dice here, so the same save always turns into the same save.
+  // It is also when moves became a choice, and when twelve points in one stat became the most.
+  6: (save) => {
+    const gifted = (creatures: Creature[]) =>
+      creatures.map((c, i) => {
+        const gifts = Object.fromEntries(Object.keys(evenGifts()).map((stat, k) => [stat, 100 + ((i * 5 + k * 7 + c.level * 3) % 11)])) as Gifts;
+        const training = Object.fromEntries(Object.entries(c.training).map(([stat, n]) => [stat, Math.min(12, n)])) as Training;
+        const back = Object.values(c.training).reduce((sum, n) => sum + Math.max(0, n - 12), 0);
+        return { ...c, gifts, hp: Math.floor((c.hp * gifts.hp) / 100), training, points: c.points + back, moves: firstMoves(c.species, c.level), offered: [] };
+      });
+    return { ...save, version: 7, party: gifted(save.party), lodge: gifted(save.lodge), nails: 20, gear: {}, flags: { ...save.flags, metSmith: false } };
   },
 };
 

@@ -19,7 +19,9 @@ Il tono è eroicomico: una grande saga che continua a inciampare nel proprio man
 - **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
 - **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
   che cambiano le probabilità.
-- **Fai crescere la squadra.** Livelli, allenamento, evoluzioni e un uccello leggendario con un'urna elettorale.
+- **Fai crescere la squadra.** Centouno creature di dieci elementi, famiglie di tre, livelli fino a 100, duecento mosse e un uccello
+  leggendario con un'urna elettorale.
+- **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
 - **Due viste.** Dall'alto o isometrica, quando vuoi.
 

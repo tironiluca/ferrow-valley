@@ -1,23 +1,27 @@
 import Phaser from 'phaser';
-import { hash, paint } from '../art/tiles.ts';
-import { DETAIL, PAD } from '../art/sculpt.ts';
-import { aura, battler, cutIn, feetOf, texture } from '../art/textures.ts';
+import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
+import { aura, battler, clearStage, cutIn, feetOf, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isOver, isQuicker, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
-import { appeal, effectiveness, movesOf, respect, softSpot } from '../core/formulas.ts';
+import { appeal, effectiveness, respect, softSpot } from '../core/formulas.ts';
+import { gradeOf, type Grade } from '../core/gifts.ts';
+import { movesOf } from '../core/moves.ts';
 import { pick } from '../core/rng.ts';
-import { relativeOf } from '../core/team.ts';
-import { ITEMS, type Creature, type ItemId, type SpeciesId, type VowKind, type Want } from '../core/types.ts';
+import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type VowKind, type Want } from '../core/types.ts';
 import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
+import type { Scenery } from '../data/map.ts';
 import type { Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
+import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
+import { Backdrop } from './Backdrop.ts';
+import { calm, pageSize, usePageSize } from './screen.ts';
+import { Strikes, type Spot } from './Strikes.ts';
 
 /** What the overworld hands over when a battle starts. */
 export interface BattleData {
   party: Creature[];
   wild: Creature;
   setup: BattleSetup;
-  /** 0 = day, 1 = black. Only for the backdrop. */
-  darkness: number;
+  scenery: Scenery;
   lessons: Record<Lesson, boolean>;
   onLesson: (lesson: Lesson) => void;
 }
@@ -28,6 +32,8 @@ type Topic = 'attack' | 'talk' | 'items' | 'switch' | 'run';
 /** Slow enough to look like a fire and not like a fault. */
 const AURA_MS = 130;
 const SIDES = ['wild', 'ally'] as const;
+/** The chance of a spark each time the light flickers. */
+const SPARKS: Partial<Record<Grade, number>> = { A: 0.2, S: 0.6, 'S+': 1 };
 
 const VOW_ART = { plain: 'vowPlain', solemn: 'vowSolemn', gold: 'vowGold' } as const;
 
@@ -41,18 +47,19 @@ export class BattleScene extends Phaser.Scene {
   private tell = '';
   private lessons!: Record<Lesson, boolean>;
   private onLesson!: BattleData['onLesson'];
-  private darkness = 0;
   /** Who is standing there right now. While a turn is played back, the state is already ahead of the picture. */
   private foe!: SpeciesId;
+  private grades: Record<Side, Grade> = { wild: 'C', ally: 'C' };
   private sprites!: Record<Side, Phaser.GameObjects.Image>;
   private auras!: Record<Side, Phaser.GameObjects.Image>;
   private flicker = 0;
   /** One close-up per attack is enough. */
   private hadCloseUp = false;
+  private strikes!: Strikes;
+  /** The attack that is on its way. Whether it lands is the next thing the rules have to say. */
+  private blow: { side: Side; move: Move; glory: number } | undefined;
   private shadows!: Record<Side, Phaser.GameObjects.Image>;
-  private backdrop!: Phaser.GameObjects.Image;
-  /** Everything in the picture is this many screen pixels wide, the grass included. */
-  private pixel = 3;
+  private backdrop!: Backdrop;
 
   constructor(ui: Ui) {
     super('battle');
@@ -62,22 +69,26 @@ export class BattleScene extends Phaser.Scene {
   create(data: BattleData): void {
     this.lessons = { ...data.lessons };
     this.onLesson = data.onLesson;
-    this.darkness = data.darkness;
     this.state = startBattle(data.party, data.wild, data.setup);
     this.foe = data.wild.species;
     this.tell = this.newTell();
 
-    this.backdrop = this.add.image(0, 0, '__DEFAULT').setOrigin(0);
-    const shadow = () => this.add.image(0, 0, texture.bigShadow);
+    usePageSize(this);
+    this.backdrop = new Backdrop(this, data.scenery);
+    this.strikes = new Strikes(this);
+    const shadow = () => this.add.image(0, 0, texture.bigShadow).setTint(0x142038);
     this.shadows = { wild: shadow(), ally: shadow() };
     const light = () => this.add.image(0, 0, '__DEFAULT');
     this.auras = { wild: light(), ally: light() };
     this.sprites = { wild: this.add.image(0, 0, '__DEFAULT'), ally: this.add.image(0, 0, '__DEFAULT') };
-    this.dress('wild', this.state.wild.species);
-    this.dress('ally', activeOf(this.state).species);
+    this.dress('wild', this.state.wild);
+    this.dress('ally', activeOf(this.state));
     this.layout();
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.layout, this));
+    this.events.once('shutdown', () => {
+      this.scale.off('resize', this.layout, this);
+      clearStage(this);
+    });
 
     if (!calm()) this.time.addEvent({ delay: AURA_MS, loop: true, callback: () => this.burn() });
 
@@ -90,10 +101,11 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** The light belongs to its creature, so it goes wherever the creature goes. */
-  override update(): void {
+  override update(now: number): void {
+    this.backdrop.move(now);
     for (const side of SIDES) {
       const { x, y, scaleX, scaleY, angle, alpha } = this.sprites[side];
-      this.auras[side].setPosition(x, y).setScale(scaleX, scaleY).setAngle(angle).setAlpha(alpha * 0.9);
+      this.auras[side].setPosition(x, y).setScale(scaleX * AURA_SCALE, scaleY * AURA_SCALE).setAngle(angle).setAlpha(alpha * 0.9);
     }
   }
 
@@ -102,16 +114,35 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Puts somebody on the stage. Every picture has its own size, so the feet have to be found again. */
-  private dress(side: Side, species: SpeciesId): void {
+  private dress(side: Side, creature: Creature): void {
+    const { species } = creature;
     const key = battler(this, species, side === 'ally');
-    const feet = feetOf(this, key);
-    this.sprites[side].setTexture(key).setOrigin(0.5, feet).setData('species', species);
-    this.auras[side].setTexture(aura(this, species, side === 'ally', this.flicker)).setOrigin(0.5, feet);
+    this.grades[side] = gradeOf(creature);
+    this.sprites[side].setTexture(key).setOrigin(0.5, feetOf(this, key)).setData('species', species);
+    this.glow(side);
+  }
+
+  private glow(side: Side): void {
+    const key = aura(this, this.speciesOf(side), side === 'ally', this.grades[side], this.flicker);
+    this.auras[side].setTexture(key).setOrigin(0.5, feetOf(this, key));
   }
 
   private burn(): void {
     this.flicker += 1;
-    for (const side of SIDES) this.auras[side].setTexture(aura(this, this.speciesOf(side), side === 'ally', this.flicker));
+    for (const side of SIDES) {
+      this.glow(side);
+      const often = SPARKS[this.grades[side]] ?? 0;
+      if (Math.random() < often) this.spark(side);
+    }
+  }
+
+  /** Only the best give off sparks. */
+  private spark(side: Side): void {
+    const { x, y, displayWidth, displayHeight, scaleX, alpha } = this.sprites[side];
+    if (alpha < 1) return;
+    const spark = this.add.rectangle(x + (Math.random() - 0.5) * displayWidth * 0.7, y - Math.random() * displayHeight * 0.5, 2 * scaleX, 2 * scaleX, 0xffd75a);
+    this.children.moveBelow(spark, this.sprites.wild);
+    this.tweens.add({ targets: spark, y: `-=${displayHeight * (0.3 + Math.random() * 0.3)}`, x: `+=${(Math.random() - 0.5) * 20}`, alpha: 0, duration: 900, onComplete: () => spark.destroy() });
   }
 
   private showMine(creature: Creature, glory: number): void {
@@ -195,15 +226,14 @@ export class BattleScene extends Phaser.Scene {
   private mainMenu(): Option<Topic>[] {
     const { state } = this;
     const text = t().battle;
-    const relative = relativeOf(state.wild.species, state.known);
     const underContract = state.foe === 'contract';
-    const canTalk = this.vowKinds().length > 0 && !relative && !underContract;
+    const canTalk = this.vowKinds().length > 0 && !underContract;
     const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
     const carried = ITEMS.reduce((sum, item) => sum + state.items[item], 0);
     const topic = (value: Topic & Icon, label: string, detail: string, disabled = false): Option<Topic> => ({ label, detail, disabled, icon: value, value });
     return [
       topic('attack', text.attack, text.attackDetail(movesOf(activeOf(state)).length)),
-      topic('talk', text.talk, canTalk ? mood : underContract ? text.underContract : relative ? text.known(relative) : text.noVows, !canTalk),
+      topic('talk', text.talk, canTalk ? mood : underContract ? text.underContract : text.noVows, !canTalk),
       topic('items', text.items, text.itemsDetail(carried), carried === 0),
       topic('switch', text.switch, text.switchDetail, !state.party.some((_, index) => canDo(state, { type: 'switch', index }))),
       topic('run', text.run, text.leaveDetail),
@@ -223,13 +253,12 @@ export class BattleScene extends Phaser.Scene {
     const index = await this.ui.choose<number | undefined>(text.whichMove, [
       ...moves.map((move, value) => {
         const factor = move.power > 0 ? effectiveness(move.element, target) : 1;
-        const { name, note } = t().moves[move.id];
         return {
-          label: name,
+          label: t().moves[move.id],
           detail: (glory: number) => {
             const { damage, chance } = forecast(state, move, glory);
             const expected = move.power > 0 ? text.expect(move.by, damage, chance) : '';
-            return [expected, factor > 1 ? text.strongHere : factor < 1 ? text.weakHere : '', note].filter(Boolean).join(', ');
+            return [expected, factor > 1 ? text.strongHere : factor < 1 ? text.weakHere : '', move.effect && t().effect(move.effect)].filter(Boolean).join(', ');
           },
           element: move.element,
           noGlory: !canDo({ ...state, glory: MAX_SPEND }, { type: 'move', index: value, glory: 1 }),
@@ -237,7 +266,7 @@ export class BattleScene extends Phaser.Scene {
         };
       }),
       this.backButton,
-    ], { purse, columns: moves.length });
+    ], { purse, columns: moves.length > 4 ? 3 : moves.length });
     return index === undefined ? undefined : { type: 'move', index, glory: purse.spend };
   }
 
@@ -306,15 +335,15 @@ export class BattleScene extends Phaser.Scene {
         this.hadCloseUp = event.glory >= 2 && event.move.power > 0;
         if (this.hadCloseUp) await this.closeUp(event.side);
         await this.ui.announce(text.uses(who(event.side), event.move.id, event.glory));
-        if (event.move.power === 0) return;
-        const sprite = this.sprites[event.side];
-        await this.tween({ targets: sprite, x: sprite.x + (event.side === 'ally' ? 34 : -34), duration: 90, yoyo: true, ease: 'Quad.in' });
+        if (event.move.power > 0) this.blow = event;
         return;
       }
       case 'miss':
+        await this.strike(true);
         return this.ui.announce(text.misses);
       case 'hit':
         if (event.lucky && !this.hadCloseUp) await this.closeUp(event.target === 'wild' ? 'ally' : 'wild');
+        await this.strike(false);
         this.ui.setHp(event.target, event.hp);
         await this.impact(this.sprites[event.target], event.effectiveness * (event.lucky ? 1.25 : 1));
         if (event.lucky) await this.ui.announce(text.lucky);
@@ -322,7 +351,9 @@ export class BattleScene extends Phaser.Scene {
         if (event.effectiveness < 1) await this.ui.announce(text.weak);
         return;
       case 'heal':
+        if (event.drained) await this.magic((s) => s.drain(this.spot(event.side === 'ally' ? 'wild' : 'ally'), this.spot(event.side), event.drained!));
         this.ui.setHp(event.side, event.hp);
+        void this.magic((s) => s.bless(this.spot(event.side), 'moss'));
         await this.tween({ targets: this.sprites[event.side], y: '-=10', duration: 140, yoyo: true, repeat: 1 });
         return this.ui.announce(text.heals(who(event.side)));
       case 'grit':
@@ -333,8 +364,10 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.revived(next.party[event.index]!.species));
       case 'glory':
         this.ui.showGlory(next.glory);
+        void this.magic((s) => s.triumph(this.spot('ally')));
         return this.ui.announce(text.gainsGlory(event.amount));
       case 'brace':
+        void this.magic((s) => s.shield(this.spot(event.side), 'iron'));
         await this.tween({ targets: this.sprites[event.side], scaleY: '*=0.85', duration: 110, yoyo: true });
         return this.ui.announce(text.digsIn(who(event.side)));
       case 'foeGlory':
@@ -342,11 +375,14 @@ export class BattleScene extends Phaser.Scene {
         if (event.held === MAX_SPEND && !isOver(next)) await this.ui.announce(text.savedUp);
         return;
       case 'mark':
+        void this.magic((s) => s.aim(this.spot(event.target), 'ember'));
         return this.ui.announce(text.marked(who(event.target)));
       case 'sway':
+        void this.magic((s) => s.bless(this.spot('wild'), 'brew'));
         await this.tween({ targets: this.sprites.ally, angle: 6, duration: 160, yoyo: true, repeat: 1 });
         return this.ui.announce(text.sways);
       case 'jinx':
+        void this.magic((s) => s.daze(this.spot(event.target), 'dusk'));
         return this.ui.announce(text.jinxed(who(event.target)));
       case 'faint':
         await this.tween({ targets: [this.sprites[event.side], this.shadows[event.side]], alpha: 0, scaleY: 0, duration: 320 });
@@ -356,14 +392,14 @@ export class BattleScene extends Phaser.Scene {
         this.foe = event.creature.species;
         this.state = { ...this.state, wild: event.creature };
         this.tell = this.newTell();
-        this.dress('wild', this.foe);
+        this.dress('wild', event.creature);
         this.layout();
         this.ui.showPlate('wild', event.creature);
         this.ui.showFoeGlory(0);
         return this.ui.announce(text.stepsForward(this.foe));
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
-        this.dress('ally', creature.species);
+        this.dress('ally', creature);
         this.layout();
         this.showMine(creature, this.state.glory);
         return this.ui.announce(text.switchIn(creature.species));
@@ -378,10 +414,13 @@ export class BattleScene extends Phaser.Scene {
       }
       case 'found':
         return this.ui.announce(text.finds(event.vow));
+      case 'nails':
+        return this.ui.announce(text.findsNails(event.amount));
       case 'foundItem':
         return this.ui.announce(t().items[event.item].found);
       case 'xp':
         if (event.index === next.active) this.showMine(event.creature, next.glory);
+        if (event.levels > 0 && event.index === next.active) void this.magic((s) => s.triumph(this.spot('ally')));
         if (event.levels > 0) await this.ui.announce(text.levelUp(event.creature.species, event.creature.level));
         for (const move of event.learned) await this.ui.announce(text.learns(event.creature.species, move.id));
         return;
@@ -397,7 +436,7 @@ export class BattleScene extends Phaser.Scene {
   private async deliver(kind: VowKind, beats: number, accepted: boolean, verdict: () => Promise<void>): Promise<void> {
     const { ally, wild } = this.sprites;
     const top = wild.y - wild.displayHeight * 0.9;
-    const vow = this.add.image(ally.x, ally.y - ally.displayHeight / 2, texture.prop(VOW_ART[kind])).setScale(this.pixel);
+    const vow = this.add.image(ally.x, ally.y - ally.displayHeight / 2, look.scroll(this, VOW_ART[kind])).setScale(2);
     this.tweens.add({ targets: vow, angle: 360, duration: 420 });
     await this.tween({ targets: vow, x: wild.x, y: top, duration: 420, ease: 'Quad.out' });
     for (let beat = 0; beat < beats; beat++) {
@@ -417,15 +456,46 @@ export class BattleScene extends Phaser.Scene {
     await verdict();
   }
 
+  /** Where somebody stands, and how big they are without the empty space around them. */
+  private spot(side: Side): Spot {
+    const { x, y, displayWidth, displayHeight, scaleX } = this.sprites[side];
+    const empty = 2 * PAD * DETAIL * scaleX;
+    return { x, feet: y, width: displayWidth - empty, height: displayHeight - empty };
+  }
+
+  /** Without moving pictures the words have to do, and they do. */
+  private async magic(show: (strikes: Strikes) => void | Promise<void>): Promise<void> {
+    if (!calm()) await show(this.strikes);
+  }
+
+  /** The attack itself. If it misses, the picture is the same: it is the other one who has moved. */
+  private async strike(misses: boolean): Promise<void> {
+    const { blow } = this;
+    this.blow = undefined;
+    if (!blow || calm()) return;
+    const { side, move, glory } = blow;
+    const [attacker, target] = side === 'ally' ? [this.sprites.ally, this.sprites.wild] : [this.sprites.wild, this.sprites.ally];
+    const [from, to] = [this.spot(side), this.spot(side === 'ally' ? 'wild' : 'ally')];
+    const home = { x: attacker.x, y: attacker.y };
+    if (glory > 0) await this.strikes.charge(from, move.element, glory);
+    const close = UP_CLOSE.has(gestureOf(move.id));
+    const reach = close ? 0.42 : 0.07;
+    await this.tween({ targets: attacker, x: home.x - (to.x - from.x) * 0.06, duration: 90, ease: 'Quad.out' });
+    await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: close ? 110 : 80, ease: 'Quad.in' });
+    if (misses) this.tweens.add({ targets: target, x: target.x + Math.sign(to.x - from.x) * to.width * 0.32, duration: 150, hold: 260, yoyo: true, ease: 'Quad.out' });
+    await this.strikes.strike(move, from, to, glory);
+    this.tweens.add({ targets: attacker, ...home, duration: 220, ease: 'Quad.out' });
+    if (misses) await this.wait(260);
+  }
+
   /** A strip of comic across the screen, just before something big. It is over in under a second, so it never gets in the way. */
   private async closeUp(side: Side): Promise<void> {
     if (calm()) return;
-    const { width, height } = this.scale;
+    const { width, height, density } = pageSize(this);
     const tall = Math.round(Math.max(100, Math.min(height * (width > height ? 0.32 : 0.2), 320)));
-    if (this.textures.exists('closeUp')) this.textures.remove('closeUp');
-    this.textures.addCanvas('closeUp', cutIn(this.speciesOf(side), side === 'ally', width, tall));
     const from = side === 'ally' ? -width : width;
-    const strip = this.add.image(width / 2 + from, height * 0.32, 'closeUp');
+    const strip = this.add.image(width / 2 + from, height * 0.32, cutIn(this, this.speciesOf(side), side === 'ally', Math.round(width * density), Math.round(tall * density)));
+    strip.setScale(1 / density).setDepth(20);
     await this.tween({ targets: strip, x: width / 2, duration: 130, ease: 'Quad.out' });
     this.cameras.main.shake(120, 0.003);
     await this.tween({ targets: strip, x: width / 2 - from * 0.03, duration: 480 });
@@ -457,13 +527,14 @@ export class BattleScene extends Phaser.Scene {
   // ---------------------------------------------------------------- drawing
 
   private layout(): void {
-    const { width, height } = this.scale;
+    usePageSize(this);
+    const { width, height } = pageSize(this);
     // The menu covers the bottom of the screen, and takes more rows on a phone. The fight happens above it.
     const flat = isFlat(width, height);
     const stage = height - (width <= 560 ? 395 : flat ? 205 : 285);
-    this.pixel = Math.max(2, Math.round(Math.min(width, height) / 250));
-    // The portraits have smaller pixels than the scenery behind them. That is what makes them stand out from it.
-    const size = Math.max(1, Math.min(3, Math.floor(stage / 200), Math.floor(width / 360)));
+    // Portraits are paintings, so any size will do. This is how many pixels one unit of the drawing gets.
+    const unit = Math.max(1.6, Math.min(6, stage / 118, width / 176));
+    const size = unit / DETAIL;
     // On a wide screen the two stand closer together, because their cards are next to them and not above and below.
     const wide = width > 560;
     /** Nobody stands with an ear outside the picture. A bird with a wide tail moves over, a tall rabbit moves down. */
@@ -471,69 +542,22 @@ export class BattleScene extends Phaser.Scene {
       const { displayOriginY, width: picture } = this.sprites[side];
       const half = Math.min(width / 2, (picture / 2 - PAD * DETAIL) * size + 4);
       const feet = Math.min(stage * 0.94, Math.max(stage * y, displayOriginY * size));
-      return { x: Math.max(half, Math.min(width - half, width * x)) / width, y: feet / height };
+      return { x: Math.max(half, Math.min(width - half, width * x)), y: feet };
     };
     const spots = {
       wild: fit('wild', wide ? 0.64 : 0.74, flat ? 0.88 : 0.64),
-      ally: { ...fit('ally', wide ? 0.36 : 0.26, 0), y: (stage * 0.97) / height },
+      ally: { ...fit('ally', wide ? 0.36 : 0.26, 0), y: stage * 0.97 },
     };
-    this.drawBackdrop(width, height, spots.wild, spots.ally);
+    this.backdrop.layout();
     for (const side of SIDES) {
-      const spot = spots[side];
-      const x = Math.round(width * spot.x);
-      const y = Math.round(height * spot.y);
-      this.sprites[side].setPosition(x, y).setScale(size).setAlpha(1).setAngle(0);
-      this.shadows[side].setPosition(x, y).setScale(this.pixel).setAlpha(1);
+      const { x, y } = spots[side];
+      const sprite = this.sprites[side].setPosition(x, y).setScale(size).setAlpha(1).setAngle(0);
+      const across = sprite.displayWidth - 2 * PAD * unit;
+      this.shadows[side].setPosition(x, y).setDisplaySize(across * 0.92, unit * 15).setAlpha(0.55);
+      this.backdrop.patches[side].setPosition(x, y).setDisplaySize(across * 1.7, unit * 34);
     }
   }
-
-  /**
-   * Always sunset, whatever the clock says: dark ground and a burning sky make the light around the two of them the brightest thing
-   * in the picture. Pim's ballad does the same, and for the same reason.
-   */
-  private drawBackdrop(width: number, height: number, ...spots: { x: number; y: number }[]): void {
-    const w = Math.ceil(width / this.pixel);
-    const h = Math.ceil(height / this.pixel);
-    const horizon = Math.round(h * 0.26);
-    const night = this.darkness > 0;
-    const hill = (x: number, seed: number, size: number) => Math.sin(x / (17 + seed * 5) + seed * 2) * size + Math.sin(x / 7 + seed) * size * 0.25;
-    const sky = night ? ['#0c0f22', '#11142c', '#181a38', '#212245', '#2b2a50'] : ['#1a1733', '#33224c', '#5c2f58', '#9c4452', '#dd7046', '#f6a659'];
-    const sun = { x: w * 0.5, y: horizon - 1, r: h * 0.085 };
-    // Long thin clouds, lit from below. A wide screen gets more of them, not bigger ones.
-    const clouds = Array.from({ length: Math.ceil(w / 60) }, (_, i) => ({ x: (i + 0.1 + hash(i, 1) * 0.8) * 60, y: horizon * (0.12 + hash(i, 2) * 0.6), long: 16 + hash(i, 3) * 26, tall: 1.6 + hash(i, 4) * 2.2 }));
-    const cloudAt = (x: number, y: number) => {
-      for (const { x: cx, y: cy, long, tall } of clouds) {
-        const d = ((x - cx) / long) ** 2 + ((y - cy + Math.sin(x / 5) * 0.8) / tall) ** 2;
-        if (d < 1) return y > cy + tall * 0.2 ? (night ? '#343358' : '#e0815a') : night ? '#1c1d3a' : '#432b50';
-      }
-      return undefined;
-    };
-    const skyAt = (x: number, y: number) => {
-      const band = (y / horizon) * (sky.length - 1) + (hash(x, y, 6) - 0.5) * 0.7;
-      const glare = Math.hypot(x - sun.x, y - sun.y) / sun.r;
-      if (!night && glare < 1) return glare < 0.86 ? '#fff0b8' : '#ffd27a';
-      if (night && hash(x, y, 8) > 0.993) return '#fdf3d0';
-      return cloudAt(x, y) ?? sky[Math.max(0, Math.min(sky.length - 1, Math.round(band)))]!;
-    };
-    const [far, near, ground, dark, tip, floor, rim] = night
-      ? ['#1c2038', '#141829', '#1b2a30', '#152227', '#2a3d3e', '#6b5a4a', '#46413f']
-      : ['#4a2c4c', '#2a2138', '#33473b', '#28392f', '#4c6448', '#8f6c50', '#5d4c42'];
-    const canvas = paint(w, h, (x, y) => {
-      if (y < horizon + hill(x, 1, 5) - 5) return skyAt(x, y);
-      if (y < horizon + hill(x, 2, 3)) return far;
-      if (y < horizon + 5 + hill(x, 3, 2)) return near;
-      const spot = Math.min(...spots.map((at) => ((x - at.x * w) / (w * 0.21)) ** 2 + ((y - at.y * h) / (h * 0.06)) ** 2));
-      if (spot < 1) return spot > 0.84 || hash(x, y) > 0.94 ? rim : floor;
-      const n = hash(x, y, 4);
-      return n > 0.955 ? tip : n < 0.07 ? dark : ground;
-    });
-    if (this.textures.exists('backdrop')) this.textures.remove('backdrop');
-    this.textures.addCanvas('backdrop', canvas);
-    this.backdrop.setTexture('backdrop').setScale(this.pixel);
-  }
 }
-
-const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A phone held sideways. There is a rule in ui.css for the same case. */
 const isFlat = (width: number, height: number): boolean => height <= 500 && width > 560;

@@ -1,10 +1,11 @@
 import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleSetup, type BattleState } from './battle.ts';
 import { legendaryChance } from './encounter.ts';
-import { appeal, createCreature, effectiveness, gainXp, hitChance, movesOf, typicalDamage, xpReward } from './formulas.ts';
+import { appeal, createCreature, effectiveness, gainXp, hitChance, typicalDamage, xpReward } from './formulas.ts';
+import { movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { pick, seededRng, type Rng } from './rng.ts';
-import type { Creature, SpeciesId, TrainedStat, Training } from './types.ts';
+import type { Creature, Gifts, SpeciesId, TrainedStat, Training } from './types.ts';
 
 export interface Matchup {
   winRate: number;
@@ -40,7 +41,7 @@ export function simulate(
   return simulateTeams([ally], [wild], { modifiers }, battles);
 }
 
-type Fighter = { species: SpeciesId; level: number; training?: Partial<Training> };
+type Fighter = { species: SpeciesId; level: number; training?: Partial<Training>; gifts?: Gifts };
 
 /**
  * careful: the best attack, saved-up glory, and whoever suits the opponent goes in next.
@@ -56,8 +57,8 @@ export function simulateTeams(
   battles = 1000,
   player: Player = 'careful',
 ): Matchup {
-  const create = ({ species, level, training }: Fighter): Creature => {
-    const creature = createCreature(species, level);
+  const create = ({ species, level, training, gifts }: Fighter): Creature => {
+    const creature = createCreature(species, level, 'company', gifts);
     return { ...creature, training: { ...creature.training, ...training } };
   };
   const rng = seededRng(1);

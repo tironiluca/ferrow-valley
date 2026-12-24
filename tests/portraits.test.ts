@@ -14,9 +14,9 @@ describe('portraits', () => {
 
   it('exist for everybody, and stay inside the frame', () => {
     for (const [id, { size, body }] of pictures) {
-      const edge = [...body].some((filled, at) => filled && (at < size * 2 || at % size < 2 || at % size >= size - 2));
+      const edge = [...body].some((filled, at) => filled && (at < size * 4 || at % size < 4 || at % size >= size - 4));
       expect(edge, id).toBe(false);
-      expect(body.reduce((sum, filled) => sum + filled, 0), id).toBeGreaterThan(1500);
+      expect(body.reduce((sum, filled) => sum + filled, 0), id).toBeGreaterThan(6000);
     }
   });
 

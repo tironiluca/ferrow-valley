@@ -30,6 +30,16 @@ export interface Modifiers {
   findRate: number;
   /** Glory in hand when a battle starts. */
   startingGlory: number;
+  /** Multiplies the damage your side does. */
+  dealt: number;
+  /** Multiplies the damage your side takes. */
+  taken: number;
+  /** Multiplies the other side's chance of a lucky hit. */
+  foeLuck: number;
+  /** Added to the chance that the other side misses. */
+  dodge: number;
+  /** How many of each thing fit in the satchel. */
+  bag: number;
 }
 
 export const NO_MODIFIERS: Readonly<Modifiers> = {
@@ -46,4 +56,10 @@ export const NO_MODIFIERS: Readonly<Modifiers> = {
   rest: 0,
   findRate: 0.25,
   startingGlory: 1,
+  dealt: 1,
+  taken: 1,
+  foeLuck: 1,
+  dodge: 0,
+  // Things you are saving "for later" stay in the bag forever, so the bag is small.
+  bag: 9,
 };

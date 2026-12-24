@@ -1,7 +1,9 @@
-import { BEATS, VOWS, MOVES, SPECIES, STRONG, WEAK } from '../data/creatures.ts';
-import { TRAINED_STATS, type Creature, type ElementId, type Move, type SpeciesId, type Stats, type TrainedStat, type Training, type VowKind, type Want } from './types.ts';
+import { BEATS, VOWS, SPECIES, STRONG, WEAK } from '../data/creatures.ts';
+import { evenGifts, MOST, powerOf } from './gifts.ts';
+import { firstMoves, learnAt, movesAfterGrowing } from './moves.ts';
+import { TRAINED_STATS, type Creature, type ElementId, type Gifts, type Move, type MoveId, type SpeciesId, type Stats, type TrainedStat, type Training, type VowKind, type Want } from './types.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
-import type { Rng } from './rng.ts';
+import { pickWeighted, type Rng } from './rng.ts';
 
 /**
  * Level 5 is 1.0, and each level adds 3% of the base.
@@ -9,33 +11,56 @@ import type { Rng } from './rng.ts';
  */
 export const growth = (level: number): number => 0.85 + level * 0.03;
 
-/** One training point is worth a bit more than a level, but only in one stat. */
+/** One training point is worth a bit more than a level, but only in one stat. After twelve there is nothing left to teach. */
 export const TRAINING = 0.04;
-export const MAX_LEVEL = 20;
+export const MOST_TRAINING = 12;
+export const MAX_LEVEL = 100;
+
+/** All the points somebody has earned by a level: one each at first, and later one for every third. It is enough for three stats and a bit, never for all. */
+export const pointsAt = (level: number): number => Math.min(level, 20) - 1 + Math.max(0, Math.floor(level / 3) - 6);
+
+/**
+ * HP triples on the way to level 100, but the best moves only get half as strong again. Without this, every fight up there would take
+ * three times as long as down here. It counts both levels the same, so it never helps one side.
+ */
+export const pace = (a: number, b: number): number => 1 + Math.max(0, (a + b) / 2 - 13) * 0.016;
 
 export function statsOf(creature: Creature): Stats {
   const base = SPECIES[creature.species].stats;
-  const scale = growth(creature.level);
-  const trained = TRAINED_STATS.map((stat) => [stat, base[stat] * scale * (1 + TRAINING * creature.training[stat])]);
-  return { ...(Object.fromEntries(trained) as Record<TrainedStat, number>), hp: Math.round(base.hp * scale) };
+  const born = (stat: keyof Stats) => base[stat] * growth(creature.level) * (creature.gifts[stat] / 100);
+  const trained = TRAINED_STATS.map((stat) => [stat, born(stat) * (1 + TRAINING * creature.training[stat])]);
+  return { ...(Object.fromEntries(trained) as Record<TrainedStat, number>), hp: Math.round(born('hp')) };
 }
+
+/** The most anybody could have of one stat at this level, before training. It is where the bars on the info page end. */
+export const bestOf = (stat: keyof Stats, level: number): number =>
+  Math.max(...Object.values(SPECIES).map(({ stats }) => stats[stat])) * growth(level) * (MOST / 100);
 
 export const untrained = (): Training => Object.fromEntries(TRAINED_STATS.map((stat) => [stat, 0])) as Training;
 
-export function createCreature(species: SpeciesId, level: number, want: Want = 'company'): Creature {
-  const creature = { species, level, xp: 0, want, hp: 0, points: 0, training: untrained() };
+/** Without gifts it is exactly what the species says, which is what the tests want. */
+export function createCreature(species: SpeciesId, level: number, want: Want = 'company', gifts: Gifts = evenGifts()): Creature {
+  const creature: Creature = { species, level, xp: 0, want, gifts: { ...gifts }, moves: firstMoves(species, level), offered: [], hp: 0, points: 0, training: untrained() };
   return { ...creature, hp: statsOf(creature).hp };
 }
 
-export function movesOf(creature: Creature): Move[] {
-  return SPECIES[creature.species].moves
-    .filter((m) => m.level <= creature.level && creature.level < (m.until ?? Infinity))
-    .map((m) => MOVES[m.id]);
+/** Out there they practise too. Not as cleverly as you, but from level 13 on you can tell. */
+const PRACTICE = 0.6;
+export function seasoned(creature: Creature, rng: Rng): Creature {
+  const points = Math.round(Math.max(0, pointsAt(creature.level) - pointsAt(12)) * PRACTICE);
+  const { stats } = SPECIES[creature.species];
+  const training = { ...creature.training };
+  const table = TRAINED_STATS.map((stat) => ({ stat, weight: stats[stat] ** 2 }));
+  for (let i = 0; i < points; i++) {
+    const { stat } = pickWeighted(table, rng);
+    if (training[stat] < MOST_TRAINING) training[stat] += 1;
+  }
+  return { ...creature, training };
 }
 
 export function effectiveness(attack: ElementId, target: ElementId): number {
-  if (BEATS[attack] === target) return STRONG;
-  if (BEATS[target] === attack) return WEAK;
+  if (BEATS[attack].includes(target)) return STRONG;
+  if (BEATS[target].includes(attack)) return WEAK;
   return 1;
 }
 
@@ -78,7 +103,7 @@ export function damage(attacker: Creature, defender: Creature, move: Move, luck:
   const ratio = contest(attacker, move.by === 'body' ? 'attack' : 'spirit', defender, guardAgainst(move, defender));
   const type = effectiveness(move.element, SPECIES[defender.species].element);
   const spread = 0.7 + 0.6 * luck;
-  return Math.max(1, Math.round((move.power / 10) * ratio * type * spread * (1 + GLORY_POWER * glory)));
+  return Math.max(1, Math.round((move.power / 10) * ratio * type * spread * pace(attacker.level, defender.level) * (1 + GLORY_POWER * glory)));
 }
 
 /** What a move does on an average day. */
@@ -131,28 +156,36 @@ export function recruitChance(
   return Math.min(0.95, base * m.offerRate * (1 + GLORY_PERSUASION * glory));
 }
 
-/** The first levels come quickly and later ones take longer, but rewards grow too, so it never becomes a wall. */
-export const xpToNext = (level: number): number => level * 10;
-export const xpReward = (wild: Creature): number => wild.level * 8;
+/** The first levels come quickly and later ones take longer, but rewards grow too, so it never becomes a wall: from one good fight for a level to three. */
+export const xpToNext = (level: number): number => Math.round(level * (10 + Math.max(0, level - 12) * 0.14));
+/** Somebody stronger than usual teaches you more than usual. */
+export const xpReward = (wild: Creature): number => Math.round(wild.level * 8 * powerOf(wild));
+/** What is left in the grass afterwards. A cup of tea costs about one fight. */
+export const nailsFor = (wild: Creature): number => 2 + Math.ceil(wild.level / 2);
 
-/** Returns a levelled copy and how many levels were gained. New HP is added, never lost. */
-export function gainXp(creature: Creature, amount: number): { creature: Creature; levels: number } {
-  const next = { ...creature, xp: creature.xp + amount };
+/** Returns a levelled copy, how many levels were gained, and which moves came with them. New HP is added, never lost. */
+export function gainXp(creature: Creature, amount: number): { creature: Creature; levels: number; learned: MoveId[] } {
+  let next = { ...creature, xp: creature.xp + amount };
+  const learned: MoveId[] = [];
   let levels = 0;
   while (next.level < MAX_LEVEL && next.xp >= xpToNext(next.level)) {
     const before = statsOf(next).hp;
     next.xp -= xpToNext(next.level);
     next.level += 1;
-    next.points += 1;
+    next.points += pointsAt(next.level) - pointsAt(next.level - 1);
     levels += 1;
     if (next.hp > 0) next.hp += statsOf(next).hp - before;
+    const lesson = learnAt(next);
+    next = lesson.creature;
+    learned.push(...lesson.learned);
   }
   if (next.level === MAX_LEVEL) next.xp = 0;
-  return { creature: next, levels };
+  return { creature: next, levels, learned };
 }
 
+export const canTrain = (creature: Creature, stat: TrainedStat): boolean => creature.points > 0 && creature.training[stat] < MOST_TRAINING;
 export function train(creature: Creature, stat: TrainedStat): Creature {
-  if (creature.points <= 0) return creature;
+  if (!canTrain(creature, stat)) return creature;
   return { ...creature, points: creature.points - 1, training: { ...creature.training, [stat]: creature.training[stat] + 1 } };
 }
 
@@ -171,9 +204,9 @@ export function changeOf(creature: Creature): Change | undefined {
   return evolution.into ? { kind: 'evolve', into: evolution.into } : { kind: 'refuse' };
 }
 
-/** Same creature, new shape: level, training and wounds all stay. */
+/** Same creature, new shape: level, training, moves and wounds all stay. */
 export function evolve(creature: Creature, into: SpeciesId): Creature {
-  const next = { ...creature, species: into };
+  const next = { ...creature, species: into, ...movesAfterGrowing(creature, into) };
   delete next.waitedAt;
   if (creature.hp > 0) next.hp = creature.hp + statsOf(next).hp - statsOf(creature).hp;
   return next;

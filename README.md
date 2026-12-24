@@ -23,7 +23,9 @@ The tone is mock-epic: a grand heroic saga that keeps tripping over its own cape
 
 - **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
 - **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
-- **Grow a team.** Levels, training, evolution, and a legendary bird with a ballot box.
+- **Grow a team.** A hundred and one creatures in ten elements, families of three, levels up to 100, two hundred moves, and a legendary bird
+  with a ballot box.
+- **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
 - **Two views.** Switch between top-down and isometric whenever you like.
 
@@ -66,7 +68,7 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 | `src/core` | The rules: battles, formulas, encounters, grid | No |
 | `src/scenes` | What you see: asks `core` what happened, then animates it | Yes |
 | `src/ui` | Menus and text, as plain DOM | No |
-| `src/art` | Pixel art, generated from code | Barely |
+| `src/art` | Everything you see, painted by code: maps, buildings, people, portraits, skies, sparks | Barely |
 
 ### Add a language
 
@@ -80,6 +82,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 2: catching and growing](docs/lessons/02-catching-and-growing.md): bets, levels, evolution
 - [Lesson 3: light and warnings](docs/lessons/03-light-and-warnings.md): teaching without text, fair difficulty, rules that tell a story (some chapter two spoilers)
 - [Lesson 4: changing the costume](docs/lessons/04-changing-the-costume.md): what a theme is for, and who the joke is on (spoilers for chapter four)
+- [Lesson 5: more, and better](docs/lessons/05-more-and-better.md): points, grades, ten elements, and attacks in three beats
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 
@@ -94,5 +97,6 @@ These documents are in English only.
 ## Credits
 
 The boost and equippable skills are inspired by *Octopath Traveler*, and the genre by classic monster-taming games. The world,
-characters, art and text are original. The font is [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next), made by the Braille Institute for easy reading. Licences for the
+characters, art and text are original. A few creatures and one place owe something to the Maya world, with respect: the jaguar, step pyramids, maize and
+cacao. The feathered serpent has a Nahuatl name here, Quetzalcoatl. The Maya call it Kukulkan. The font is [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next), made by the Braille Institute for easy reading. Licences for the
 font and for Phaser are in [third-party-licenses.txt](public/third-party-licenses.txt).

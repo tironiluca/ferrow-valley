@@ -2,6 +2,7 @@ import type { EncounterRow } from '../data/map.ts';
 import type { Modifiers } from './modifiers.ts';
 import { between, pickWeighted, type Rng } from './rng.ts';
 import type { SpeciesId } from './types.ts';
+import { SPECIES } from '../data/creatures.ts';
 
 const CHANCE = 0.16;
 const GRACE_STEPS = 4;
@@ -26,14 +27,33 @@ export interface LegendaryHunt {
   missed: number;
 }
 
+/** Some places keep up with you: `best` is the level of your strongest, and `upTo` is where that place stops. */
+export interface KeepingUp {
+  best: number;
+  upTo: number;
+}
+
 /** `hunt` is undefined while the story has not reached the legendary, or once she has joined you. */
 export function rollWild(
   table: readonly EncounterRow[],
   hunt: LegendaryHunt | undefined,
   m: Modifiers,
   rng: Rng,
+  keepingUp?: KeepingUp,
 ): { species: SpeciesId; level: number } {
-  if (hunt && rng() < legendaryChance(hunt.missed, m)) return { species: hunt.species, level: hunt.level };
+  if (hunt && rng() < legendaryChance(hunt.missed, m)) return { species: hunt.species, level: Math.max(hunt.level, (keepingUp?.best ?? 0) - 1) };
   const row = pickWeighted(table, rng);
-  return { species: row.species, level: between(row.min, row.max, rng) };
+  const usual = between(row.min, row.max, rng);
+  if (!keepingUp) return { species: row.species, level: usual };
+  // A little below you, so that a tired team can still walk home.
+  const level = Math.max(usual, Math.min(keepingUp.upTo, keepingUp.best - between(1, 5, rng)));
+  return { species: level > row.max ? grownFor(row.species, level, rng) : row.species, level };
+}
+
+/** Out there they grow up as well, but not all of them at the first opportunity. */
+const GROWS = 0.75;
+function grownFor(species: SpeciesId, level: number, rng: Rng): SpeciesId {
+  const { evolution } = SPECIES[species];
+  if (!evolution?.into || level < evolution.level || rng() > GROWS) return species;
+  return grownFor(evolution.into, level, rng);
 }

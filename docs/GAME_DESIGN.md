@@ -29,16 +29,19 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 
 | System | How it works | Why it is there |
 | --- | --- | --- |
-| Elements | Ember beats moss beats tide beats ember | No creature is best at everything |
+| Elements | Ten. Each beats two others and loses to two, and plain stays out of it. There is a chart in the menu, with reasons | No creature is best at everything |
 | Three vows | A hot meal, proper rest or good company: one is right, and behaviour gives it away | Turns catching from a dice roll into a decision |
 | Paper to vow on | Every vow uses one up. Solemn is worth 1.5 plain ones, gold-edged 2.5. Wins and your desk give more | "Now, or wear it down first?" |
-| Levels and training | XP for the whole party, half on the bench. One training point per level: attack, defence or speed | Two Thatchlings can grow up differently |
-| Evolution | Three creatures grow up at level 7 or 8. They ask you first, and you can say "not yet" | A reward you can see from a distance |
-| Party and Guild | Four travel with you, the others wait at the Guild. One per family | Who comes along is a decision too |
+| Levels and training | XP for the whole party, half on the bench. Training points go into seven stats. The last level is 100 | Two Thatchlings can grow up differently |
+| Evolution | Families of three: somebody small, somebody grown, somebody to look up to. They ask you first, and you can say "not yet" | A reward you can see from a distance |
+| Gifts and grades | Every stat is born between 80% and 120% of normal. The average is a grade from F to S+, and a secret until somebody joins you. The aura gives you a hint | Two of a kind are never the same |
+| Moves | Something new to learn all the way to level 85, five ready at a time, swapped for free in the menu | A limit creates the decision |
+| Party and Guild | Six travel with you, the others wait at the Guild. As many of a kind as you like. One page to sort, swap, train, or say goodbye | Who comes along is a decision too |
 | Languages | English and Italian. Jokes are adapted, clues are protected by tests | A story has to work in your own language |
 | Roll of Honour | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Glory (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or vow | Now or later? |
-| Hero skills | Come with Odda's handbook. Learn with points, equip 3, swap for free | Prepare for what you plan to do |
+| Hero skills | Fourteen, in ranks. Learn with points, use 5 at a time, swap for free | Prepare for what you plan to do |
+| The smith | Nails from every battle buy better gear and things for your satchel | Every fight pays, even a boring one |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
 
@@ -61,7 +64,7 @@ Names, art, music and text are not, so everything of that kind here has to be ou
 
 ## Left out on purpose
 
-Shops, status effects, breeding, branching evolution, multiplayer, sound. Each is good. None is needed to find out
+Status effects, breeding, branching evolution, multiplayer, sound. Each is good. None is needed to find out
 whether asking creatures to join you is fun.
 
 ## Open questions
