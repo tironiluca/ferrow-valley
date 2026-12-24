@@ -2,6 +2,8 @@
   "name": "retro-monster-trainer",
   "version": "0.1.0",
   "private": true,
+  "description": "Ferrow Valley, a small creature-recruiting RPG for the browser",
+  "homepage": "https://tironiluca.github.io/retro-monster-trainer/",
   "type": "module",
   "engines": {
     "node": ">=22.18"
