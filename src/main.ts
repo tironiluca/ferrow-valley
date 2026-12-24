@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import '@fontsource/vt323/latin-400.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-500.css';
+import '@fontsource/atkinson-hyperlegible-next/latin-700.css';
 import './ui/ui.css';
 import { BattleScene } from './scenes/BattleScene.ts';
 import { EvolutionScene } from './scenes/EvolutionScene.ts';

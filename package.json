@@ -17,7 +17,7 @@
     "balance": "node scripts/balance.ts"
   },
   "dependencies": {
-    "@fontsource/vt323": "5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "5.3.1",
     "phaser": "4.3.0"
   },
   "devDependencies": {

@@ -8,6 +8,9 @@
   --moss: #3f8a45;
   --tide: #2b7a90;
   --plain: #6a6c80;
+  /* Every size in the game follows from this one. The font was made for people who find most fonts hard to read. */
+  --text: 20px;
+  --note: calc(var(--text) * 0.8);
   --airmail: repeating-linear-gradient(-55deg, var(--red) 0 14px, var(--paper) 14px 24px, var(--blue) 24px 38px, var(--paper) 38px 48px);
 }
 
@@ -19,7 +22,7 @@ html, body {
   overflow: hidden;
   background: #2c5a45;
   color: var(--ink);
-  font: 400 25px/1.15 VT323, ui-monospace, monospace;
+  font: 500 var(--text)/1.3 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -54,8 +57,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   background: var(--paper);
   box-shadow: 0 0 0 3px var(--ink);
   text-align: left;
-  font-size: 20px;
-  line-height: 1.2;
+  font-size: var(--note);
+  line-height: 1.3;
 }
 .member { white-space: nowrap; }
 .member span { margin-left: 8px; }
@@ -67,7 +70,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   background: var(--ink);
   box-shadow: 0 0 0 2px #6a6f8c;
   color: var(--paper);
-  font-size: 20px;
+  font-size: var(--note);
 }
 .tools .hot { background: var(--red); }
 .goal {
@@ -81,7 +84,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   background: var(--ink);
   color: var(--paper);
   text-align: center;
-  font-size: 23px;
+  font-size: calc(var(--text) * 0.9);
 }
 
 .bar { height: 9px; margin-top: 4px; background: #c9c3b6; box-shadow: inset 0 0 0 2px var(--ink); }
@@ -111,6 +114,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   padding: 2px 12px;
   background: var(--ink);
   color: var(--paper);
+  font-weight: 700;
 }
 .panel p { margin: 0; min-height: 2.7em; text-wrap: pretty; }
 .panel .next { position: absolute; right: 14px; bottom: 8px; color: var(--red); animation: nudge 0.8s steps(2) infinite; }
@@ -125,7 +129,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   background: var(--soft);
   box-shadow: inset 0 -4px 0 rgb(35 38 58 / 0.16), 0 0 0 2px var(--ink);
   text-align: left;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 .choices button:hover:not(:disabled), .choices button:focus-visible { background: #ffe9a8; }
 .choices button:active:not(:disabled) { transform: translateY(2px); }
@@ -137,14 +141,14 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .stamps { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .stamps .boost { min-width: 122px; min-height: 40px; margin-right: 4px; padding: 2px 12px; border: 0; background: var(--ink); color: var(--paper); }
 .stamps .boost:disabled { opacity: 0.45; }
-.stamps .letter { min-height: 40px; margin-left: auto; padding: 2px 12px; border: 0; background: var(--soft); box-shadow: 0 0 0 2px var(--ink); font-size: 20px; }
+.stamps .letter { min-height: 40px; margin-left: auto; padding: 2px 12px; border: 0; background: var(--soft); box-shadow: 0 0 0 2px var(--ink); font-size: var(--note); }
 .stamps .letter[data-kind='express'] { background: #dbe8f7; }
 .stamps .letter[data-kind='gold'] { background: #ffe08a; }
 .stamps i { width: 24px; height: 28px; border: 3px dotted var(--paper); background: var(--blue); transition: translate 0.12s; }
 .stamps i.spent { background: var(--red); translate: 0 -5px; }
 .stamps i.empty { background: #ddd6c8; }
 
-.choices small { display: block; white-space: pre-line; margin-top: 2px; font-size: 20px; }
+.choices small { display: block; white-space: pre-line; margin-top: 1px; font-size: var(--note); }
 .choices .ember { box-shadow: inset 7px 0 0 var(--ember), 0 0 0 2px var(--ink); padding-left: 17px; }
 .choices .moss { box-shadow: inset 7px 0 0 var(--moss), 0 0 0 2px var(--ink); padding-left: 17px; }
 .choices .tide { box-shadow: inset 7px 0 0 var(--tide), 0 0 0 2px var(--ink); padding-left: 17px; }
@@ -159,7 +163,7 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   line-height: 1.2;
 }
 .plate span { float: right; }
-.plate small { font-size: 20px; }
+.plate small { font-size: var(--note); }
 .plate .bar { height: 12px; }
 .plate.wild { left: 4%; top: 6%; }
 .plate .saved { display: flex; gap: 5px; margin-top: 6px; }
@@ -174,18 +178,18 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .book .choices { position: sticky; bottom: -16px; margin: 0 -20px -16px; padding: 10px 20px 16px; background: var(--paper); }
 .page { padding: 10px; background: var(--soft); text-align: center; line-height: 1.1; }
 .page canvas { display: block; width: 72px; height: 72px; margin: 0 auto 6px; object-fit: contain; image-rendering: pixelated; }
-.page b { display: block; font-weight: 400; }
-.page small { font-size: 18px; }
+.page b { display: block; }
+.page small { font-size: calc(var(--text) * 0.75); }
 .page.unknown canvas, .page.seen canvas { filter: brightness(0) opacity(0.75); }
 .page.unknown { opacity: 0.6; }
 
 .card { bottom: auto; top: 50%; translate: -50% -50%; width: min(520px, calc(100% - 32px)); text-align: center; padding: 34px 26px 24px; }
-.card h1 { margin: 0 0 12px; font-size: 42px; line-height: 1; }
+.card h1 { margin: 0 0 12px; font-size: calc(var(--text) * 1.6); line-height: 1.15; }
 .card p { min-height: 0; margin-bottom: 12px; }
 .card button { min-height: 48px; margin-top: 8px; padding: 6px 20px; border: 0; background: var(--red); color: var(--paper); }
 
 @media (max-width: 560px) {
-  body { font-size: 22px; }
+  :root { --text: 18px; }
   .member { min-width: 100px; }
   .panel { padding: 20px 14px 12px; }
   .plate.ally { bottom: max(402px, calc(var(--menu, 0px) + 22px)); }
@@ -199,16 +203,14 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 }
 /* A phone held sideways: one row of buttons, so that there is room for the fight. See isFlat() in BattleScene.ts. */
 @media (max-height: 500px) and (min-width: 561px) {
-  body { font-size: 20px; }
+  :root { --text: 17px; }
   .panel { padding: 16px 14px 10px; }
   .menu p { margin-bottom: 6px; }
   .choices { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
   .choices button { padding: 5px 8px; }
-  .choices small { font-size: 16px; }
   .stamps { margin-bottom: 6px; }
   .book .choices { bottom: -10px; margin: 0 -14px -10px; padding: 8px 14px 10px; }
   .plate { min-width: 0; width: 25%; padding: 6px 10px; }
-  .plate small { font-size: 17px; }
   .plate.wild { left: 2%; }
   .plate.ally { right: 2%; bottom: max(205px, calc(var(--menu, 0px) + 18px)); }
 }

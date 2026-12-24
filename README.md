@@ -88,5 +88,5 @@ These documents are in English only.
 ## Credits
 
 The boost and equippable skills are inspired by *Octopath Traveler*, and the genre by classic monster-taming games. The world,
-characters, art and text are original. The font is [VT323](https://fontsource.org/fonts/vt323) by Peter Hull. Licences for the
+characters, art and text are original. The font is [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next), made by the Braille Institute for easy reading. Licences for the
 font and for Phaser are in [third-party-licenses.txt](public/third-party-licenses.txt).
