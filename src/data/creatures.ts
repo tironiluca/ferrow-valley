@@ -14,12 +14,18 @@ export const MOVES: { [Id in MoveId]: Move & { id: Id } } = {
   strawWhip: { id: 'strawWhip', element: 'moss', power: 70, accuracy: 0.95 },
   sluice: { id: 'sluice', element: 'tide', power: 70, accuracy: 0.95 },
   castVote: { id: 'castVote', element: 'plain', power: 74, accuracy: 0.95 },
+  pothole: { id: 'pothole', element: 'moss', power: 70, accuracy: 0.95 },
+  brushOff: { id: 'brushOff', element: 'plain', power: 70, accuracy: 0.95 },
+  // Not its own element, so a Sootkit always has an answer to moss.
+  cinders: { id: 'cinders', element: 'ember', power: 60, accuracy: 1 },
 
   // The stronger version that comes with growing up.
   specialDelivery: { id: 'specialDelivery', element: 'ember', power: 84, accuracy: 0.95 },
   roofSlam: { id: 'roofSlam', element: 'moss', power: 84, accuracy: 0.95 },
   lighthouse: { id: 'lighthouse', element: 'ember', power: 88, accuracy: 0.85 },
   millrace: { id: 'millrace', element: 'tide', power: 84, accuracy: 0.95 },
+  roadworks: { id: 'roadworks', element: 'moss', power: 84, accuracy: 0.95 },
+  cleanSweep: { id: 'cleanSweep', element: 'plain', power: 84, accuracy: 0.95 },
 
   // Signature moves. Each one is a different way of handling luck.
   sortPost: { id: 'sortPost', element: 'plain', power: 0, accuracy: 1, effect: { kind: 'stamps', amount: 3 } },
@@ -28,6 +34,9 @@ export const MOVES: { [Id in MoveId]: Move & { id: Id } } = {
   floodgate: { id: 'floodgate', element: 'tide', power: 52, accuracy: 1, effect: { kind: 'jinx' } },
   recount: { id: 'recount', element: 'plain', power: 68, accuracy: 1, effect: { kind: 'lucky' } },
   landslide: { id: 'landslide', element: 'plain', power: 105, accuracy: 0.6 },
+  // Two answers to somebody who is saving up for a big hit: soften it, or be there first.
+  digIn: { id: 'digIn', element: 'moss', power: 0, accuracy: 1, effect: { kind: 'brace' } },
+  upTheFlue: { id: 'upTheFlue', element: 'plain', power: 50, accuracy: 1, effect: { kind: 'first' } },
 };
 
 export const SPECIES: Record<SpeciesId, Species> = {
@@ -67,6 +76,7 @@ export const SPECIES: Record<SpeciesId, Species> = {
     moves: [{ id: 'wickFlick', level: 1 }, { id: 'nudge', level: 1 }, { id: 'longShot', level: 5 }],
     evolution: { level: 7, into: 'lampyre' },
     recruitRate: 1,
+    glow: 2.7,
   },
   lampyre: {
     name: 'Lampyre',
@@ -74,6 +84,7 @@ export const SPECIES: Record<SpeciesId, Species> = {
     stats: { hp: 30, attack: 14, defence: 9.5, speed: 17 },
     moves: [{ id: 'lighthouse', level: 1 }, { id: 'nudge', level: 1 }, { id: 'longShot', level: 1 }],
     recruitRate: 0.7,
+    glow: 4.2,
   },
   weirling: {
     name: 'Weirling',
@@ -88,6 +99,37 @@ export const SPECIES: Record<SpeciesId, Species> = {
     element: 'tide',
     stats: { hp: 39, attack: 13, defence: 12, speed: 11 },
     moves: [{ id: 'millrace', level: 1 }, { id: 'nudge', level: 1 }, { id: 'floodgate', level: 1 }],
+    recruitRate: 0.7,
+  },
+  potmole: {
+    name: 'Potmole',
+    element: 'moss',
+    stats: { hp: 36, attack: 10, defence: 12, speed: 6 },
+    moves: [{ id: 'pothole', level: 1 }, { id: 'nudge', level: 1 }, { id: 'digIn', level: 6 }],
+    evolution: { level: 10, into: 'tarmole' },
+    recruitRate: 1,
+  },
+  tarmole: {
+    name: 'Tarmole',
+    element: 'moss',
+    stats: { hp: 42, attack: 11.5, defence: 13.5, speed: 6 },
+    moves: [{ id: 'roadworks', level: 1 }, { id: 'nudge', level: 1 }, { id: 'digIn', level: 1 }],
+    recruitRate: 0.7,
+  },
+  // Not found in the wild. You meet exactly one, and how that goes is up to you. See src/data/story.ts.
+  sootkit: {
+    name: 'Sootkit',
+    element: 'plain',
+    stats: { hp: 29, attack: 11.5, defence: 9, speed: 15 },
+    moves: [{ id: 'brushOff', level: 1 }, { id: 'cinders', level: 1 }, { id: 'upTheFlue', level: 6 }],
+    evolution: { level: 11, into: 'smokestoat' },
+    recruitRate: 1,
+  },
+  smokestoat: {
+    name: 'Smokestoat',
+    element: 'plain',
+    stats: { hp: 34, attack: 13.5, defence: 11, speed: 18 },
+    moves: [{ id: 'cleanSweep', level: 1 }, { id: 'cinders', level: 1 }, { id: 'upTheFlue', level: 1 }],
     recruitRate: 0.7,
   },
   ballotross: {

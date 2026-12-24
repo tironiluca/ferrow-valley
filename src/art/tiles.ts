@@ -40,12 +40,16 @@ const speckle =
   };
 
 const grass = (salt: number) => speckle('#7dbb5e', '#6cab53', '#92cb6c', 0.09, salt);
+const dryGrass = (salt: number) => speckle('#a3a659', '#8f944d', '#bdb868', 0.1, salt);
 const FLOWERS = [[3, 4, '#fdf9f0'], [11, 3, '#f7cf5e'], [7, 10, '#f2a0a0'], [13, 12, '#fdf9f0'], [2, 13, '#f7cf5e']] as const;
 
 export const GROUNDS = {
   grass0: grass(1),
   grass1: grass(2),
   grass2: grass(3),
+  dry0: dryGrass(11),
+  dry1: dryGrass(12),
+  dry2: dryGrass(13),
   flowers: (u, v) => FLOWERS.find(([x, y]) => Math.abs(x - u) + Math.abs(y - v) <= 1)?.[2] ?? grass(4)(u, v),
   tall: speckle('#5a9a4c', '#4c8a44', '#6cab53', 0.16, 5),
   reeds: speckle('#8fb068', '#7a9c5c', '#a5c27a', 0.16, 6),
@@ -120,7 +124,11 @@ const tiles = (base: string) => (u: number, v: number) =>
 
 const BEAM = '#7a5238';
 
-function wallWith(height: number, plaster: string, feature: 'window' | 'door') {
+const DAYLIGHT = ['#cfeaf0', '#8fc4d6'] as const;
+const UNLIT = ['#3d465e', '#2b3247'] as const;
+const LAMPLIGHT = ['#ffe9a8', '#ffb84a'] as const;
+
+function wallWith(height: number, plaster: string, feature: 'window' | 'door', glass: readonly [string, string] = DAYLIGHT) {
   return (along: number, down: number): string => {
     if (down < 2) return shade(plaster, 0.72);
     if (down >= height - 2) return '#8d8577';
@@ -130,7 +138,7 @@ function wallWith(height: number, plaster: string, feature: 'window' | 'door') {
     }
     if (feature === 'window' && along >= 5 && along <= 10 && down >= 5 && down <= 10) {
       if (along === 5 || along === 10 || down === 5 || down === 10) return BEAM;
-      return along + down < 14 ? '#cfeaf0' : '#8fc4d6';
+      return glass[along + down < 14 ? 0 : 1];
     }
     return along === 0 ? shade(plaster, 0.88) : plaster;
   };
@@ -142,7 +150,25 @@ function room(along: number, down: number): string {
   return down < 2 ? '#c9b994' : '#e9dcc0';
 }
 
+/** Layers of rock, with a soft edge so a cliff doesn't look like a stack of crates. */
+const rock = (salt: number): Block => ({
+  height: 11,
+  roof: (u, v) => {
+    const n = hash(u >> 1, v >> 1, salt);
+    return n < 0.12 ? '#5f5a66' : n > 0.93 ? '#8a8590' : n > 0.86 ? '#6d7a58' : '#736e7a';
+  },
+  wall: (along, down) => (down === 0 ? '#8a8590' : (down + Math.floor(hash(along >> 2, salt) * 3)) % 4 === 0 ? '#48434f' : hash(along, down, salt) > 0.9 ? '#66616d' : '#57525e'),
+});
+
 export const BLOCKS = {
+  rock0: rock(21),
+  rock1: rock(22),
+  town: { height: 20, roof: tiles('#5f6a82'), wall: wallWith(20, '#cbc2b4', 'window', UNLIT) },
+  townDoor: { height: 20, roof: tiles('#5f6a82'), wall: wallWith(20, '#cbc2b4', 'door') },
+  warm: { height: 20, roof: tiles('#5f6a82'), wall: wallWith(20, '#d9cdb8', 'window', LAMPLIGHT) },
+  warmDoor: { height: 20, roof: tiles('#5f6a82'), wall: wallWith(20, '#d9cdb8', 'door') },
+  hall: { height: 34, roof: tiles('#46516b'), wall: wallWith(34, '#b5ac9d', 'window', UNLIT) },
+  hallDoor: { height: 34, roof: tiles('#46516b'), wall: wallWith(34, '#b5ac9d', 'door') },
   hut: { height: 17, roof: tiles('#d3524a'), wall: wallWith(17, '#f3e6cc', 'window') },
   hutDoor: { height: 17, roof: tiles('#d3524a'), wall: wallWith(17, '#f3e6cc', 'door') },
   mill: { height: 28, roof: tiles('#4f6f9e'), wall: wallWith(28, '#d9d3c6', 'window') },
@@ -161,6 +187,29 @@ export const BLOCKS = {
       const crooked = along % 3 === 0 ? 1 : 0;
       return [6, 9].includes(down - crooked) && along > 4 && along < 11 && along % 2 === 0 ? '#23263a' : '#fdf9f0';
     },
+  },
+  // A pale patch where something used to hang, the size of a cap.
+  hook: {
+    height: 22,
+    roof: () => WALL_TOP,
+    wall: (along, down) => {
+      if (along === 8 && down > 2 && down < 6) return '#5c3a2c';
+      return ((along - 8) / 4.5) ** 2 + ((down - 9) / 3.5) ** 2 < 1 ? '#f7f0dd' : room(along, down);
+    },
+  },
+  table: {
+    height: 9,
+    roof: (u, v) => {
+      const cup = (x: number, y: number) => (u - x) ** 2 + (v - y) ** 2;
+      const nearest = Math.min(cup(4, 9), cup(11, 5));
+      return nearest < 2 ? '#c9812e' : nearest < 6 ? '#fdf9f0' : v % 5 === 4 ? '#8a5f42' : '#a9764f';
+    },
+    wall: (along, down) => (down < 2 ? '#7a5238' : along < 2 || along > 13 ? '#6b4631' : '#3b2a24'),
+  },
+  stove: {
+    height: 15,
+    roof: (u, v) => ((u - 7.5) ** 2 + (v - 7.5) ** 2 < 12 ? '#8fa3b5' : (u - 7.5) ** 2 + (v - 7.5) ** 2 < 20 ? '#23263a' : '#3a3e4f'),
+    wall: (along, down) => (along > 3 && along < 12 && down > 4 && down < 12 ? (down > 9 || (along + down) % 3 === 0 ? '#ffd75a' : '#f08a3a') : '#2f3240'),
   },
   shelves: {
     height: 21,
@@ -185,15 +234,16 @@ export const BLOCKS = {
 
 /** Trees are flat cut-outs that always face the camera ("billboards"), so one image works in both views. */
 export function tree(variant: number): HTMLCanvasElement {
-  const blobs = variant === 0 ? [[10, 9, 8], [6, 14, 6], [14, 14, 6]] : [[10, 7, 6], [10, 12, 8], [10, 17, 8]];
+  const [edgeOf, light, mid, dark] = variant < 2 ? ['#214a3c', '#7dc06a', '#59a35a', '#3b8250'] : ['#5a3020', '#f0b85a', '#d98a3a', '#b5622c'];
+  const blobs = variant % 2 === 0 ? [[10, 9, 8], [6, 14, 6], [14, 14, 6]] : [[10, 7, 6], [10, 12, 8], [10, 17, 8]];
   const lit = (x: number, y: number) => blobs.some(([bx, by, r]) => (x - bx! + 2) ** 2 + (y - by! + 3) ** 2 < (r! - 2.5) ** 2);
   const inside = (x: number, y: number) => blobs.some(([bx, by, r]) => (x - bx!) ** 2 + (y - by!) ** 2 < r! ** 2);
   return paint(20, 28, (x, y) => {
     if (inside(x, y)) {
       const edge = !inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1);
-      if (edge) return '#214a3c';
-      if (lit(x, y)) return hash(x, y, variant) > 0.8 ? '#7dc06a' : '#59a35a';
-      return hash(x, y, variant + 9) > 0.86 ? '#59a35a' : '#3b8250';
+      if (edge) return edgeOf;
+      if (lit(x, y)) return hash(x, y, variant) > 0.8 ? light : mid;
+      return hash(x, y, variant + 9) > 0.86 ? mid : dark;
     }
     if (y > 18 && y < 27 && x >= 8 && x <= 11) return x === 8 || x === 11 ? '#4b3226' : '#7a5238';
     return undefined;

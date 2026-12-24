@@ -15,9 +15,10 @@ e il nuovo corriere sei tu. Non puoi costringere nessuno a tornare. Devi capire 
 - **Una fortuna che si può governare.** Metti da parte i francobolli per potenziare una mossa o un'offerta, e scegli le abilità
   che cambiano le probabilità.
 - **Fai crescere la squadra.** Livelli, allenamento, evoluzioni e un uccello leggendario con un'urna elettorale.
+- **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
 - **Due viste.** Dall'alto o isometrica, quando vuoi.
 
-Il gioco è in lavorazione: il primo capitolo di sei si può giocare dall'inizio alla fine.
+Il gioco è in lavorazione: i primi due capitoli di sei si possono giocare dall'inizio alla fine.
 
 ## Comandi
 

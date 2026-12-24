@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
 import { legendaryChance } from '../src/core/encounter.ts';
 import { createCreature, recruitChance, statsOf } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { DESK_LETTERS, MOVES, rootOf, SPECIES } from '../src/data/creatures.ts';
-import { battlesToReach, encountersUntilLegendary, simulate } from '../src/core/simulate.ts';
+import { battlesToReach, encountersUntilLegendary, simulate, simulateTeams } from '../src/core/simulate.ts';
 import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
-import { ENCOUNTERS, isWalkable, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
+import { habitatAt, isPitchDark, isWalkable, lampId, lampsOf, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
+import { seededRng } from '../src/core/rng.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, type SkillBook, type SkillId } from '../src/data/skills.ts';
-import { NPCS, talkTo } from '../src/data/story.ts';
+import { isAround, NPCS, objective, talkTo, TOBINS_TEAM, type Flag, type NpcId } from '../src/data/story.ts';
 import { migrate, newSession } from '../src/state.ts';
+import { glowOf } from '../src/core/team.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 
 /*
@@ -21,7 +24,7 @@ describe('balance', () => {
   const rate = (a: Parameters<typeof simulate>[0], b: Parameters<typeof simulate>[1]) => simulate(a, b).winRate;
 
   it('makes the first meadow safe for the starter', () => {
-    for (const row of ENCOUNTERS.o!) {
+    for (const row of habitatAt('village', { x: 6, y: 5 }, [])!.rows) {
       expect(rate({ species: 'parcelot', level: 5 }, { species: row.species, level: row.max })).toBeGreaterThan(0.9);
     }
   });
@@ -137,7 +140,7 @@ describe('legendary', () => {
 });
 
 describe('map', () => {
-  const people = Object.values(NPCS).map((npc) => npc.cell);
+  const people = Object.values(NPCS).filter((npc) => npc.map === 'village').map((npc) => npc.cell);
   const MAP = MAPS.village.tiles;
   const DOORSTEP = MAPS.postOffice.exits[0]!.arrive;
   const open = (gateOpen: boolean) => (c: Cell) =>
@@ -159,6 +162,7 @@ describe('map', () => {
   it('has doors that lead somewhere you can stand, and back again', () => {
     for (const [id, map] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
       for (const exit of map.exits) {
+        if (exit.rest) expect(isWalkable(exit.rest.map, exit.rest.cell, false)).toBe(true);
         expect(isWalkable(exit.to, exit.arrive, false)).toBe(true);
         expect(MAPS[exit.to].exits.some((back) => back.to === id)).toBe(true);
       }
@@ -208,6 +212,122 @@ describe('clues in chapter one', () => {
   });
 });
 
+describe('chapter two', () => {
+  const at = (map: MapId, flags: Partial<Record<Flag, boolean>> = {}) => (c: Cell) => {
+    const all = { ...newSession().flags, ...flags };
+    const { gate } = MAPS[map];
+    const taken = (Object.keys(NPCS) as NpcId[]).some((id) => NPCS[id].map === map && isAround(id, { flags: all }) && same(NPCS[id].cell, c));
+    return isWalkable(map, c, !!gate && all[gate]) && !taken;
+  };
+  const walk = (from: Cell, to: Cell, open: (c: Cell) => boolean): Cell[] => {
+    let cell = from;
+    return (findPath(from, to, open) ?? []).map((dir) => (cell = neighbour(cell, dir)));
+  };
+  const [toVillage, toTallow] = MAPS.road.exits;
+  const start = MAPS.village.exits.find((e) => e.to === 'road')!.arrive;
+  const everyLamp = lampsOf('road').map((c) => lampId('road', c));
+
+  it('leads from the village to the last gate, and everybody on the way can be reached', () => {
+    expect(findPath(start, toTallow!.at, at('road'))).toBeDefined();
+    expect(findPath(start, toVillage!.at, at('road'))).toBeDefined();
+    const square = toTallow!.arrive;
+    for (const npc of Object.values(NPCS).filter((n) => n.map === 'tallow')) expect(findPath(square, npc.cell, at('tallow')), npc.name).toBeDefined();
+    for (const lamp of lampsOf('tallow')) expect(findPath(square, lamp, at('tallow'))).toBeDefined();
+    expect(findPath(MAPS.tallow.exits[1]!.arrive, NPCS.josper.cell, at('jospers'))).toBeDefined();
+    expect(findPath(square, { x: 18, y: 0 }, at('tallow'))).toBeUndefined();
+    expect(findPath(square, { x: 18, y: 0 }, at('tallow', { orderRead: true }))).toBeDefined();
+  });
+
+  it('puts a light within reach of somebody who arrives without one', () => {
+    const grass = MAPS.road.tiles.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === 'o' ? [{ x, y }] : [])));
+    const inTheLight = (c: Cell) => at('road')(c) && !isPitchDark('road', c, []);
+    for (const cell of grass) expect(findPath(start, cell, inTheLight), JSON.stringify(cell)).toBeDefined();
+    expect(habitatAt('road', grass[0]!, [])!.rows[0]!.species).toBe('wickit');
+    expect(findPath(start, toTallow!.at, inTheLight)).toBeUndefined();
+  });
+
+  it('makes every lamp worth lighting: the way back is almost safe', () => {
+    const steps = walk(start, toTallow!.at, at('road'));
+    const dark = (lamps: string[]) => steps.filter((c) => isPitchDark('road', c, lamps)).length;
+    expect(dark([])).toBeGreaterThan(25);
+    expect(dark(everyLamp)).toBeLessThan(8);
+    for (const lamp of everyLamp) expect(dark([lamp]), lamp).toBeLessThan(dark([]) - 4);
+    // Lit ground is safe, whatever it is made of.
+    for (const c of steps) expect(!!habitatAt('road', c, everyLamp)).toBe(isPitchDark('road', c, everyLamp));
+  });
+
+  it('gives Wickits, small and grown, a job nobody else can do', () => {
+    const glowing = (Object.keys(SPECIES) as SpeciesId[]).filter((id) => SPECIES[id].glow);
+    expect(new Set(glowing.map(rootOf))).toEqual(new Set(['wickit']));
+    expect(glowOf([{ ...createCreature('wickit', 5), hp: 0 }])).toBeGreaterThan(0);
+  });
+
+  it('makes creatures that save up a real threat, but only in an even fight', () => {
+    const fight = (foe: 'saving' | 'calm', ally: SpeciesId, wild: SpeciesId) => simulateTeams([{ species: ally, level: 8 }], [{ species: wild, level: 8 }], { foe }).winRate;
+    expect(fight('calm', 'parcelot', 'wickit') - fight('saving', 'parcelot', 'wickit')).toBeGreaterThan(0.15);
+    expect(fight('saving', 'parcelot', 'potmole')).toBeGreaterThan(0.9);
+  });
+
+  it('rewards digging in at the right moment, and only then', () => {
+    const play = (digs: (foeStamps: number, stamps: number) => boolean) => {
+      const rng = seededRng(9);
+      let won = 0;
+      for (let i = 0; i < 800; i++) {
+        let state = startBattle([createCreature('potmole', 8)], createCreature('potmole', 8), { foe: 'saving' });
+        while (!isOver(state)) {
+          const move = digs(state.foeStamps, state.stamps)
+            ? { type: 'move' as const, index: 2 }
+            : { type: 'move' as const, index: 0, stamps: state.stamps >= MAX_SPEND ? MAX_SPEND : 0 };
+          state = step(state, move, rng).state;
+        }
+        if (state.phase === 'won') won += 1;
+      }
+      return won / 800;
+    };
+    const never = play(() => false);
+    expect(play((foe) => foe >= MAX_SPEND)).toBeGreaterThan(never + 0.08);
+    expect(play((foe) => foe === 1)).toBeLessThan(never - 0.08);
+    // Hiding until you have three stamps yourself is not a strategy.
+    expect(play((_, own) => own < MAX_SPEND)).toBeLessThan(0.4);
+  });
+
+  it('has a rival you beat by thinking, not by pressing buttons', () => {
+    const team = [['parcelot', 8], ['gableback', 8], ['weirling', 7], ['wickit', 7]].map(([species, level]) => ({ species: species as SpeciesId, level: level as number }));
+    expect(simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }).winRate).toBeGreaterThan(0.85);
+    const careless = simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }, 1000, 'careless').winRate;
+    expect(careless).toBeGreaterThan(0.35);
+    expect(careless).toBeLessThan(0.8);
+  });
+
+  it('can always be finished, in any order, and never without meeting Josper', () => {
+    const s = { ...newSession(), flags: { ...newSession().flags, chapterDone: true, roadSeen: true, inTallow: true } };
+    expect(objective(s).npc).toBe('josper');
+    expect(talkTo('registrar', s).sets).toBeUndefined();
+    s.flags.beatTobin = true;
+    expect(talkTo('registrar', s).sets).toBeUndefined();
+    s.flags.metJosper = true;
+    expect(objective(s).npc).toBe('registrar');
+    expect(talkTo('registrar', s).sets).toBe('orderRead');
+  });
+
+  it('lets you lose the Sootkit by assuming, but never by accident', () => {
+    const s = newSession();
+    expect(talkTo('sootkit', s).choice).toBeUndefined();
+    s.flags.beatTobin = true;
+    const { options } = talkTo('sootkit', s).choice!;
+    expect(options[0]!.sets).toBeUndefined();
+    expect(options.filter((o) => o.sets === 'sootkitLeft')).toHaveLength(2);
+    expect(options.filter((o) => o.then === 'sootkitJoins')).toHaveLength(1);
+    expect(isAround('sootkit', { flags: { ...s.flags, sootkitLeft: true } })).toBe(false);
+    // Nobody else in the game can replace it, or losing it would mean nothing.
+    for (const [map, { tiles }] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
+      tiles.forEach((row, y) => [...row].forEach((_, x) => {
+        for (const { species } of habitatAt(map, { x, y }, [])?.rows ?? []) expect(rootOf(species)).not.toBe('sootkit');
+      }));
+    }
+  });
+});
+
 describe('saves', () => {
   it('keeps the progress of a version 1 save', () => {
     // Written out by hand on purpose: this is what version 1 really saved.
@@ -222,13 +342,22 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 3, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { learned: ['softShoes'] } });
+    expect(next).toMatchObject({ version: 4, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { learned: ['softShoes'] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, parcelotRefused: false });
     expect(next.party).toHaveLength(4);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
     expect(statsOf(next.party[0]!).attack).toBeGreaterThan(0);
     expect(Object.keys(next).sort()).toEqual(Object.keys(newSession()).sort());
     expect(Object.keys(next.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
+  });
+
+  it('lets somebody who finished chapter one walk straight on', () => {
+    const { rest: _rest, lamps: _lamps, ...old } = newSession();
+    const chapterOne: Flag[] = ['introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'parcelotRefused'];
+    const next = migrate({ ...old, version: 3, map: 'village', cell: { x: 11, y: 2 }, flags: Object.fromEntries(chapterOne.map((f) => [f, true])) })!;
+    expect(Object.keys(next).sort()).toEqual(Object.keys(newSession()).sort());
+    expect(Object.keys(next.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
+    expect(objective(next).text).toMatch(/north road/);
   });
 
   it('starts over instead of crashing on nonsense', () => {
@@ -239,7 +368,7 @@ describe('saves', () => {
 describe('projection', () => {
   it('round-trips every cell in both views, so a tap always hits the right tile', () => {
     for (const projection of Object.values(PROJECTIONS)) {
-      MAPS.village.tiles.forEach((row, y) => {
+      for (const { tiles } of Object.values(MAPS)) tiles.forEach((row, y) => {
         for (let x = 0; x < row.length; x++) expect(projection.toGrid(projection.toScreen({ x, y }))).toEqual({ x, y });
       });
     }

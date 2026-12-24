@@ -48,7 +48,7 @@ export function registerTextures(scene: Phaser.Scene): void {
   }
   for (const [id, sprite] of Object.entries(CREATURE_SPRITES)) add(texture.creature(id as SpeciesId), spriteCanvas(sprite));
   for (const [name, sprite] of Object.entries(PROP_SPRITES)) add(texture.prop(name as keyof typeof PROP_SPRITES), spriteCanvas(sprite));
-  for (const variant of [0, 1]) add(texture.tree(variant), tree(variant));
+  for (const variant of [0, 1, 2, 3]) add(texture.tree(variant), tree(variant));
   for (const kind of ['tall', 'reeds'] as const) add(texture.tuft(kind), tuft(kind));
   add(texture.wheel, wheel());
   add(texture.shadow, paint(14, 6, (x, y) => (((x - 6.5) / 7) ** 2 + ((y - 2.5) / 3) ** 2 < 1 ? 'rgba(25, 35, 50, 0.35)' : undefined)));

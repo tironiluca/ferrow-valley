@@ -2,7 +2,7 @@
 
 > **Spoilers from the first line.** This is the writer's copy: it gives away every secret, including the ending.
 >
-> **Status:** chapter one is in the game. Chapters two to six are a proposal, and nothing in them is built yet.
+> **Status:** chapters one and two are in the game. Chapters three to six are a proposal, and nothing in them is built yet.
 
 ## The story in one paragraph
 
@@ -39,7 +39,7 @@ they find, and comes back able to give something they couldn't give before. Twel
 | 3. Refusal of the call | The noon cart. You may take it | 1 |
 | 4. Meeting the mentor | Odda, and the last courier's handbook | 1 |
 | 5. Crossing the threshold | Bram opens the north gate | 1 |
-| 6. Tests, allies, enemies | Tallow, Josper, Tobin, the Registrar, the High Meadow | 2, 3 |
+| 6. Tests, allies, enemies | The dark road, Josper, Tobin, the Registrar, the High Meadow | 2, 3 |
 | 7. Approach to the inmost cave | The road leads back to your own front door | 4 |
 | 8. Ordeal | The cellar. Parcelot leaves you | 4 |
 | 9. Reward | The letters, and you can understand creatures by yourself | 4, 5 |
@@ -185,33 +185,56 @@ and it is only half of it.
 
 ## Chapter two: The Unlit Road
 
-*Tests, allies, enemies. Early autumn. The road to Tallow, and the town itself.*
+*Tests, allies, enemies. Early autumn. The road to Tallow, and the town itself. Playable now, exactly as described here.*
 
-Night on the mountain road is truly dark without Wickits. A Wickit in your party lights a small circle around you, and
-you cross from lamp post to lamp post.
+**The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Parcelot
+won't either. A Wickit in your party lights a small circle around you, and you cross from lamp post to lamp post. Every lamp
+you light stays lit. By the bridge stands a flood stone, with a line for every high water in a hundred years. The river
+is over all of them.
 
-Tallow is cold and bad-tempered. Here you meet **Tobin Rook**, who has already "solved" the problem. He has nine creatures
-under contract and a neat folder to prove it. His creatures do as they are told, and nothing more. In battle they never
-boost, because they have nothing saved up for you or for anyone.
+**Tallow.** A whole town built for making light, and every window is dark except one. Nell sells candles, and ran out on the
+second day. "Only old Mr Quill still has oil. Eleven bottles a month, for one lamp. I don't ask."
+
+**Josper Quill** has the lit window. Parcelot sits down on his doorstep and will not go in. He asks how the post office is,
+whether the roof still leaks, and then:
+
+> **Josper:** And the cat? Does it still sleep in the second drawer?
+> *You have never told him about a drawer.*
+
+A player who looked at the desk on the first morning will feel the floor move a little: the second drawer had a cat-shaped dent
+in it. If you ask him how he knows, he pours more tea into a full cup. There is a hook on his wall, at the height of a cap, and
+nothing hangs on it. And when you leave: "It didn't want to come in, I suppose. No. I wouldn't, either."
+
+**Tobin Rook** is standing in the square with four of his nine creatures, and has already "solved" the problem.
 
 > **Tobin:** They signed. Look. Paw print, bottom right.
-> **You notice** that the contract is upside down.
+> *(You notice that the contract is upside down.)*
 
-You also meet **Josper Quill**, who invites you in from the cold. He asks how the post office is, whether the roof still
-leaks, and then:
+His Thatchling is level eleven and still small. "They usually grow. I have filled in a form." They do as they are told, and
+nothing more. In battle they always use the same move, and they never boost, because they have nothing saved up for you or
+for anyone.
 
-> "And the cat? Does it still sleep in the second drawer?"
+**The one who waits.** You beat Tobin. "They did everything I said. Everything!" A **Sootkit** steps out of line, tears its contract
+carefully down the middle, looks at you, and waits. It isn't asking to join you. It wants to be asked. This is the first
+creature in the game that the player can lose by assuming, and there are two kind ways of doing it:
 
-You have never told him about a drawer. A player who looked at the desk on the first morning will feel the floor move a
-little: the second one had a cat-shaped dent in it.
+| You say | What happens |
+| --- | --- |
+| Welcome to the team! | *Its ears go down. It has heard that before, in a different voice.* It leaves |
+| You're free. Go home | *Then it does as it's told. It has had practice.* It leaves |
+| What would you like? | A long silence. It gives you one half of the contract, and keeps the other. It stays |
 
-You beat Tobin. One of his contracted Wickits tears up its paper, looks at you, and waits. It isn't asking to join you.
-It wants to be asked. This is the first creature in the game that the player can lose by assuming.
+No Sootkit lives anywhere else in the valley.
 
-At the town hall, **Registrar Ferrow** reads out the Standing Order: from the first snow, every creature must return to
-its post. You notice that she keeps looking up the hill, towards the dam.
+**Registrar Adela Ferrow** stands by the top gate, with her back to you. She reads out the Standing Order: from the first snow,
+every creature returns to its post. She keeps looking up the hill, towards the dam. Then she gives it to you, because you are
+the courier. You put it in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
 
-**Hook:** creature tracks lead up to a meadow. A great many of them.
+> *(For a moment she looks at you, and not at the hill.)*
+> **Adela Ferrow:** No. I don't suppose anybody ever told them what any of it said.
+
+**Hook:** above the gate, the mud is full of tracks. They all go up. None of them come back. And you are carrying two papers:
+one they can't read, and one you won't.
 
 ## Chapter three: The High Meadow
 
@@ -221,6 +244,9 @@ You expect a miserable camp. You find the nicest village in the valley. Thatchli
 lamps in patterns, for fun. Someone has made a mill wheel that isn't attached to anything, because they like the sound.
 
 They never stopped working. They stopped working *for you*.
+
+You have the Standing Order in your bag, and it is your job to deliver it. Nobody up here can read it, so somebody will have
+to tell them what it says. The game never tells you to. It only leaves it in your bag.
 
 Here, the grass has no random battles. Creatures come up to you and decide whether they want to spar. The player, used to
 hunting, is now the one being looked over.
@@ -247,16 +273,19 @@ and one line that Parcelot cannot avoid translating, because the ram points at t
 The road leads home. The Registrar's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
 been. The post office has a trapdoor under the rug. You have walked over it since the first minute of the game, and Parcelot never has.
 
-Parcelot will not go down. For the first time, it does not follow you.
+Parcelot will not go down. You have seen that before, on a doorstep in Tallow. Josper is at the bottom of these stairs, too.
 
 The cellar is one long room with shelves to the ceiling, and on them are **hundreds of letters**, each stamped UNREADABLE.
 The player walks through them in silence. There is no battle here and no music. Now and then there is a drawing instead
 of paw prints, and those anybody can understand: a roof, a sun, two figures, one large and one small.
 
-Josper is at the bottom of the stairs. He came to see them one last time.
+He came to see them one last time.
 
 > "I couldn't read them, and I was too proud to say so twice. So I kept them. As if keeping a letter were the same as
 > delivering it."
+
+There is a lamp next to him, and a sheet covered in his own handwriting: rows and rows of paw prints, copied out by somebody
+who wants to learn. That is where the oil went. He has got as far as one word.
 
 And then, gently:
 
@@ -408,15 +437,17 @@ A twist is only fair if the player could have seen it coming.
 | The cellar | Ch. 1: the rug without dust. Parcelot walks around it | Ch. 4 |
 | Creatures had been writing for years | Ch. 1: "It's all paw prints. I can't read it." | Ch. 4, the cellar |
 | Parcelot knew | Ch. 1: "It goes very still." Ch. 3: the short translation | Ch. 4, Josper |
-| Josper was the courier | Ch. 1: the drawer, the handbook. Ch. 2: he asks about the drawer | Ch. 4 |
-| The dam is failing | The river is a little higher in every chapter | Ch. 5, the Registrar |
-| Why the Registrar will not ask | Ch. 2: she keeps looking uphill | Ch. 5 |
+| Josper was the courier | Ch. 1: the drawer, the handbook. Ch. 2: he asks about the drawer. An empty hook at the height of a cap | Ch. 4 |
+| Parcelot and Josper share something | Ch. 2: it won't go into his house, and "I wouldn't, either" | Ch. 4 |
+| Josper has been trying to learn to read | Ch. 2: eleven bottles of oil a month, for one lamp | Ch. 4 |
+| The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone | Ch. 5, the Registrar |
+| Why the Registrar will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
 | Parcelot wrote the advert | Ch. 1: crooked stamps, a smudge, Odda's "I didn't know we'd asked for one", the cap on the road | The ending |
 | Why Parcelot won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
 | You never asked Parcelot | It is beside you from the first second | The ending |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
-**All of the chapter one clues are in the game.** They live in `src/text` (what things say, in every language) and
+**All of the clues for chapters one and two are in the game.** They live in `src/text` (what things say, in every language) and
 `src/data/map.ts` (where they are). The rug is a rule, not a text: the cat's path simply excludes it, and a test checks that it always
 will. If a clue ever gets lost in an edit or a translation, a test fails.
 
@@ -430,10 +461,11 @@ The strongest moments are the ones where a rule the player already knows suddenl
 | Recruiting works in the end, if you keep trying | The Oxbough says no, and that is the right ending |
 | A "no, thanks" button does nothing in most games | Take the cart, and the world answers |
 | Your creatures evolve when they hit a level | They ask you first. You can say "not yet", and they wait |
-| The cat follows you everywhere | Except over one rug. In chapter four, it stops following |
+| The cat follows you everywhere | Except over one rug, and into one house. In chapter four, it stops following |
+| You talk to a creature, and it joins | The Sootkit goes, unless you ask it |
 | You need Parcelot to understand creatures | In chapter five, you find that you don't |
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |
-| Creatures save up stamps and boost | Contracted creatures never do |
+| Creatures save up stamps and boost | Contracted creatures never do. Their row of stamps is there, and it stays empty |
 | The final battle is against the strongest enemy | There is no enemy, and everyone you were kind to turns up |
 
 ## Writing rules

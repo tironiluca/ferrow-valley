@@ -1,4 +1,4 @@
-import { rootOf } from '../data/creatures.ts';
+import { rootOf, SPECIES } from '../data/creatures.ts';
 import type { Creature, SpeciesId } from './types.ts';
 
 export const PARTY_LIMIT = 4;
@@ -9,6 +9,11 @@ export const PARTY_LIMIT = 4;
  */
 export function relativeOf(species: SpeciesId, known: readonly SpeciesId[]): SpeciesId | undefined {
   return known.find((id) => rootOf(id) === rootOf(species));
+}
+
+/** How far your party lights the way, in tiles. Being tired doesn't matter: you can always walk out of the dark again. */
+export function glowOf(party: readonly Creature[]): number {
+  return Math.max(0, ...party.map((c) => SPECIES[c.species].glow ?? 0));
 }
 
 /** Parcelot never stays behind, and somebody in the party has to be on their feet. */

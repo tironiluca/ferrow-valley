@@ -1,10 +1,10 @@
-import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleState } from './battle.ts';
+import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleSetup, type BattleState } from './battle.ts';
 import { legendaryChance } from './encounter.ts';
 import { createCreature, effectiveness, gainXp, hitChance, movesOf, xpReward } from './formulas.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
-import { seededRng } from './rng.ts';
-import type { SpeciesId } from './types.ts';
+import { pick, seededRng, type Rng } from './rng.ts';
+import type { Creature, SpeciesId } from './types.ts';
 
 export interface Matchup {
   winRate: number;
@@ -19,6 +19,17 @@ function bestMove(state: BattleState, stamps: number): number {
   return scores.indexOf(Math.max(...scores));
 }
 
+function anyAttack(state: BattleState, rng: Rng): number {
+  const moves = movesOf(activeOf(state));
+  return moves.indexOf(pick(moves.filter((m) => m.power > 0), rng));
+}
+
+function bestSwitch(state: BattleState): number {
+  const target = SPECIES[state.wild.species].element;
+  const scores = state.party.map((c) => (c.hp > 0 ? c.hp * effectiveness(SPECIES[c.species].element, target) : -1));
+  return scores.indexOf(Math.max(...scores));
+}
+
 /** One-on-one, fought many times. The seed is fixed so two runs only differ if the data did. */
 export function simulate(
   ally: { species: SpeciesId; level: number },
@@ -26,14 +37,41 @@ export function simulate(
   modifiers: Modifiers = NO_MODIFIERS,
   battles = 2000,
 ): Matchup {
+  return simulateTeams([ally], [wild], { modifiers }, battles);
+}
+
+type Fighter = { species: SpeciesId; level: number };
+
+/**
+ * careful: the best attack, saved-up stamps, and whoever suits the opponent goes in next.
+ * careless: any attack, no stamps, next in line. Real players are somewhere in between, so look at both.
+ */
+export type Player = 'careful' | 'careless';
+
+/** The same with whole teams. */
+export function simulateTeams(
+  party: readonly Fighter[],
+  foes: readonly Fighter[],
+  setup: Partial<BattleSetup> = {},
+  battles = 1000,
+  player: Player = 'careful',
+): Matchup {
+  const create = ({ species, level }: Fighter): Creature => createCreature(species, level);
   const rng = seededRng(1);
   let wins = 0;
   let turns = 0;
   for (let i = 0; i < battles; i++) {
-    let state = startBattle([createCreature(ally.species, ally.level)], createCreature(wild.species, wild.level), { modifiers });
+    const [first, ...reserve] = foes.map(create);
+    let state = startBattle(party.map(create), first!, { ...setup, reserve });
     while (!isOver(state)) {
-      const stamps = state.stamps >= MAX_SPEND ? MAX_SPEND : 0;
-      state = step(state, { type: 'move', index: bestMove(state, stamps), stamps }, rng).state;
+      if (state.phase === 'mustSwitch') {
+        const index = player === 'careful' ? bestSwitch(state) : state.party.findIndex((c) => c.hp > 0);
+        state = step(state, { type: 'switch', index }, rng).state;
+        continue;
+      }
+      const stamps = player === 'careful' && state.stamps >= MAX_SPEND ? MAX_SPEND : 0;
+      const index = player === 'careful' ? bestMove(state, stamps) : anyAttack(state, rng);
+      state = step(state, { type: 'move', index, stamps }, rng).state;
       turns++;
     }
     if (state.phase === 'won') wins++;

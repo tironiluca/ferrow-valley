@@ -25,16 +25,23 @@ const moves: Record<MoveId, { name: string; note?: string }> = {
   strawWhip: { name: 'Straw Whip' },
   sluice: { name: 'Sluice' },
   castVote: { name: 'Cast a Vote' },
+  pothole: { name: 'Pothole' },
+  brushOff: { name: 'Brush Off' },
+  cinders: { name: 'Cinders' },
   specialDelivery: { name: 'Special Delivery' },
   roofSlam: { name: 'Roof Slam' },
   lighthouse: { name: 'Lighthouse' },
   millrace: { name: 'Millrace' },
+  roadworks: { name: 'Roadworks' },
+  cleanSweep: { name: 'Clean Sweep' },
   sortPost: { name: 'Sort the Post', note: 'gain 3 stamps' },
   patchUp: { name: 'Patch Up', note: 'heal' },
   longShot: { name: 'Long Shot', note: 'often misses' },
   floodgate: { name: 'Floodgate', note: 'spoils its next roll' },
   recount: { name: 'Recount', note: 'rolls twice, keeps the best' },
   landslide: { name: 'Landslide', note: 'often misses' },
+  digIn: { name: 'Dig In', note: 'softens the next hit' },
+  upTheFlue: { name: 'Up the Flue', note: 'always goes first' },
 };
 
 const skills: Record<SkillId, { name: string; detail: string }> = {
@@ -56,6 +63,10 @@ const jobs: Record<SpeciesId, string> = {
   lampyre: 'Night watch. You can read by it from across the river.',
   weirling: 'Mill hand. Keeps the wheel turning and the river polite.',
   weirwolf: 'River warden. At full moon it turns the wheel by itself.',
+  potmole: 'Road mender. Fills in holes. Digs slightly more than it fills.',
+  tarmole: 'Road crew. Flattens things by sitting on them.',
+  sootkit: 'Chimney sweep. Goes up grey and comes down black.',
+  smokestoat: 'Master sweep. Every chimney in Tallow draws better when it is in a good mood.',
   ballotross: 'Returning officer. She counted the votes, and she is not telling.',
 };
 
@@ -180,6 +191,12 @@ export const en = {
     ],
     boost: (spend: number) => (spend > 0 ? `Boost ×${spend}` : 'Boost (B)'),
     boostLabel: (spend: number, held: number) => `Boost. Using ${spend} of ${held} stamps`,
+    savingLesson: [
+      'Up here, they save up stamps too. You can see them on the card.',
+      'With three, the next hit is a big one. Switch to somebody who can take it, soften the blow, or finish first.',
+    ],
+    savedUp: 'It has saved up three stamps. The next hit will be a big one.',
+    savedLabel: (held: number) => `Stamps saved up: ${held}`,
     strongHere: 'strong here',
     weakHere: 'weak here',
 
@@ -187,6 +204,11 @@ export const en = {
     mood: { listening: 'It is listening', curious: 'It is curious', unmoved: 'It is not impressed yet' },
     known: (id: SpeciesId) => `You already work with a ${name(id)}`,
     noLetters: 'No letters. Write more at your desk',
+    underContract: 'It’s under contract',
+    /** Nothing gives away what these want, because nobody has asked. */
+    contractTells: ['It looks at Tobin before every move.', 'It does what the contract says. Not one thing more.'],
+    stepsForward: (id: SpeciesId) => `Tobin nods. The ${name(id)} steps forward.`,
+    backInLine: (who: string) => `${who} steps back into line.`,
     whatToWrite: 'What do you write?',
     letterButton: (kind: LetterKind, left: number, canChange: boolean) => `${letters[kind]}, ${left} left${canChange ? ' (L)' : ''}`,
 
@@ -205,6 +227,7 @@ export const en = {
     weak: 'That barely did anything.',
     heals: (who: string) => `${who} looks better already.`,
     gainsStamps: (n: number) => `Everything in order. ${n} more stamps.`,
+    digsIn: (who: string) => `${who} digs in. The next hit will barely hurt.`,
     jinxed: (who: string) => `${who} is soaked. Its next hit will go badly.`,
     wildFaints: (who: string) => `${who} has had enough and wanders off.`,
     allyFaints: (who: string) => `${who} needs a rest.`,
@@ -223,6 +246,16 @@ export const en = {
   world: {
     kettle: ['You put the kettle on. Everybody sits down for a bit.', 'The whole party feels better.'],
     wakeUp: ['You wake up next to the kettle. Somebody put a blanket on you.', 'Everyone is rested. Maybe try a different approach.'],
+    /** Works whether or not you have met whose blanket it is. */
+    wakeUpAtStove: ['You wake up next to a stove, under a blanket that smells of lamp oil.', 'Everyone is rested. Maybe try a different approach.'],
+    lampOut: ['A lamp post. Nobody has lit it since the night they left.'],
+    lampBurning: ['It’s burning nicely. The moths are back already.'],
+    lampLit: (id: SpeciesId) => `(${name(id)} climbs the post, sneezes, and the lamp is lit.)`,
+    lampSafe: '(In the light, nobody jumps out at you. They like to see who is coming.)',
+    lampFound: (kind: LetterKind) => `(Somebody dropped something here in the dark: one ${letters[kind].toLowerCase()}.)`,
+    tooDark: ['(You can’t see your own boots. Parcelot isn’t moving either.)', '(You need somebody who glows.)'],
+    glowsAtHome: '(You know somebody who glows. They’re at the post office. You can swap in the team menu.)',
+    catWaits: ['(Parcelot sits down on the doorstep. It isn’t coming in.)'],
     enoughLetters: 'You have plenty of letters with you.',
     writeLetters: (n: number) => `You sit down and write until the ink runs out. You now have ${n} plain letters.`,
   },
@@ -250,6 +283,16 @@ export const en = {
       desk: ['The courier’s desk. Three drawers.', 'The second one is open. There is a cat-shaped dent in it.'],
       shelves: ['Pigeonholes for every house in the valley. All empty. Somebody left them very tidy.'],
       post: ['Nine days of post, for people who live close enough to shout.'],
+      sign: [
+        'TALLOW, 2 HOURS. Under it, in chalk: BRING A LIGHT. Under that, in paw prints, something much longer.',
+        '(Parcelot reads it, and snorts. It doesn’t pass it on.)',
+      ],
+      floodStone: ['A flood stone. Every line has a year next to it. The highest one is as old as the dam.', 'The water is over all of them.'],
+      townDoor: ['Nobody answers. A curtain moves.'],
+      hall: ['The town hall. A notice on the door says: NOTICES MUST BE APPROVED BEFORE THEY ARE PUT ON THIS DOOR.', 'It hasn’t been approved.'],
+      oil: ['Lamp oil. Eleven bottles.', 'There is one lamp in the room.'],
+      hook: ['A hook, at the height of a cap. There is nothing on it.', 'The wall underneath is a different colour. Something hung there for a very long time.'],
+      table: ['Two cups of tea. One is for you.', 'It was poured before you knocked.'],
     },
 
     odda: {
@@ -320,6 +363,115 @@ export const en = {
       ],
     },
 
+    nell: {
+      hello: [
+        'You came up the road? At night? On your own feet?',
+        'I sell candles. You’d think this was my big moment. I ran out on the second day.',
+        'Only old Mr Quill still has oil. Eleven bottles a month, for one lamp. I don’t ask.',
+        'There are three lamps in the square, if somebody you know is in the mood.',
+      ],
+      thanks: [
+        'All three! Look at that. People are standing in the street just to stand in the street.',
+        'This has been in my window for years. It’s too good to sell. Give it to somebody difficult.',
+        '(You got a gold-edged letter.)',
+      ],
+      later: ['I had a customer today. He didn’t buy anything. He just wanted to say good evening.'],
+    },
+
+    josper: {
+      hello: [
+        'Come in, quick. You’re letting the dark in.',
+        'Quill. Josper Quill. Sit by the stove. You’ll be from the post office. It’s the boots.',
+        'Does the roof still leak? It always leaked on the post for the mill.',
+        'And the cat? Does it still sleep in the second drawer?',
+      ],
+      drawer: 'You have never told him about a drawer.',
+      itDoes: { label: 'It does', detail: 'He seems to need a yes', lines: ['(He nods at his cup for a while.)', 'Good. That’s the warm one.'] },
+      howDoYouKnow: {
+        label: 'How do you know that?',
+        detail: 'You have only just met',
+        lines: ['(He pours you more tea. Your cup was full.)', 'Oh, well. Every post office has a cat. Every cat has a drawer.'],
+      },
+      goodbye: [
+        'It didn’t want to come in, I suppose. No. I wouldn’t, either.',
+        'You’ll be looking for young Rook, in the square. He has nine of them back at work already. All signed for.',
+        'Take some of my paper if you run short. And come back when you’re cold.',
+      ],
+      later: ['Cold again? Sit. The stove likes company.', '(He looks past you, at the window. There is nobody there. There is a tail.)'],
+      order: ['So she gave it to you to carry.', 'I’ll tell you something about things you mean to deliver tomorrow.', '(He doesn’t.)'],
+    },
+
+    tobin: {
+      hello: [
+        'You’re the new courier. Rook, Registrar’s office. You can stop asking around. It’s solved.',
+        'Nine creatures, nine contracts. They signed. Look. Paw print, bottom right.',
+        '(You notice that the contract is upside down.)',
+        'That Thatchling is level eleven and still small. They usually grow. I have filled in a form.',
+      ],
+      again: ['You’re back. I kept the form open.'],
+      demonstration: 'Would you like a demonstration? They do exactly what they’re told.',
+      show: { label: 'Show me', detail: 'Four of his, one after the other', lines: ['Thatchling, Weirling, Wickit, Sootkit. In that order. It’s in the contract.'] },
+      notNow: { label: 'Not now', detail: 'Have a rest first', lines: ['The office closes at five. I don’t.'] },
+      beaten: [
+        'They did everything I said. Everything!',
+        '(One of them hasn’t stepped back into line. The Sootkit takes out its contract and tears it carefully down the middle.)',
+        '(It looks at you, and waits.)',
+        'Can it do that? There’s no form for that.',
+      ],
+      later: ['I’ve turned one of them the other way up. It makes more sense now. That’s what worries me.'],
+    },
+
+    contracts: {
+      thatchling: ['(The Thatchling looks straight ahead. There is a number pinned to it: 4.)'],
+      weirling: ['(The Weirling is standing in a puddle, and only in the puddle. It must be in the contract.)'],
+      wickit: ['(The Wickit could light every lamp in this square. Nobody has told it to.)'],
+      sootkit: ['(The Sootkit looks at Tobin before it looks at you. Its number is 9.)'],
+      waiting: ['(The Sootkit is holding the two halves of its contract. It isn’t leaving. It isn’t coming, either.)'],
+      itIsWaiting: 'It looks at you, and waits.',
+      wait: { label: 'Say nothing yet', detail: 'Think about it first', lines: ['(You wait. It waits. It’s better at it than you are.)'] },
+      welcome: {
+        label: 'Welcome to the team!',
+        detail: 'It’s obvious what it wants',
+        lines: [
+          '(Its ears go down. It has heard that before, in a different voice.)',
+          '(It puts the two halves on the ground, one next to the other, and walks away up the hill.)',
+        ],
+      },
+      free: {
+        label: 'You’re free. Go home',
+        detail: 'Nobody should own you',
+        lines: ['(It looks at the road. It looks at you, a little longer.)', '(Then it does as it’s told. It has had practice.)'],
+      },
+      ask: {
+        label: 'What would you like?',
+        detail: 'And then stop talking',
+        lines: [
+          '(Nobody says anything for quite a while. A shutter opens, to see what the silence is.)',
+          '(The Sootkit thinks it over. Then it gives you one half of the contract, and keeps the other.)',
+        ],
+      },
+    },
+
+    registrar: {
+      busy: ['The office is closed to the public. My clerk is in the square. He has a folder.', '(She says it to the hill, not to you.)'],
+      goAndGetWarm: ['You’re blue, courier. Quill keeps a stove. The house with the light. The law can wait ten minutes.'],
+      order: [
+        'You beat Rook. He’ll want to write that down.',
+        'Then listen. STANDING ORDER: from the first snow, every creature in Ferrow Valley returns to its post. Signed, A. Ferrow.',
+        '(She keeps looking up the hill, towards the dam.)',
+        'It has to reach them before the snow does. You’re the courier. Deliver it.',
+      ],
+      holdsItOut: 'She holds out the order.',
+      take: { label: 'Take it', detail: 'It is your job', lines: ['Good. So somebody in this valley still does theirs.'] },
+      cantRead: {
+        label: 'They can’t read it',
+        detail: 'Does she know that?',
+        lines: ['(For a moment she looks at you, and not at the hill.)', 'No. I don’t suppose anybody ever told them what any of it said.'],
+      },
+      goodbye: ['(You put the order in your bag, next to the letter that isn’t for the valley.)', 'The gate is open. Don’t be long.', '(It almost sounds like a question.)'],
+      later: ['The river was on the second step this morning.', '(She isn’t talking to you.)'],
+    },
+
     goals: {
       lookAround: 'Your first day. Have a look around',
       findOdda: 'Find Odda at the mill, up by the river',
@@ -328,7 +480,14 @@ export const en = {
       bringBread: 'Bring bread to Bram at the north gate',
       goNorth: 'Take the north road',
       rumour: 'Rumour: a white bird with a ballot box, in the tall grass',
-      complete: 'Chapter one complete. The road north is waiting.',
+      findLight: 'Too dark to go on. Find somebody who glows: a Wickit, in the tall grass',
+      bringLight: 'Too dark to go on. Bring somebody who glows (team menu)',
+      followRoad: 'Follow the road up to Tallow, and light the lamps on your way',
+      getWarm: 'Tallow is dark and cold. One door has a light under it',
+      meetTobin: 'Meet Tobin Rook in the square',
+      seeRegistrar: 'See the Registrar, up by the gate',
+      uphill: 'Take the order up the hill',
+      complete: 'Chapter two complete. The meadow is waiting.',
     },
 
     /** Parcelot at level 10. One more thing it doesn't explain. */
@@ -352,7 +511,22 @@ export const en = {
         'You could still go home. Parcelot has already started up the hill.',
         'Whatever the creatures voted for, they are waiting for someone to ask.',
       ],
-      button: 'Back to the valley',
+      button: 'Keep walking',
+    },
+    chapterTwo: {
+      title: 'Chapter two: The Unlit Road',
+      lines: ['Early autumn. Tallow is two hours up the mountain, as long as you can see your feet.', 'You can’t see your feet.'],
+      button: 'Go on',
+    },
+    tallow: ['Tallow. A whole town built for making light, and every window is dark.', '(Except one, on the right.)'],
+    chapterTwoEnd: {
+      title: 'End of chapter two',
+      lines: [
+        'Above Tallow the road turns into a meadow, and the mud is full of tracks. Paws, claws, hooves. Hundreds of them.',
+        'They all go up. None of them come back.',
+        'There are two papers in your bag. One they can’t read. One you won’t.',
+      ],
+      button: 'Back to Tallow',
     },
   },
 };

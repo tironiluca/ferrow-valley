@@ -5,10 +5,22 @@ import { activeOf, canDo, isOver, MAX_SPEND, startBattle, step, type BattleActio
 import { effectiveness, movesOf, respect } from '../core/formulas.ts';
 import { pick } from '../core/rng.ts';
 import { relativeOf } from '../core/team.ts';
-import type { Creature, LetterKind, Want } from '../core/types.ts';
+import type { Creature, LetterKind, SpeciesId, Want } from '../core/types.ts';
 import { LETTERS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import type { LetterTray, Purse, Ui } from '../ui/ui.ts';
+
+/** What the overworld hands over when a battle starts. */
+export interface BattleData {
+  party: Creature[];
+  wild: Creature;
+  setup: BattleSetup;
+  /** 0 = day, 1 = black. Only for the backdrop. */
+  darkness: number;
+  lessons: Record<Lesson, boolean>;
+  onLesson: (lesson: Lesson) => void;
+}
+type Lesson = 'boost' | 'saving';
 
 const PIXEL = 4;
 const LETTER_ART = { plain: 'letterPlain', express: 'letterExpress', gold: 'letterGold' } as const;
@@ -21,7 +33,11 @@ export class BattleScene extends Phaser.Scene {
   private readonly ui: Ui;
   private state!: BattleState;
   private tell = '';
-  private explainBoost = false;
+  private lessons!: Record<Lesson, boolean>;
+  private onLesson!: BattleData['onLesson'];
+  private darkness = 0;
+  /** Who is standing there right now. While a turn is played back, the state is already ahead of the picture. */
+  private foe!: SpeciesId;
   private sprites!: Record<Side, Phaser.GameObjects.Image>;
   private shadows!: Record<Side, Phaser.GameObjects.Image>;
   private backdrop!: Phaser.GameObjects.Image;
@@ -31,10 +47,13 @@ export class BattleScene extends Phaser.Scene {
     this.ui = ui;
   }
 
-  create(data: { party: Creature[]; wild: Creature; setup: BattleSetup; explainBoost: boolean }): void {
-    this.explainBoost = data.explainBoost;
+  create(data: BattleData): void {
+    this.lessons = { ...data.lessons };
+    this.onLesson = data.onLesson;
+    this.darkness = data.darkness;
     this.state = startBattle(data.party, data.wild, data.setup);
-    this.tell = pick(t().offers[data.wild.want].tells, Math.random);
+    this.foe = data.wild.species;
+    this.tell = this.newTell();
 
     this.backdrop = this.add.image(0, 0, '__DEFAULT').setOrigin(0);
     const shadow = () => this.add.image(0, 0, texture.shadow);
@@ -47,6 +66,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.cameras.main.fadeIn(220, 35, 38, 58);
     this.ui.showPlate('wild', this.state.wild);
+    if (this.state.foe !== 'calm') this.ui.showFoeStamps(this.state.foeStamps);
     this.ui.showPlate('ally', activeOf(this.state));
     void this.run();
   }
@@ -56,6 +76,8 @@ export class BattleScene extends Phaser.Scene {
     if (SPECIES[species].legendary) {
       this.cameras.main.shake(500, 0.004);
       for (const line of t().battle.legendary) await this.ui.announce(line);
+    } else if (this.state.foe === 'contract') {
+      await this.ui.announce(t().battle.stepsForward(species));
     } else {
       await this.ui.announce(t().battle.appears(species));
     }
@@ -64,15 +86,26 @@ export class BattleScene extends Phaser.Scene {
       for (const event of events) await this.play(event, state);
       this.state = state;
       // Teach a mechanic when it first becomes useful, not in a wall of text at the start.
-      if (this.explainBoost && state.phase === 'choose' && state.stamps >= 2) {
-        this.explainBoost = false;
-        await this.ui.say('', t().battle.boostLesson);
-      }
+      if (state.phase === 'choose' && state.stamps >= 2) await this.teach('boost', t().battle.boostLesson);
+      if (state.phase === 'choose' && state.foe === 'saving') await this.teach('saving', t().battle.savingLesson);
     }
     if (this.state.phase === 'lost') await this.ui.announce(t().battle.lost);
     this.ui.hideBattle();
     this.scene.stop();
     this.scene.wake('overworld', this.state);
+  }
+
+  private async teach(lesson: Lesson, lines: readonly string[]): Promise<void> {
+    if (!this.lessons[lesson]) return;
+    this.lessons[lesson] = false;
+    this.onLesson(lesson);
+    await this.ui.say('', lines);
+  }
+
+  /** How it behaves gives away what it wants. Contracted creatures give nothing away. */
+  private newTell(): string {
+    const { wild, foe } = this.state;
+    return pick(foe === 'contract' ? t().battle.contractTells : t().offers[wild.want].tells, Math.random);
   }
 
   // ---------------------------------------------------------------- choosing
@@ -93,7 +126,8 @@ export class BattleScene extends Phaser.Scene {
     const text = t().battle;
     const target = SPECIES[state.wild.species].element;
     const relative = relativeOf(state.wild.species, state.known);
-    const canOffer = this.letterKinds().length > 0 && !relative;
+    const underContract = state.foe === 'contract';
+    const canOffer = this.letterKinds().length > 0 && !relative && !underContract;
     const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
     return [
       ...movesOf(activeOf(state)).map((move, index) => {
@@ -110,7 +144,7 @@ export class BattleScene extends Phaser.Scene {
       }),
       {
         label: text.offer,
-        detail: canOffer ? mood : relative ? text.known(relative) : text.noLetters,
+        detail: canOffer ? mood : underContract ? text.underContract : relative ? text.known(relative) : text.noLetters,
         disabled: !canOffer,
         value: 'offer' as const,
       },
@@ -156,7 +190,7 @@ export class BattleScene extends Phaser.Scene {
   /** `next` is the state after the whole turn. HP on the way there comes from the events. */
   private async play(event: BattleEvent, next: BattleState): Promise<void> {
     const text = t().battle;
-    const who = (side: Side) => (side === 'wild' ? text.who(next.wild.species, true) : text.who(activeOf(next).species, false));
+    const who = (side: Side) => (side === 'wild' ? text.who(this.foe, true) : text.who(activeOf(next).species, false));
 
     switch (event.type) {
       case 'attack': {
@@ -180,11 +214,28 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.heals(who(event.side)));
       case 'stamps':
         return this.ui.announce(text.gainsStamps(event.amount));
+      case 'brace':
+        await this.tween({ targets: this.sprites[event.side], scaleY: '*=0.85', duration: 110, yoyo: true });
+        return this.ui.announce(text.digsIn(who(event.side)));
+      case 'foeStamps':
+        this.ui.showFoeStamps(event.held);
+        if (event.held === MAX_SPEND && !isOver(next)) await this.ui.announce(text.savedUp);
+        return;
       case 'jinx':
         return this.ui.announce(text.jinxed(who(event.target)));
       case 'faint':
         await this.tween({ targets: [this.sprites[event.side], this.shadows[event.side]], alpha: 0, scaleY: 0, duration: 320 });
-        return this.ui.announce(event.side === 'wild' ? text.wildFaints(who('wild')) : text.allyFaints(who('ally')));
+        if (event.side === 'ally') return this.ui.announce(text.allyFaints(who('ally')));
+        return this.ui.announce(next.foe === 'contract' ? text.backInLine(who('wild')) : text.wildFaints(who('wild')));
+      case 'nextFoe':
+        this.foe = event.creature.species;
+        this.state = { ...this.state, wild: event.creature };
+        this.tell = this.newTell();
+        this.sprites.wild.setTexture(texture.creature(this.foe));
+        this.layout();
+        this.ui.showPlate('wild', event.creature);
+        this.ui.showFoeStamps(0);
+        return this.ui.announce(text.stepsForward(this.foe));
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
         this.sprites.ally.setTexture(texture.creature(creature.species));
@@ -265,9 +316,13 @@ export class BattleScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale;
     // The menu covers the bottom of the screen, and takes more rows on a phone. The fight happens above it.
-    const stage = height - (width < 560 ? 395 : 285);
+    const flat = isFlat(width, height);
+    const stage = height - (width <= 560 ? 395 : flat ? 205 : 285);
     const scale = Math.max(4, Math.round(Math.min(width / 88, height / 88)));
-    const spots = { wild: { x: 0.74, y: (stage * 0.62) / height, scale }, ally: { x: 0.26, y: (stage * 0.96) / height, scale: scale + 1 } };
+    const spots = {
+      wild: { x: flat ? 0.62 : 0.74, y: (stage * (flat ? 0.72 : 0.62)) / height, scale },
+      ally: { x: flat ? 0.4 : 0.26, y: (stage * 0.96) / height, scale: scale + (flat ? 0 : 1) },
+    };
     this.drawBackdrop(width, height, spots.wild, spots.ally);
     for (const side of ['wild', 'ally'] as const) {
       const spot = spots[side];
@@ -283,7 +338,7 @@ export class BattleScene extends Phaser.Scene {
     const h = Math.ceil(height / PIXEL);
     const horizon = h * 0.26;
     const hill = (x: number, seed: number, size: number) => Math.sin(x / (17 + seed * 5) + seed * 2) * size + Math.sin(x / 7 + seed) * size * 0.25;
-    const canvas = paint(w, h, (x, y) => {
+    const day = (x: number, y: number) => {
       if (y < horizon + hill(x, 1, 5) - 7) {
         const cloud = Math.sin(x / 13 + 1) + Math.sin(x / 5) * 0.4 + Math.sin(y / 2.5) * 0.9;
         return cloud > 1.75 ? '#f4fbf6' : y < horizon * 0.45 ? '#8fd0de' : '#aadfe2';
@@ -296,9 +351,28 @@ export class BattleScene extends Phaser.Scene {
       }
       const n = hash(x, y, 4);
       return n > 0.95 ? '#92cb6c' : n < 0.06 ? '#62a14e' : (y - horizon) / h > 0.3 ? '#70b056' : '#7dbb5e';
-    });
+    };
+    // The same place after sunset: darker and bluer, except where the two of them stand.
+    const night = (x: number, y: number) => {
+      if (y < horizon - 9 && hash(x, y, 8) > 0.992) return '#fdf3d0';
+      // Light falls on the ground, not on the sky.
+      if (y < horizon + 5 + hill(x, 3, 2)) return tinted(day(x, y), 1 - this.darkness * 0.78);
+      const near = Math.min(...spots.map((spot) => ((x - spot.x * w) / (w * 0.27)) ** 2 + ((y - spot.y * h) / (h * 0.13)) ** 2));
+      const light = near < 0.75 ? 0.95 : near < 1 ? 0.7 : 1 - this.darkness * 0.78;
+      return tinted(day(x, y), light);
+    };
+    const canvas = paint(w, h, this.darkness > 0 ? night : day);
     if (this.textures.exists('backdrop')) this.textures.remove('backdrop');
     this.textures.addCanvas('backdrop', canvas);
     this.backdrop.setTexture('backdrop').setScale(PIXEL);
   }
+}
+
+/** A phone held sideways. There is a rule in ui.css for the same case. */
+const isFlat = (width: number, height: number): boolean => height <= 500 && width > 560;
+
+/** Red fades before blue does. That is most of what makes a colour look like night. */
+function tinted(hex: string, light: number): string {
+  const channel = (i: number, share: number) => Math.round(parseInt(hex.slice(i, i + 2), 16) * share);
+  return `rgb(${channel(1, light ** 1.5)}, ${channel(3, light ** 1.2)}, ${channel(5, light ** 0.75)})`;
 }

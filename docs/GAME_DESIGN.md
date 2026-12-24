@@ -9,7 +9,7 @@ Nine days ago they all walked out on the same night. You are the new courier, se
 and to convince them, one at a time, to come back.
 
 **The secret, for us:** they held a vote, and every slip said "Please." They wanted to be asked.
-The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and chapter one is its first act.
+The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and chapters one and two of six are playable.
 
 ## Pillars
 
@@ -39,6 +39,20 @@ Walk, meet a creature, spar, read what it wants, make an offer, get a stronger t
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
 
+## New in chapter two
+
+| System | How it works | Why it is there |
+| --- | --- | --- |
+| Darkness | On the road, you can't step out of the light without a creature that glows. Dark ground is where battles happen | One rule you can see, instead of two you have to remember |
+| Lamps | A creature that glows lights them for good. The lit ground is safe, and each lamp on the road holds a letter | A risk now for a safe road later |
+| Saving up | Wild creatures in the dark collect stamps in plain sight, and spend three at once | A warning you can answer |
+| Dig In, Up the Flue | One softens the next hit to a quarter, the other always goes first | Two answers to that warning |
+| Contracts | Tobin's four step up one after the other. First move only, no stamps, no offers | The rules show what the story doesn't say |
+| A question that counts | The Sootkit joins only if you ask what it would like. Two other answers lose it | Pillar 1, as an exam |
+| Rest places | If you lose, you wake up at the last kettle or stove | Losing costs a short walk, never a chapter |
+
+Contracted creatures are past the level where they would evolve, and haven't. That is on purpose: they grow when they feel at home.
+
 Boost and equippable skills are inspired by *Octopath Traveler*. Mechanics like these are free to learn from.
 Names, art, music and text are not, so everything of that kind here has to be our own.
 
@@ -53,4 +67,4 @@ whether asking creatures to join you is fun.
   painted walls, ready-made art is harder to find, and arrow keys point diagonally.
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. Here each creature could have
-  one: Parcelot sniffs out hidden letters, Wickit lights dark places.
+  one: Parcelot sniffs out hidden letters. Wickit already lights dark places, and that worked.

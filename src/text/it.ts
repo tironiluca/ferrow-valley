@@ -10,8 +10,11 @@ import type { Messages } from './en.ts';
 const name = (id: SpeciesId): string => SPECIES[id].name;
 /** Only one of them is a she. */
 const isShe = (id: SpeciesId): boolean => id === 'ballotross';
-const the = (id: SpeciesId): string => `${isShe(id) ? 'la' : 'il'} ${name(id)}`;
-const a = (id: SpeciesId): string => `${isShe(id) ? 'una' : 'un'} ${name(id)}`;
+/** "lo Smokestoat", but "il Sootkit": an s followed by a consonant changes the article. */
+const needsLo = (id: SpeciesId): boolean => /^S[^aeiou]/.test(name(id));
+const the = (id: SpeciesId): string => `${isShe(id) ? 'la' : needsLo(id) ? 'lo' : 'il'} ${name(id)}`;
+const a = (id: SpeciesId): string => `${isShe(id) ? 'una' : needsLo(id) ? 'uno' : 'un'} ${name(id)}`;
+const capital = (text: string): string => text[0]!.toUpperCase() + text.slice(1);
 const points = (n: number, kind = ''): string => `${n} punt${n === 1 ? 'o' : 'i'}${kind}`;
 
 const letters: Messages['letters'] = { plain: 'Lettera semplice', express: 'Lettera prioritaria', gold: 'Lettera bordata d’oro' };
@@ -29,16 +32,23 @@ const moves: Messages['moves'] = {
   strawWhip: { name: 'Frusta di Paglia' },
   sluice: { name: 'Getto di Chiusa' },
   castVote: { name: 'Ai Voti' },
+  pothole: { name: 'Buca Stradale' },
+  brushOff: { name: 'Colpo di Spazzola' },
+  cinders: { name: 'Cenere Calda' },
   specialDelivery: { name: 'Posta Celere' },
   roofSlam: { name: 'Tetto in Testa' },
   lighthouse: { name: 'Faro' },
   millrace: { name: 'Acqua al Mulino' },
+  roadworks: { name: 'Lavori in Corso' },
+  cleanSweep: { name: 'Piazza Pulita' },
   sortPost: { name: 'Smista la Posta', note: '+3 francobolli' },
   patchUp: { name: 'Rattoppo', note: 'cura' },
   longShot: { name: 'Tiro Azzardato', note: 'sbaglia spesso' },
   floodgate: { name: 'Cateratta', note: 'rovina il suo prossimo tiro' },
   recount: { name: 'Riconteggio', note: 'tira due volte, tiene il migliore' },
   landslide: { name: 'Valanga di Voti', note: 'sbaglia spesso' },
+  digIn: { name: 'Trincea', note: 'attutisce il prossimo colpo' },
+  upTheFlue: { name: 'Su per la Canna', note: 'va sempre per primo' },
 };
 
 const offers: Messages['offers'] = {
@@ -84,6 +94,10 @@ export const it: Messages = {
     lampyre: 'Guardiano di notte. Alla sua luce si legge anche dall’altra riva.',
     weirling: 'Garzone del mulino. Fa girare la ruota e tiene a bada il fiume.',
     weirwolf: 'Custode del fiume. Con la luna piena fa girare la ruota da solo.',
+    potmole: 'Cantoniere. Riempie le buche. Ne scava un po’ più di quante ne riempia.',
+    tarmole: 'Squadra stradale. Spiana le cose sedendocisi sopra.',
+    sootkit: 'Spazzacamino. Sale grigio e scende nero.',
+    smokestoat: 'Mastro spazzacamino. Quando è di buon umore, tutti i camini di Tallow tirano meglio.',
     ballotross: 'Presidente di seggio. Ha contato i voti, e non dice niente.',
   },
 
@@ -171,8 +185,8 @@ export const it: Messages = {
   },
 
   battle: {
-    who: (id, wild) => (wild ? `${isShe(id) ? 'La' : 'Il'} ${name(id)}` : name(id)),
-    appears: (id) => `${isShe(id) ? 'Una' : 'Un'} ${name(id)} ${isShe(id) ? 'selvatica' : 'selvatico'} viene a vedere di che pasta sei.`,
+    who: (id, wild) => (wild ? capital(the(id)) : name(id)),
+    appears: (id) => `${capital(a(id))} ${isShe(id) ? 'selvatica' : 'selvatico'} viene a vedere di che pasta sei.`,
     legendary: [
       'L’erba ammutolisce. Qualcosa di molto grande e molto bianco ti guarda dall’alto.',
       'È la Ballotross. Ha con sé un’urna elettorale, e le fa la guardia.',
@@ -183,6 +197,12 @@ export const it: Messages = {
     ],
     boost: (spend) => (spend > 0 ? `Potenzia ×${spend}` : 'Potenzia (B)'),
     boostLabel: (spend, held) => `Potenzia. Francobolli usati: ${spend} su ${held}`,
+    savingLesson: [
+      'Quassù anche loro mettono da parte i francobolli. Li vedi sulla loro scheda.',
+      'Quando sono tre, il prossimo colpo è di quelli grossi. Manda qualcuno che lo regga, attutiscilo, oppure finisci prima tu.',
+    ],
+    savedUp: 'Ha messo da parte tre francobolli. Il prossimo colpo sarà di quelli grossi.',
+    savedLabel: (held) => `Francobolli messi da parte: ${held}`,
     strongHere: 'efficace qui',
     weakHere: 'debole qui',
 
@@ -190,6 +210,10 @@ export const it: Messages = {
     mood: { listening: 'Ti ascolta', curious: 'Si incuriosisce', unmoved: 'Non fa una piega' },
     known: (id) => `Lavori già con ${a(id)}`,
     noLetters: 'Niente lettere. Scrivine altre alla scrivania',
+    underContract: 'È sotto contratto',
+    contractTells: ['Guarda Tobin prima di ogni mossa.', 'Fa quello che dice il contratto. Non una cosa di più.'],
+    stepsForward: (id) => `Tobin fa un cenno. ${capital(the(id))} fa un passo avanti.`,
+    backInLine: (who) => `${who} torna in fila.`,
     whatToWrite: 'Cosa scrivi?',
     letterButton: (kind, left, canChange) => `${letters[kind]}: ${left}${canChange ? ' (L)' : ''}`,
 
@@ -208,6 +232,7 @@ export const it: Messages = {
     weak: 'Quasi nessun effetto.',
     heals: (who) => `${who} sta già meglio.`,
     gainsStamps: (n) => `Tutto in ordine. Altri ${n} francobolli.`,
+    digsIn: (who) => `${who} si trincera. Il prossimo colpo farà il solletico.`,
     jinxed: (who) => `${who} gronda acqua. Il suo prossimo colpo andrà male.`,
     wildFaints: (who) => `${who} ne ha abbastanza e se ne va.`,
     allyFaints: (who) => `${who} ha bisogno di riposo.`,
@@ -226,6 +251,15 @@ export const it: Messages = {
   world: {
     kettle: ['Metti su il bollitore. Vi sedete tutti per un po’.', 'Tutta la squadra si sente meglio.'],
     wakeUp: ['Ti svegli accanto al bollitore. Qualcuno ti ha messo addosso una coperta.', 'La squadra ha riposato. Forse conviene provare in un altro modo.'],
+    wakeUpAtStove: ['Ti svegli accanto a una stufa, sotto una coperta che sa di olio per lampade.', 'La squadra ha riposato. Forse conviene provare in un altro modo.'],
+    lampOut: ['Un lampione. Nessuno lo accende dalla notte in cui se ne sono andate.'],
+    lampBurning: ['Fa una bella luce. Le falene sono già tornate.'],
+    lampLit: (id) => `(${name(id)} si arrampica, starnutisce, e il lampione è acceso.)`,
+    lampSafe: '(Alla luce nessuno ti salta addosso. Preferiscono vedere chi arriva.)',
+    lampFound: (kind) => `(Al buio qualcuno ha perso qualcosa: una ${letters[kind].toLowerCase()}.)`,
+    tooDark: ['(Non ti vedi nemmeno gli stivali. Anche Parcelot non si muove.)', '(Ti serve qualcuno che faccia luce.)'],
+    glowsAtHome: '(Conosci qualcuno che fa luce. È all’ufficio postale. Puoi fare cambio nel menu Squadra.)',
+    catWaits: ['(Parcelot si siede sulla soglia. Non ha intenzione di entrare.)'],
     enoughLetters: 'Hai già abbastanza lettere con te.',
     writeLetters: (n) => `Ti siedi e scrivi finché non finisce l’inchiostro. Ora hai ${n} lettere semplici.`,
   },
@@ -250,6 +284,16 @@ export const it: Messages = {
       desk: ['La scrivania del corriere. Tre cassetti.', 'Il secondo è aperto. Dentro c’è una conca a forma di gatto.'],
       shelves: ['Una casella per ogni casa della valle. Tutte vuote. Qualcuno le ha lasciate in perfetto ordine.'],
       post: ['Nove giorni di posta, per gente che abita così vicino da potersi parlare dalla finestra.'],
+      sign: [
+        'TALLOW, 2 ORE. Sotto, con il gesso: PORTATE UNA LUCE. Ancora sotto, a impronte di zampa, qualcosa di molto più lungo.',
+        '(Parcelot lo legge, e sbuffa. Non ti dice cosa c’è scritto.)',
+      ],
+      floodStone: ['Una pietra delle piene. Accanto a ogni tacca c’è un anno. La più alta è vecchia quanto la diga.', 'L’acqua le ha superate tutte.'],
+      townDoor: ['Non risponde nessuno. Si muove una tenda.'],
+      hall: ['Il municipio. Un avviso sulla porta dice: GLI AVVISI VANNO APPROVATI PRIMA DI ESSERE APPESI A QUESTA PORTA.', 'Non è stato approvato.'],
+      oil: ['Olio per lampade. Undici bottiglie.', 'Nella stanza c’è una sola lampada.'],
+      hook: ['Un gancio, all’altezza di un berretto. Non c’è appeso niente.', 'Sotto, il muro è di un altro colore. Qualcosa è rimasto lì per molto tempo.'],
+      table: ['Due tazze di tè. Una è per te.', 'Era già versata prima che bussassi.'],
     },
 
     odda: {
@@ -320,6 +364,115 @@ export const it: Messages = {
       ],
     },
 
+    nell: {
+      hello: [
+        'Vieni dalla strada? Di notte? Con i tuoi piedi?',
+        'Vendo candele. Uno penserebbe che sia il mio grande momento. Le ho finite il secondo giorno.',
+        'Solo il vecchio signor Quill ha ancora olio. Undici bottiglie al mese, per una lampada. Io non faccio domande.',
+        'In piazza ci sono tre lampioni, se qualcuno di tua conoscenza è dell’umore giusto.',
+      ],
+      thanks: [
+        'Tutti e tre! Guarda lì. La gente sta in strada solo per stare in strada.',
+        'Questa è in vetrina da anni. È troppo bella per venderla. Dalla a qualcuno di difficile.',
+        '(Hai ottenuto una lettera bordata d’oro.)',
+      ],
+      later: ['Oggi è entrato un cliente. Non ha comprato niente. Voleva solo dire buonasera.'],
+    },
+
+    josper: {
+      hello: [
+        'Entra, presto. Stai facendo entrare il buio.',
+        'Quill. Josper Quill. Siediti accanto alla stufa. Tu vieni dall’ufficio postale. Si vede dagli stivali.',
+        'Il tetto perde ancora? Perdeva sempre sulla posta del mulino.',
+        'E il gatto? Dorme ancora nel secondo cassetto?',
+      ],
+      drawer: 'Non gli hai mai parlato di un cassetto.',
+      itDoes: { label: 'Sì, ancora', detail: 'Sembra aver bisogno di un sì', lines: ['(Annuisce per un po’ alla sua tazza.)', 'Bene. È quello caldo.'] },
+      howDoYouKnow: {
+        label: 'E tu come lo sai?',
+        detail: 'Vi conoscete da un minuto',
+        lines: ['(Ti versa altro tè. La tua tazza era piena.)', 'Oh, be’. Ogni ufficio postale ha un gatto. Ogni gatto ha un cassetto.'],
+      },
+      goodbye: [
+        'Immagino che non sia voluto entrare. No. Non entrerei nemmeno io.',
+        'Tu cerchi il giovane Rook, giù in piazza. Ne ha già rimesse al lavoro nove. Tutte con la firma.',
+        'Se resti senza carta, prendi la mia. E torna quando hai freddo.',
+      ],
+      later: ['Ancora freddo? Siediti. Alla stufa piace la compagnia.', '(Guarda oltre te, verso la finestra. Non c’è nessuno. C’è una coda.)'],
+      order: ['Così l’ha data a te da portare.', 'Ti dico una cosa sulle consegne che uno vuole fare domani.', '(Non la dice.)'],
+    },
+
+    tobin: {
+      hello: [
+        'Il nuovo corriere, eh? Rook, ufficio dell’Intendente. Puoi smettere di chiedere in giro. È risolto.',
+        'Nove creature, nove contratti. Hanno firmato. Guarda. Impronta di zampa, in basso a destra.',
+        '(Noti che il contratto è sottosopra.)',
+        'Quel Thatchling è al livello undici ed è ancora piccolo. Di solito crescono. Ho compilato un modulo.',
+      ],
+      again: ['Di nuovo qui. Ho tenuto il modulo aperto.'],
+      demonstration: 'Vuoi una dimostrazione? Fanno esattamente quello che gli si dice.',
+      show: { label: 'Fammi vedere', detail: 'Quattro delle sue, una dopo l’altra', lines: ['Thatchling, Weirling, Wickit, Sootkit. In quest’ordine. È nel contratto.'] },
+      notNow: { label: 'Non ora', detail: 'Prima un po’ di riposo', lines: ['L’ufficio chiude alle cinque. Io no.'] },
+      beaten: [
+        'Hanno fatto tutto quello che ho detto. Tutto!',
+        '(Uno non è tornato in fila. Il Sootkit tira fuori il suo contratto e lo strappa con cura a metà.)',
+        '(Ti guarda, e aspetta.)',
+        'Può farlo? Non c’è un modulo per questo.',
+      ],
+      later: ['Ne ho girato uno dall’altra parte. Adesso ha più senso. È questo che mi preoccupa.'],
+    },
+
+    contracts: {
+      thatchling: ['(Il Thatchling guarda dritto davanti a sé. Ha un numero appuntato addosso: 4.)'],
+      weirling: ['(Il Weirling sta in una pozzanghera, e solo nella pozzanghera. Sarà nel contratto.)'],
+      wickit: ['(Il Wickit potrebbe accendere tutti i lampioni della piazza. Nessuno gliel’ha detto.)'],
+      sootkit: ['(Il Sootkit guarda Tobin prima di guardare te. Il suo numero è il 9.)'],
+      waiting: ['(Il Sootkit ha in mano le due metà del suo contratto. Non se ne va. Ma non viene nemmeno.)'],
+      itIsWaiting: 'Ti guarda, e aspetta.',
+      wait: { label: 'Non dire niente', detail: 'Prima pensaci', lines: ['(Aspetti. Aspetta. È più bravo di te.)'] },
+      welcome: {
+        label: 'Ecco un nuovo collega!',
+        detail: 'È ovvio che cosa vuole',
+        lines: [
+          '(Abbassa le orecchie. L’ha già sentito, con un’altra voce.)',
+          '(Posa a terra le due metà, una accanto all’altra, e se ne va su per la collina.)',
+        ],
+      },
+      free: {
+        label: 'Ora puoi andare a casa',
+        detail: 'Nessuno dovrebbe possederti',
+        lines: ['(Guarda la strada. Guarda te, un po’ più a lungo.)', '(Poi fa quello che gli si dice. Ci è abituato.)'],
+      },
+      ask: {
+        label: 'Tu che cosa vorresti?',
+        detail: 'E poi stai in silenzio',
+        lines: [
+          '(Per un bel po’ nessuno dice niente. Si apre una persiana, per vedere cos’è questo silenzio.)',
+          '(Il Sootkit ci pensa. Poi ti dà una metà del contratto, e tiene l’altra.)',
+        ],
+      },
+    },
+
+    registrar: {
+      busy: ['L’ufficio è chiuso al pubblico. Il mio impiegato è in piazza. Ha una cartellina.', '(Lo dice alla collina, non a te.)'],
+      goAndGetWarm: ['Hai le labbra blu, corriere. Quill ha una stufa. La casa con la luce. La legge può aspettare dieci minuti.'],
+      order: [
+        'Hai battuto Rook. Vorrà metterlo per iscritto.',
+        'Allora ascolta. ORDINANZA: dalla prima neve, ogni creatura di Ferrow Valley torna al suo posto. Firmato, A. Ferrow.',
+        '(Continua a guardare su per la collina, verso la diga.)',
+        'Deve arrivare prima della neve. Il corriere sei tu. Consegnala.',
+      ],
+      holdsItOut: 'Ti porge l’ordinanza.',
+      take: { label: 'Prendila', detail: 'È il tuo lavoro', lines: ['Bene. Allora in questa valle qualcuno fa ancora il suo.'] },
+      cantRead: {
+        label: 'Non sanno leggerla',
+        detail: 'Lei lo sa?',
+        lines: ['(Per un momento guarda te, e non la collina.)', 'No. Immagino che nessuno gli abbia mai detto che cosa ci fosse scritto.'],
+      },
+      goodbye: ['(Metti l’ordinanza nella borsa, accanto alla lettera che non è per la valle.)', 'Il cancello è aperto. Non metterci troppo.', '(Sembra quasi una domanda.)'],
+      later: ['Stamattina il fiume era al secondo gradino.', '(Non sta parlando con te.)'],
+    },
+
     goals: {
       lookAround: 'Il tuo primo giorno. Dai un’occhiata in giro',
       findOdda: 'Trova Odda al mulino, vicino al fiume',
@@ -328,7 +481,14 @@ export const it: Messages = {
       bringBread: 'Porta il pane a Bram, al cancello nord',
       goNorth: 'Prendi la strada del nord',
       rumour: 'Voci: un uccello bianco con un’urna, nell’erba alta',
-      complete: 'Capitolo uno completato. La strada del nord ti aspetta.',
+      findLight: 'Troppo buio. Trova qualcuno che faccia luce: un Wickit, nell’erba alta',
+      bringLight: 'Troppo buio. Porta con te qualcuno che faccia luce (menu Squadra)',
+      followRoad: 'Segui la strada fino a Tallow, e accendi i lampioni lungo la via',
+      getWarm: 'Tallow è buia e fredda. Sotto una porta c’è luce',
+      meetTobin: 'Incontra Tobin Rook in piazza',
+      seeRegistrar: 'Vai dall’Intendente, su al cancello',
+      uphill: 'Porta l’ordinanza su per la collina',
+      complete: 'Capitolo due completato. Il prato ti aspetta.',
     },
 
     parcelotRefuses: [
@@ -351,7 +511,22 @@ export const it: Messages = {
         'Potresti ancora tornare a casa. Parcelot ha già cominciato a salire.',
         'Per qualunque cosa abbiano votato, le creature aspettano che qualcuno chieda.',
       ],
-      button: 'Torna nella valle',
+      button: 'Continua a camminare',
+    },
+    chapterTwo: {
+      title: 'Capitolo due: La strada spenta',
+      lines: ['Inizio autunno. Tallow è a due ore di salita, se riesci a vederti i piedi.', 'Non ti vedi i piedi.'],
+      button: 'Avanti',
+    },
+    tallow: ['Tallow. Un’intera città costruita per fare luce, e tutte le finestre sono buie.', '(Tranne una, sulla destra.)'],
+    chapterTwoEnd: {
+      title: 'Fine del capitolo due',
+      lines: [
+        'Sopra Tallow la strada diventa un prato, e il fango è pieno di impronte. Zampe, artigli, zoccoli. A centinaia.',
+        'Vanno tutte verso l’alto. Nessuna torna indietro.',
+        'Nella borsa hai due fogli. Uno loro non sanno leggerlo. L’altro non vuoi leggerlo tu.',
+      ],
+      button: 'Torna a Tallow',
     },
   },
 };

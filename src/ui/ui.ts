@@ -323,6 +323,18 @@ export class Ui {
     plate.querySelector('small')!.textContent = `${t().elements[SPECIES[plate.dataset.species as SpeciesId].element]}, ${t().common.hp(hp, max)}`;
   }
 
+  /** What the other side has saved up. Always in plain sight: a surprise you could have seen coming is a fair one. */
+  showFoeStamps(held: number): void {
+    const plate = this.plates.wild;
+    plate.querySelector('.saved')?.remove();
+    const row = el('div', 'saved');
+    row.setAttribute('role', 'img');
+    row.setAttribute('aria-label', t().battle.savedLabel(held));
+    row.append(...Array.from({ length: MAX_SPEND }, (_, i) => el('i', i < held ? '' : 'empty')));
+    row.classList.toggle('full', held >= MAX_SPEND);
+    plate.append(row);
+  }
+
   hideBattle(): void {
     this.plates.ally.hidden = true;
     this.plates.wild.hidden = true;

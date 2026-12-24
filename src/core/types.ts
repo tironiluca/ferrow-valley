@@ -1,10 +1,12 @@
 export type ElementId = 'plain' | 'ember' | 'moss' | 'tide';
 export type SpeciesId =
-  | 'parcelot' | 'thatchling' | 'gableback' | 'wickit' | 'lampyre' | 'weirling' | 'weirwolf' | 'ballotross';
+  | 'parcelot' | 'thatchling' | 'gableback' | 'wickit' | 'lampyre' | 'weirling' | 'weirwolf'
+  | 'potmole' | 'tarmole' | 'sootkit' | 'smokestoat' | 'ballotross';
 export type MoveId =
   | 'nudge' | 'hotStamp' | 'strawWhip' | 'wickFlick' | 'sluice' | 'castVote'
-  | 'specialDelivery' | 'roofSlam' | 'lighthouse' | 'millrace'
-  | 'sortPost' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide';
+  | 'pothole' | 'brushOff' | 'cinders'
+  | 'specialDelivery' | 'roofSlam' | 'lighthouse' | 'millrace' | 'roadworks' | 'cleanSweep'
+  | 'sortPost' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide' | 'digIn' | 'upTheFlue';
 
 /** What an individual creature wants from you. Recruiting is reading this correctly. */
 export type Want = 'meal' | 'rest' | 'company';
@@ -29,7 +31,11 @@ export type Effect =
   /** Roll the damage dice twice, keep the better. */
   | { kind: 'lucky' }
   /** The target's next attack rolls twice and keeps the worse. */
-  | { kind: 'jinx' };
+  | { kind: 'jinx' }
+  /** The next hit you take is much weaker. Always goes first, or it would come too late. */
+  | { kind: 'brace' }
+  /** Always goes first, however slow you are. */
+  | { kind: 'first' };
 
 /** Names and descriptions live in src/text, one file per language. */
 export interface Move {
@@ -56,6 +62,8 @@ export interface Species {
   /** 1 = normal. Lower is harder to convince. */
   recruitRate: number;
   legendary?: boolean;
+  /** Lights up this many tiles around you on a dark road. */
+  glow?: number;
 }
 
 /** The "instance": one particular creature. Plain data, so saving the game is JSON.stringify. */

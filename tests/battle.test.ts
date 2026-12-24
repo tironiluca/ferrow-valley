@@ -11,6 +11,66 @@ const cat = (level = 5) => createCreature('parcelot', level);
 const always = () => 0; // hits, minimum damage, every offer accepted
 const never = () => 0.999; // misses anything below 100%, every offer refused
 
+describe('opponents of chapter two', () => {
+  const nudge = { type: 'move', index: 1 } as const;
+
+  it('save up in plain sight, and the big hit comes on the third turn', () => {
+    let state = startBattle([createCreature('gableback', 20)], createCreature('weirling', 9), { foe: 'saving' });
+    const spent: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const seen = state.foeStamps;
+      // Healing, so that the fight lasts long enough to see it start again.
+      const turn = step(state, { type: 'move', index: 2 }, never);
+      const hit = turn.events.find((e) => e.type === 'attack' && e.side === 'wild');
+      spent.push(hit?.type === 'attack' ? hit.stamps : -1);
+      // Whatever it uses was on the card before you chose.
+      if (spent.at(-1)! > 0) expect(seen).toBe(3);
+      state = turn.state;
+    }
+    expect(spent).toEqual([0, 0, 3, 0]);
+  });
+
+  it('step forward one after the other, and the next one does not hit you on the way in', () => {
+    const [first, ...reserve] = ['thatchling', 'weirling'].map((id) => ({ ...createCreature(id as 'thatchling', 8), hp: 1 }));
+    const one = step(startBattle([cat(15)], first!, { foe: 'contract', reserve }), nudge, always);
+    expect(one.state).toMatchObject({ phase: 'choose', wild: { species: 'weirling' }, reserve: [] });
+    expect(one.events.at(-1)).toMatchObject({ type: 'nextFoe', creature: { species: 'weirling' } });
+    expect(one.events.some((e) => e.type === 'attack' && e.side === 'wild')).toBe(false);
+    expect(one.events.some((e) => e.type === 'xp')).toBe(true);
+    const two = step(one.state, nudge, always);
+    expect(two.state.phase).toBe('won');
+    expect(two.events.some((e) => e.type === 'found')).toBe(false);
+  });
+
+  it('never boost, never improvise and cannot be recruited while under contract', () => {
+    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'contract' });
+    expect(canDo(state, { type: 'offer', offer: 'rest' })).toBe(false);
+    const rng = seededRng(5);
+    for (let i = 0; i < 3; i++) {
+      const { state: next, events } = step(state, { type: 'move', index: 2 }, rng);
+      const attack = events.find((e) => e.type === 'attack' && e.side === 'wild');
+      expect(attack).toMatchObject({ move: { id: 'brushOff' }, stamps: 0 });
+      state = next;
+    }
+  });
+
+  it('can be answered: digging in goes first and softens one hit, going up the flue beats anybody to it', () => {
+    const wild = createCreature('lampyre', 9);
+    const lost = (index: number) => {
+      const start = startBattle([createCreature('tarmole', 9)], wild);
+      return start.party[0]!.hp - step(start, { type: 'move', index }, always).state.party[0]!.hp;
+    };
+    expect(lost(2)).toBeLessThan(lost(1) * 0.5);
+    const dug = step(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2 }, always);
+    expect(dug.events.map((e) => e.type).slice(0, 2)).toEqual(['attack', 'brace']);
+    expect(dug.state.braced.ally).toBe(false);
+    expect(canDo(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2, stamps: 1 })).toBe(false);
+
+    const sweep = step(startBattle([createCreature('sootkit', 9)], createCreature('smokestoat', 20)), { type: 'move', index: 2 }, always);
+    expect(sweep.events[0]).toMatchObject({ type: 'attack', side: 'ally' });
+  });
+});
+
 describe('battle', () => {
   it('is reproducible from a seed and never mutates its input', () => {
     const start = startBattle([cat()], createCreature('wickit', 4));

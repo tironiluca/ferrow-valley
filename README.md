@@ -14,14 +14,15 @@ the new courier. You can't force anyone to come back. You have to work out what 
 
 | | |
 | --- | --- |
-| ![Writing an offer to a wild creature](docs/images/offer.png) | ![The address book](docs/images/book.png) |
+| ![Writing an offer to a wild creature](docs/images/offer.png) | ![The mountain road at night, lit by lamps](docs/images/road.png) |
 
 - **Ask, don't capture.** Watch how a creature behaves, pick the right offer, and choose which letter to spend on it.
 - **Luck you can manage.** Save up stamps to boost a move or an offer, and equip skills that change the odds.
 - **Grow a team.** Levels, training, evolution, and a legendary bird with a ballot box.
+- **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
 - **Two views.** Switch between top-down and isometric whenever you like.
 
-This is a work in progress: chapter one of six is playable, from start to finish. It is also a learning project, so the
+This is a work in progress: chapters one and two of six are playable, from start to finish. It is also a learning project, so the
 design decisions are written down as [lessons](#learn-from-it).
 
 ## Controls
@@ -72,6 +73,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 
 - [Lesson 1: from rules to a game](docs/lessons/01-from-rules-to-game.md): loops, decisions, luck, balance
 - [Lesson 2: catching and growing](docs/lessons/02-catching-and-growing.md): bets, levels, evolution
+- [Lesson 3: light and warnings](docs/lessons/03-light-and-warnings.md): teaching without text, fair difficulty, rules that tell a story (some chapter two spoilers)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 

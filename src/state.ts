@@ -3,14 +3,14 @@ import type { View } from './core/projection.ts';
 import { PARTY_LIMIT } from './core/team.ts';
 import type { Creature, LetterKind, SpeciesId } from './core/types.ts';
 import type { Cell } from './core/world.ts';
-import { START, type MapId } from './data/map.ts';
+import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
 import type { SkillBook } from './data/skills.ts';
-import type { Flag } from './data/story.ts';
+import { FLAGS, type Flag } from './data/story.ts';
 import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 3;
+  version: 4;
   /** Up to PARTY_LIMIT creatures. The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -21,6 +21,10 @@ export interface Session {
   flags: Record<Flag, boolean>;
   map: MapId;
   cell: Cell;
+  /** Where you wake up if you lose. */
+  rest: Place;
+  /** Lamps you have lit, see lampId(). */
+  lamps: string[];
   view: View;
   stepsSinceBattle: number;
   skills: SkillBook;
@@ -34,18 +38,17 @@ const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
-    version: 3,
+    version: 4,
     party: [createCreature('parcelot', 5)],
     lodge: [],
     letters: { plain: 5, express: 0, gold: 0 },
     seen: ['parcelot'],
     met: ['parcelot'],
-    flags: {
-      introSeen: false, steppedOut: false, tookCart: false, metOdda: false, millRunning: false,
-      gateOpen: false, chapterDone: false, boostExplained: false, parcelotRefused: false,
-    },
+    flags: Object.fromEntries(FLAGS.map((flag) => [flag, false])) as Record<Flag, boolean>,
     map: START.map,
     cell: { ...START.cell },
+    rest: { map: 'village', cell: { ...SAFE_SPOT } },
+    lamps: [],
     view: 'topdown',
     stepsSinceBattle: 0,
     skills: { points: 1, learned: [], equipped: [] },
@@ -79,6 +82,18 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       flags: { ...save.flags, parcelotRefused: false },
     };
   },
+  // Version 3 ended at the north gate.
+  3: (save) => ({
+    ...save,
+    version: 4,
+    rest: { map: 'village', cell: { x: 8, y: 11 } },
+    lamps: [],
+    flags: {
+      ...save.flags,
+      roadSeen: false, savingExplained: false, lampExplained: false, inTallow: false, metJosper: false, metTobin: false,
+      beatTobin: false, sootkitAsked: false, sootkitLeft: false, lampsThanked: false, orderRead: false, chapterTwoDone: false,
+    },
+  }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

@@ -16,6 +16,19 @@ export const MAX_STAMPS = 5;
 export const MAX_SPEND = 3;
 
 export type Side = 'ally' | 'wild';
+/**
+ * How the other side fights.
+ * calm: just attacks. saving: collects stamps like you do, in plain sight, and then uses three at once.
+ * contract: somebody else's creatures, one after the other. They do as they are told: always the same move, never a boost.
+ */
+export type FoeStyle = 'calm' | 'saving' | 'contract';
+/**
+ * It arrives with one stamp, so the big hit comes on its third turn. Starting from zero it came on the fourth, and by then
+ * most fights were over: nobody ever saw the mechanic. See docs/lessons/03.
+ */
+const FOE_HEAD_START = 1;
+/** What is left of a hit after bracing for it. Low enough that the right moment pays, and every other moment doesn't. */
+export const BRACED = 0.25;
 export type Phase = 'choose' | 'mustSwitch' | 'won' | 'lost' | 'recruited' | 'fled';
 
 export interface BattleState {
@@ -23,9 +36,15 @@ export interface BattleState {
   party: Creature[];
   active: number;
   wild: Creature;
+  foe: FoeStyle;
+  /** Who steps forward when `wild` is out. Only contracted creatures come in a line. */
+  reserve: Creature[];
   stamps: number;
+  foeStamps: number;
   /** Whose next attack rolls badly. */
   jinxed: Record<Side, boolean>;
+  /** Who has dug in for the next hit. */
+  braced: Record<Side, boolean>;
   letters: Record<LetterKind, number>;
   /** Species you already work with, in the party or not. One of each family is enough. */
   known: readonly SpeciesId[];
@@ -33,7 +52,7 @@ export interface BattleState {
   modifiers: Modifiers;
 }
 
-export type BattleSetup = Pick<BattleState, 'letters' | 'known' | 'modifiers'>;
+export type BattleSetup = Pick<BattleState, 'letters' | 'known' | 'modifiers' | 'foe' | 'reserve'>;
 
 export type BattleAction =
   | { type: 'move'; index: number; stamps?: number }
@@ -47,9 +66,13 @@ export type BattleEvent =
   | { type: 'hit'; target: Side; hp: number; effectiveness: number }
   | { type: 'heal'; side: Side; hp: number }
   | { type: 'jinx'; target: Side }
+  | { type: 'brace'; side: Side }
   | { type: 'stamps'; amount: number }
+  /** The other side's stamps, after its turn. */
+  | { type: 'foeStamps'; held: number }
   | { type: 'faint'; side: Side }
   | { type: 'switchIn'; index: number }
+  | { type: 'nextFoe'; creature: Creature }
   /** `beats` is how far it got, 0 to 3, before deciding. A near miss really was near. */
   | { type: 'offer'; offer: Want; letter: LetterKind; accepted: boolean; fits: boolean; beats: number }
   | { type: 'found'; letter: LetterKind }
@@ -65,8 +88,12 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     party: structuredClone([...party]),
     active,
     wild: structuredClone(wild),
+    foe: setup.foe ?? 'calm',
+    reserve: structuredClone(setup.reserve ?? []),
+    foeStamps: setup.foe === 'saving' ? FOE_HEAD_START : 0,
     stamps: Math.min(MAX_STAMPS, modifiers.startingStamps),
     jinxed: { ally: false, wild: false },
+    braced: { ally: false, wild: false },
     letters: { plain: 5, express: 0, gold: 0, ...setup.letters },
     known: [...new Set([...(setup.known ?? []), ...party.map((c) => c.species)])],
     modifiers: { ...modifiers },
@@ -97,11 +124,14 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
   if (!Number.isInteger(stamps) || stamps < 0 || stamps > Math.min(MAX_SPEND, state.stamps)) return false;
   if (action.type === 'move') {
     const move = movesOf(activeOf(state))[action.index];
-    // Paying stamps to get stamps would be a trap, so it is not offered.
-    return !!move && !(stamps > 0 && move.effect?.kind === 'stamps');
+    return !!move && (stamps === 0 || takesStamps(move));
   }
-  return !relativeOf(state.wild.species, state.known) && state.letters[action.letter ?? 'plain'] > 0;
+  return state.foe !== 'contract' && !relativeOf(state.wild.species, state.known) && state.letters[action.letter ?? 'plain'] > 0;
 }
+
+/** Stamps would do nothing for these two. Offering that would be a trap. */
+const takesStamps = (move: Move): boolean => move.effect?.kind !== 'stamps' && move.effect?.kind !== 'brace';
+const goesFirst = (move: Move): boolean => move.effect?.kind === 'first' || move.effect?.kind === 'brace';
 
 export function step(
   previous: BattleState,
@@ -126,6 +156,7 @@ export function step(
       state.active = action.index;
       state.phase = 'choose';
       state.jinxed.ally = false;
+      state.braced.ally = false;
       events.push({ type: 'switchIn', index: action.index });
       if (costsTurn) wildTurn(state, events, rng);
       break;
@@ -153,10 +184,12 @@ export function step(
       const move = movesOf(activeOf(state))[action.index]!;
       const mine = statsOf(activeOf(state)).speed;
       const theirs = statsOf(state.wild).speed;
-      const allyFirst = mine === theirs ? rng() < 0.5 : mine > theirs;
+      const allyFirst = goesFirst(move) || (mine === theirs ? rng() < 0.5 : mine > theirs);
+      const { wild } = state;
       if (allyFirst) {
         act(state, 'ally', move, stamps, events, rng);
-        if (state.phase === 'choose') wildTurn(state, events, rng);
+        // Whoever steps forward next needs a moment, so it doesn't get this turn.
+        if (state.phase === 'choose' && state.wild === wild) wildTurn(state, events, rng);
       } else {
         wildTurn(state, events, rng);
         if (state.phase === 'choose') act(state, 'ally', move, stamps, events, rng);
@@ -171,7 +204,13 @@ export function step(
 function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
   // Wild creatures only attack. A wild healer would make fights longer without making them more interesting.
   const attacks = movesOf(state.wild).filter((move) => move.power > 0);
-  act(state, 'wild', pick(attacks, rng), 0, events, rng);
+  const move = state.foe === 'contract' ? attacks[0]! : pick(attacks, rng);
+  if (state.foe !== 'saving') return act(state, 'wild', move, 0, events, rng);
+
+  const spend = state.foeStamps >= MAX_SPEND ? MAX_SPEND : 0;
+  state.foeStamps += spend > 0 ? -spend : 1;
+  act(state, 'wild', move, spend, events, rng);
+  events.push({ type: 'foeStamps', held: state.foeStamps });
 }
 
 function act(state: BattleState, side: Side, move: Move, stamps: number, events: BattleEvent[], rng: Rng): void {
@@ -187,6 +226,11 @@ function act(state: BattleState, side: Side, move: Move, stamps: number, events:
     events.push({ type: 'heal', side, hp: attacker.hp });
     return;
   }
+  if (move.effect?.kind === 'brace') {
+    state.braced[side] = true;
+    events.push({ type: 'brace', side });
+    return;
+  }
   if (move.effect?.kind === 'stamps') {
     state.stamps = Math.min(MAX_STAMPS, state.stamps + move.effect.amount);
     events.push({ type: 'stamps', amount: move.effect.amount });
@@ -200,7 +244,9 @@ function act(state: BattleState, side: Side, move: Move, stamps: number, events:
     events.push({ type: 'miss', side });
     return;
   }
-  defender.hp = Math.max(0, defender.hp - damage(attacker, defender, move, rollLuck(edge, rng), stamps));
+  const full = damage(attacker, defender, move, rollLuck(edge, rng), stamps);
+  defender.hp = Math.max(0, defender.hp - (state.braced[target] ? Math.ceil(full * BRACED) : full));
+  state.braced[target] = false;
   events.push({
     type: 'hit',
     target,
@@ -217,8 +263,16 @@ function act(state: BattleState, side: Side, move: Move, stamps: number, events:
 
   events.push({ type: 'faint', side: target });
   if (target === 'wild') {
-    state.phase = 'won';
     grantXp(state, events);
+    const next = state.reserve.shift();
+    if (next) {
+      state.wild = next;
+      state.jinxed.wild = false;
+      events.push({ type: 'nextFoe', creature: { ...next } });
+      return;
+    }
+    state.phase = 'won';
+    if (state.foe === 'contract') return;
     // Winning pays for the next attempt at recruiting.
     const letter = rng() < 0.25 ? 'express' : 'plain';
     state.letters[letter] += 1;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { examine, talkTo } from '../src/data/story.ts';
+import { examine, FLAGS, NPCS, objective, talkTo, type Flag, type NpcId } from '../src/data/story.ts';
 import { newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
@@ -44,6 +44,9 @@ describe('Italian', () => {
   it('gets its articles and plurals right', () => {
     expect(italian.battle.appears('ballotross')).toMatch(/^Una Ballotross selvatica/);
     expect(italian.battle.appears('wickit')).toMatch(/^Un Wickit selvatico/);
+    expect(italian.battle.appears('smokestoat')).toMatch(/^Uno Smokestoat selvatico/);
+    expect(italian.battle.who('smokestoat', true)).toBe('Lo Smokestoat');
+    expect(italian.battle.who('sootkit', true)).toBe('Il Sootkit');
     expect(italian.menu.letters({ plain: 1, express: 2, gold: 0 })).toBe('Lettere: 1 semplice, 2 prioritarie, 0 bordate d’oro.');
     expect(italian.skillBook.status('locked', 1)).toBe('Serve 1 punto');
     expect(italian.skillBook.status('locked', 2)).toBe('Servono 2 punti');
@@ -59,11 +62,55 @@ describe('the clues for the ending', () => {
   it.each(Object.keys(LANGUAGES) as Language[])('are all there in "%s"', (language) => {
     setLanguage(language);
     const { advert, drawer, odda, letter } = clues[language];
-    expect(examine('A')!.join(' ')).toMatch(advert);
-    expect(examine('R')).toHaveLength(2);
-    expect(examine('D')!.join(' ')).toMatch(drawer);
+    expect(examine('postOffice', 'A')!.join(' ')).toMatch(advert);
+    expect(examine('postOffice', 'R')).toHaveLength(2);
+    expect(examine('postOffice', 'D')!.join(' ')).toMatch(drawer);
     expect(talkTo('odda', newSession()).lines[0]).toMatch(odda);
     expect(t().story.intro.join(' ')).toMatch(letter);
+  });
+});
+
+describe('the clues in chapter two', () => {
+  const clues: Record<Language, { drawer: RegExp; doorstep: RegExp; hill: RegExp; oil: RegExp; hook: RegExp; flood: RegExp; upsideDown: RegExp }> = {
+    en: { drawer: /second drawer/, doorstep: /wouldn’t, either/, hill: /up the hill, towards the dam/, oil: /Eleven/, hook: /height of a cap/, flood: /over all of them/, upsideDown: /upside down/ },
+    it: { drawer: /secondo cassetto/, doorstep: /nemmeno io/, hill: /su per la collina, verso la diga/, oil: /Undici/, hook: /altezza di un berretto/, flood: /superate tutte/, upsideDown: /sottosopra/ },
+  };
+  const after = (...flags: Flag[]) => {
+    const session = newSession();
+    for (const flag of flags) session.flags[flag] = true;
+    return session;
+  };
+
+  it.each(Object.keys(LANGUAGES) as Language[])('are all there in "%s"', (language) => {
+    setLanguage(language);
+    const clue = clues[language];
+    const josper = talkTo('josper', newSession());
+    expect(josper.lines.join(' ')).toMatch(clue.drawer);
+    expect(josper.after!.join(' ')).toMatch(clue.doorstep);
+    expect(talkTo('nell', newSession()).lines.join(' ')).toMatch(new RegExp(clue.oil, 'i'));
+    expect(examine('jospers', 'S')!.join(' ')).toMatch(clue.oil);
+    expect(examine('jospers', 'C')!.join(' ')).toMatch(clue.hook);
+    expect(examine('road', 'q')!.join(' ')).toMatch(clue.flood);
+    expect(talkTo('tobin', newSession()).lines.join(' ')).toMatch(clue.upsideDown);
+    expect(talkTo('registrar', after('beatTobin', 'metJosper')).lines.join(' ')).toMatch(clue.hill);
+  });
+
+  it('keep "please" for letters and ballots, so it stays worth something', () => {
+    for (const [messages, word] of [[en, /please/i], [italian, /per favore/i]] as const) {
+      const used = entries(messages).filter(([, text]) => typeof text === 'string' && word.test(text)).map(([path]) => path);
+      expect(used).toEqual(['story.legendaryJoined.2']);
+    }
+  });
+
+  it('leave nobody speechless: everybody has something to say after every step', () => {
+    for (const language of Object.keys(LANGUAGES) as Language[]) {
+      setLanguage(language);
+      for (let i = 0; i <= FLAGS.length; i++) {
+        const session = after(...FLAGS.slice(0, i));
+        for (const npc of Object.keys(NPCS) as NpcId[]) expect(talkTo(npc, session).lines.length, npc).toBeGreaterThan(0);
+        expect(objective(session).text).not.toBe('');
+      }
+    }
   });
 });
 
