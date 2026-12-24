@@ -1,9 +1,10 @@
-import { damage, effectiveness, gainXp, hitChance, movesOf, recruitChance, rollLuck, statsOf, xpReward } from './formulas.ts';
+import { damage, effectiveness, gainXp, hitChance, LUCKY, luckyChance, movesOf, recruitChance, rollLuck, statsOf, SWAYED, typicalDamage, xpReward } from './formulas.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
+import { BAG_LIMIT, FINDS, ITEM_EFFECTS } from '../data/items.ts';
 import { relativeOf } from './team.ts';
-import type { Creature, VowKind, Move, SpeciesId, Want } from './types.ts';
-import { pick, type Rng } from './rng.ts';
+import type { Creature, ItemId, VowKind, Move, SpeciesId, Want } from './types.ts';
+import { pick, pickWeighted, type Rng } from './rng.ts';
 
 /*
  * A battle is a reducer: step(state, action) -> { state, events }.
@@ -28,7 +29,7 @@ export type FoeStyle = 'calm' | 'saving' | 'contract';
  */
 const FOE_HEAD_START = 1;
 /** What is left of a hit after bracing for it. Low enough that the right moment pays, and every other moment doesn't. */
-export const BRACED = 0.25;
+export const BRACED = 0.2;
 export type Phase = 'choose' | 'mustSwitch' | 'won' | 'lost' | 'recruited' | 'fled';
 
 export interface BattleState {
@@ -45,37 +46,51 @@ export interface BattleState {
   jinxed: Record<Side, boolean>;
   /** Who has dug in for the next hit. */
   braced: Record<Side, boolean>;
+  /** Who has shown where it hurts: the next hit on them is a lucky one. */
+  marked: Record<Side, boolean>;
+  /** The next vow goes down better. */
+  swayed: boolean;
   vows: Record<VowKind, number>;
+  items: Record<ItemId, number>;
   /** Species you already work with, in the party or not. One of each family is enough. */
   known: readonly SpeciesId[];
-  /** Your equipped skills, already folded into numbers. Fixed for the whole battle. */
+  /** Your skills, already folded into numbers. Fixed for the whole battle. */
   modifiers: Modifiers;
 }
 
-export type BattleSetup = Pick<BattleState, 'vows' | 'known' | 'modifiers' | 'foe' | 'reserve'>;
+export type BattleSetup = Pick<BattleState, 'vows' | 'items' | 'known' | 'modifiers' | 'foe' | 'reserve'>;
 
 export type BattleAction =
   | { type: 'move'; index: number; glory?: number }
   | { type: 'offer'; offer: Want; vow?: VowKind; glory?: number }
+  /** `index` is who it is for. Only the salts need to know. */
+  | { type: 'item'; item: ItemId; index?: number }
   | { type: 'switch'; index: number }
   | { type: 'run' };
 
 export type BattleEvent =
   | { type: 'attack'; side: Side; move: Move; glory: number }
   | { type: 'miss'; side: Side }
-  | { type: 'hit'; target: Side; hp: number; effectiveness: number }
+  | { type: 'hit'; target: Side; hp: number; effectiveness: number; lucky: boolean }
   | { type: 'heal'; side: Side; hp: number }
   | { type: 'jinx'; target: Side }
   | { type: 'brace'; side: Side }
+  | { type: 'mark'; target: Side }
+  | { type: 'sway' }
   | { type: 'glory'; amount: number }
   /** The other side's glory, after its turn. */
   | { type: 'foeGlory'; held: number }
+  /** Should have fallen, and didn't. */
+  | { type: 'grit' }
   | { type: 'faint'; side: Side }
+  | { type: 'item'; item: ItemId }
+  | { type: 'revive'; index: number }
   | { type: 'switchIn'; index: number }
   | { type: 'nextFoe'; creature: Creature }
   /** `beats` is how far it got, 0 to 3, before deciding. A near miss really was near. */
-  | { type: 'offer'; offer: Want; vow: VowKind; accepted: boolean; fits: boolean; beats: number }
+  | { type: 'offer'; offer: Want; vow: VowKind; accepted: boolean; fits: boolean; beats: number; saved: boolean }
   | { type: 'found'; vow: VowKind }
+  | { type: 'foundItem'; item: ItemId }
   | { type: 'xp'; index: number; amount: number; levels: number; creature: Creature; learned: Move[] }
   | { type: 'fled' };
 
@@ -94,7 +109,10 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     glory: Math.min(MAX_GLORY, modifiers.startingGlory),
     jinxed: { ally: false, wild: false },
     braced: { ally: false, wild: false },
+    marked: { ally: false, wild: false },
+    swayed: false,
     vows: { plain: 5, solemn: 0, gold: 0, ...setup.vows },
+    items: { tea: 0, salts: 0, biscuit: 0, trumpet: 0, ...setup.items },
     known: [...new Set([...(setup.known ?? []), ...party.map((c) => c.species)])],
     modifiers: { ...modifiers },
   };
@@ -119,6 +137,7 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
   }
   if (state.phase === 'mustSwitch') return false;
   if (action.type === 'run') return true;
+  if (action.type === 'item') return state.items[action.item] > 0 && isUseful(state, action.item, action.index);
 
   const glory = action.glory ?? 0;
   if (!Number.isInteger(glory) || glory < 0 || glory > Math.min(MAX_SPEND, state.glory)) return false;
@@ -129,8 +148,28 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
   return state.foe !== 'contract' && !relativeOf(state.wild.species, state.known) && state.vows[action.vow ?? 'plain'] > 0;
 }
 
-/** Glory would do nothing for these two. Offering that would be a trap. */
-const takesGlory = (move: Move): boolean => move.effect?.kind !== 'glory' && move.effect?.kind !== 'brace';
+/** Nobody drinks tea when they are fine. A button that would waste something is greyed out instead. */
+function isUseful(state: BattleState, item: ItemId, index?: number): boolean {
+  const me = activeOf(state);
+  switch (ITEM_EFFECTS[item].kind) {
+    case 'heal': return me.hp < statsOf(me).hp;
+    case 'revive': return index === undefined ? state.party.some((c) => c.hp <= 0) : (state.party[index]?.hp ?? 1) <= 0;
+    case 'sway': return !state.swayed && state.foe !== 'contract' && !relativeOf(state.wild.species, state.known);
+    case 'glory': return state.glory < MAX_GLORY;
+  }
+}
+
+/** What the button promises: an average roll, and how often it hits. Nobody should have to do this sum in their head. */
+export function forecast(state: BattleState, move: Move, glory: number): { damage: number; chance: number } {
+  const me = activeOf(state);
+  const full = typicalDamage(me, state.wild, move, glory) * (state.marked.wild ? LUCKY : 1);
+  return { damage: Math.round(full), chance: hitChance(me, state.wild, move, glory) };
+}
+
+export const isQuicker = (state: BattleState): boolean => statsOf(state.wild).speed > statsOf(activeOf(state)).speed;
+
+/** Glory would do nothing for these. Offering that would be a trap. */
+const takesGlory = (move: Move): boolean => !['glory', 'brace', 'sway'].includes(move.effect?.kind ?? '');
 const goesFirst = (move: Move): boolean => move.effect?.kind === 'first' || move.effect?.kind === 'brace';
 
 export function step(
@@ -157,6 +196,7 @@ export function step(
       state.phase = 'choose';
       state.jinxed.ally = false;
       state.braced.ally = false;
+      state.marked.ally = false;
       events.push({ type: 'switchIn', index: action.index });
       if (costsTurn) wildTurn(state, events, rng);
       break;
@@ -164,19 +204,30 @@ export function step(
 
     case 'offer': {
       const vow = action.vow ?? 'plain';
-      state.vows[vow] -= 1;
-      const chance = recruitChance(state.wild, action.offer, glory, state.modifiers, vow);
+      const chance = Math.min(0.95, recruitChance(activeOf(state), state.wild, action.offer, glory, state.modifiers, vow) * (state.swayed ? SWAYED : 1));
+      state.swayed = false;
       const roll = rng();
       const accepted = roll < chance;
       const beats = accepted ? 3 : 2 - Math.min(2, Math.floor(((roll - chance) / (1 - chance)) * 3));
-      events.push({ type: 'offer', offer: action.offer, vow, accepted, fits: action.offer === state.wild.want, beats });
+      const saved = !accepted && happens(state.modifiers.vowSaved, rng);
+      if (!saved) state.vows[vow] -= 1;
+      events.push({ type: 'offer', offer: action.offer, vow, accepted, fits: action.offer === state.wild.want, beats, saved });
       if (accepted) {
         state.phase = 'recruited';
         grantXp(state, events);
+        catchBreath(state);
         state.party.push({ ...state.wild });
       } else {
         wildTurn(state, events, rng);
       }
+      break;
+    }
+
+    case 'item': {
+      state.items[action.item] -= 1;
+      events.push({ type: 'item', item: action.item });
+      useItem(state, action.item, action.index, events);
+      wildTurn(state, events, rng);
       break;
     }
 
@@ -199,6 +250,36 @@ export function step(
   }
   if (costsTurn && glory === 0 && !isOver(state)) state.glory = Math.min(MAX_GLORY, state.glory + 1);
   return { state, events };
+}
+
+/** A chance of zero never rolls, so a game without skills uses exactly the same dice as before there were any. */
+const happens = (chance: number, rng: Rng): boolean => chance > 0 && rng() < chance;
+
+function useItem(state: BattleState, item: ItemId, index: number | undefined, events: BattleEvent[]): void {
+  const effect = ITEM_EFFECTS[item];
+  const max = (c: Creature) => statsOf(c).hp;
+  switch (effect.kind) {
+    case 'heal': {
+      const me = activeOf(state);
+      me.hp = Math.min(max(me), me.hp + Math.round(max(me) * effect.ratio));
+      events.push({ type: 'heal', side: 'ally', hp: me.hp });
+      return;
+    }
+    case 'revive': {
+      const who = index ?? state.party.findIndex((c) => c.hp <= 0);
+      const creature = state.party[who]!;
+      creature.hp = Math.round(max(creature) * effect.ratio);
+      events.push({ type: 'revive', index: who });
+      return;
+    }
+    case 'sway':
+      state.swayed = true;
+      events.push({ type: 'sway' });
+      return;
+    case 'glory':
+      state.glory = Math.min(MAX_GLORY, state.glory + effect.amount);
+      events.push({ type: 'glory', amount: effect.amount });
+  }
 }
 
 function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
@@ -231,6 +312,11 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     events.push({ type: 'brace', side });
     return;
   }
+  if (move.effect?.kind === 'sway') {
+    state.swayed = true;
+    events.push({ type: 'sway' });
+    return;
+  }
   if (move.effect?.kind === 'glory') {
     state.glory = Math.min(MAX_GLORY, state.glory + move.effect.amount);
     events.push({ type: 'glory', amount: move.effect.amount });
@@ -238,25 +324,41 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
   }
 
   const edge =
-    (side === 'ally' ? state.modifiers.extraDice : 0) + (move.effect?.kind === 'lucky' ? 1 : 0) - (state.jinxed[side] ? 1 : 0);
+    (side === 'ally' ? extraDice(state.modifiers.extraDice, rng) : 0) + (move.effect?.kind === 'lucky' ? 1 : 0) - (state.jinxed[side] ? 1 : 0);
   state.jinxed[side] = false;
-  if (rng() >= hitChance(move, glory)) {
+  if (rng() >= hitChance(attacker, defender, move, glory)) {
     events.push({ type: 'miss', side });
     return;
   }
   const full = damage(attacker, defender, move, rollLuck(edge, rng), glory);
-  defender.hp = Math.max(0, defender.hp - (state.braced[target] ? Math.ceil(full * BRACED) : full));
+  const lucky = state.marked[target] || rng() < luckyChance(attacker, defender) + (side === 'ally' ? state.modifiers.luckyBonus : 0);
+  state.marked[target] = false;
+  const landed = lucky ? Math.round(full * LUCKY) : full;
+  const before = defender.hp;
+  defender.hp = Math.max(0, before - (state.braced[target] ? Math.ceil(landed * BRACED) : landed));
+  const holdsOn = target === 'ally' && defender.hp === 0 && before > 1 && happens(state.modifiers.grit, rng);
+  if (holdsOn) defender.hp = 1;
   state.braced[target] = false;
   events.push({
     type: 'hit',
     target,
     hp: defender.hp,
     effectiveness: effectiveness(move.element, SPECIES[defender.species].element),
+    lucky,
   });
+  if (holdsOn) events.push({ type: 'grit' });
+  if (move.effect?.kind === 'drain') {
+    attacker.hp = Math.min(statsOf(attacker).hp, attacker.hp + Math.ceil((before - defender.hp) / 2));
+    events.push({ type: 'heal', side, hp: attacker.hp });
+  }
   if (defender.hp > 0) {
     if (move.effect?.kind === 'jinx') {
       state.jinxed[target] = true;
       events.push({ type: 'jinx', target });
+    }
+    if (move.effect?.kind === 'mark') {
+      state.marked[target] = true;
+      events.push({ type: 'mark', target });
     }
     return;
   }
@@ -268,18 +370,33 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     if (next) {
       state.wild = next;
       state.jinxed.wild = false;
+      state.marked.wild = false;
       events.push({ type: 'nextFoe', creature: { ...next } });
       return;
     }
     state.phase = 'won';
+    catchBreath(state);
     if (state.foe === 'contract') return;
     // Winning pays for the next attempt at recruiting.
     const vow = rng() < 0.25 ? 'solemn' : 'plain';
     state.vows[vow] += 1;
     events.push({ type: 'found', vow });
+    const wanted = FINDS.filter(({ item }) => state.items[item] < BAG_LIMIT);
+    if (wanted.length === 0 || rng() >= state.modifiers.findRate) return;
+    const { item } = pickWeighted(wanted, rng);
+    state.items[item] += 1;
+    events.push({ type: 'foundItem', item });
   } else {
     state.phase = state.party.some((c) => c.hp > 0) ? 'mustSwitch' : 'lost';
   }
+}
+
+/** 0.35 is no extra die most of the time, and one about every third time. 1 is always one. */
+const extraDice = (amount: number, rng: Rng): number => Math.floor(amount) + +happens(amount % 1, rng);
+
+function catchBreath(state: BattleState): void {
+  const { rest } = state.modifiers;
+  for (const c of state.party) if (c.hp > 0) c.hp = Math.min(statsOf(c).hp, c.hp + Math.round(statsOf(c).hp * rest));
 }
 
 /** Recruiting pays the same as winning, so the game never punishes you for making a friend. */
@@ -287,7 +404,7 @@ function grantXp(state: BattleState, events: BattleEvent[]): void {
   const full = Math.round(xpReward(state.wild) * state.modifiers.xpRate);
   state.party = state.party.map((member, index) => {
     if (member.hp <= 0) return member;
-    const amount = index === state.active ? full : Math.floor(full / 2);
+    const amount = index === state.active ? full : Math.floor(full * state.modifiers.benchShare);
     const { creature, levels } = gainXp(member, amount);
     const known = movesOf(member);
     const learned = movesOf(creature).filter((move) => !known.includes(move));

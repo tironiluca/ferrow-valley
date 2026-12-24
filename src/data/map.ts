@@ -1,5 +1,6 @@
 import { isLit, type Light } from '../core/light.ts';
 import type { SpeciesId } from '../core/types.ts';
+import { rootOf } from './creatures.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
 
@@ -8,7 +9,8 @@ import type { Flag } from './story.ts';
  *
  * Outdoors
  *   T tree      . grass     , flowers    : path      = bridge    ~ water
- *   o tall grass (meadow)   r reeds (riverside)     <- wild creatures live in these two
+ *   o tall grass   r reeds   c wheat                <- wild creatures live in these three
+ *   y the pole where the scarecrow used to be
  *   h hut       d its door  m mill       M its door  w mill wheel
  *   k kettle    G gate      * lamp post  ^ rock          i signpost  q flood stone
  *   n town house, N its door      j Josper's house, J its door      H town hall, I its door
@@ -31,8 +33,8 @@ const VILLAGE = [
   'T.,........::::::*~~.rrT',
   'T..hhh.....::.....~~rrrT',
   'T..hdh..k..::..,..~~rrrT',
-  'TT..:......::.....~~.rrT',
-  'T,..::::::::::::::==::rT',
+  'TTi.:......::.....~~.rrT',
+  '::::::::::::::::::==::rT',
   'T.....,....:*.....~~.rrT',
   'TT..T....,.....T..~~rrrT',
   'TTTTTTTTTTTTTTTTTT~~TTTT',
@@ -111,7 +113,50 @@ const JOSPERS = [
   'VVVxVVVV',
 ] as const;
 
-export type MapId = 'village' | 'guild' | 'road' | 'tallow' | 'jospers';
+/** Fields that belong to nobody, so everybody looked after them. You never have to come here, but most of the valley's trades are out here. */
+const COMMONS = [
+  'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TTTTT~~~~TTTTT..,..oooTTTT',
+  'TTTr~~~~~~rTT....oooooooTT',
+  'TTrr~~~~~~rr....ooooooooTT',
+  'Trrr~~~~~~rr,...ooooooooTT',
+  'TTrrr~~~~rrr.....oooooo..T',
+  'TT.rrrrrrrr..,....oooo...T',
+  'T....rrrr..............,.T',
+  '::::::::::::::::::::::::::',
+  'T....:...i....:........,.T',
+  'T.ccc:cccccc..:..cccccc..T',
+  'TTccc:ccccccc.:.ccccccccTT',
+  'TTccc:ccyccccc:cccccccc.TT',
+  'TTcccccccccccccccccccc.TTT',
+  'TTTccccccccccccccccccTTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+] as const;
+
+/** Where the map of the valley ends. You never have to come here either, but whoever lives here has never seen a hero before. */
+const FURTHER = [
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TTTTTT~~~~~TTTTTTT.....TTTTT',
+  'TTTT~~~~~~~~rTT..aaaaa..TTTT',
+  'TTT~~~~~~~~~rr...abbba...oTT',
+  'TTr~~~~~~~~rrr...abPba..oooT',
+  'TTrr~~~~~~rrr....abbba.ooooT',
+  'TTrrrr~~rrrr.....aasaa.ooooT',
+  'TTTrrrrrrr.....,...:..,.oooT',
+  'TTT................:......TT',
+  'TT...:::::::::::::::.......T',
+  'T....:....k........:::::::::',
+  'T.ccc:cccccc.......:...i...T',
+  'T.ccc:ccccccc..,...:......TT',
+  'TTcccccccccccc.....:..oooo.T',
+  'TTccccccccccccc....:.ooooooT',
+  'TTTcccccccccccc.......oooooT',
+  'TTTTccccccccccc..TT..oooooTT',
+  'TTTTTTTcccccTTTTTTTT..ooTTTT',
+  'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+] as const;
+
+export type MapId = 'village' | 'guild' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers';
 
 export interface Place {
   map: MapId;
@@ -155,6 +200,7 @@ export const MAPS: Record<MapId, GameMap> = {
     gate: 'gateOpen',
     exits: [
       { at: { x: 4, y: 10 }, to: 'guild', arrive: { x: 4, y: 5 }, facing: 'up' },
+      { at: { x: 0, y: 12 }, to: 'commons', arrive: { x: 24, y: 8 }, facing: 'left' },
       { at: { x: 11, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
       { at: { x: 12, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
     ],
@@ -163,6 +209,19 @@ export const MAPS: Record<MapId, GameMap> = {
     tiles: GUILD,
     indoor: true,
     exits: [{ at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' }],
+  },
+  commons: {
+    tiles: COMMONS,
+    indoor: false,
+    exits: [
+      { at: { x: 25, y: 8 }, to: 'village', arrive: { x: 1, y: 12 }, facing: 'right' },
+      { at: { x: 0, y: 8 }, to: 'further', arrive: { x: 26, y: 10 }, facing: 'left', rest: { map: 'further', cell: { x: 11, y: 10 } } },
+    ],
+  },
+  further: {
+    tiles: FURTHER,
+    indoor: false,
+    exits: [{ at: { x: 27, y: 10 }, to: 'commons', arrive: { x: 1, y: 8 }, facing: 'right', rest: { map: 'village', cell: SAFE_SPOT } }],
   },
   road: {
     tiles: ROAD,
@@ -197,10 +256,10 @@ export const MAPS: Record<MapId, GameMap> = {
 
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
-  | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
+  | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
   | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
 
-const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', '_', 'R']);
+const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', '_', 'R']);
 
 /** Where a new game begins, and where the cat is waiting. */
 export const START = { map: 'guild', cell: { x: 4, y: 2 }, cat: { x: 6, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
@@ -258,46 +317,79 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 
 // ---------------------------------------------------------------- who lives where
 
+/** Names for the places where somebody lives, and for the other ways to meet somebody. The Roll of Honour uses them as hints. */
+export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown';
+
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
+  haunt: Haunt;
   rows: readonly EncounterRow[];
-  /** Up here they have learned to save up glory. */
+  /** Out here they have learned to save up glory. */
   saving?: boolean;
 }
 
+/** One line per creature: who, from level, to level, how often. */
+const row = (species: SpeciesId, min: number, max: number, weight: number): EncounterRow => ({ species, min, max, weight });
+
+/** Small ones, mostly. The further from home, the more often somebody has already grown. The third stage you only get by raising it. */
 const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> = {
   village: {
-    o: {
-      rows: [
-        { species: 'thatchling', min: 3, max: 4, weight: 65 },
-        { species: 'wickit', min: 3, max: 4, weight: 35 },
-      ],
-    },
-    r: {
-      rows: [
-        { species: 'weirling', min: 6, max: 7, weight: 80 },
-        { species: 'thatchling', min: 4, max: 5, weight: 20 },
-      ],
-    },
+    o: { haunt: 'meadow', rows: [row('thatchling', 3, 4, 45), row('wickit', 3, 4, 28), row('tickadee', 2, 2, 14), row('turnibble', 3, 3, 13)] },
+    r: { haunt: 'reeds', rows: [row('weirling', 7, 7, 72), row('canoodle', 5, 6, 18), row('thatchling', 4, 5, 10)] },
+  },
+  commons: {
+    o: { haunt: 'grass', rows: [row('peatchick', 4, 5, 26), row('hedgelock', 4, 5, 22), row('bobbinsect', 4, 5, 22), row('turnibble', 4, 5, 16), row('tickadee', 4, 5, 14)] },
+    c: { haunt: 'wheat', rows: [row('doughmouse', 5, 6, 26), row('scaredycrow', 5, 6, 21), row('beeswhacks', 5, 6, 19), row('paprigka', 5, 6, 18), row('sparrocket', 5, 6, 16)] },
+    r: { haunt: 'pond', rows: [row('stewt', 5, 6, 22), row('canoodle', 5, 6, 17), row('shrimpoo', 5, 6, 17), row('tadstool', 5, 6, 16), row('apothecarp', 6, 7, 15), row('drizzelly', 6, 7, 13)] },
   },
   road: {
     // Next to the kettle, for everybody who arrives without a light.
-    o: {
-      rows: [
-        { species: 'wickit', min: 5, max: 6, weight: 75 },
-        { species: 'thatchling', min: 5, max: 6, weight: 25 },
-      ],
-    },
+    o: { haunt: 'camp', rows: [row('wickit', 5, 6, 52), row('tinkerrier', 5, 6, 20), row('kindlekid', 5, 6, 16), row('thatchling', 5, 6, 12)] },
     dark: {
+      haunt: 'dark',
       saving: true,
       rows: [
-        { species: 'potmole', min: 7, max: 8, weight: 50 },
-        { species: 'wickit', min: 7, max: 8, weight: 25 },
-        { species: 'weirling', min: 7, max: 8, weight: 25 },
+        row('potmole', 7, 8, 24), row('dingbat', 7, 8, 20), row('fawneral', 7, 8, 16), row('tinkerrier', 7, 8, 13),
+        row('kindlekid', 7, 8, 10), row('wickit', 7, 8, 9), row('weirling', 7, 8, 8),
+      ],
+    },
+  },
+  further: {
+    // Tall grass without a trick, because this is also where the legend walks.
+    o: {
+      haunt: 'thicket',
+      rows: [
+        row('quetzel', 9, 11, 24), row('acorntant', 8, 10, 22), row('recordadder', 8, 10, 22), row('fawneral', 8, 10, 12),
+        row('arachknit', 10, 12, 8), row('clockatoo', 10, 12, 6), row('portcupine', 11, 12, 6),
+      ],
+    },
+    c: {
+      haunt: 'maize',
+      saving: true,
+      rows: [
+        row('owlphabet', 8, 10, 24), row('ocelatte', 9, 11, 23), row('claygator', 9, 11, 17), row('quetzel', 9, 11, 10),
+        row('harevest', 10, 12, 10), row('hamburner', 10, 12, 8), row('scarecrew', 10, 12, 8),
+      ],
+    },
+    r: {
+      haunt: 'lagoon',
+      saving: true,
+      rows: [
+        row('squidoodle', 9, 11, 26), row('dripphin', 9, 11, 26), row('drizzelly', 8, 10, 14), row('claygator', 9, 11, 12),
+        row('umbrellyfish', 10, 12, 8), row('lobstyler', 10, 12, 7), row('croakabinet', 11, 12, 7),
       ],
     },
   },
 };
+
+/** Where to look for somebody: all the places they live, or the other way you get to know them. */
+export function hauntsOf(species: SpeciesId): Haunt[] {
+  if (species === LEGENDARY.species) return ['legend'];
+  const habitats = Object.values(HABITATS).flatMap((map) => Object.values(map));
+  const found = habitats.filter(({ rows }) => rows.some((r) => r.species === species)).map(({ haunt }) => haunt);
+  if (found.length > 0) return found;
+  return rootOf(species) === species ? ['town'] : ['grown'];
+}
 
 /** On a dark road the light decides, not the ground: a lit path is as safe as a street. */
 export function habitatAt(map: MapId, cell: Cell, burning: readonly string[]): Habitat | undefined {

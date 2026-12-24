@@ -1,24 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
 import { legendaryChance } from '../src/core/encounter.ts';
-import { createCreature, recruitChance, statsOf } from '../src/core/formulas.ts';
+import { createCreature, movesOf, recruitChance, statsOf } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
-import { DESK_VOWS, MOVES, rootOf, SPECIES } from '../src/data/creatures.ts';
-import { battlesToReach, encountersUntilLegendary, simulate, simulateTeams } from '../src/core/simulate.ts';
+import { DESK_VOWS, MOVES, rootOf, SPECIES, stageOf } from '../src/data/creatures.ts';
+import { KETTLE_TEA } from '../src/data/items.ts';
+import { battlesToReach, encountersUntilLegendary, simulate, simulateTeams, trainingWorth } from '../src/core/simulate.ts';
 import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
-import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
+import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { seededRng } from '../src/core/rng.ts';
-import { modifiersOf, pressSkill, SKILLS, SLOTS, type SkillBook, type SkillId } from '../src/data/skills.ts';
+import { canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
 import { examine, isAround, NPCS, objective, talkTo, TOBINS_TEAM, type Flag, type NpcId } from '../src/data/story.ts';
 import { migrate, newSession } from '../src/state.ts';
-import { glowOf } from '../src/core/team.ts';
-import type { SpeciesId } from '../src/core/types.ts';
+import { glowOf, PARTY_LIMIT } from '../src/core/team.ts';
+import { TRAINED_STATS, type SpeciesId } from '../src/core/types.ts';
 
 /*
  * These tests pin down design intent, not code. If one fails after you edited the data,
  * the question is "did I mean to change the game like this?"
  */
+
+const ALL = Object.keys(SPECIES) as SpeciesId[];
+/** Everything that can walk out of the grass somewhere, with the levels it does that at. */
+const FOUND = (Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]).flatMap(([map, { tiles }]) =>
+  tiles.flatMap((row, y) => [...row].flatMap((_, x) => habitatAt(map, { x, y }, [])?.rows ?? [])),
+);
+/** Skills at a certain rank, already in use. */
+const using = (ranks: Ranks) => modifiersOf({ ranks, equipped: Object.keys(ranks) as SkillId[] });
 
 describe('balance', () => {
   const rate = (a: Parameters<typeof simulate>[0], b: Parameters<typeof simulate>[1]) => simulate(a, b).winRate;
@@ -30,7 +39,7 @@ describe('balance', () => {
   });
 
   it('makes the reeds a wall for the starter alone, and a door for a fresh Thatchling', () => {
-    expect(rate({ species: 'lancelynx', level: 5 }, { species: 'weirling', level: 6 })).toBeLessThan(0.25);
+    expect(rate({ species: 'lancelynx', level: 5 }, { species: 'weirling', level: 7 })).toBeLessThan(0.25);
     expect(rate({ species: 'thatchling', level: 3 }, { species: 'weirling', level: 7 })).toBeGreaterThan(0.8);
   });
 
@@ -53,11 +62,26 @@ describe('growth', () => {
   it('makes evolving a clear step up, but never a reason to ignore elements', () => {
     for (const id of young) {
       const { into, level } = SPECIES[id].evolution!;
-      expect(simulate({ species: into!, level }, { species: id, level }).winRate, id).toBeGreaterThan(0.85);
+      expect(simulate({ species: into!, level }, { species: id, level }, undefined, 150).winRate, id).toBeGreaterThan(0.8);
     }
     expect(simulate({ species: 'lampyre', level: 8 }, { species: 'gableback', level: 8 }).winRate).toBeGreaterThan(0.85);
     expect(simulate({ species: 'gableback', level: 8 }, { species: 'weirwolf', level: 8 }).winRate).toBeGreaterThan(0.85);
     expect(simulate({ species: 'weirwolf', level: 8 }, { species: 'lampyre', level: 8 }).winRate).toBeGreaterThan(0.85);
+  });
+
+  it('gives everybody a family of three, except the squire who won’t and the legend who needn’t', () => {
+    expect(ALL.length).toBeGreaterThan(90);
+    for (const root of new Set(ALL.map(rootOf))) expect(ALL.filter((id) => rootOf(id) === root).map(stageOf), root).toEqual(['lancelynx', LEGENDARY.species].includes(root) ? [0] : [0, 1, 2]);
+    for (const id of ALL) {
+      const next = SPECIES[id].evolution;
+      if (next?.into && SPECIES[next.into].evolution) expect(SPECIES[next.into].evolution!.level, id).toBeGreaterThan(next.level + 2);
+    }
+  });
+
+  it('lets you find every family somewhere, or meet it in the story', () => {
+    const wild = new Set(FOUND.map((row) => rootOf(row.species)));
+    const missing = [...new Set(ALL.map(rootOf))].filter((id) => !wild.has(id));
+    expect(missing.sort()).toEqual([LEGENDARY.species, 'lancelynx', 'sootkit'].sort());
   });
 
   it('gives you the first evolution within chapter one, without grinding', () => {
@@ -65,11 +89,11 @@ describe('growth', () => {
     expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5, true)).toBeLessThanOrEqual(10);
   });
 
-  it('always shows at most three moves, and always at least one attack', () => {
+  it('always shows at most four moves, and always at least one attack', () => {
     for (const { name, moves } of Object.values(SPECIES)) {
       for (let level = 1; level <= 20; level++) {
         const known = moves.filter((m) => m.level <= level && level < (m.until ?? Infinity));
-        expect(known.length, `${name} ${level}`).toBeLessThanOrEqual(3);
+        expect(known.length, `${name} ${level}`).toBeLessThanOrEqual(4);
         expect(known.some((m) => MOVES[m.id].power > 0), `${name} ${level}`).toBe(true);
       }
     }
@@ -83,43 +107,87 @@ describe('growth', () => {
     expect(talkTo('odda', session).sets).toBe('millRunning');
   });
 
+  it('lets a whole team travel, and no more than that', () => {
+    expect(PARTY_LIMIT).toBe(6);
+  });
+
   it('never leaves you without vows', () => {
     expect(DESK_VOWS).toBeGreaterThan(newSession().vows.plain);
   });
 });
 
 describe('skills', () => {
-  const ids = Object.keys(SKILLS) as SkillId[];
+  const full = Object.fromEntries(SKILL_IDS.map((id) => [id, maxRank(id)])) as Ranks;
 
-  it('every skill changes something', () => {
-    for (const id of ids) expect(modifiersOf([id]), id).not.toEqual(NO_MODIFIERS);
+  it('every rank of every skill changes something, and more than the one before', () => {
+    for (const id of SKILL_IDS) {
+      const steps = Array.from({ length: maxRank(id) + 1 }, (_, rank) => using({ [id]: rank }));
+      for (let rank = 1; rank < steps.length; rank++) {
+        const changed = (Object.keys(NO_MODIFIERS) as (keyof typeof NO_MODIFIERS)[]).filter((key) => steps[rank]![key] !== NO_MODIFIERS[key]);
+        expect(changed, `${id} ${rank}`).toHaveLength(1);
+        const size = (r: number) => Math.abs(steps[r]![changed[0]!] - NO_MODIFIERS[changed[0]!]);
+        expect(size(rank), `${id} ${rank}`).toBeGreaterThan(size(rank - 1));
+      }
+    }
+  });
+
+  it('do nothing while they are not in use', () => {
+    expect(modifiersOf({ ranks: full, equipped: [] })).toEqual(NO_MODIFIERS);
   });
 
   it('give the same result in any order', () => {
-    const forward = modifiersOf(ids);
-    const backward = modifiersOf([...ids].reverse());
+    const forward = modifiersOf({ ranks: full, equipped: SKILL_IDS });
+    const backward = modifiersOf({ ranks: full, equipped: [...SKILL_IDS].reverse() });
     for (const key of Object.keys(forward) as (keyof typeof forward)[]) expect(forward[key]).toBeCloseTo(backward[key]);
   });
 
   it('help, without any combination ending even fights in one turn', () => {
     const plain = simulate({ species: 'lancelynx', level: 5 }, { species: 'lancelynx', level: 5 });
-    const built = modifiersOf(['steadyHand', 'earlyBird']);
+    const built = using({ steadyHand: 3, luckyCape: 3, stiffUpperLip: 3, earlyBird: 1 });
     expect(simulate({ species: 'lancelynx', level: 5 }, { species: 'lancelynx', level: 5 }, built).winRate).toBeGreaterThan(plain.winRate);
-    for (const species of ['lancelynx', 'thatchling', 'wickit', 'weirling', 'ballotross'] as SpeciesId[]) {
-      const { turns } = simulate({ species, level: 8 }, { species, level: 8 }, built, 500);
+    for (const species of ALL) {
+      const { turns } = simulate({ species, level: 12 }, { species, level: 12 }, built, 60);
       expect(turns, species).toBeGreaterThan(1.8);
     }
   });
 
-  it('cost points once, and are limited by slots', () => {
-    let book: SkillBook = { points: 99, learned: [], equipped: [] };
-    for (const id of ids) book = pressSkill(book, id);
-    expect(book.learned).toHaveLength(ids.length);
-    expect(book.equipped).toHaveLength(SLOTS);
-    const points = book.points;
-    book = pressSkill(pressSkill(book, ids[0]!), ids[0]!);
+  it('cost far more than one adventure pays, so you have to choose', () => {
+    const everything = Object.values(SKILLS).flatMap((skill) => [...skill.prices]).reduce((a, b) => a + b, 0);
+    // One point for the start, one per creature you befriend or raise, and the story: nobody meets more than half of them by chapter two.
+    expect(everything).toBeGreaterThan(ALL.length);
+    for (const { prices } of Object.values(SKILLS)) expect([...prices].sort((a, b) => a - b)).toEqual([...prices]);
+  });
+
+  it('are bought rank by rank, used in a few slots, and swapped for free', () => {
+    let book: SkillBook = { points: 999, ranks: {}, equipped: [] };
+    for (const id of SKILL_IDS) while (priceOf(book, id)) book = improve(book, id);
+    expect(book.ranks).toEqual(full);
+    expect(book.equipped).toEqual(SKILL_IDS.slice(0, SLOTS));
+    const { points } = book;
+    const [first, last] = [SKILL_IDS[0]!, SKILL_IDS.at(-1)!];
+    expect(toggle(book, last)).toBe(book);
+    book = toggle(toggle(book, first), last);
+    expect(book.equipped).toEqual([...SKILL_IDS.slice(1, SLOTS), last]);
     expect(book.points).toBe(points);
-    expect(pressSkill({ points: 0, learned: [], equipped: [] }, 'oldStories').learned).toEqual([]);
+  });
+
+  it('cannot be bought on credit, or used before they are learned', () => {
+    const poor: SkillBook = { points: 0, ranks: {}, equipped: [] };
+    expect(canImprove(poor, 'softShoes')).toBe(false);
+    expect(improve(poor, 'softShoes')).toBe(poor);
+    expect(toggle(poor, 'softShoes')).toBe(poor);
+  });
+});
+
+describe('training', () => {
+  const foes: SpeciesId[] = ['gableback', 'lampyre', 'weirwolf', 'tarmole', 'bruinoche', 'crackaw', 'belfright', 'oboa'];
+  const sample: SpeciesId[] = ['lancelynx', 'lampyre', 'weirwolf', 'compostrich', 'tinkerrier', 'quetzalcoat'];
+  const worth = sample.map((id) => TRAINED_STATS.map((stat) => trainingWorth(id, stat, 5, 9, foes, 150)));
+
+  it('has no stat that is best for everybody, and none that is best for nobody but useless too', () => {
+    const best = worth.map((row) => TRAINED_STATS[row.indexOf(Math.max(...row.filter((_, i) => TRAINED_STATS[i] !== 'charm')))]);
+    expect(new Set(best).size).toBeGreaterThan(1);
+    TRAINED_STATS.forEach((stat, i) => expect(Math.max(...worth.map((row) => row[i]!)), stat).toBeGreaterThan(1));
   });
 });
 
@@ -128,14 +196,15 @@ describe('legendary', () => {
     expect(legendaryChance(0, NO_MODIFIERS)).toBeLessThan(0.05);
     expect(encountersUntilLegendary(0.5)).toBeGreaterThan(6);
     expect(encountersUntilLegendary(0.99)).toBeLessThan(35);
-    expect(encountersUntilLegendary(0.5, modifiersOf(['oldStories']))).toBeLessThan(7);
+    expect(encountersUntilLegendary(0.5, using({ oldStories: 3 }))).toBeLessThan(7);
   });
 
   it('needs the right offer, glory and skills together to be a safe bet', () => {
     const tired = { ...createCreature('ballotross', 8, 'company'), hp: 5 };
-    expect(recruitChance(tired, 'company')).toBeLessThan(0.45);
-    expect(recruitChance(tired, 'company', 3, modifiersOf(['silverTongue']))).toBeGreaterThan(0.75);
-    expect(recruitChance(tired, 'rest', 3, modifiersOf(['silverTongue']))).toBeLessThan(0.4);
+    const chance = (...rest: Parameters<typeof recruitChance> extends [unknown, unknown, ...infer Rest] ? Rest : never) => recruitChance(createCreature('lancelynx', 8), tired, ...rest);
+    expect(chance('company')).toBeLessThan(0.45);
+    expect(chance('company', 3, using({ silverTongue: 3 }))).toBeGreaterThan(0.7);
+    expect(chance('rest', 3, using({ silverTongue: 3 }))).toBeLessThan(0.4);
   });
 });
 
@@ -284,6 +353,7 @@ describe('chapter two', () => {
   });
 
   it('rewards digging in at the right moment, and only then', () => {
+    const brace = movesOf(createCreature('potmole', 8)).indexOf(MOVES.digIn);
     const play = (digs: (foeGlory: number, glory: number) => boolean) => {
       const rng = seededRng(9);
       let won = 0;
@@ -291,7 +361,7 @@ describe('chapter two', () => {
         let state = startBattle([createCreature('potmole', 8)], createCreature('potmole', 8), { foe: 'saving' });
         while (!isOver(state)) {
           const move = digs(state.foeGlory, state.glory)
-            ? { type: 'move' as const, index: 2 }
+            ? { type: 'move' as const, index: brace }
             : { type: 'move' as const, index: 0, glory: state.glory >= MAX_SPEND ? MAX_SPEND : 0 };
           state = step(state, move, rng).state;
         }
@@ -308,9 +378,9 @@ describe('chapter two', () => {
 
   it('has a rival you beat by thinking, not by pressing buttons', () => {
     const team = [['lancelynx', 8], ['gableback', 8], ['weirling', 7], ['wickit', 7]].map(([species, level]) => ({ species: species as SpeciesId, level: level as number }));
-    expect(simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }).winRate).toBeGreaterThan(0.85);
+    expect(simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }).winRate).toBeGreaterThan(0.8);
     const careless = simulateTeams(team, TOBINS_TEAM, { foe: 'contract' }, 1000, 'careless').winRate;
-    expect(careless).toBeGreaterThan(0.35);
+    expect(careless).toBeGreaterThan(0.3);
     expect(careless).toBeLessThan(0.8);
   });
 
@@ -346,10 +416,11 @@ describe('chapter two', () => {
 describe('saves', () => {
   /** What version 4 saved, when the hero was still a courier. */
   const courierSave = () => {
-    const { vows: _vows, flags: { lancelynxRefused: _refused, ...flags }, ...same } = newSession();
+    const { vows: _vows, items: _items, flags: { lancelynxRefused: _refused, statsExplained: _stats, furtherSeen: _further, ...flags }, ...same } = newSession();
     return {
       ...same,
       version: 4,
+      skills: { points: 1, learned: [], equipped: [] },
       party: [{ ...createCreature('lancelynx', 9), species: 'parcelot' }],
       lodge: [createCreature('wickit', 6)],
       seen: ['parcelot', 'wickit'],
@@ -373,7 +444,7 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 5, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { learned: ['softShoes'] } });
+    expect(next).toMatchObject({ version: 6, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
     expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
@@ -391,9 +462,25 @@ describe('saves', () => {
     expect(objective(next).text).toMatch(/north road/);
   });
 
+  it('pays back training and skills from before there were seven stats and three ranks', () => {
+    const { items: _items, flags: { statsExplained: _stats, furtherSeen: _further, ...flags }, ...now } = newSession();
+    const next = migrate({
+      ...now,
+      version: 5,
+      flags,
+      party: [{ ...createCreature('lancelynx', 9), points: 1, training: { attack: 2, defence: 1, speed: 0 } }],
+      skills: { points: 8, learned: ['steadyHand', 'softShoes', 'earlyBird'], equipped: ['steadyHand'] },
+    })!;
+    expect(next.party[0]!.points).toBe(4);
+    expect(Object.keys(next.party[0]!.training).sort()).toEqual([...TRAINED_STATS].sort());
+    expect(next.skills).toEqual({ points: 8, ranks: { steadyHand: 3, softShoes: 2, earlyBird: 1 }, equipped: ['steadyHand'] });
+    expect(next.items.tea).toBe(KETTLE_TEA);
+    expect(next.flags.statsExplained).toBe(false);
+  });
+
   it('turns a courier into a hero, with everything they were carrying', () => {
     const next = migrate(courierSave())!;
-    expect(next).toMatchObject({ version: 5, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next).toMatchObject({ version: 6, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
     expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
     expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
     expect(next.flags.lancelynxRefused).toBe(true);

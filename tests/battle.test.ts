@@ -2,14 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { canDo, startBattle, step } from '../src/core/battle.ts';
 import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
-import { changeOf, createCreature, damage, evolve, gainXp, MAX_LEVEL, movesOf, recruitChance, statsOf, train } from '../src/core/formulas.ts';
+import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, movesOf, recruitChance, softSpot, statsOf, train, untrain, untrained } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
-import { MOVES } from '../src/data/creatures.ts';
+import type { Creature, MoveId, SpeciesId, Want } from '../src/core/types.ts';
+import { MOVES, SPECIES } from '../src/data/creatures.ts';
+import { BAG_LIMIT } from '../src/data/items.ts';
 
 const cat = (level = 5) => createCreature('lancelynx', level);
-const always = () => 0; // hits, minimum damage, every offer accepted
-const never = () => 0.999; // misses anything below 100%, every offer refused
+const always = () => 0; // hits, lucky, minimum damage, every offer accepted
+const never = () => 0.999; // misses anything below 100%, never lucky, every offer refused
+/** Sets the button by its name, so the tests don't depend on the order of the menu. */
+const use = (creature: Creature, id: MoveId, glory = 0) => ({ type: 'move', index: movesOf(creature).findIndex((m) => m.id === id), glory }) as const;
+/** Lancelynx does the talking. */
+const chanceOf = (wild: Creature, offer: Want, ...rest: [number?, Parameters<typeof recruitChance>[4]?, Parameters<typeof recruitChance>[5]?]) => recruitChance(cat(), wild, offer, ...rest);
 
 describe('opponents of chapter two', () => {
   const nudge = { type: 'move', index: 1 } as const;
@@ -43,7 +49,8 @@ describe('opponents of chapter two', () => {
   });
 
   it('never boost, never improvise and cannot be recruited while under contract', () => {
-    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'contract' });
+    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'contract', items: { tea: 0, salts: 0, biscuit: 1, trumpet: 0 } });
+    expect(canDo(state, { type: 'item', item: 'biscuit' })).toBe(false);
     expect(canDo(state, { type: 'offer', offer: 'rest' })).toBe(false);
     const rng = seededRng(5);
     for (let i = 0; i < 3; i++) {
@@ -55,18 +62,17 @@ describe('opponents of chapter two', () => {
   });
 
   it('can be answered: digging in goes first and softens one hit, going up the flue beats anybody to it', () => {
-    const wild = createCreature('lampyre', 9);
-    const lost = (index: number) => {
-      const start = startBattle([createCreature('tarmole', 9)], wild);
-      return start.party[0]!.hp - step(start, { type: 'move', index }, always).state.party[0]!.hp;
-    };
-    expect(lost(2)).toBeLessThan(lost(1) * 0.5);
-    const dug = step(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2 }, always);
+    const mole = createCreature('tarmole', 9);
+    const start = startBattle([mole], createCreature('lampyre', 9));
+    const lost = (id: MoveId) => mole.hp - step(start, use(mole, id), always).state.party[0]!.hp;
+    expect(lost('digIn')).toBeLessThan(lost('nudge') * 0.5);
+    const dug = step(start, use(mole, 'digIn'), always);
     expect(dug.events.map((e) => e.type).slice(0, 2)).toEqual(['attack', 'brace']);
     expect(dug.state.braced.ally).toBe(false);
-    expect(canDo(startBattle([createCreature('tarmole', 9)], wild), { type: 'move', index: 2, glory: 1 })).toBe(false);
+    expect(canDo({ ...start, glory: 3 }, use(mole, 'digIn', 1))).toBe(false);
 
-    const sweep = step(startBattle([createCreature('sootkit', 9)], createCreature('smokestoat', 20)), { type: 'move', index: 2 }, always);
+    const kit = createCreature('sootkit', 9);
+    const sweep = step(startBattle([kit], createCreature('smokestoat', 20)), use(kit, 'upTheFlue'), always);
     expect(sweep.events[0]).toMatchObject({ type: 'attack', side: 'ally' });
   });
 });
@@ -95,9 +101,8 @@ describe('battle', () => {
 
   it('forces a free switch when a party member faints, and is lost when nobody is left', () => {
     const weak = { ...cat(), hp: 1 };
-    const wild = createCreature('weirling', 5);
+    const wild = createCreature('weirling', 9);
     const two = step(startBattle([weak, createCreature('thatchling', 4)], wild), { type: 'offer', offer: 'meal' }, never);
-    // `never` also makes the wild creature pick its 100% accurate move.
     expect(two.state.phase).toBe('mustSwitch');
     expect(canDo(two.state, { type: 'move', index: 0 })).toBe(false);
     const after = step(two.state, { type: 'switch', index: 1 }, never);
@@ -136,12 +141,12 @@ describe('vows', () => {
 
   it('come back as a reward for winning', () => {
     const { state, events } = step(startBattle([cat()], { ...wild, hp: 1 }), { type: 'move', index: 0 }, always);
-    expect(events.at(-1)).toEqual({ type: 'found', vow: 'solemn' });
+    expect(events).toContainEqual({ type: 'found', vow: 'solemn' });
     expect(state.vows.solemn).toBe(1);
   });
 
   it('matter: gold beats solemn beats plain', () => {
-    const chance = (vow: 'plain' | 'solemn' | 'gold') => recruitChance({ ...wild, hp: 25 }, 'rest', 0, NO_MODIFIERS, vow);
+    const chance = (vow: 'plain' | 'solemn' | 'gold') => chanceOf({ ...wild, hp: 25 }, 'rest', 0, NO_MODIFIERS, vow);
     expect(chance('gold')).toBeGreaterThan(chance('solemn'));
     expect(chance('solemn')).toBeGreaterThan(chance('plain'));
   });
@@ -151,11 +156,11 @@ describe('vows', () => {
       const event = step(startBattle([cat()], wild), { type: 'offer', offer: 'rest' }, () => roll).events[0]!;
       return event.type === 'offer' ? event.beats : -1;
     };
-    expect([beats(0), beats(0.2), beats(0.6), beats(0.95)]).toEqual([3, 2, 1, 0]);
+    expect([beats(0), beats(0.25), beats(0.6), beats(0.95)]).toEqual([3, 2, 1, 0]);
   });
 
   it('are not needed for somebody who already works with you, grown up or at home', () => {
-    for (const known of ['thatchling', 'gableback'] as const) {
+    for (const known of ['thatchling', 'gableback', 'mansaurd'] as const) {
       expect(canDo(startBattle([cat()], wild, { known: [known] }), { type: 'offer', offer: 'rest' })).toBe(false);
     }
     expect(canDo(startBattle([cat()], wild, { known: ['weirwolf'] }), { type: 'offer', offer: 'rest' })).toBe(true);
@@ -168,8 +173,9 @@ describe('growing up', () => {
     expect(creature.points).toBe(1);
     const trained = train(creature, 'speed');
     expect(statsOf(trained).speed).toBeGreaterThan(statsOf(creature).speed);
-    expect(statsOf(trained).attack).toBe(statsOf(creature).attack);
+    expect({ ...statsOf(trained), speed: 0 }).toEqual({ ...statsOf(creature), speed: 0 });
     expect(train(trained, 'speed')).toEqual(trained);
+    expect(untrain(trained)).toEqual(creature);
   });
 
   it('stops at the maximum level', () => {
@@ -178,7 +184,7 @@ describe('growing up', () => {
   });
 
   it('evolves at the right level and keeps level, training and wounds', () => {
-    const young = { ...createCreature('thatchling', 7), hp: 10, training: { attack: 2, defence: 0, speed: 0 } };
+    const young = { ...createCreature('thatchling', 7), hp: 10, training: { ...untrained(), attack: 2 } };
     expect(changeOf(createCreature('thatchling', 6))).toBeUndefined();
     expect(changeOf(young)).toEqual({ kind: 'evolve', into: 'gableback' });
     const grown = evolve(young, 'gableback');
@@ -187,7 +193,13 @@ describe('growing up', () => {
     expect(evolve({ ...young, hp: 0 }, 'gableback').hp).toBe(0);
   });
 
-  it('replaces the starter move instead of adding a fourth button', () => {
+  it('happens twice, for everybody who is part of a family', () => {
+    const middle = createCreature('gableback', 13);
+    expect(changeOf(middle)).toEqual({ kind: 'evolve', into: 'mansaurd' });
+    expect(changeOf(evolve(middle, 'mansaurd'))).toBeUndefined();
+  });
+
+  it('replaces the starter move instead of adding another button', () => {
     expect(movesOf(cat(9))).toContain(MOVES.grandFinale);
     expect(movesOf(cat(9))).not.toContain(MOVES.burningZeal);
   });
@@ -221,8 +233,8 @@ describe('glory', () => {
 
   it('makes hits harder and offers more convincing', () => {
     const wild = { ...createCreature('thatchling', 5, 'rest'), hp: 17 };
-    expect(damage(cat(), wild, MOVES.nudge, 0.5, 3)).toBeGreaterThan(damage(cat(), wild, MOVES.nudge, 0.5) * 1.8);
-    expect(recruitChance(wild, 'rest', 3)).toBeGreaterThan(recruitChance(wild, 'rest') * 1.6);
+    expect(damage(cat(), wild, MOVES.burningZeal, 0.5, 3)).toBeGreaterThan(damage(cat(), wild, MOVES.burningZeal, 0.5) * 1.8);
+    expect(chanceOf(wild, 'rest', 3)).toBeGreaterThan(chanceOf(wild, 'rest') * 1.6);
   });
 });
 
@@ -236,24 +248,24 @@ describe('signature moves', () => {
   });
 
   it('Heroic Pose fills your glory and cannot be boosted itself', () => {
-    const start = startBattle([at('lancelynx', 6)], at('thatchling', 3));
-    expect(step(start, { type: 'move', index: 2 }, never).state.glory).toBe(5);
-    expect(canDo(start, { type: 'move', index: 2, glory: 1 })).toBe(false);
+    const start = startBattle([cat(6)], at('thatchling', 3));
+    expect(step(start, use(cat(6), 'heroicPose'), never).state.glory).toBe(5);
+    expect(canDo(start, use(cat(6), 'heroicPose', 1))).toBe(false);
   });
 
   it('Patch Up heals without going over the maximum', () => {
     const hurt = { ...at('thatchling', 5), hp: 20 };
-    const { events } = step(startBattle([hurt], at('wickit', 3)), { type: 'move', index: 2 }, never);
+    const { events } = step(startBattle([hurt], at('wickit', 3)), use(hurt, 'patchUp'), always);
     const before = events.find((e) => e.type === 'hit');
     const heal = events.find((e) => e.type === 'heal');
     expect(heal!.hp).toBeGreaterThan(before!.hp);
-    const healthy = step(startBattle([at('thatchling', 5)], at('wickit', 3)), { type: 'move', index: 2, glory: 1 }, never);
+    const healthy = step(startBattle([at('thatchling', 5)], at('wickit', 3)), use(hurt, 'patchUp', 1), never);
     expect(healthy.state.party[0]!.hp).toBeLessThanOrEqual(statsOf(at('thatchling', 5)).hp);
   });
 
   it('Floodgate spoils exactly one enemy roll', () => {
     // Weirling 9 outspeeds Thatchling 3: jinx lands first, then the reply uses it up.
-    const { state, events } = step(startBattle([at('weirling', 9)], at('thatchling', 3)), { type: 'move', index: 2 }, seededRng(3));
+    const { state, events } = step(startBattle([at('weirling', 9)], at('thatchling', 3)), use(at('weirling', 9), 'floodgate'), seededRng(3));
     expect(events.some((e) => e.type === 'jinx')).toBe(true);
     expect(state.jinxed.wild).toBe(false);
   });
@@ -263,9 +275,9 @@ describe('formulas', () => {
   it('rewards both sparring and paying attention when recruiting', () => {
     const fresh = createCreature('weirling', 5, 'meal');
     const tired = { ...fresh, hp: 4 };
-    expect(recruitChance(tired, 'meal')).toBeGreaterThan(0.75);
-    expect(recruitChance(tired, 'rest')).toBeLessThan(0.35);
-    expect(recruitChance(fresh, 'meal')).toBeLessThan(0.2);
+    expect(chanceOf(tired, 'meal')).toBeGreaterThan(0.75);
+    expect(chanceOf(tired, 'rest')).toBeLessThan(0.35);
+    expect(chanceOf(fresh, 'meal')).toBeLessThan(0.2);
   });
 
   it('applies the element triangle', () => {
@@ -284,5 +296,153 @@ describe('formulas', () => {
   it('guarantees some quiet steps after a battle', () => {
     expect(rollEncounter(4, NO_MODIFIERS, always)).toBe(false);
     expect(rollEncounter(5, NO_MODIFIERS, always)).toBe(true);
+  });
+});
+
+describe('the seven stats', () => {
+  const trained = (species: SpeciesId, stat: Parameters<typeof train>[1], points = 10) => {
+    const creature = createCreature(species, 9);
+    return { ...creature, training: { ...creature.training, [stat]: points } };
+  };
+  const plain = (species: SpeciesId) => createCreature(species, 9);
+  const average = (a: Creature, b: Creature, id: MoveId) => damage(a, b, MOVES[id], 0.5);
+
+  it('come in pairs: Attack meets Defence, Spirit meets Resolve', () => {
+    const [me, you] = [plain('lancelynx'), plain('gableback')];
+    const byBody = (Object.keys(MOVES) as MoveId[]).find((id) => MOVES[id].by === 'body' && MOVES[id].power >= 70 && !MOVES[id].effect)!;
+    const bySpirit = (Object.keys(MOVES) as MoveId[]).find((id) => MOVES[id].by === 'spirit' && MOVES[id].power >= 70 && !MOVES[id].effect)!;
+    expect(average(trained('lancelynx', 'attack'), you, byBody)).toBeGreaterThan(average(me, you, byBody));
+    expect(average(trained('lancelynx', 'attack'), you, bySpirit)).toBe(average(me, you, bySpirit));
+    expect(average(trained('lancelynx', 'spirit'), you, bySpirit)).toBeGreaterThan(average(me, you, bySpirit));
+    expect(average(me, trained('gableback', 'defence'), byBody)).toBeLessThan(average(me, you, byBody));
+    expect(average(me, trained('gableback', 'defence'), bySpirit)).toBe(average(me, you, bySpirit));
+    expect(average(me, trained('gableback', 'resolve'), bySpirit)).toBeLessThan(average(me, you, bySpirit));
+  });
+
+  it('Speed also dodges, but not forever, and Luck works in both directions', () => {
+    const [me, you] = [plain('lancelynx'), plain('lancelynx')];
+    expect(dodgeChance(me, you)).toBe(0);
+    expect(dodgeChance(me, trained('lancelynx', 'speed'))).toBeGreaterThan(0.1);
+    expect(dodgeChance(me, trained('lancelynx', 'speed', 90))).toBe(0.2);
+    expect(luckyChance(trained('lancelynx', 'luck'), you)).toBeGreaterThan(luckyChance(me, you));
+    expect(luckyChance(me, trained('lancelynx', 'luck'))).toBeLessThan(luckyChance(me, you));
+  });
+
+  it('Charm is for talking, and Resolve is for not listening', () => {
+    const wild = { ...createCreature('thatchling', 9, 'rest'), hp: 15 };
+    expect(recruitChance(trained('lancelynx', 'charm'), wild, 'rest')).toBeGreaterThan(recruitChance(plain('lancelynx'), wild, 'rest'));
+    const stubborn = { ...trained('thatchling', 'resolve'), hp: 15, want: 'rest' as const };
+    expect(recruitChance(plain('lancelynx'), stubborn, 'rest')).toBeLessThan(recruitChance(plain('lancelynx'), wild, 'rest'));
+  });
+
+  it('piercing moves look for the weaker guard, and the hint on the card names the same one', () => {
+    for (const id of Object.keys(SPECIES) as SpeciesId[]) {
+      const creature = plain(id);
+      expect([undefined, guardAgainst(MOVES.canOpener, creature)], id).toContain(softSpot(creature));
+    }
+  });
+});
+
+describe('moves with a trick', () => {
+  const hitOn = (events: ReturnType<typeof step>['events'], target: 'ally' | 'wild') => events.find((e) => e.type === 'hit' && e.target === target);
+  /** A creature that knows the move, whatever level that takes. */
+  const knows = (id: MoveId): Creature => {
+    for (const species of Object.keys(SPECIES) as SpeciesId[]) {
+      const entry = SPECIES[species].moves.find((m) => m.id === id);
+      if (entry) return createCreature(species, Math.max(entry.level, 8));
+    }
+    throw new Error(`Nobody knows ${id}`);
+  };
+  const tank = () => createCreature('mansaurd', 20);
+
+  it('a marked creature takes a lucky hit next, exactly once', () => {
+    const me = knows('redInk');
+    const first = step(startBattle([me], tank()), use(me, 'redInk'), () => 0.6);
+    expect(first.state.marked.wild).toBe(true);
+    const second = step(first.state, use(me, 'redInk'), () => 0.6);
+    expect(hitOn(first.events, 'wild')).toMatchObject({ lucky: false });
+    expect(hitOn(second.events, 'wild')).toMatchObject({ lucky: true });
+  });
+
+  it('draining gives back half of what it took', () => {
+    const me = { ...createCreature(knows('condolences').species, 20), hp: 9 };
+    const slow = { ...createCreature('thatchling', 3), hp: 500 };
+    const { events } = step(startBattle([me], slow), use(me, 'condolences'), always);
+    const hit = hitOn(events, 'wild');
+    if (hit?.type !== 'hit') throw new Error('It should have hit');
+    expect(events).toContainEqual({ type: 'heal', side: 'ally', hp: 9 + Math.ceil((500 - hit.hp) / 2) });
+  });
+
+  it('puppy eyes make the next vow go down better, and only the next one', () => {
+    const me = knows('puppyEyes');
+    const wild = { ...createCreature('mansaurd', 20, 'rest'), hp: 60 };
+    const { state } = step(startBattle([me], wild), use(me, 'puppyEyes'), never);
+    expect(state.swayed).toBe(true);
+    expect(step(state, { type: 'offer', offer: 'rest' }, never).state.swayed).toBe(false);
+  });
+});
+
+describe('the satchel', () => {
+  const items = { tea: 1, salts: 1, biscuit: 1, trumpet: 1 };
+  const wild = createCreature('thatchling', 4, 'rest');
+
+  it('costs a turn and the item, and refuses to waste either', () => {
+    const start = startBattle([cat()], wild, { items });
+    for (const item of ['tea', 'salts'] as const) expect(canDo(start, { type: 'item', item }), item).toBe(false);
+    const hurt = startBattle([{ ...cat(), hp: 5 }], wild, { items });
+    const { state, events } = step(hurt, { type: 'item', item: 'tea' }, never);
+    expect(state.items.tea).toBe(0);
+    expect(canDo(state, { type: 'item', item: 'tea' })).toBe(false);
+    expect(events.map((e) => e.type)).toEqual(expect.arrayContaining(['item', 'heal', 'attack']));
+  });
+
+  it('salts put somebody back on their feet, and you can say who', () => {
+    const down = (species: SpeciesId) => ({ ...createCreature(species, 5), hp: 0 });
+    const start = startBattle([cat(), down('wickit'), down('weirling')], wild, { items });
+    expect(canDo(start, { type: 'item', item: 'salts', index: 0 })).toBe(false);
+    const { state } = step(start, { type: 'item', item: 'salts', index: 2 }, never);
+    expect(state.party.map((c) => c.hp > 0)).toEqual([true, false, true]);
+  });
+
+  it('a trumpet is three glory, and a biscuit opens doors', () => {
+    const start = startBattle([cat()], wild, { items });
+    expect(step(start, { type: 'item', item: 'trumpet' }, never).state.glory).toBe(5);
+    const fed = step(start, { type: 'item', item: 'biscuit' }, never).state;
+    expect(fed.swayed).toBe(true);
+    expect(canDo({ ...fed, items }, { type: 'item', item: 'biscuit' })).toBe(false);
+  });
+
+  it('never holds more than it can', () => {
+    const full = { tea: BAG_LIMIT, salts: BAG_LIMIT, biscuit: BAG_LIMIT, trumpet: BAG_LIMIT };
+    const { events } = step(startBattle([cat()], { ...wild, hp: 1 }, { items: full }), { type: 'move', index: 0 }, always);
+    expect(events.some((e) => e.type === 'foundItem')).toBe(false);
+  });
+});
+
+describe('what skills do in a fight', () => {
+  const wild = createCreature('thatchling', 4, 'rest');
+
+  it('Stiff Upper Lip leaves one HP, but not to somebody who only had one', () => {
+    const modifiers = { ...NO_MODIFIERS, grit: 1 };
+    const big = createCreature('mansaurd', 20);
+    const held = step(startBattle([{ ...cat(), hp: 5 }], big, { modifiers }), { type: 'offer', offer: 'rest' }, () => 0.7);
+    expect(held.state.party[0]!.hp).toBe(1);
+    expect(held.events.some((e) => e.type === 'grit')).toBe(true);
+    expect(step(startBattle([{ ...cat(), hp: 1 }], big, { modifiers }), { type: 'offer', offer: 'rest' }, () => 0.7).state.phase).toBe('lost');
+  });
+
+  it('Fine Print gives a refused vow back', () => {
+    const { state, events } = step(startBattle([cat()], wild, { modifiers: { ...NO_MODIFIERS, vowSaved: 1 } }), { type: 'offer', offer: 'rest' }, () => 0.99);
+    expect(events[0]).toMatchObject({ type: 'offer', accepted: false, saved: true });
+    expect(state.vows.plain).toBe(5);
+  });
+
+  it('Packed Lunch heals everybody who is still standing after a win', () => {
+    const party = [{ ...cat(), hp: 10 }, { ...createCreature('wickit', 5), hp: 0 }, { ...createCreature('weirling', 5), hp: 3 }];
+    const { state } = step(startBattle(party, { ...wild, hp: 1 }, { modifiers: { ...NO_MODIFIERS, rest: 0.2 } }), { type: 'move', index: 0 }, always);
+    expect(state.phase).toBe('won');
+    expect(state.party[0]!.hp).toBeGreaterThan(10);
+    expect(state.party[1]!.hp).toBe(0);
+    expect(state.party[2]!.hp).toBeGreaterThan(3);
   });
 });

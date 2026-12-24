@@ -1,10 +1,10 @@
 import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleSetup, type BattleState } from './battle.ts';
 import { legendaryChance } from './encounter.ts';
-import { createCreature, effectiveness, gainXp, hitChance, movesOf, xpReward } from './formulas.ts';
+import { appeal, createCreature, effectiveness, gainXp, hitChance, movesOf, typicalDamage, xpReward } from './formulas.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { pick, seededRng, type Rng } from './rng.ts';
-import type { Creature, SpeciesId } from './types.ts';
+import type { Creature, SpeciesId, TrainedStat, Training } from './types.ts';
 
 export interface Matchup {
   winRate: number;
@@ -14,8 +14,8 @@ export interface Matchup {
 
 /** Stand-in for a sensible player: the attack with the best expected damage. */
 function bestMove(state: BattleState, glory: number): number {
-  const target = SPECIES[state.wild.species].element;
-  const scores = movesOf(activeOf(state)).map((m) => m.power * hitChance(m, glory) * effectiveness(m.element, target));
+  const me = activeOf(state);
+  const scores = movesOf(me).map((m) => (m.power > 0 ? typicalDamage(me, state.wild, m, glory) * hitChance(me, state.wild, m, glory) : 0));
   return scores.indexOf(Math.max(...scores));
 }
 
@@ -32,15 +32,15 @@ function bestSwitch(state: BattleState): number {
 
 /** One-on-one, fought many times. The seed is fixed so two runs only differ if the data did. */
 export function simulate(
-  ally: { species: SpeciesId; level: number },
-  wild: { species: SpeciesId; level: number },
+  ally: Fighter,
+  wild: Fighter,
   modifiers: Modifiers = NO_MODIFIERS,
   battles = 2000,
 ): Matchup {
   return simulateTeams([ally], [wild], { modifiers }, battles);
 }
 
-type Fighter = { species: SpeciesId; level: number };
+type Fighter = { species: SpeciesId; level: number; training?: Partial<Training> };
 
 /**
  * careful: the best attack, saved-up glory, and whoever suits the opponent goes in next.
@@ -56,7 +56,10 @@ export function simulateTeams(
   battles = 1000,
   player: Player = 'careful',
 ): Matchup {
-  const create = ({ species, level }: Fighter): Creature => createCreature(species, level);
+  const create = ({ species, level, training }: Fighter): Creature => {
+    const creature = createCreature(species, level);
+    return { ...creature, training: { ...creature.training, ...training } };
+  };
   const rng = seededRng(1);
   let wins = 0;
   let turns = 0;
@@ -77,6 +80,22 @@ export function simulateTeams(
     if (state.phase === 'won') wins++;
   }
   return { winRate: wins / battles, turns: turns / battles };
+}
+
+/**
+ * What a few training points buy, averaged over a list of opponents: percentage points of win rate, or for Charm,
+ * how much more often a vow works. A stat that is worth nothing to everybody should not exist, and neither should
+ * one that is the best choice for everybody.
+ */
+export function trainingWorth(species: SpeciesId, stat: TrainedStat, points: number, level: number, foes: readonly SpeciesId[], battles = 400): number {
+  const average = (value: (foe: SpeciesId) => number) => foes.reduce((sum, foe) => sum + value(foe), 0) / foes.length;
+  if (stat === 'charm') {
+    const plain = createCreature(species, level);
+    const trained = { ...plain, training: { ...plain.training, charm: points } };
+    return average((foe) => appeal(trained, createCreature(foe, level)) / appeal(plain, createCreature(foe, level)) - 1) * 100;
+  }
+  const rate = (training: Partial<Training>) => average((foe) => simulate({ species, level, training }, { species: foe, level }, NO_MODIFIERS, battles).winRate);
+  return (rate({ [stat]: points }) - rate({})) * 100;
 }
 
 /** Won battles needed to get from one level to another. On the bench a creature earns half. */

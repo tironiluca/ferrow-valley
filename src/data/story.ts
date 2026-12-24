@@ -1,3 +1,4 @@
+import type { MapCreature } from '../art/sprites.ts';
 import type { Creature, SpeciesId } from '../core/types.ts';
 import type { Cell } from '../core/world.ts';
 import { glowOf } from '../core/team.ts';
@@ -13,7 +14,9 @@ import { lampId, lampsOf, type MapId, type Tile } from './map.ts';
 
 export const FLAGS = [
   // Chapter one
-  'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'lancelynxRefused',
+  'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'statsExplained', 'lancelynxRefused',
+  // Not on the way to anything
+  'furtherSeen',
   // Chapter two
   'roadSeen', 'savingExplained', 'lampExplained', 'inTallow', 'metJosper', 'metTobin', 'beatTobin',
   'sootkitAsked', 'sootkitLeft', 'lampsThanked', 'orderRead', 'chapterTwoDone',
@@ -36,7 +39,7 @@ export interface Npc {
   name: string;
   map: MapId;
   cell: Cell;
-  creature?: SpeciesId;
+  creature?: MapCreature;
   /** Has their back to you until you talk to them. */
   looksAway?: boolean;
 }
@@ -95,10 +98,10 @@ export const SOOTKIT = TOBINS_TEAM[3]!;
 
 /** What you find when you look at something. */
 export function examine(map: MapId, tile: Tile): readonly string[] | undefined {
-  const { advert, rug, desk, shelves, pleas, sign, floodStone, townDoor, hall, oil, hook, table } = t().story.examine;
+  const { advert, rug, desk, shelves, pleas, sign, commonsSign, commonsRules, furtherSign, pyramid, stairs, emptyPole, floodStone, townDoor, hall, oil, hook, table } = t().story.examine;
   const found: Partial<Record<Tile, readonly string[]>> = {
     A: advert, R: rug, D: desk, S: map === 'jospers' ? oil : shelves, p: pleas,
-    i: sign, q: floodStone, N: townDoor, I: hall, H: hall, C: hook, u: table,
+    i: map === 'village' ? commonsSign : map === 'commons' ? commonsRules : map === 'further' ? furtherSign : sign, a: pyramid, s: stairs, y: emptyPole, q: floodStone, N: townDoor, I: hall, H: hall, C: hook, u: table,
   };
   return found[tile];
 }

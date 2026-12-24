@@ -1,18 +1,19 @@
 import Phaser from 'phaser';
-import { CREATURE_SPRITES, type Facing } from '../art/sprites.ts';
-import { registerTextures, spriteCanvas, texture } from '../art/textures.ts';
-import { hash, type BLOCKS, type GROUNDS } from '../art/tiles.ts';
+import type { Facing } from '../art/sprites.ts';
+import { portrait, registerTextures, texture } from '../art/textures.ts';
+import { hash, type BLOCKS, type GROUNDS, type Tuft } from '../art/tiles.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
-import { changeOf, createCreature, evolve, MAX_LEVEL, statsOf, train, xpToNext } from '../core/formulas.ts';
+import { changeOf, createCreature, evolve, MAX_LEVEL, movesOf, statsOf, train, untrain, xpToNext } from '../core/formulas.ts';
 import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { canSendHome, glowOf, PARTY_LIMIT } from '../core/team.ts';
-import type { Creature, VowKind, SpeciesId, TrainedStat, Want } from '../core/types.ts';
+import { TRAINED_STATS, type Creature, type VowKind, type SpeciesId, type TrainedStat, type Want } from '../core/types.ts';
 import { directionTo, findPath, followStep, neighbour, same, type Cell, type Direction } from '../core/world.ts';
 import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
-import { catCell, exitAt, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, START, tileAt, type Exit, type Tile } from '../data/map.ts';
-import { modifiersOf, pressSkill, SKILLS, SLOTS, statusOf, type SkillId } from '../data/skills.ts';
+import { KETTLE_TEA } from '../data/items.ts';
+import { catCell, exitAt, habitatAt, hauntsOf, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, START, tileAt, type Exit, type Tile } from '../data/map.ts';
+import { canImprove, canToggle, improve, maxRank, modifiersOf, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, type SkillId } from '../data/skills.ts';
 import { examine, isAround, NPCS, objective, SOOTKIT, talkTo, TOBINS_TEAM, type NpcId, type Outcome, type PersonNpc } from '../data/story.ts';
 import { newSession, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
@@ -38,12 +39,16 @@ const GROUND_OF: Partial<Record<Tile, keyof typeof GROUNDS>> = {
   '=': 'bridge',
   o: 'tall',
   r: 'reeds',
+  c: 'wheat',
+  y: 'wheat',
   R: 'rug',
   x: 'mat',
 };
+const TUFT_OF: Partial<Record<Tile, Tuft>> = { o: 'tall', r: 'reeds', c: 'wheat' };
 const BLOCK_OF: Partial<Record<Tile, keyof typeof BLOCKS>> = {
   h: 'hut', d: 'hutDoor', m: 'mill', M: 'millDoor', G: 'gate',
   W: 'wall', V: 'wall', A: 'advert', S: 'shelves', D: 'desk', C: 'hook', u: 'table', e: 'stove',
+  a: 'terrace1', b: 'terrace2', P: 'temple', s: 'stairs',
   n: 'town', N: 'townDoor', j: 'warm', J: 'warmDoor', H: 'hall', I: 'hallDoor',
 };
 
@@ -199,7 +204,7 @@ export class OverworldScene extends Phaser.Scene {
     saveSession(this.session);
     if (this.session.map === 'tallow' && cell.y === 0) return void this.endChapterTwo();
     const habitat = habitatAt(this.session.map, cell, this.session.lamps);
-    const modifiers = modifiersOf(this.session.skills.equipped);
+    const modifiers = modifiersOf(this.session.skills);
     if (!habitat || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
 
     // She lives in tall grass. The things that jump out of the dark are somebody else.
@@ -235,6 +240,11 @@ export class OverworldScene extends Phaser.Scene {
         flags.inTallow = true;
         await this.wait(500);
         await this.ui.say('', story.tallow);
+      }
+      if (exit.to === 'further' && !flags.furtherSeen) {
+        flags.furtherSeen = true;
+        await this.wait(300);
+        await this.ui.say('', world.further);
       }
       if (exit.to === 'jospers' && !flags.metJosper) await this.ui.say('', world.catWaits);
     });
@@ -298,7 +308,10 @@ export class OverworldScene extends Phaser.Scene {
     if (tile === '*') return this.pause(() => this.ui.say('', this.useLamp(cell)));
     if (!'ke'.includes(tile)) return;
     this.healParty();
-    await this.pause(() => this.ui.say('', t().world.kettle));
+    const { items } = this.session;
+    const refill = items.tea < KETTLE_TEA;
+    if (refill) items.tea = KETTLE_TEA;
+    await this.pause(() => this.ui.say('', [...t().world.kettle, ...(refill ? [t().world.flask(KETTLE_TEA)] : [])]));
   }
 
   /** Lights the lamp if somebody can, and says what happened. */
@@ -449,10 +462,10 @@ export class OverworldScene extends Phaser.Scene {
   private openMenu(): Promise<void> {
     return this.pause(async () => {
       for (;;) {
-        const { skills, vows, party, met } = this.session;
+        const { skills, vows, items, party, met } = this.session;
         const training = party.reduce((sum, c) => sum + c.points, 0);
         const text = t().menu;
-        const choice = await this.ui.choose(text.vows(vows), [
+        const choice = await this.ui.choose(`${text.vows(vows)} ${text.satchel(items)}`, [
           { label: text.team, detail: text.teamDetail(training), active: training > 0, value: 'team' as const },
           {
             label: text.skills,
@@ -464,7 +477,7 @@ export class OverworldScene extends Phaser.Scene {
           { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
           { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
           { label: text.restart, detail: text.restartDetail, value: 'restart' as const },
-          { label: t().common.close, value: undefined },
+          { label: t().common.close, back: true, value: undefined },
         ]);
         if (choice === 'team') await this.openTeam();
         else if (choice === 'skills') await this.openSkills();
@@ -486,14 +499,21 @@ export class OverworldScene extends Phaser.Scene {
   private openBook(): Promise<void> {
     const { seen, met } = this.session;
     const ids = Object.keys(SPECIES) as SpeciesId[];
+    const { onlySeen, where } = t().book;
+    const lead = (id: SpeciesId) => hauntsOf(id).map((haunt) => where[haunt]).join('. ') + '.';
     return this.ui.book(
       t().book.title(met.length, ids.length, seen.length),
-      ids.map((id) => ({
-        name: SPECIES[id].name,
-        note: t().jobs[id],
-        picture: spriteCanvas(CREATURE_SPRITES[id]),
-        status: met.includes(id) ? 'met' : seen.includes(id) ? 'seen' : 'unknown',
-      })),
+      ids.map((id) => {
+        const status = met.includes(id) ? 'met' : seen.includes(id) ? 'seen' : 'unknown';
+        return {
+          name: SPECIES[id].name,
+          note: status === 'met' ? t().jobs[id] : status === 'seen' ? `${onlySeen} ${lead(id)}` : lead(id),
+          picture: () => portrait(id),
+          status,
+          // Everybody else is part of a family of three, and three fit in a row.
+          alone: id === 'lancelynx' || id === LEGENDARY.species,
+        };
+      }),
     );
   }
 
@@ -511,7 +531,7 @@ export class OverworldScene extends Phaser.Scene {
       const chosen = await this.ui.choose<Creature | undefined>(text.title(party.length, PARTY_LIMIT), [
         ...party.map((c) => row(c, false)),
         ...lodge.map((c) => row(c, true)),
-        { label: t().common.done, value: undefined },
+        { label: t().common.done, back: true, value: undefined },
       ]);
       if (!chosen) return;
       await this.openMember(chosen.species);
@@ -521,13 +541,11 @@ export class OverworldScene extends Phaser.Scene {
 
   /** One of each family, so the species is a good enough name to find somebody by. */
   private async openMember(species: SpeciesId): Promise<void> {
-    let focus = 0;
     for (;;) {
       const { party, lodge } = this.session;
       const creature = [...party, ...lodge].find((c) => c.species === species);
       if (!creature) return;
       const home = lodge.includes(creature);
-      const stats = statsOf(creature);
       const text = t().team;
       const { evolution } = SPECIES[species];
       const about = [
@@ -535,33 +553,23 @@ export class OverworldScene extends Phaser.Scene {
         creature.level >= MAX_LEVEL ? text.fullyGrown : text.nextLevel(xpToNext(creature.level) - creature.xp),
         evolution && creature.level < evolution.level ? text.stirs(evolution.level) : '',
       ];
-      const trainable = (stat: TrainedStat) => ({
-        label: text.train[stat],
-        detail: text.trainDetail(stats[stat]),
-        disabled: creature.points <= 0,
-        value: stat,
-      });
       const change = changeOf(creature);
-      const choice = await this.ui.choose<TrainedStat | 'lead' | 'move' | 'evolve' | undefined>(
+      const choice = await this.ui.choose<'train' | 'lead' | 'move' | 'evolve' | undefined>(
         about.filter(Boolean).join(' '),
         [
-          trainable('attack'),
-          trainable('defence'),
-          trainable('speed'),
+          { label: text.train, detail: text.trainDetail(creature.points), active: creature.points > 0, value: 'train' },
           home
             ? { label: text.bring, detail: party.length < PARTY_LIMIT ? text.bringDetail : text.full, disabled: party.length >= PARTY_LIMIT, value: 'move' }
             : { label: text.sendHome, detail: species === 'lancelynx' ? text.squireStays : canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse, disabled: !canSendHome(creature, party), value: 'move' },
           change?.kind === 'evolve' && !home
             ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
             : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
-          { label: t().common.back, value: undefined },
+          { label: t().common.back, back: true, value: undefined },
         ],
-        { focus },
       );
       if (!choice) return;
-      if (choice === 'attack' || choice === 'defence' || choice === 'speed') {
-        this.replace(creature, train(creature, choice));
-        focus = creature.points > 1 ? ['attack', 'defence', 'speed'].indexOf(choice) : 0;
+      if (choice === 'train') {
+        await this.openTraining(species);
       } else if (choice === 'lead') {
         this.session.party = [creature, ...party.filter((c) => c !== creature)];
       } else if (choice === 'move') {
@@ -571,6 +579,42 @@ export class OverworldScene extends Phaser.Scene {
       } else if (change?.kind === 'evolve') {
         await this.playEvolution(creature, change.into);
         return;
+      }
+      this.refresh();
+    }
+  }
+
+  /** Seven stats, and what each one wins. All of it can be taken back, so a wrong guess costs nothing but a click. */
+  private async openTraining(species: SpeciesId): Promise<void> {
+    let focus = 0;
+    for (;;) {
+      const creature = [...this.session.party, ...this.session.lodge].find((c) => c.species === species)!;
+      const stats = statsOf(creature);
+      const text = t().team;
+      const spent = Object.values(creature.training).some((n) => n > 0);
+      const idle = (stat: TrainedStat) => (stat === 'attack' || stat === 'spirit') && !movesOf(creature).some((m) => m.power > 0 && m.by === (stat === 'attack' ? 'body' : 'spirit'));
+      const choice = await this.ui.choose<TrainedStat | 'startOver' | undefined>(
+        text.trainTitle(species, creature.points),
+        [
+          ...TRAINED_STATS.map((stat) => ({
+            label: text.stat(stat, stats[stat]),
+            detail: idle(stat) ? text.noUse(stat) : t().stats[stat].detail,
+            active: creature.training[stat] > 0,
+            disabled: creature.points <= 0,
+            value: stat,
+          })),
+          { label: text.startOver, detail: text.startOverDetail, disabled: !spent, value: 'startOver' },
+          { label: t().common.back, back: true, value: undefined },
+        ],
+        { focus },
+      );
+      if (!choice) return;
+      if (choice === 'startOver') {
+        this.replace(creature, untrain(creature));
+        focus = 0;
+      } else {
+        this.replace(creature, train(creature, choice));
+        focus = creature.points > 1 ? TRAINED_STATS.indexOf(choice) : 0;
       }
       this.refresh();
     }
@@ -626,9 +670,9 @@ export class OverworldScene extends Phaser.Scene {
     return this.session.flags.metOdda;
   }
 
+  /** The list: what there is, how far you have come with each, and which ones are in use. */
   private async openSkills(): Promise<void> {
     if (!this.hasHandbook) return;
-    const ids = Object.keys(SKILLS) as SkillId[];
     let focus = 0;
     for (;;) {
       const book = this.session.skills;
@@ -636,30 +680,49 @@ export class OverworldScene extends Phaser.Scene {
       const chosen = await this.ui.choose<SkillId | undefined>(
         text.title(book.points, book.equipped.length, SLOTS),
         [
-          ...ids.map((id) => {
-            const status = statusOf(book, id);
-            const { name, detail } = t().skills[id];
+          ...SKILL_IDS.map((id) => {
+            const [rank, price, inUse] = [rankOf(book, id), priceOf(book, id), book.equipped.includes(id)];
             return {
-              label: name,
-              detail: `${detail}\n${text.status(status, SKILLS[id].cost)}`,
-              active: status === 'equipped',
-              disabled: status === 'locked' || (status === 'learned' && book.equipped.length >= SLOTS),
+              label: t().skills[id].name,
+              pips: { now: rank, max: maxRank(id) },
+              aside: inUse ? text.inUse : canImprove(book, id) ? text.price(price!) : '',
+              detail: t().skills[id].detail(Math.max(1, rank)),
+              active: inUse,
               value: id,
             };
           }),
-          { label: t().common.done, value: undefined },
+          { label: t().common.done, back: true, value: undefined },
         ],
-        { focus },
+        { focus, list: true },
       );
       if (!chosen) return;
-      this.session.skills = pressSkill(book, chosen);
-      // Come back to the button that was just pressed, counting only the ones that can be focused.
-      const now = this.session.skills;
-      const usable = ids.filter((id) => {
-        const status = statusOf(now, id);
-        return status !== 'locked' && (status !== 'learned' || now.equipped.length < SLOTS);
-      });
-      focus = Math.max(0, usable.indexOf(chosen));
+      focus = SKILL_IDS.indexOf(chosen);
+      await this.openSkill(chosen);
+    }
+  }
+
+  /** One skill: make it better, or put it to use. Two different questions, so two different buttons. */
+  private async openSkill(id: SkillId): Promise<void> {
+    for (;;) {
+      const book = this.session.skills;
+      const text = t().skillBook;
+      const { name, detail } = t().skills[id];
+      const [rank, price, inUse] = [rankOf(book, id), priceOf(book, id), book.equipped.includes(id)];
+      const about = [
+        `${name}. ${rank > 0 ? `${text.rank(rank, maxRank(id))}.` : ''}`,
+        rank > 0 ? text.now(detail(rank)) : '',
+        price ? text.next(rank + 1, detail(rank + 1)) : '',
+      ];
+      const choice = await this.ui.choose<'improve' | 'toggle' | undefined>(about.filter(Boolean).join('\n'), [
+        { label: text.learn(rank + 1), detail: price ? text.costs(price, canImprove(book, id)) : text.highest, disabled: !canImprove(book, id), active: canImprove(book, id), value: 'improve' },
+        inUse
+          ? { label: text.putAway, detail: text.putAwayDetail, value: 'toggle' }
+          : { label: text.use, detail: rank === 0 ? text.notYet : canToggle(book, id) ? text.useDetail : text.noSlot, disabled: !canToggle(book, id), value: 'toggle' },
+        { label: t().common.back, back: true, value: undefined },
+      ], { columns: 2 });
+      if (!choice) return;
+      this.session.skills = choice === 'improve' ? improve(book, id) : toggle(book, id);
+      this.refresh();
     }
   }
 
@@ -678,7 +741,7 @@ export class OverworldScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- battles
 
-  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<BattleSetup>): Promise<void> {
+  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve'>>): Promise<void> {
     this.busy = true;
     this.route = [];
     this.marker.setVisible(true).setPosition(this.player.x, this.player.y - 17).setDepth(this.player.depth + 1);
@@ -690,8 +753,9 @@ export class OverworldScene extends Phaser.Scene {
     const setup: BattleSetup = {
       reserve: [],
       ...how,
-      modifiers: modifiersOf(this.session.skills.equipped),
+      modifiers: modifiersOf(this.session.skills),
       vows: this.session.vows,
+      items: this.session.items,
       known: [...this.session.party, ...this.session.lodge].map((c) => c.species),
     };
     const { party, flags, map } = this.session;
@@ -700,8 +764,8 @@ export class OverworldScene extends Phaser.Scene {
       wild,
       setup,
       darkness: MAPS[map].darkness ?? 0,
-      lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained },
-      onLesson: (lesson) => (flags[lesson === 'boost' ? 'boostExplained' : 'savingExplained'] = true),
+      lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained, stats: !flags.statsExplained },
+      onLesson: (lesson) => (flags[`${lesson}Explained`] = true),
     };
     this.scene.launch('battle', data);
     this.scene.sleep();
@@ -712,6 +776,7 @@ export class OverworldScene extends Phaser.Scene {
     this.input.keyboard?.resetKeys();
     this.session.party = result.party.slice(0, PARTY_LIMIT);
     this.session.vows = result.vows;
+    this.session.items = result.items;
     const sentHome = result.party.slice(PARTY_LIMIT);
     this.session.lodge.push(...sentHome);
     if (result.phase === 'recruited') this.meet(result.wild.species);
@@ -809,12 +874,14 @@ export class OverworldScene extends Phaser.Scene {
     if (tile === 'p') stand(texture.prop('pleas'));
     if (tile === '*') stand(texture.prop(lamps.includes(lampId(map, cell)) ? 'lampLit' : 'lamp'));
     if (tile === 'i') stand(texture.prop('sign'));
+    if (tile === 'y') stand(texture.prop('pole'));
     if (tile === 'q') stand(texture.prop('floodStone'));
     if (tile === 'w') this.wheel = this.track(this.add.image(x, y - 7, texture.wheel).setDepth(y + TILE));
-    if (tile === 'o' || tile === 'r') {
+    const tuft = TUFT_OF[tile];
+    if (tuft) {
       for (const [dx, dy] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]] as const) {
         const at = this.projection.toScreen({ x: cell.x + dx, y: cell.y + dy });
-        stand(texture.tuft(tile === 'o' ? 'tall' : 'reeds'), Math.round(at.x - x), Math.round(at.y - y), 3);
+        stand(texture.tuft(tuft), Math.round(at.x - x), Math.round(at.y - y), 3);
       }
     }
   }

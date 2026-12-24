@@ -1,7 +1,7 @@
 import { rootOf, SPECIES } from '../data/creatures.ts';
 import type { Creature, SpeciesId } from './types.ts';
 
-export const PARTY_LIMIT = 4;
+export const PARTY_LIMIT = 6;
 
 /**
  * One of each family. A Gableback is a grown Thatchling, so while you have one, you can't recruit the other.

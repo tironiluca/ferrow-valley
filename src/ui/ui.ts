@@ -13,15 +13,33 @@ import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
 
 export interface Option<T> {
   label: string;
-  detail?: string;
+  /** Write a function when the text depends on how much glory goes with it. */
+  detail?: string | ((glory: number) => string);
   element?: ElementId;
   disabled?: boolean;
   /** Greyed out while glory is being spent. */
   noGlory?: boolean;
   /** Drawn as switched on. */
   active?: boolean;
+  /** At the end of the line. For lists. */
+  aside?: string;
+  /** Filled and empty dots: how far you have come with something. */
+  pips?: { now: number; max: number };
+  icon?: Icon;
+  /** The way out: a slim button over the whole width, and what Escape does. */
+  back?: boolean;
   value: T;
 }
+
+/** Small drawings for the main battle menu, so you can find a button by its shape. Paths on a 16 by 16 grid. */
+const ICONS = {
+  attack: 'M2 1l8 8 1-1 1 1-1 2 3 3-1 1-3-3-2 1-1-1 1-1-6-7V1z',
+  talk: 'M1 2h14v9H8l-4 4v-4H1z',
+  items: 'M5 5V3l1-2h4l1 2v2h2l2 10H1L3 5zm2 0h2V3H7z',
+  switch: 'M1 5h9V2l5 4-5 4V7H1zM15 11H6v3l-5-3 5-4v2h9z',
+  run: 'M8 1h3v3H8zM4 5h6l2 3h3v2h-4L9 8l-1 2 3 2v4H9v-3l-4-2-2 3H0v-2h2l3-5H4l-2 2H0z',
+} as const;
+export type Icon = keyof typeof ICONS;
 
 /** Glory in hand, and how many the player is putting on the next action. */
 export interface Purse {
@@ -39,8 +57,22 @@ export interface VowTray {
 export interface BookEntry {
   name: string;
   note: string;
-  picture: HTMLCanvasElement;
+  /** Called when the page comes into view. A hundred portraits at once would freeze a phone for a long time. */
+  picture: () => HTMLCanvasElement;
   status: 'unknown' | 'seen' | 'met';
+  /** Has no family, so it gets a row of its own. */
+  alone?: boolean;
+}
+
+export interface MenuLook {
+  purse?: Purse;
+  vows?: VowTray;
+  /** Which button to start on, counting only those you can press. */
+  focus?: number;
+  /** How many next to each other on a wide screen. A phone always gets two. */
+  columns?: number;
+  /** One line per option, over the whole width. */
+  list?: boolean;
 }
 
 export interface HudHandlers {
@@ -119,10 +151,12 @@ export class Ui {
     const text = t().hud;
     this.partyList.replaceChildren(
       ...party.map((creature, index) => {
-        const button = el('button', 'member', SPECIES[creature.species].name);
+        const button = el('button', 'member');
         button.dataset.index = String(index);
         button.title = index === 0 ? text.leads : text.makeLead;
-        button.append(el('span', '', t().common.level(creature.level)), hpBar(creature), xpBar(creature));
+        const line = el('span', 'line');
+        line.append(el('span', 'name', SPECIES[creature.species].name), ' ', el('span', '', t().common.level(creature.level)));
+        button.append(line, hpBar(creature), xpBar(creature));
         return button;
       }),
     );
@@ -202,16 +236,31 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0 }: { purse?: Purse; vows?: VowTray; focus?: number } = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false }: MenuLook = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu');
-      const grid = el('div', 'choices');
+      const grid = el('div', list ? 'choices list' : 'choices');
+      grid.style.setProperty('--columns', String(columns));
+      grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
       panel.append(el('p', '', prompt), grid);
       for (const option of options) {
-        const button = el('button', option.element ?? '', option.label);
+        const button = el('button', option.element ?? '');
+        if (option.aside) button.append(el('span', 'aside', option.aside));
+        button.append(option.label);
         button.classList.toggle('active', option.active ?? false);
+        button.classList.toggle('back', option.back ?? false);
+        if (option.icon) {
+          button.classList.add('big');
+          button.style.setProperty('--icon', `path('${ICONS[option.icon]}')`);
+        }
+        if (option.pips) {
+          const pips = el('span', 'pips');
+          pips.append(...Array.from({ length: option.pips.max }, (_, i) => el('i', i < option.pips!.now ? '' : 'empty')));
+          button.append(pips);
+        }
         if (option.noGlory) button.dataset.noGlory = '';
-        if (option.detail) button.append(el('small', '', option.detail));
+        const { detail } = option;
+        if (detail) button.append(el('small', '', typeof detail === 'string' ? detail : detail(0)));
         button.disabled = option.disabled ?? false;
         button.addEventListener('click', () => {
           panel.remove();
@@ -219,7 +268,7 @@ export class Ui {
         });
         grid.append(button);
       }
-      if (purse) panel.insertBefore(this.gloryRow(purse, grid), grid);
+      if (purse) panel.insertBefore(this.gloryRow(purse, grid, options), grid);
       if (vows) panel.querySelector('.glory')?.append(this.vowButton(vows));
       this.root.append(panel);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
@@ -229,7 +278,7 @@ export class Ui {
   }
 
   /** Tap the button (or press B) to put 0, 1, 2 or 3 glory on whatever you pick next. */
-  private gloryRow(purse: Purse, grid: HTMLElement): HTMLElement {
+  private gloryRow(purse: Purse, grid: HTMLElement, options: readonly Option<unknown>[]): HTMLElement {
     const row = el('div', 'glory');
     const button = el('button', 'boost');
     const slots = Array.from({ length: MAX_GLORY }, () => el('i'));
@@ -240,6 +289,9 @@ export class Ui {
       button.textContent = t().battle.boost(purse.spend);
       button.setAttribute('aria-label', t().battle.boostLabel(purse.spend, purse.held));
       for (const option of grid.querySelectorAll<HTMLButtonElement>('[data-no-glory]')) option.disabled = purse.spend > 0;
+      options.forEach(({ detail }, i) => {
+        if (typeof detail === 'function') grid.children[i]!.querySelector('small')!.textContent = detail(purse.spend);
+      });
     };
     button.disabled = purse.held === 0;
     button.addEventListener('click', () => {
@@ -272,16 +324,38 @@ export class Ui {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu book');
       const pages = el('div', 'pages');
+      const drawings = new Map<Element, () => void>();
+      const waiting: Element[] = [];
+      const drawNext = () => {
+        const frame = waiting.shift();
+        if (!frame || !panel.isConnected) return;
+        drawings.get(frame)!();
+        requestAnimationFrame(drawNext);
+      };
+      // Whoever scrolls past quickly doesn't wait for the pages in between.
+      const watcher = new IntersectionObserver((seen) => {
+        const idle = waiting.length === 0;
+        for (const { target, isIntersecting } of seen) {
+          if (isIntersecting && !target.hasChildNodes()) waiting.push(target);
+          else if (waiting.includes(target)) waiting.splice(waiting.indexOf(target), 1);
+        }
+        if (idle) requestAnimationFrame(drawNext);
+      }, { root: panel, rootMargin: '200px' });
       const text = t().book;
-      for (const { name, note, picture, status } of entries) {
-        const page = el('div', `page ${status}`);
-        page.append(picture, el('b', '', status === 'unknown' ? text.unknown : name), el('small', '', status === 'met' ? note : status === 'seen' ? text.onlySeen : ''));
+      for (const { name, note, picture, status, alone } of entries) {
+        const page = el('div', `page ${status}${alone ? ' alone' : ''}`);
+        const frame = el('div', 'frame');
+        frame.setAttribute('aria-hidden', 'true');
+        page.append(frame, el('b', '', status === 'unknown' ? text.unknown : name), el('small', '', note));
         pages.append(page);
+        drawings.set(frame, () => frame.childElementCount === 0 && frame.append(picture()));
+        watcher.observe(frame);
       }
-      const close = el('button', '', t().common.close);
+      const close = el('button', 'back', t().common.close);
       const row = el('div', 'choices');
       row.append(close);
       close.addEventListener('click', () => {
+        watcher.disconnect();
         panel.remove();
         resolve();
       });
@@ -320,19 +394,38 @@ export class Ui {
     const plate = this.plates[side];
     const max = Number(plate.dataset.max);
     setBar(plate.querySelector('.bar')!, hp, max);
-    plate.querySelector('small')!.textContent = `${t().elements[SPECIES[plate.dataset.species as SpeciesId].element]}, ${t().common.hp(hp, max)}`;
+    // Only your own side gets a number. How the other one is doing, you have to see: that is what sizing somebody up means.
+    const element = t().elements[SPECIES[plate.dataset.species as SpeciesId].element];
+    plate.querySelector('small')!.textContent = side === 'wild' ? element : `${element}, ${t().common.hp(hp, max)}`;
+  }
+
+  /** Your own glory, on your own card, so that both sides show theirs in the same place. */
+  showGlory(held: number): void {
+    this.stars('ally', held, MAX_GLORY, t().battle.gloryLabel(held));
   }
 
   /** What the other side has saved up. Always in plain sight: a surprise you could have seen coming is a fair one. */
   showFoeGlory(held: number): void {
-    const plate = this.plates.wild;
+    this.stars('wild', held, MAX_SPEND, t().battle.savedLabel(held)).classList.toggle('full', held >= MAX_SPEND);
+  }
+
+  private stars(side: Side, held: number, max: number, label: string): HTMLElement {
+    const plate = this.plates[side];
     plate.querySelector('.saved')?.remove();
     const row = el('div', 'saved');
     row.setAttribute('role', 'img');
-    row.setAttribute('aria-label', t().battle.savedLabel(held));
-    row.append(...Array.from({ length: MAX_SPEND }, (_, i) => el('i', i < held ? '' : 'empty')));
-    row.classList.toggle('full', held >= MAX_SPEND);
+    row.setAttribute('aria-label', label);
+    row.append(...Array.from({ length: max }, (_, i) => el('i', i < held ? '' : 'empty')));
     plate.append(row);
+    return row;
+  }
+
+  /** What you can tell about the other side by looking at it. */
+  showHint(text: string): void {
+    const plate = this.plates.wild;
+    const hint = plate.querySelector('.hint') ?? el('small', 'hint');
+    hint.textContent = text;
+    plate.querySelector('small:not(.hint)')!.after(hint);
   }
 
   hideBattle(): void {
@@ -363,7 +456,7 @@ export class Ui {
       else (menu!.contains(document.activeElement) ? (document.activeElement as HTMLElement) : menu!.querySelector('button'))?.click();
       return;
     }
-    const shortcut = { b: '.boost:not(:disabled)', v: '.vow' }[event.key.toLowerCase()];
+    const shortcut = { b: '.boost:not(:disabled)', v: '.vow', escape: '.back', backspace: '.back' }[event.key.toLowerCase()];
     if (shortcut) return menu?.querySelector<HTMLButtonElement>(shortcut)?.click();
 
     const grid = menu?.querySelector('.choices');

@@ -66,8 +66,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   font-size: var(--note);
   line-height: 1.3;
 }
-.member { white-space: nowrap; }
-.member span { margin-left: 8px; }
+.member .line { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.member .name { overflow: hidden; text-overflow: ellipsis; }
 .tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
 .tools button {
   min-height: 44px;
@@ -126,8 +126,8 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .panel .next { position: absolute; right: 14px; bottom: 8px; color: var(--red); animation: nudge 0.8s steps(2) infinite; }
 @keyframes nudge { 50% { transform: translateY(3px); } }
 
-.menu p { min-height: 0; margin-bottom: 12px; }
-.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.menu p { min-height: 0; margin-bottom: 12px; white-space: pre-line; }
+.choices { display: grid; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); gap: 8px; }
 .choices button {
   min-height: 52px;
   padding: 5px 12px 7px;
@@ -141,6 +141,22 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .choices button:active:not(:disabled) { transform: translateY(2px); }
 .choices button:disabled { opacity: 0.5; cursor: default; }
 .choices .active { background: #cfe6c4; }
+/* The way out is always in the same place, and never the biggest thing there. */
+.choices .back { grid-column: 1 / -1; min-height: 44px; padding-block: 3px; background: none; box-shadow: 0 0 0 2px var(--ink); text-align: center; }
+
+/* The main battle menu: a shape first, a word second. */
+.choices .big { position: relative; padding-left: 48px; font-weight: 700; }
+.choices .big small { font-weight: 500; }
+.choices .big::before { content: ''; position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; background: var(--red); clip-path: var(--icon); translate: 0 -50%; scale: 1.6; transform-origin: left center; margin-left: 5px; }
+.choices .big:disabled::before { background: var(--plain); }
+
+/* One line each, for when there are many. */
+.choices.list { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.choices.list .back { position: sticky; bottom: -12px; background: var(--paper); }
+.choices .aside { float: right; margin-left: 10px; font-size: var(--note); }
+.pips { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: 1px; }
+.pips i { width: 11px; height: 11px; background: var(--red); box-shadow: 0 0 0 2px var(--ink); rotate: 45deg; }
+.pips i.empty { background: var(--paper); }
 .menu { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; }
 
 /* Glory comes in stars: a dark one, with a smaller bright one on top. */
@@ -175,21 +191,28 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .plate span { float: right; }
 .plate small { font-size: var(--note); }
 .plate .bar { height: 12px; }
+.plate .hint { display: block; margin-top: 3px; white-space: pre-line; }
 .plate.wild { left: 4%; top: 6%; }
 .plate .saved { display: flex; gap: 4px; margin-top: 5px; }
 .plate .saved i { width: 21px; height: 21px; }
 /* Always just above the menu, however many lines its text needs. */
 .plate.ally { right: 4%; bottom: max(292px, calc(var(--menu, 0px) + 22px)); }
 
-.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.book { width: min(1120px, calc(100% - 20px)); }
+.pages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 /* The book gets longer with every chapter, so the way out stays in sight. */
 .book .choices { position: sticky; bottom: -16px; margin: 0 -20px -16px; padding: 10px 20px 16px; background: var(--paper); }
-.page { padding: 10px; background: var(--soft); text-align: center; line-height: 1.1; }
-.page canvas { display: block; width: 72px; height: 72px; margin: 0 auto 6px; object-fit: contain; image-rendering: pixelated; }
+.page { padding: 10px; background: #1c1930; color: #f3ecdc; text-align: center; line-height: 1.1; }
+.page .frame { background: radial-gradient(closest-side, #4a3f6e, transparent); }
+/* Families are three wide. The two who have none get the whole row. */
+.page.alone { grid-column: 1 / -1; }
+.page.unknown, .page.seen { background: #403c58; }
+.page .frame { height: 144px; margin-bottom: 4px; }
+.page canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
 .page b { display: block; }
 .page small { font-size: calc(var(--text) * 0.75); }
-.page.unknown canvas, .page.seen canvas { filter: brightness(0) opacity(0.75); }
-.page.unknown { opacity: 0.6; }
+.page.unknown canvas, .page.seen canvas { filter: brightness(0); }
+.page.unknown canvas { opacity: 0.6; }
 
 .card { bottom: auto; top: 50%; translate: -50% -50%; width: min(520px, calc(100% - 32px)); text-align: center; padding: 34px 26px 24px; }
 .card h1 { margin: 0 0 12px; font-size: calc(var(--text) * 1.6); line-height: 1.15; }
@@ -198,15 +221,22 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 @media (max-width: 560px) {
   :root { --text: 18px; }
-  .member { min-width: 100px; }
+  /* Six cards have to leave some room for the valley: two columns, and only the leader shows how far the next level is. */
+  .party { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; flex: 1; }
+  .member { min-width: 0; min-height: 40px; padding: 3px 7px 6px; font-size: 14px; }
+  .member:not(:first-child) .xp { display: none; }
+  .tools { flex: none; max-width: 104px; }
   .panel { padding: 20px 14px 12px; }
+  .plate { width: 48vw; padding-inline: 9px; }
   .plate.ally { bottom: max(402px, calc(var(--menu, 0px) + 22px)); }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The button you use most gets the most room. */
+  .choices .big:first-child { grid-column: 1 / -1; }
   .glory { flex-wrap: wrap; }
   .glory .vow { margin-left: 0; width: 100%; }
   .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page { padding: 6px; }
-  .page canvas { width: 56px; height: 56px; }
+  .page .frame { height: 88px; }
   .book .choices { bottom: -12px; margin: 0 -14px -12px; padding: 10px 14px 12px; }
 }
 /* A phone held sideways: one row of buttons, so that there is room for the fight. See isFlat() in BattleScene.ts. */
@@ -214,7 +244,11 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   :root { --text: 17px; }
   .panel { padding: 16px 14px 10px; }
   .menu p { margin-bottom: 6px; }
-  .choices { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+  .choices { grid-template-columns: repeat(var(--all, 3), minmax(0, 1fr)); gap: 6px; }
+  .choices .back { grid-column: auto; padding-inline: 4px; }
+  .choices.list .back { grid-column: 1 / -1; }
+  .choices.list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices .big { padding-left: 42px; }
   .choices button { padding: 5px 8px; }
   .glory { margin-bottom: 6px; }
   .book .choices { bottom: -10px; margin: 0 -14px -10px; padding: 8px 14px 10px; }

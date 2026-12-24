@@ -16,11 +16,17 @@ export function paint(width: number, height: number, colour: Paint): HTMLCanvasE
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const c = colour(x, y);
-      if (!c) continue;
-      ctx.fillStyle = c;
-      ctx.fillRect(x, y, 1, 1);
+    // One rectangle per run of equal pixels. A battle backdrop has a hundred thousand of them.
+    let start = 0;
+    let run = colour(0, y);
+    for (let x = 1; x <= width; x++) {
+      const next = x < width ? colour(x, y) : undefined;
+      if (next === run && x < width) continue;
+      if (run) {
+        ctx.fillStyle = run;
+        ctx.fillRect(start, y, x - start, 1);
+      }
+      [start, run] = [x, next];
     }
   }
   return canvas;
@@ -53,6 +59,7 @@ export const GROUNDS = {
   flowers: (u, v) => FLOWERS.find(([x, y]) => Math.abs(x - u) + Math.abs(y - v) <= 1)?.[2] ?? grass(4)(u, v),
   tall: speckle('#5a9a4c', '#4c8a44', '#6cab53', 0.16, 5),
   reeds: speckle('#8fb068', '#7a9c5c', '#a5c27a', 0.16, 6),
+  wheat: speckle('#d3ad55', '#bb933f', '#e6c878', 0.16, 12),
   path: speckle('#e2c48d', '#d2b07a', '#eed6a6', 0.08, 7),
   bridge: (u, v) => (u % 5 === 0 ? '#7a5238' : v < 2 || v > 13 ? '#8f6244' : u % 5 === 1 ? '#c99a6b' : '#b58458'),
   floor: (u, v) => (v % 5 === 4 || (u === (Math.floor(v / 5) * 6 + 2) % 16 && v % 5 < 4) ? '#8a5f42' : hash(u, v, 9) > 0.93 ? '#a97a55' : '#b58660'),
@@ -150,6 +157,19 @@ function room(along: number, down: number): string {
   return down < 2 ? '#c9b994' : '#e9dcc0';
 }
 
+/** Old limestone, with a bit of green in the cracks. */
+const slab = (salt: number) => (u: number, v: number): string => {
+  const n = hash(u, v, salt);
+  return u === 0 || v === 0 ? '#e6dabb' : n > 0.95 ? '#8fa565' : n < 0.07 ? '#b8a987' : '#cfc19d';
+};
+const masonry = (height: number) => (along: number, down: number): string => {
+  if (down === 0) return '#efe5c8';
+  if (down > height - 2) return '#7d7156';
+  const course = Math.floor(down / 4);
+  if (down % 4 === 0 || (along + course * 4) % 8 === 0) return '#93866a';
+  return hash(along, down, 43) > 0.93 ? '#7f9459' : hash(along >> 1, course, 44) > 0.6 ? '#bdae8a' : '#b0a17e';
+};
+
 /** Layers of rock, with a soft edge so a cliff doesn't look like a stack of crates. */
 const rock = (salt: number): Block => ({
   height: 11,
@@ -238,6 +258,23 @@ export const BLOCKS = {
       return second ? (down < 5 ? '#2c1f1a' : '#ee8a3c') : down === 5 && along % 5 === 2 ? '#f7cf5e' : '#8f6244';
     },
   },
+  // A stepped pyramid: three storeys, a staircase, and a small house on top. The Hero has already been told not to climb it.
+  terrace1: { height: 9, roof: slab(41), wall: masonry(9) },
+  terrace2: { height: 18, roof: slab(42), wall: masonry(18) },
+  temple: {
+    height: 32,
+    roof: (u, v) => (u < 2 || u > 13 || v < 2 || v > 13 ? '#b5563f' : (u + v) % 4 === 0 ? '#c9b894' : '#dccfae'),
+    wall: (along, down) => {
+      if (down < 4) return along % 4 === 1 && down === 2 ? '#e8c25a' : '#b5563f';
+      if (down < 15 && along > 4 && along < 11) return along === 5 || along === 10 || down === 4 ? '#8d7f62' : '#2b2a35';
+      return masonry(32)(along, down);
+    },
+  },
+  stairs: {
+    height: 9,
+    roof: (u, v) => (u < 3 || u > 12 ? slab(41)(u, v) : v % 4 === 3 ? '#8d7f62' : v % 4 === 0 ? '#efe5c8' : '#d6c8a5'),
+    wall: (along, down) => (along < 3 || along > 12 ? masonry(9)(along, down) : down % 3 === 2 ? '#8d7f62' : down % 3 === 0 ? '#efe5c8' : '#d6c8a5'),
+  },
   gate: {
     height: 13,
     roof: (_u, v) => (v < 6 || v > 9 ? '#8f6244' : '#a9764f'),
@@ -264,13 +301,20 @@ export function tree(variant: number): HTMLCanvasElement {
 }
 
 /** Tufts are drawn in front of your feet, which is what makes you look like you are *in* the grass. */
-export function tuft(kind: 'tall' | 'reeds'): HTMLCanvasElement {
-  const [dark, light, tip] = kind === 'tall' ? ['#3f7d3f', '#6fb556', '#a6dc78'] : ['#5f8146', '#a8c070', '#8a5a3a'];
+export type Tuft = 'tall' | 'reeds' | 'wheat';
+const TUFTS: Record<Tuft, readonly [dark: string, light: string, tip: string]> = {
+  tall: ['#3f7d3f', '#6fb556', '#a6dc78'],
+  reeds: ['#5f8146', '#a8c070', '#8a5a3a'],
+  wheat: ['#9a7430', '#d9b04e', '#fbe7a4'],
+};
+
+export function tuft(kind: Tuft): HTMLCanvasElement {
+  const [dark, light, tip] = TUFTS[kind];
   const blades = [[1, 3], [3, 0], [5, 2], [7, 1], [9, 4]] as const;
   return paint(11, 10, (x, y) => {
     for (const [bx, top] of blades) {
       if (y < top) continue;
-      if (x === bx) return y <= top + (kind === 'reeds' ? 2 : 1) ? tip : light;
+      if (x === bx) return y <= top + (kind === 'tall' ? 1 : kind === 'reeds' ? 2 : 3) ? tip : light;
       if (x === bx + 1 && y > top + 2) return dark;
     }
     return undefined;

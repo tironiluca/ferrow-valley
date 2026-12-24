@@ -8,14 +8,26 @@ export interface Modifiers {
   encounterRate: number;
   /** Multiplies the chance that it is the legendary. */
   legendaryRate: number;
-  /** Extra damage dice for your side. You keep the best one. */
+  /** Extra damage dice for your side, and you keep the best one. 0.35 means: about every third time. */
   extraDice: number;
+  /** Added to your chance of a lucky hit. */
+  luckyBonus: number;
+  /** The chance that somebody on your side stays up with 1 HP instead of falling. */
+  grit: number;
   /** Multiplies the chance that an offer is accepted. */
   offerRate: number;
   /** How well a wrong offer goes down, compared to 1.25 for the right one. */
   wrongOffer: number;
+  /** The chance that a vow which was turned down can be used again. */
+  vowSaved: number;
   /** Multiplies XP. */
   xpRate: number;
+  /** What everybody who isn't fighting gets of that XP. */
+  benchShare: number;
+  /** The share of its HP that everybody standing gets back after a battle. */
+  rest: number;
+  /** The chance to find something for your satchel after a win. */
+  findRate: number;
   /** Glory in hand when a battle starts. */
   startingGlory: number;
 }
@@ -24,8 +36,14 @@ export const NO_MODIFIERS: Readonly<Modifiers> = {
   encounterRate: 1,
   legendaryRate: 1,
   extraDice: 0,
+  luckyBonus: 0,
+  grit: 0,
   offerRate: 1,
   wrongOffer: 0.4,
+  vowSaved: 0,
   xpRate: 1,
+  benchShare: 0.5,
+  rest: 0,
+  findRate: 0.25,
   startingGlory: 1,
 };

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { examine, FLAGS, NPCS, objective, talkTo, type Flag, type NpcId } from '../src/data/story.ts';
+import { NO_MODIFIERS } from '../src/core/modifiers.ts';
+import { maxRank, modifiersOf, SKILL_IDS, type SkillId } from '../src/data/skills.ts';
 import { newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
@@ -37,7 +39,7 @@ describe('Italian', () => {
       const other = translated.get(path);
       if (typeof text !== 'string' || typeof other !== 'string') continue;
       expect(other.startsWith('('), path).toBe(text.startsWith('('));
-      expect(other.trim(), path).not.toBe('');
+      expect(other === '', path).toBe(text === '');
     }
   });
 
@@ -48,8 +50,10 @@ describe('Italian', () => {
     expect(italian.battle.who('smokestoat', true)).toBe('Lo Smokestoat');
     expect(italian.battle.who('sootkit', true)).toBe('Il Sootkit');
     expect(italian.menu.vows({ plain: 1, solemn: 2, gold: 0 })).toBe('Giuramenti: 1 semplice, 2 solenni, 0 bordati d’oro.');
-    expect(italian.skillBook.status('locked', 1)).toBe('Serve 1 punto');
-    expect(italian.skillBook.status('locked', 2)).toBe('Servono 2 punti');
+    expect(italian.skillBook.costs(1, false)).toBe('Serve 1 punto');
+    expect(italian.skillBook.costs(2, false)).toBe('Servono 2 punti');
+    const articles = { squidoodle: 'Lo', sparrocket: 'Lo', shrimpoo: 'Lo', swinferno: 'Lo', symphython: 'Il', sturgeneral: 'Lo', owlphabet: 'L’', acorntant: 'L’', dreadnoodle: 'Il', umbrellyfish: 'L’' } as const;
+    for (const [id, article] of Object.entries(articles)) expect(italian.battle.who(id as keyof typeof articles, true), id).toMatch(new RegExp(`^${article}`));
   });
 });
 
@@ -122,5 +126,48 @@ describe('choosing a language', () => {
     expect(bestLanguage([null, 'fr-CH', 'IT', 'en'])).toBe('it');
     expect(bestLanguage(['fr', 'de'])).toBe('en');
     expect(bestLanguage([])).toBe('en');
+  });
+});
+
+describe('what the buttons promise', () => {
+  /** Every percentage in a skill's text, compared with what the rules really do. */
+  const percent = (id: SkillId, rank: number): number | undefined => {
+    const m = modifiersOf({ ranks: { [id]: rank }, equipped: [id] });
+    switch (id) {
+      case 'packedLunch': return m.rest;
+      case 'deepPockets': return m.findRate;
+      case 'nightSchool': return m.xpRate - 1;
+      case 'goodExample': return m.benchShare;
+      case 'luckyCape': return m.luckyBonus;
+      case 'stiffUpperLip': return m.grit;
+      case 'silverTongue': return m.offerRate - 1;
+      case 'finePrint': return m.vowSaved;
+      case 'softShoes': return 1 - m.encounterRate;
+      case 'loudWhistle': return m.encounterRate - 1;
+      case 'smallTalk': return m.wrongOffer / NO_MODIFIERS.wrongOffer - 1;
+      default: return undefined;
+    }
+  };
+
+  it.each([['en', en], ['it', italian]] as const)('is what the rules do, in "%s"', (_, messages) => {
+    let checked = 0;
+    for (const id of SKILL_IDS) {
+      for (let rank = 1; rank <= maxRank(id); rank++) {
+        const text = messages.skills[id].detail(rank);
+        expect(text, `${id} ${rank}`).toBeTruthy();
+        const said = /(\d+)%/.exec(text);
+        if (!said) continue;
+        expect(Number(said[1]), `${id} ${rank}`).toBe(Math.round(percent(id, rank)! * 100));
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it.each([['en', en], ['it', italian]] as const)('has a name of its own for every move and item, in "%s"', (_, messages) => {
+    const names = [...Object.values(messages.moves), ...Object.values(messages.items)].map((entry) => entry.name);
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+    // Two of these fit next to each other on a small phone.
+    for (const name of names) expect(name.length, name).toBeLessThanOrEqual(26);
   });
 });

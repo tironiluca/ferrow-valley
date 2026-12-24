@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { texture } from '../art/textures.ts';
+import { battler, feetOf } from '../art/textures.ts';
 import type { SpeciesId } from '../core/types.ts';
+import { stageOf } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 
@@ -35,31 +36,35 @@ export class EvolutionScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const x = width / 2;
     const y = height * 0.58;
-    const scale = Math.max(4, Math.round(Math.min(width, height) / 90));
+    const scale = Math.max(1, Math.min(4, Math.floor(Math.min(width / 200, height / 260))));
+    const look = { from: battler(this, from, false), into: battler(this, into, false) };
     this.cameras.main.setBackgroundColor(INK);
-    const glow = this.add.circle(x, y - 8 * scale, 10 * scale, 0xffd75a, 0.18);
-    const sprite = this.add.image(x, y, texture.creature(from)).setOrigin(0.5, 1).setScale(scale);
+    const glow = this.add.circle(x, y - 60 * scale, 76 * scale, 0xffd75a, 0.18);
+    // The two pictures differ in size, so the feet have to stay put every time they swap.
+    const show = (key: string) => sprite.setTexture(key).setOrigin(0.5, feetOf(this, key));
+    const sprite = this.add.image(x, y, look.from).setScale(scale);
+    show(look.from);
 
-    await this.ui.announce(t().evolution.changing(from));
+    await this.ui.announce(stageOf(from) === 0 ? t().evolution.changing(from) : t().evolution.changingAgain(from));
     // Repeated flashing can be unpleasant or worse, so with reduced motion it simply fades from one to the other.
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       await this.tween({ targets: sprite, alpha: 0, duration: 500 });
-      sprite.setTexture(texture.creature(into));
+      show(look.into);
       await this.tween({ targets: sprite, alpha: 1, duration: 500 });
     } else {
       this.tweens.add({ targets: glow, scale: 1.7, alpha: 0.4, duration: 2100, ease: 'Sine.in' });
       sprite.setTintMode(Phaser.TintModes.FILL).setTint(0xfdf9f0);
       // Never faster than three swaps a second.
       for (const pause of [520, 460, 400, 350, 340]) {
-        sprite.setTexture(texture.creature(into));
+        show(look.into);
         await this.wait(pause / 2);
-        sprite.setTexture(texture.creature(from));
+        show(look.from);
         await this.wait(pause / 2);
       }
-      sprite.setTexture(texture.creature(into)).setScale(scale * 1.25);
+      show(look.into).setScale(scale * 1.15);
       await this.wait(260);
       sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-      this.sparks(x, y - 9 * scale, scale);
+      this.sparks(x, y - 64 * scale, scale * 5);
       await this.tween({ targets: sprite, scale, duration: 260, ease: 'Back.out' });
     }
     await this.ui.say('', [t().evolution.changed(from, into), t().jobs[into]]);
@@ -71,8 +76,8 @@ export class EvolutionScene extends Phaser.Scene {
       const spark = this.add.rectangle(x, y, scale, scale, i % 2 ? 0xffd75a : 0xfdf9f0);
       this.tweens.add({
         targets: spark,
-        x: x + Math.cos(angle) * scale * 19,
-        y: y + Math.sin(angle) * scale * 15,
+        x: x + Math.cos(angle) * scale * 22,
+        y: y + Math.sin(angle) * scale * 17,
         alpha: 0,
         duration: 650,
         ease: 'Quad.out',
