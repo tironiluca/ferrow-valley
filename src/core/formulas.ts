@@ -1,5 +1,5 @@
-import { BEATS, MOVES, SPECIES, STRONG, WEAK } from '../data/creatures.ts';
-import type { Creature, ElementId, Move, SpeciesId, Stats, Want } from './types.ts';
+import { BEATS, LETTERS, MOVES, SPECIES, STRONG, WEAK } from '../data/creatures.ts';
+import type { Creature, ElementId, LetterKind, Move, SpeciesId, Stats, TrainedStat, Want } from './types.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import type { Rng } from './rng.ts';
 
@@ -9,23 +9,31 @@ import type { Rng } from './rng.ts';
  */
 export const growth = (level: number): number => 0.85 + level * 0.03;
 
-export function statsOf(creature: Pick<Creature, 'species' | 'level'>): Stats {
+/** One training point is worth a bit more than a level, but only in one stat. */
+export const TRAINING = 0.04;
+export const MAX_LEVEL = 20;
+
+export function statsOf(creature: Creature): Stats {
   const base = SPECIES[creature.species].stats;
   const scale = growth(creature.level);
+  const trained = (stat: TrainedStat) => base[stat] * scale * (1 + TRAINING * creature.training[stat]);
   return {
     hp: Math.round(base.hp * scale),
-    attack: base.attack * scale,
-    defence: base.defence * scale,
-    speed: base.speed * scale,
+    attack: trained('attack'),
+    defence: trained('defence'),
+    speed: trained('speed'),
   };
 }
 
 export function createCreature(species: SpeciesId, level: number, want: Want = 'company'): Creature {
-  return { species, level, xp: 0, want, hp: statsOf({ species, level }).hp };
+  const creature = { species, level, xp: 0, want, hp: 0, points: 0, training: { attack: 0, defence: 0, speed: 0 } };
+  return { ...creature, hp: statsOf(creature).hp };
 }
 
 export function movesOf(creature: Creature): Move[] {
-  return SPECIES[creature.species].moves.filter((m) => m.level <= creature.level).map((m) => MOVES[m.id]);
+  return SPECIES[creature.species].moves
+    .filter((m) => m.level <= creature.level && creature.level < (m.until ?? Infinity))
+    .map((m) => MOVES[m.id]);
 }
 
 export function effectiveness(attack: ElementId, target: ElementId): number {
@@ -72,12 +80,19 @@ export function respect(wild: Creature): number {
  * Two inputs, two different player skills: sparring well raises respect, paying attention gets the offer right.
  * A wrong offer is still possible late on, so a misread costs you turns and not the creature.
  */
-export function recruitChance(wild: Creature, offer: Want, stamps = 0, m: Modifiers = NO_MODIFIERS): number {
+export function recruitChance(
+  wild: Creature,
+  offer: Want,
+  stamps = 0,
+  m: Modifiers = NO_MODIFIERS,
+  letter: LetterKind = 'plain',
+): number {
   const fit = offer === wild.want ? 1.25 : m.wrongOffer;
-  const base = (0.1 + 0.6 * respect(wild)) * fit * SPECIES[wild.species].recruitRate;
+  const base = (0.1 + 0.6 * respect(wild)) * fit * SPECIES[wild.species].recruitRate * LETTERS[letter].rate;
   return Math.min(0.95, base * m.offerRate * (1 + STAMP_PERSUASION * stamps));
 }
 
+/** The first levels come quickly and later ones take longer, but rewards grow too, so it never becomes a wall. */
 export const xpToNext = (level: number): number => level * 10;
 export const xpReward = (wild: Creature): number => wild.level * 8;
 
@@ -85,12 +100,36 @@ export const xpReward = (wild: Creature): number => wild.level * 8;
 export function gainXp(creature: Creature, amount: number): { creature: Creature; levels: number } {
   const next = { ...creature, xp: creature.xp + amount };
   let levels = 0;
-  while (next.xp >= xpToNext(next.level)) {
+  while (next.level < MAX_LEVEL && next.xp >= xpToNext(next.level)) {
     const before = statsOf(next).hp;
     next.xp -= xpToNext(next.level);
     next.level += 1;
+    next.points += 1;
     levels += 1;
     if (next.hp > 0) next.hp += statsOf(next).hp - before;
   }
+  if (next.level === MAX_LEVEL) next.xp = 0;
   return { creature: next, levels };
+}
+
+export function train(creature: Creature, stat: TrainedStat): Creature {
+  if (creature.points <= 0) return creature;
+  return { ...creature, points: creature.points - 1, training: { ...creature.training, [stat]: creature.training[stat] + 1 } };
+}
+
+export type Change = { kind: 'evolve'; into: SpeciesId } | { kind: 'refuse' };
+
+/** Is something about to happen to this creature? */
+export function changeOf(creature: Creature): Change | undefined {
+  const { evolution } = SPECIES[creature.species];
+  if (!evolution || creature.level < evolution.level) return undefined;
+  return evolution.into ? { kind: 'evolve', into: evolution.into } : { kind: 'refuse' };
+}
+
+/** Same creature, new shape: level, training and wounds all stay. */
+export function evolve(creature: Creature, into: SpeciesId): Creature {
+  const next = { ...creature, species: into };
+  delete next.waitedAt;
+  if (creature.hp > 0) next.hp = creature.hp + statsOf(next).hp - statsOf(creature).hp;
+  return next;
 }

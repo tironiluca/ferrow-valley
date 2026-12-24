@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import '@fontsource/vt323/latin-400.css';
 import './ui/ui.css';
 import { BattleScene } from './scenes/BattleScene.ts';
+import { EvolutionScene } from './scenes/EvolutionScene.ts';
 import { OverworldScene } from './scenes/OverworldScene.ts';
 import { loadSession } from './state.ts';
 import { Ui } from './ui/ui.ts';
@@ -17,5 +18,5 @@ new Phaser.Game({
   scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
   banner: false,
   audio: { noAudio: true },
-  scene: [new OverworldScene(loadSession(), ui), new BattleScene(ui)],
+  scene: [new OverworldScene(loadSession(), ui), new BattleScene(ui), new EvolutionScene(ui)],
 });

@@ -13,7 +13,8 @@ The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's
 
 ## Pillars
 
-1. **You ask, you don't catch.** Story and mechanic say the same thing. Nothing is ever captured by force.
+1. **You ask, you don't capture.** Story and mechanic say the same thing. Catching a creature means handing it a letter
+   and waiting for its answer. Nothing is ever taken by force.
 2. **Watch, then decide.** The information you need is on screen, if you pay attention.
 3. **Luck you can manage.** Dice make things exciting. Stamps, skills and good reading make them yours.
 
@@ -26,9 +27,14 @@ Walk, meet a creature, spar, read what it wants, make an offer, get a stronger t
 | System | How it works | Why it is there |
 | --- | --- | --- |
 | Elements | Ember beats moss beats tide beats ember | No creature is best at everything |
-| Offers | Three offers, one is right, and behaviour gives it away | Turns capture from a dice roll into a decision |
+| Offers | Three offers, one is right, and behaviour gives it away | Turns catching from a dice roll into a decision |
+| Letters | Every offer uses one up. Express is worth 1.5 plain ones, gold-edged 2.5. Wins and your desk give more | "Now, or wear it down first?" |
+| Levels and training | XP for the whole party, half on the bench. One training point per level: attack, defence or speed | Two Thatchlings can grow up differently |
+| Evolution | Three creatures grow up at level 7 or 8. They ask you first, and you can say "not yet" | A reward you can see from a distance |
+| Party and post office | Four travel with you, the others wait at the post office. One per family | Who comes along is a decision too |
+| Address book | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Stamps (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or offer | Now or later? |
-| Courier skills | Learn with points, equip 3, swap for free | Prepare for what you plan to do |
+| Courier skills | Come with Odda's handbook. Learn with points, equip 3, swap for free | Prepare for what you plan to do |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
 
@@ -37,7 +43,7 @@ Names, art, music and text are not, so everything of that kind here has to be ou
 
 ## Left out on purpose
 
-Shops, items, status effects, breeding, evolution, multiplayer, sound. Each is good. None is needed to find out
+Shops, status effects, breeding, branching evolution, multiplayer, sound. Each is good. None is needed to find out
 whether asking creatures to join you is fun.
 
 ## Open questions

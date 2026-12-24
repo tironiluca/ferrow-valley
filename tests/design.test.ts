@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { legendaryChance } from '../src/core/encounter.ts';
-import { createCreature, recruitChance } from '../src/core/formulas.ts';
+import { createCreature, recruitChance, statsOf } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
-import { encountersUntilLegendary, simulate } from '../src/core/simulate.ts';
+import { DESK_LETTERS, MOVES, rootOf, SPECIES } from '../src/data/creatures.ts';
+import { battlesToReach, encountersUntilLegendary, simulate } from '../src/core/simulate.ts';
 import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
 import { ENCOUNTERS, isWalkable, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
@@ -40,6 +41,47 @@ describe('balance', () => {
       expect(turns).toBeGreaterThan(3);
       expect(turns).toBeLessThan(7);
     }
+  });
+});
+
+describe('growth', () => {
+  const young = (Object.keys(SPECIES) as SpeciesId[]).filter((id) => SPECIES[id].evolution?.into);
+
+  it('makes evolving a clear step up, but never a reason to ignore elements', () => {
+    for (const id of young) {
+      const { into, level } = SPECIES[id].evolution!;
+      expect(simulate({ species: into!, level }, { species: id, level }).winRate, id).toBeGreaterThan(0.85);
+    }
+    expect(simulate({ species: 'lampyre', level: 8 }, { species: 'gableback', level: 8 }).winRate).toBeGreaterThan(0.85);
+    expect(simulate({ species: 'gableback', level: 8 }, { species: 'weirwolf', level: 8 }).winRate).toBeGreaterThan(0.85);
+    expect(simulate({ species: 'weirwolf', level: 8 }, { species: 'lampyre', level: 8 }).winRate).toBeGreaterThan(0.85);
+  });
+
+  it('gives you the first evolution within chapter one, without grinding', () => {
+    expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5)).toBeLessThanOrEqual(5);
+    expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5, true)).toBeLessThanOrEqual(10);
+  });
+
+  it('always shows at most three moves, and always at least one attack', () => {
+    for (const { name, moves } of Object.values(SPECIES)) {
+      for (let level = 1; level <= 20; level++) {
+        const known = moves.filter((m) => m.level <= level && level < (m.until ?? Infinity));
+        expect(known.length, `${name} ${level}`).toBeLessThanOrEqual(3);
+        expect(known.some((m) => MOVES[m.id].power > 0), `${name} ${level}`).toBe(true);
+      }
+    }
+  });
+
+  it('never breaks the quest: a grown Weirling still counts, and so does one who stayed at home', () => {
+    expect(rootOf('weirwolf')).toBe('weirling');
+    const session = newSession();
+    session.flags.metOdda = true;
+    session.lodge = [createCreature('weirwolf', 8)];
+    expect(talkTo('odda', session).sets).toBe('millRunning');
+  });
+
+  it('never leaves you without letters', () => {
+    expect(DESK_LETTERS).toBeGreaterThan(newSession().letters.plain);
   });
 });
 
@@ -175,12 +217,25 @@ describe('clues in chapter one', () => {
 
 describe('saves', () => {
   it('keeps the progress of a version 1 save', () => {
-    const { steppedOut, tookCart, ...oldFlags } = { ...newSession().flags, introSeen: true, millRunning: true };
-    const { map, ...rest } = newSession();
-    const next = migrate({ ...rest, version: 1, flags: oldFlags, cell: { x: 6, y: 5 }, missedLegendary: 4 })!;
-    expect(next).toMatchObject({ version: 2, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4 });
-    expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true });
-    expect([map, steppedOut, tookCart]).toEqual(['postOffice', false, false]);
+    // Written out by hand on purpose: this is what version 1 really saved.
+    const creature = (species: string, level: number) => ({ species, level, xp: 3, hp: 20, want: 'rest' });
+    const next = migrate({
+      version: 1,
+      party: ['parcelot', 'thatchling', 'wickit', 'weirling', 'ballotross'].map((id) => creature(id, 7)),
+      flags: { introSeen: true, metOdda: false, millRunning: true, gateOpen: false, chapterDone: false, boostExplained: true },
+      cell: { x: 6, y: 5 },
+      view: 'iso',
+      stepsSinceBattle: 2,
+      skills: { points: 1, learned: ['softShoes'], equipped: [] },
+      missedLegendary: 4,
+    })!;
+    expect(next).toMatchObject({ version: 3, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { learned: ['softShoes'] } });
+    expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, parcelotRefused: false });
+    expect(next.party).toHaveLength(4);
+    expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
+    expect(statsOf(next.party[0]!).attack).toBeGreaterThan(0);
+    expect(Object.keys(next).sort()).toEqual(Object.keys(newSession()).sort());
+    expect(Object.keys(next.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
   });
 
   it('starts over instead of crashing on nonsense', () => {

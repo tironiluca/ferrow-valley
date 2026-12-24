@@ -86,7 +86,8 @@ more of it. None of that is a rule, and yet the battle feels dead without it. To
 
 ## Next lessons
 
-2. Break and weaknesses: giving a battle a rhythm
-3. Map design: leading the eye, hiding things, rewarding curiosity
-4. Story through play: showing instead of telling
-5. Real art and sound
+2. [Catching and growing](02-catching-and-growing.md): why people play "just one more"
+3. Break and weaknesses: giving a battle a rhythm
+4. Map design: leading the eye, hiding things, rewarding curiosity
+5. Story through play: showing instead of telling
+6. Real art and sound

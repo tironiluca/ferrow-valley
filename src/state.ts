@@ -1,6 +1,7 @@
 import { createCreature } from './core/formulas.ts';
 import type { View } from './core/projection.ts';
-import type { Creature } from './core/types.ts';
+import { PARTY_LIMIT } from './core/team.ts';
+import type { Creature, LetterKind, SpeciesId } from './core/types.ts';
 import type { Cell } from './core/world.ts';
 import { START, type MapId } from './data/map.ts';
 import type { SkillBook } from './data/skills.ts';
@@ -8,8 +9,14 @@ import type { Flag } from './data/story.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 2;
+  version: 3;
+  /** Up to PARTY_LIMIT creatures. The rest live in the lodge. */
   party: Creature[];
+  lodge: Creature[];
+  letters: Record<LetterKind, number>;
+  /** For the address book. */
+  seen: SpeciesId[];
+  met: SpeciesId[];
   flags: Record<Flag, boolean>;
   map: MapId;
   cell: Cell;
@@ -24,11 +31,15 @@ const KEY = 'ferrow-valley.save';
 
 export function newSession(): Session {
   return {
-    version: 2,
+    version: 3,
     party: [createCreature('parcelot', 5)],
+    lodge: [],
+    letters: { plain: 5, express: 0, gold: 0 },
+    seen: ['parcelot'],
+    met: ['parcelot'],
     flags: {
       introSeen: false, steppedOut: false, tookCart: false, metOdda: false, millRunning: false,
-      gateOpen: false, chapterDone: false, boostExplained: false,
+      gateOpen: false, chapterDone: false, boostExplained: false, parcelotRefused: false,
     },
     map: START.map,
     cell: { ...START.cell },
@@ -39,15 +50,45 @@ export function newSession(): Session {
   };
 }
 
-/** Brings an older save up to date, like a database migration. Returns undefined if it is not a save at all. */
+type Save = Record<string, unknown> & { version: number };
+
+/** One step per version, like database migrations. Never edit an old step: somebody's save depends on it. */
+const MIGRATIONS: Record<number, (save: any) => Save> = {
+  // Version 1 had only the village, and no handbook to collect.
+  1: (save) => ({
+    ...save,
+    version: 2,
+    map: 'village',
+    flags: { ...save.flags, steppedOut: true, tookCart: false, metOdda: save.flags.metOdda || save.flags.millRunning },
+  }),
+  // Version 2 had no training, no letters and no address book, and everybody was in the party.
+  2: (save) => {
+    const creatures = (save.party as Creature[]).map((c) => ({ ...c, points: 0, training: { attack: 0, defence: 0, speed: 0 } }));
+    const species = creatures.map((c) => c.species);
+    return {
+      ...save,
+      version: 3,
+      party: creatures.slice(0, PARTY_LIMIT),
+      lodge: creatures.slice(PARTY_LIMIT),
+      letters: { plain: 8, express: 1, gold: save.flags.millRunning ? 1 : 0 },
+      seen: species,
+      met: species,
+      flags: { ...save.flags, parcelotRefused: false },
+    };
+  },
+};
+
+/** Returns undefined if it is not a save, or comes from a newer version of the game. */
 export function migrate(saved: unknown): Session | undefined {
   if (typeof saved !== 'object' || saved === null || !('version' in saved)) return undefined;
-  if (saved.version === 2) return saved as Session;
-  if (saved.version !== 1) return undefined;
-  // Version 1 had only the village, and no handbook to collect.
-  const old = saved as unknown as Omit<Session, 'version' | 'map'>;
-  const flags = { ...newSession().flags, ...old.flags, steppedOut: true };
-  return { ...newSession(), ...old, version: 2, map: 'village', flags: { ...flags, metOdda: flags.metOdda || flags.millRunning } };
+  let save = saved as Save;
+  const current = newSession().version;
+  while (save.version !== current) {
+    const next = MIGRATIONS[save.version];
+    if (!next) return undefined;
+    save = next(save);
+  }
+  return save as unknown as Session;
 }
 
 /** Storage can be missing or blocked (private windows, embedded frames). The game must run without it. */

@@ -1,5 +1,6 @@
 import type { Creature, SpeciesId } from '../core/types.ts';
 import type { Cell } from '../core/world.ts';
+import { rootOf } from './creatures.ts';
 import type { MapId, Tile } from './map.ts';
 
 /*
@@ -7,12 +8,14 @@ import type { MapId, Tile } from './map.ts';
  * them: what people say, what the goal is, who has a "!" over their head. Nothing can get out of step.
  */
 
-export type Flag = 'introSeen' | 'steppedOut' | 'tookCart' | 'metOdda' | 'millRunning' | 'gateOpen' | 'chapterDone' | 'boostExplained';
+export type Flag = 'introSeen' | 'steppedOut' | 'tookCart' | 'metOdda' | 'millRunning' | 'gateOpen' | 'chapterDone' | 'boostExplained' | 'parcelotRefused';
 export type NpcId = 'odda' | 'pim' | 'bram';
 
 export interface StoryState {
   flags: Record<Flag, boolean>;
   party: readonly Creature[];
+  /** Those who joined you but are staying at the post office for now. */
+  lodge: readonly Creature[];
 }
 
 export interface Npc {
@@ -69,7 +72,8 @@ export const EXAMINE: Partial<Record<Tile, readonly string[]>> = {
   p: ['Nine days of post, for people who live close enough to shout.'],
 };
 
-const has = (s: StoryState, species: SpeciesId) => s.party.some((c) => c.species === species);
+/** Grown-up creatures count as what they were, and it doesn't matter who stayed at home. */
+const has = (s: StoryState, species: SpeciesId) => [...s.party, ...s.lodge].some((c) => rootOf(c.species) === species);
 const hasWeirling = (s: StoryState) => has(s, 'weirling');
 
 const TALKS: Record<NpcId, (s: StoryState) => Talk> = {
@@ -87,6 +91,8 @@ const TALKS: Record<NpcId, (s: StoryState) => Talk> = {
           'One more thing. They left this on my step the night they went. It’s all paw prints. I can’t read it.',
           '(Parcelot reads it. It goes very still.)',
           '(They didn’t run away. They held a vote.)',
+          'Well. Take this too. A gold-edged letter. For somebody important, my mother said. I never met anybody.',
+          '(You got a gold-edged letter.)',
         ],
       };
     }
@@ -119,7 +125,7 @@ const TALKS: Record<NpcId, (s: StoryState) => Talk> = {
         ...(hasWeirling(s)
           ? ['And that’s a Weirling behind you. Give me a minute. I need to sit down. Then come and talk to me.']
           : ['A Weirling used to run my wheel. You’ll find them in the reeds, over the bridge.']),
-        'You can’t just grab one. Spar with it until it respects you, then make it an offer.',
+        'You can’t just grab one. Spar with it until it respects you, then hand it a letter with an offer.',
         'And watch what it does. They always show you what they want. We just stopped looking.',
         'Here. The last courier’s handbook. He left it on my counter and couldn’t look at me.',
         '(You got the courier’s handbook. You can now learn skills: top right, or press K.)',
@@ -188,6 +194,13 @@ export function objective(s: StoryState): Objective {
   if (steppedOut) return { text: 'Find Odda at the mill, up by the river', npc: 'odda' };
   return { text: 'Your first day. Have a look around' };
 }
+
+/** Parcelot at level 10. One more thing it doesn't explain. */
+export const PARCELOT_REFUSES: readonly string[] = [
+  '(Parcelot begins to glow. For a moment it casts the shadow of something much bigger than a cat.)',
+  '(Then it shakes itself, sits down, and is a cat again.)',
+  '(Whatever it is waiting for, it isn’t a level.)',
+];
 
 export const LEGENDARY_JOINED: readonly string[] = [
   'She sets the ballot box down in front of you and opens the lid.',

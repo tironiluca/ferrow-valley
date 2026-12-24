@@ -89,6 +89,10 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .bar i.mid { background: #e0a030; }
 .bar i.low { background: var(--red); }
 
+.bar.xp { height: 6px; margin-top: 3px; }
+.plate .bar.xp { height: 7px; }
+.bar.xp i { background: #4f8fd0; box-shadow: none; transition: none; }
+
 /* Every box is a piece of post: paper, with an airmail stripe along the top. */
 .panel {
   position: absolute;
@@ -133,6 +137,9 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .stamps { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .stamps .boost { min-width: 122px; min-height: 40px; margin-right: 4px; padding: 2px 12px; border: 0; background: var(--ink); color: var(--paper); }
 .stamps .boost:disabled { opacity: 0.45; }
+.stamps .letter { min-height: 40px; margin-left: auto; padding: 2px 12px; border: 0; background: var(--soft); box-shadow: 0 0 0 2px var(--ink); font-size: 20px; }
+.stamps .letter[data-kind='express'] { background: #dbe8f7; }
+.stamps .letter[data-kind='gold'] { background: #ffe08a; }
 .stamps i { width: 24px; height: 28px; border: 3px dotted var(--paper); background: var(--blue); transition: translate 0.12s; }
 .stamps i.spent { background: var(--red); translate: 0 -5px; }
 .stamps i.empty { background: #ddd6c8; }
@@ -155,7 +162,16 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .plate small { font-size: 20px; }
 .plate .bar { height: 12px; }
 .plate.wild { left: 4%; top: 6%; }
-.plate.ally { right: 4%; bottom: 292px; }
+/* Always just above the menu, however many lines its text needs. */
+.plate.ally { right: 4%; bottom: max(292px, calc(var(--menu, 0px) + 22px)); }
+
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.page { padding: 10px; background: var(--soft); text-align: center; line-height: 1.1; }
+.page canvas { display: block; width: 72px; height: 72px; margin: 0 auto 6px; object-fit: contain; image-rendering: pixelated; }
+.page b { display: block; font-weight: 400; }
+.page small { font-size: 18px; }
+.page.unknown canvas, .page.seen canvas { filter: brightness(0) opacity(0.75); }
+.page.unknown { opacity: 0.6; }
 
 .card { bottom: auto; top: 50%; translate: -50% -50%; width: min(520px, calc(100% - 32px)); text-align: center; padding: 34px 26px 24px; }
 .card h1 { margin: 0 0 12px; font-size: 42px; line-height: 1; }
@@ -166,8 +182,12 @@ button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   body { font-size: 22px; }
   .member { min-width: 100px; }
   .panel { padding: 20px 14px 12px; }
-  .plate.ally { bottom: 382px; }
+  .plate.ally { bottom: max(402px, calc(var(--menu, 0px) + 22px)); }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stamps { flex-wrap: wrap; }
+  .stamps .letter { margin-left: 0; width: 100%; }
+  .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .page { padding: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel .next { animation: none; }

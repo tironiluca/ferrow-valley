@@ -103,8 +103,9 @@ and she has told nobody what it is.
 
 ## The creatures who matter
 
-**Parcelot** *(ember, courier).* The herald: the one who calls the hero. The post office cat, and the only creature that did not walk out. "It has not
-explained itself." It takes six chapters to do so.
+**Parcelot** *(ember, courier).* The herald: the one who calls the hero. The post office cat, and the only creature that
+did not walk out. "It has not explained itself." It takes six chapters to do so. Other creatures grow into something
+bigger when they feel at home. Parcelot begins to, and stops itself.
 
 **The Ballotross** *(plain, returning officer).* A huge white bird who counted the votes. She is fair, silent, and
 slightly terrifying.
@@ -381,6 +382,10 @@ by now without any help.
 
 > *Please.*
 
+Parcelot begins to glow, as it did once before, when it threw the shadow of something much bigger than a cat. This time
+nothing is holding it back, because it has nothing left to hide. It looks at the light on its paws, thinks about it, and
+goes out again. It stays a cat. Not because it has to: because somebody asked what it wanted, and this is the answer.
+
 **And then the letter in your bag.** You put it on the desk, next to the advert. The player presses the button to open it, and
 only the player can. The game never shows what it says. You see the paper from behind, with the light through it, and the last
 word is one you can read from here.
@@ -407,6 +412,7 @@ A twist is only fair if the player could have seen it coming.
 | The dam is failing | The river is a little higher in every chapter | Ch. 5, the Registrar |
 | Why the Registrar will not ask | Ch. 2: she keeps looking uphill | Ch. 5 |
 | Parcelot wrote the advert | Ch. 1: crooked stamps, a smudge, Odda's "I didn't know we'd asked for one", the cap on the road | The ending |
+| Why Parcelot won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
 | You never asked Parcelot | It is beside you from the first second | The ending |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
@@ -423,6 +429,7 @@ The strongest moments are the ones where a rule the player already knows suddenl
 | You always choose from three offers | At the dam, none of the three is right |
 | Recruiting works in the end, if you keep trying | The Oxbough says no, and that is the right ending |
 | A "no, thanks" button does nothing in most games | Take the cart, and the world answers |
+| Your creatures evolve when they hit a level | They ask you first. You can say "not yet", and they wait |
 | The cat follows you everywhere | Except over one rug. In chapter four, it stops following |
 | You need Parcelot to understand creatures | In chapter five, you find that you don't |
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |

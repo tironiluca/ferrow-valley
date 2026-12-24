@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { canDo, startBattle, step } from '../src/core/battle.ts';
+import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
-import { createCreature, damage, gainXp, recruitChance, statsOf } from '../src/core/formulas.ts';
+import { changeOf, createCreature, damage, evolve, gainXp, MAX_LEVEL, movesOf, recruitChance, statsOf, train } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { MOVES } from '../src/data/creatures.ts';
@@ -59,6 +60,88 @@ describe('battle', () => {
     const twoCats = startBattle([cat()], cat());
     expect(canDo(twoCats, { type: 'offer', offer: 'rest' })).toBe(false);
     expect(() => step(twoCats, { type: 'switch', index: 0 }, always)).toThrow(/Illegal/);
+  });
+});
+
+describe('letters', () => {
+  const wild = createCreature('thatchling', 4, 'rest');
+
+  it('are used up by every attempt, and you cannot offer without one', () => {
+    const start = startBattle([cat()], wild, { letters: { plain: 1, express: 0, gold: 0 } });
+    const { state } = step(start, { type: 'offer', offer: 'rest' }, never);
+    expect(state.letters.plain).toBe(0);
+    expect(canDo(state, { type: 'offer', offer: 'rest' })).toBe(false);
+    expect(canDo(state, { type: 'offer', offer: 'rest', letter: 'gold' })).toBe(false);
+  });
+
+  it('come back as a reward for winning', () => {
+    const { state, events } = step(startBattle([cat()], { ...wild, hp: 1 }), { type: 'move', index: 0 }, always);
+    expect(events.at(-1)).toEqual({ type: 'found', letter: 'express' });
+    expect(state.letters.express).toBe(1);
+  });
+
+  it('matter: gold beats express beats plain', () => {
+    const chance = (letter: 'plain' | 'express' | 'gold') => recruitChance({ ...wild, hp: 25 }, 'rest', 0, NO_MODIFIERS, letter);
+    expect(chance('gold')).toBeGreaterThan(chance('express'));
+    expect(chance('express')).toBeGreaterThan(chance('plain'));
+  });
+
+  it('show honest suspense: more beats means the roll really was closer', () => {
+    const beats = (roll: number) => {
+      const event = step(startBattle([cat()], wild), { type: 'offer', offer: 'rest' }, () => roll).events[0]!;
+      return event.type === 'offer' ? event.beats : -1;
+    };
+    expect([beats(0), beats(0.2), beats(0.6), beats(0.95)]).toEqual([3, 2, 1, 0]);
+  });
+
+  it('are not needed for somebody who already works with you, grown up or at home', () => {
+    for (const known of ['thatchling', 'gableback'] as const) {
+      expect(canDo(startBattle([cat()], wild, { known: [known] }), { type: 'offer', offer: 'rest' })).toBe(false);
+    }
+    expect(canDo(startBattle([cat()], wild, { known: ['weirwolf'] }), { type: 'offer', offer: 'rest' })).toBe(true);
+  });
+});
+
+describe('growing up', () => {
+  it('gives one training point per level, worth something in one stat only', () => {
+    const { creature } = gainXp(cat(), 50);
+    expect(creature.points).toBe(1);
+    const trained = train(creature, 'speed');
+    expect(statsOf(trained).speed).toBeGreaterThan(statsOf(creature).speed);
+    expect(statsOf(trained).attack).toBe(statsOf(creature).attack);
+    expect(train(trained, 'speed')).toEqual(trained);
+  });
+
+  it('stops at the maximum level', () => {
+    const { creature } = gainXp(cat(MAX_LEVEL - 1), 100_000);
+    expect(creature).toMatchObject({ level: MAX_LEVEL, xp: 0 });
+  });
+
+  it('evolves at the right level and keeps level, training and wounds', () => {
+    const young = { ...createCreature('thatchling', 7), hp: 10, training: { attack: 2, defence: 0, speed: 0 } };
+    expect(changeOf(createCreature('thatchling', 6))).toBeUndefined();
+    expect(changeOf(young)).toEqual({ kind: 'evolve', into: 'gableback' });
+    const grown = evolve(young, 'gableback');
+    expect(grown).toMatchObject({ level: 7, training: { attack: 2 } });
+    expect(statsOf(grown).hp - grown.hp).toBe(statsOf(young).hp - young.hp);
+    expect(evolve({ ...young, hp: 0 }, 'gableback').hp).toBe(0);
+  });
+
+  it('replaces the starter move instead of adding a fourth button', () => {
+    expect(movesOf(cat(9))).toContain(MOVES.specialDelivery);
+    expect(movesOf(cat(9))).not.toContain(MOVES.hotStamp);
+  });
+
+  it('never leaves you travelling with nobody on their feet', () => {
+    const fainted = { ...cat(), hp: 0 };
+    const [roofer, lamp] = [createCreature('thatchling', 5), createCreature('wickit', 5)];
+    expect(canSendHome(roofer, [fainted, roofer])).toBe(false);
+    expect(canSendHome(roofer, [fainted, roofer, lamp])).toBe(true);
+    expect(canSendHome(fainted, [fainted, roofer])).toBe(false);
+  });
+
+  it('is something Parcelot refuses', () => {
+    expect(changeOf(cat(10))).toEqual({ kind: 'refuse' });
   });
 });
 

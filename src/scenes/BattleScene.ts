@@ -1,15 +1,16 @@
 import Phaser from 'phaser';
 import { hash, paint } from '../art/tiles.ts';
 import { texture } from '../art/textures.ts';
-import { activeOf, canDo, isOver, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleState, type Side } from '../core/battle.ts';
+import { activeOf, canDo, isOver, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
 import { effectiveness, movesOf, respect } from '../core/formulas.ts';
-import type { Modifiers } from '../core/modifiers.ts';
 import { pick } from '../core/rng.ts';
-import type { Creature, Want } from '../core/types.ts';
-import { OFFERS, SPECIES } from '../data/creatures.ts';
-import type { Purse, Ui } from '../ui/ui.ts';
+import { relativeOf } from '../core/team.ts';
+import type { Creature, LetterKind, Want } from '../core/types.ts';
+import { LETTERS, OFFERS, SPECIES } from '../data/creatures.ts';
+import type { LetterTray, Purse, Ui } from '../ui/ui.ts';
 
 const PIXEL = 4;
+const LETTER_ART = { plain: 'letterPlain', express: 'letterExpress', gold: 'letterGold' } as const;
 
 /**
  * Asks the player for an action, gives it to the rules, then acts out the events that come back.
@@ -29,9 +30,9 @@ export class BattleScene extends Phaser.Scene {
     this.ui = ui;
   }
 
-  create(data: { party: Creature[]; wild: Creature; modifiers: Modifiers; explainBoost: boolean }): void {
+  create(data: { party: Creature[]; wild: Creature; setup: BattleSetup; explainBoost: boolean }): void {
     this.explainBoost = data.explainBoost;
-    this.state = startBattle(data.party, data.wild, data.modifiers);
+    this.state = startBattle(data.party, data.wild, data.setup);
     this.tell = pick(OFFERS[data.wild.want].tells, Math.random);
 
     this.backdrop = this.add.image(0, 0, '__DEFAULT').setOrigin(0);
@@ -90,7 +91,8 @@ export class BattleScene extends Phaser.Scene {
   private mainMenu() {
     const { state } = this;
     const target = SPECIES[state.wild.species].element;
-    const canOffer = canDo(state, { type: 'offer', offer: 'meal' });
+    const relative = relativeOf(state.wild.species, state.known);
+    const canOffer = this.letterKinds().length > 0 && !relative;
     const mood = respect(state.wild) > 0.65 ? 'It is listening' : respect(state.wild) > 0.3 ? 'It is curious' : 'It is not impressed yet';
     return [
       ...movesOf(activeOf(state)).map((move, index) => {
@@ -106,7 +108,7 @@ export class BattleScene extends Phaser.Scene {
       }),
       {
         label: 'Make an offer',
-        detail: canOffer ? mood : `You already work with a ${SPECIES[state.wild.species].name}`,
+        detail: canOffer ? mood : relative ? `You already work with a ${SPECIES[relative].name}` : 'No letters. Write more at your desk',
         disabled: !canOffer,
         value: 'offer' as const,
       },
@@ -120,12 +122,18 @@ export class BattleScene extends Phaser.Scene {
     ];
   }
 
-  private askOffer(purse: Purse): Promise<BattleAction | undefined> {
+  private letterKinds(): LetterKind[] {
+    return (Object.keys(LETTERS) as LetterKind[]).filter((kind) => this.state.letters[kind] > 0);
+  }
+
+  private async askOffer(purse: Purse): Promise<BattleAction | undefined> {
+    const letters: LetterTray = { held: this.state.letters, use: this.letterKinds()[0]! };
     const offers = Object.entries(OFFERS) as [Want, (typeof OFFERS)[Want]][];
-    return this.ui.choose<BattleAction | undefined>(`${this.tell} What do you put on the table?`, [
+    const action = await this.ui.choose<BattleAction | undefined>(`${this.tell} What do you write?`, [
       ...offers.map(([offer, { label, detail }]) => ({ label, detail, value: { type: 'offer', offer } as const })),
       { label: 'Back', value: undefined },
-    ], { purse });
+    ], { purse, letters });
+    return action?.type === 'offer' ? { ...action, letter: letters.use } : action;
   }
 
   private askSwitch(prompt: string, canCancel: boolean): Promise<BattleAction | undefined> {
@@ -183,14 +191,14 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(`${SPECIES[creature.species].name}, you’re up.`);
       }
       case 'offer': {
-        await this.ui.announce(`You offer: ${OFFERS[event.offer].label.toLowerCase()}.`);
-        await this.tween({ targets: this.sprites.wild, angle: 7, duration: 130, yoyo: true, repeat: 1 });
-        if (event.accepted) {
-          await this.tween({ targets: this.sprites.wild, y: '-=26', duration: 150, yoyo: true, repeat: 1, ease: 'Quad.out' });
-          return this.ui.announce(`The ${wildName} shakes on it. It’s part of the team!`);
-        }
-        return this.ui.announce(event.fits ? 'Its ears go up. Tempting, but you haven’t earned it yet.' : 'It looks at you blankly. That isn’t what it’s after.');
+        await this.ui.announce(`You write: ${OFFERS[event.offer].label.toLowerCase()}. ${LETTERS[event.letter].name}, handed over with care.`);
+        return this.deliver(event.letter, event.beats, event.accepted, async () => {
+          if (event.accepted) return this.ui.announce(`The ${wildName} folds it and puts it away. It’s part of the team!`);
+          return this.ui.announce(event.fits ? 'Return to sender. Tempting, but you haven’t earned it yet.' : 'Return to sender. That isn’t what it’s after.');
+        });
       }
+      case 'found':
+        return this.ui.announce(`It leaves something in the grass: one ${LETTERS[event.letter].name.toLowerCase()}.`);
       case 'xp':
         if (event.index === next.active) this.ui.showPlate('ally', event.creature);
         if (event.levels > 0) await this.ui.announce(`${SPECIES[event.creature.species].name} is now level ${event.creature.level}!`);
@@ -199,6 +207,33 @@ export class BattleScene extends Phaser.Scene {
       case 'fled':
         return this.ui.announce('You tip your cap and walk away.');
     }
+  }
+
+  /**
+   * The letter flies over, and the creature reads it line by line. Up to three beats, and it can stop at any of them.
+   * The beats come from the real roll, so "almost" really means almost. Faking that would be a slot machine's trick.
+   */
+  private async deliver(kind: LetterKind, beats: number, accepted: boolean, verdict: () => Promise<void>): Promise<void> {
+    const { ally, wild } = this.sprites;
+    const top = wild.y - wild.displayHeight - 12;
+    const letter = this.add.image(ally.x, ally.y - ally.displayHeight / 2, texture.prop(LETTER_ART[kind])).setScale(wild.scaleX * 0.75);
+    this.tweens.add({ targets: letter, angle: 360, duration: 420 });
+    await this.tween({ targets: letter, x: wild.x, y: top, duration: 420, ease: 'Quad.out' });
+    for (let beat = 0; beat < beats; beat++) {
+      await this.wait(330);
+      this.cameras.main.shake(60, 0.002);
+      await this.tween({ targets: letter, y: top + 9, duration: 90, yoyo: true });
+      await this.tween({ targets: wild, angle: beat % 2 ? 5 : -5, duration: 90, yoyo: true });
+    }
+    await this.wait(380);
+    if (accepted) {
+      this.tweens.add({ targets: letter, y: wild.y - wild.displayHeight / 2, scale: 0, duration: 240 });
+      await this.tween({ targets: wild, y: '-=26', duration: 150, yoyo: true, repeat: 1, ease: 'Quad.out' });
+    } else {
+      await this.tween({ targets: letter, x: ally.x + ally.displayWidth, y: ally.y, angle: -200, alpha: 0, duration: 380, ease: 'Quad.in' });
+    }
+    letter.destroy();
+    await verdict();
   }
 
   /**
@@ -228,7 +263,7 @@ export class BattleScene extends Phaser.Scene {
   private layout(): void {
     const { width, height } = this.scale;
     // The menu covers the bottom of the screen, and takes more rows on a phone. The fight happens above it.
-    const stage = height - (width < 560 ? 375 : 285);
+    const stage = height - (width < 560 ? 395 : 285);
     const scale = Math.max(4, Math.round(Math.min(width / 88, height / 88)));
     const spots = { wild: { x: 0.74, y: (stage * 0.62) / height, scale }, ally: { x: 0.26, y: (stage * 0.96) / height, scale: scale + 1 } };
     this.drawBackdrop(width, height, spots.wild, spots.ally);

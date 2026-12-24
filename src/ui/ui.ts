@@ -1,6 +1,6 @@
-import { statsOf } from '../core/formulas.ts';
-import type { Creature, ElementId } from '../core/types.ts';
-import { SPECIES } from '../data/creatures.ts';
+import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
+import type { Creature, ElementId, LetterKind } from '../core/types.ts';
+import { LETTERS, SPECIES } from '../data/creatures.ts';
 import { MAX_SPEND, MAX_STAMPS, type Side } from '../core/battle.ts';
 
 /*
@@ -27,11 +27,24 @@ export interface Purse {
   spend: number;
 }
 
+/** Letters in hand, and the kind that goes with the next offer. */
+export interface LetterTray {
+  held: Record<LetterKind, number>;
+  use: LetterKind;
+}
+
+/** One page of the address book. */
+export interface BookEntry {
+  name: string;
+  note: string;
+  picture: HTMLCanvasElement;
+  status: 'unknown' | 'seen' | 'met';
+}
+
 export interface HudHandlers {
   onLead(index: number): void;
   onToggleView(): void;
-  onRestart(): void;
-  onSkills(): void;
+  onMenu(): void;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
@@ -49,6 +62,14 @@ function hpBar(creature: Creature): HTMLElement {
   return bar;
 }
 
+function xpBar(creature: Creature): HTMLElement {
+  const bar = el('div', 'bar xp');
+  const fill = el('i');
+  fill.style.width = creature.level >= MAX_LEVEL ? '100%' : `${Math.floor((creature.xp / xpToNext(creature.level)) * 100)}%`;
+  bar.append(fill);
+  return bar;
+}
+
 function setBar(bar: Element, hp: number, max: number): void {
   const fill = bar.firstElementChild as HTMLElement;
   const ratio = hp / max;
@@ -62,7 +83,7 @@ export class Ui {
   private readonly partyList = el('div', 'party');
   private readonly goal = el('div', 'goal');
   private readonly viewButton = el('button');
-  private readonly skillsButton = el('button');
+  private readonly menuButton = el('button');
   private readonly plates: Record<Side, HTMLElement> = { ally: el('div', 'plate ally'), wild: el('div', 'plate wild') };
   /** What the confirm keys do right now. Set only while some text is waiting for the player. */
   private advance: (() => void) | undefined;
@@ -70,11 +91,9 @@ export class Ui {
   constructor(root: HTMLElement) {
     this.root = root;
     const tools = el('div', 'tools');
-    const restart = el('button', '', 'New game');
-    restart.dataset.action = 'restart';
     this.viewButton.dataset.action = 'view';
-    this.skillsButton.dataset.action = 'skills';
-    tools.append(this.skillsButton, this.viewButton, restart);
+    this.menuButton.dataset.action = 'menu';
+    tools.append(this.menuButton, this.viewButton);
     this.hud.append(this.partyList, tools);
     this.goal.setAttribute('role', 'status');
     this.hideBattle();
@@ -89,28 +108,25 @@ export class Ui {
       if (!button) return;
       button.blur();
       if (button.dataset.action === 'view') handlers.onToggleView();
-      else if (button.dataset.action === 'skills') handlers.onSkills();
-      else if (button.dataset.action === 'restart') handlers.onRestart();
+      else if (button.dataset.action === 'menu') handlers.onMenu();
       else handlers.onLead(Number(button.dataset.index));
     });
   }
 
-  renderHud(party: readonly Creature[], goal: string, viewLabel: string, skillPoints: number | undefined): void {
+  renderHud(party: readonly Creature[], goal: string, viewLabel: string, toSpend: number): void {
     this.partyList.replaceChildren(
       ...party.map((creature, index) => {
         const button = el('button', 'member', SPECIES[creature.species].name);
         button.dataset.index = String(index);
         button.title = index === 0 ? 'Leads the party' : 'Tap to put in the lead';
-        button.append(el('span', '', `Lv ${creature.level}`), hpBar(creature));
+        button.append(el('span', '', `Lv ${creature.level}`), hpBar(creature), xpBar(creature));
         return button;
       }),
     );
     this.goal.textContent = goal;
     this.viewButton.textContent = `View: ${viewLabel}`;
-    this.skillsButton.hidden = skillPoints === undefined;
-    skillPoints ??= 0;
-    this.skillsButton.textContent = skillPoints > 0 ? `Skills (${skillPoints} to spend)` : 'Skills';
-    this.skillsButton.className = skillPoints > 0 ? 'hot' : '';
+    this.menuButton.textContent = toSpend > 0 ? `Menu (${toSpend} to spend)` : 'Menu';
+    this.menuButton.className = toSpend > 0 ? 'hot' : '';
   }
 
   showHud(visible: boolean): void {
@@ -183,7 +199,7 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the stamps, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, focus = 0 }: { purse?: Purse; focus?: number } = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { purse, letters, focus = 0 }: { purse?: Purse; letters?: LetterTray; focus?: number } = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu');
       const grid = el('div', 'choices');
@@ -201,7 +217,9 @@ export class Ui {
         grid.append(button);
       }
       if (purse) panel.insertBefore(this.stampRow(purse, grid), grid);
+      if (letters) panel.querySelector('.stamps')?.append(this.letterButton(letters));
       this.root.append(panel);
+      this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       const enabled = grid.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
       (enabled[focus] ?? enabled[0])?.focus();
     });
@@ -230,6 +248,45 @@ export class Ui {
     return row;
   }
 
+  /** Tap (or press L) to change which kind of letter goes with the offer. */
+  private letterButton(tray: LetterTray): HTMLElement {
+    const button = el('button', 'letter');
+    const kinds = (Object.keys(LETTERS) as LetterKind[]).filter((kind) => tray.held[kind] > 0);
+    const render = () => {
+      button.textContent = `${LETTERS[tray.use].name}, ${tray.held[tray.use]} left${kinds.length > 1 ? ' (L)' : ''}`;
+      button.dataset.kind = tray.use;
+    };
+    button.addEventListener('click', () => {
+      tray.use = kinds[(kinds.indexOf(tray.use) + 1) % kinds.length] ?? tray.use;
+      render();
+    });
+    render();
+    return button;
+  }
+
+  /** The address book: everybody there is to meet. A shape without a name is an invitation. */
+  book(title: string, entries: readonly BookEntry[]): Promise<void> {
+    return new Promise((resolve) => {
+      const panel = el('div', 'panel menu book');
+      const pages = el('div', 'pages');
+      for (const { name, note, picture, status } of entries) {
+        const page = el('div', `page ${status}`);
+        page.append(picture, el('b', '', status === 'unknown' ? '???' : name), el('small', '', status === 'met' ? note : status === 'seen' ? 'Seen, not met' : ''));
+        pages.append(page);
+      }
+      const close = el('button', '', 'Close');
+      const row = el('div', 'choices');
+      row.append(close);
+      close.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+      panel.append(el('p', '', title), pages, row);
+      this.root.append(panel);
+      close.focus({ preventScroll: true });
+    });
+  }
+
   card(title: string, lines: readonly string[], action: string): Promise<void> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel card');
@@ -248,6 +305,7 @@ export class Ui {
     const { name, element } = SPECIES[creature.species];
     const plate = this.plates[side];
     plate.replaceChildren(el('b', '', name), el('span', '', `Lv ${creature.level}`), hpBar(creature), el('small'));
+    if (side === 'ally') plate.append(xpBar(creature));
     plate.dataset.max = String(statsOf(creature).hp);
     plate.dataset.element = element;
     plate.hidden = false;
@@ -289,7 +347,8 @@ export class Ui {
       else (menu!.contains(document.activeElement) ? (document.activeElement as HTMLElement) : menu!.querySelector('button'))?.click();
       return;
     }
-    if (event.key.toLowerCase() === 'b') return menu?.querySelector<HTMLButtonElement>('.boost:not(:disabled)')?.click();
+    const shortcut = { b: '.boost:not(:disabled)', l: '.letter' }[event.key.toLowerCase()];
+    if (shortcut) return menu?.querySelector<HTMLButtonElement>(shortcut)?.click();
 
     const grid = menu?.querySelector('.choices');
     const columns = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;

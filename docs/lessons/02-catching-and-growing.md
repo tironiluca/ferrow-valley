@@ -1,0 +1,86 @@
+# Lesson 2: catching and growing
+
+Play until something evolves before reading this. It takes about four won battles with a Thatchling in front.
+
+## 1. Loops inside loops
+
+Lesson 1 had one loop. A game that keeps you playing has several, of different lengths, running at the same time:
+
+| How often | Loop | What you get |
+| --- | --- | --- |
+| Every turn | Pick a move | A hit, and a stamp |
+| Every battle | Win, or find a new colleague | XP, a letter, perhaps a friend |
+| Every battle or two | A level | A training point, sometimes a new move |
+| Every handful of battles | A creature grows up | A new shape, a new page in the address book |
+| The whole game | The address book, the story | "Who else is out there?" |
+
+"Just one more" happens when a longer loop is nearly done at the moment a shorter one ends. The thin blue XP bar is
+there for exactly that: it shows you how close you are.
+
+## 2. Catching is a bet
+
+A letter is used up whether the answer is yes or no. These are the real chances for a wild Thatchling:
+
+| Its condition | Right offer, plain letter | Right offer, gold-edged | Wrong offer, plain letter |
+| --- | --- | --- | --- |
+| Fresh | 13% | 31% | 4% |
+| Half its HP | 49% | 95% | 16% |
+| Nearly beaten | 76% | 95% | 24% |
+
+- **The right offer is worth about three letters.** Watching beats spending, and that is pillar 2.
+- **Waiting is a risk too.** One hit too many, and it leaves. That tension is the whole mechanic.
+- **The gold-edged letter is wasted on a tired Thatchling,** where 76% was already fine. On the tired legendary it turns 34%
+  into 85%. Nobody tells the player that. Discovering what a rare thing is *for* is a pleasure, so don't explain it away.
+
+**Never let the player get stuck.** If letters could simply run out, a careless player would have to start again. The desk
+in the post office always fills you up to eight, for free. The cost is the walk.
+
+## 3. Honest suspense
+
+After you hand over a letter, the creature reads it in up to three beats before it decides. Those beats come from the real
+roll: three means yes, two means you were close. Many slot machines show near misses that never happened, because "almost"
+keeps people paying. It works, and it is a lie. Here a near miss is information: try again, you are close.
+
+## 4. Numbers that grow
+
+- **A level** gives a little of everything, so you never regret one.
+- **A training point** gives 4% in one stat, so it is a choice. HP is missing on purpose: it would be the right answer
+  every time, and a choice with a right answer is a quiz.
+- **The bench earns half.** With nothing, you would only ever use one creature. With everything, it wouldn't matter who fights.
+
+The danger is the **grind**: repeating something that stopped being interesting because the number has to go up. A test
+guards against it, *gives you the first evolution within chapter one, without grinding*: five battles at most.
+
+## 5. Evolution
+
+It is one of the strongest rewards there is, because everything changes at once: shape, name, moves, stats. So it gets its
+own scene, built like a joke: **anticipation** (the shapes trade places, faster and faster), a **pause**, then the **reveal**.
+
+Two decisions behind it:
+
+- **It asks you first.** In a game about asking, the creature has to be the one who asks here. "Not yet" is a real answer.
+- **One creature won't.** Take Parcelot to level 10. A rule that is broken exactly once stops being a rule and becomes a story.
+
+An evolved creature beats its younger self more than 85% of the time, but the elements still decide: a Lampyre almost
+never beats a Weirwolf.
+
+## 6. Three bugs worth knowing
+
+1. **Two of the same.** "One of each species" sounded complete. But a Thatchling grows into a Gableback, then you recruit
+   another Thatchling, and that one grows up too. The rule is now one of each *family* (`relativeOf` in `src/core/team.ts`).
+2. **An empty party.** Parcelot had fainted, and everyone healthy was sent home: the next battle had nobody in it.
+   See `canSendHome`.
+3. **Old saves.** Every new system changes what a save looks like. `MIGRATIONS` in `src/state.ts` upgrades them one version
+   at a time, just like database migrations. Once a version is out, its step is never edited again.
+
+None of these is about graphics or balance. They come from two good systems meeting each other. Whenever you add a third,
+ask what it does to the first two.
+
+## Exercises
+
+1. **Tune it.** Double `TRAINING` in `src/core/formulas.ts` and run `npm test`. Everything still
+   passes. Is that right, or is a test missing? If one is missing, write it: what should training never be able to do?
+2. **Add a letter.** A "chain letter" in `src/data/creatures.ts`: weak, but comes back when it is refused. What does it do to
+   the decision?
+3. **Give Ballotross an evolution**, or explain why she shouldn't have one.
+4. **Design a rule.** Two creatures that evolve only while travelling together. How would a player find out, without a guide?

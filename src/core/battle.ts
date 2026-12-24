@@ -1,7 +1,8 @@
 import { damage, effectiveness, gainXp, hitChance, movesOf, recruitChance, rollLuck, statsOf, xpReward } from './formulas.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
-import type { Creature, Move, Want } from './types.ts';
+import { relativeOf } from './team.ts';
+import type { Creature, LetterKind, Move, SpeciesId, Want } from './types.ts';
 import { pick, type Rng } from './rng.ts';
 
 /*
@@ -25,13 +26,18 @@ export interface BattleState {
   stamps: number;
   /** Whose next attack rolls badly. */
   jinxed: Record<Side, boolean>;
+  letters: Record<LetterKind, number>;
+  /** Species you already work with, in the party or not. One of each family is enough. */
+  known: readonly SpeciesId[];
   /** Your equipped skills, already folded into numbers. Fixed for the whole battle. */
   modifiers: Modifiers;
 }
 
+export type BattleSetup = Pick<BattleState, 'letters' | 'known' | 'modifiers'>;
+
 export type BattleAction =
   | { type: 'move'; index: number; stamps?: number }
-  | { type: 'offer'; offer: Want; stamps?: number }
+  | { type: 'offer'; offer: Want; letter?: LetterKind; stamps?: number }
   | { type: 'switch'; index: number }
   | { type: 'run' };
 
@@ -44,11 +50,14 @@ export type BattleEvent =
   | { type: 'stamps'; amount: number }
   | { type: 'faint'; side: Side }
   | { type: 'switchIn'; index: number }
-  | { type: 'offer'; offer: Want; accepted: boolean; fits: boolean }
+  /** `beats` is how far it got, 0 to 3, before deciding. A near miss really was near. */
+  | { type: 'offer'; offer: Want; letter: LetterKind; accepted: boolean; fits: boolean; beats: number }
+  | { type: 'found'; letter: LetterKind }
   | { type: 'xp'; index: number; amount: number; levels: number; creature: Creature; learned: Move[] }
   | { type: 'fled' };
 
-export function startBattle(party: readonly Creature[], wild: Creature, modifiers: Modifiers = NO_MODIFIERS): BattleState {
+export function startBattle(party: readonly Creature[], wild: Creature, setup: Partial<BattleSetup> = {}): BattleState {
+  const modifiers = setup.modifiers ?? NO_MODIFIERS;
   const active = party.findIndex((c) => c.hp > 0);
   if (active < 0) throw new Error('A battle needs at least one creature on its feet');
   return {
@@ -58,6 +67,8 @@ export function startBattle(party: readonly Creature[], wild: Creature, modifier
     wild: structuredClone(wild),
     stamps: Math.min(MAX_STAMPS, modifiers.startingStamps),
     jinxed: { ally: false, wild: false },
+    letters: { plain: 5, express: 0, gold: 0, ...setup.letters },
+    known: [...new Set([...(setup.known ?? []), ...party.map((c) => c.species)])],
     modifiers: { ...modifiers },
   };
 }
@@ -89,8 +100,7 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
     // Paying stamps to get stamps would be a trap, so it is not offered.
     return !!move && !(stamps > 0 && move.effect?.kind === 'stamps');
   }
-  // One of each species. It also means the party can never fill up with the wrong ones and block the quest.
-  return !state.party.some((c) => c.species === state.wild.species);
+  return !relativeOf(state.wild.species, state.known) && state.letters[action.letter ?? 'plain'] > 0;
 }
 
 export function step(
@@ -122,8 +132,13 @@ export function step(
     }
 
     case 'offer': {
-      const accepted = rng() < recruitChance(state.wild, action.offer, stamps, state.modifiers);
-      events.push({ type: 'offer', offer: action.offer, accepted, fits: action.offer === state.wild.want });
+      const letter = action.letter ?? 'plain';
+      state.letters[letter] -= 1;
+      const chance = recruitChance(state.wild, action.offer, stamps, state.modifiers, letter);
+      const roll = rng();
+      const accepted = roll < chance;
+      const beats = accepted ? 3 : 2 - Math.min(2, Math.floor(((roll - chance) / (1 - chance)) * 3));
+      events.push({ type: 'offer', offer: action.offer, letter, accepted, fits: action.offer === state.wild.want, beats });
       if (accepted) {
         state.phase = 'recruited';
         grantXp(state, events);
@@ -204,6 +219,10 @@ function act(state: BattleState, side: Side, move: Move, stamps: number, events:
   if (target === 'wild') {
     state.phase = 'won';
     grantXp(state, events);
+    // Winning pays for the next attempt at recruiting.
+    const letter = rng() < 0.25 ? 'express' : 'plain';
+    state.letters[letter] += 1;
+    events.push({ type: 'found', letter });
   } else {
     state.phase = state.party.some((c) => c.hp > 0) ? 'mustSwitch' : 'lost';
   }

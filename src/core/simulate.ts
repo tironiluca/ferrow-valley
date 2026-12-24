@@ -1,6 +1,6 @@
 import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleState } from './battle.ts';
 import { legendaryChance } from './encounter.ts';
-import { createCreature, effectiveness, hitChance, movesOf } from './formulas.ts';
+import { createCreature, effectiveness, gainXp, hitChance, movesOf, xpReward } from './formulas.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { seededRng } from './rng.ts';
@@ -30,7 +30,7 @@ export function simulate(
   let wins = 0;
   let turns = 0;
   for (let i = 0; i < battles; i++) {
-    let state = startBattle([createCreature(ally.species, ally.level)], createCreature(wild.species, wild.level), modifiers);
+    let state = startBattle([createCreature(ally.species, ally.level)], createCreature(wild.species, wild.level), { modifiers });
     while (!isOver(state)) {
       const stamps = state.stamps >= MAX_SPEND ? MAX_SPEND : 0;
       state = step(state, { type: 'move', index: bestMove(state, stamps), stamps }, rng).state;
@@ -39,6 +39,15 @@ export function simulate(
     if (state.phase === 'won') wins++;
   }
   return { winRate: wins / battles, turns: turns / battles };
+}
+
+/** Won battles needed to get from one level to another. On the bench a creature earns half. */
+export function battlesToReach(from: number, to: number, wildLevel: number, bench = false): number {
+  let creature = createCreature('thatchling', from);
+  const reward = xpReward(createCreature('thatchling', wildLevel));
+  let battles = 0;
+  for (; creature.level < to; battles++) creature = gainXp(creature, bench ? Math.floor(reward / 2) : reward).creature;
+  return battles;
 }
 
 /** How many encounters until a given share of players has met the legendary. No dice needed: this is exact. */
