@@ -1,0 +1,59 @@
+export type ElementId = 'plain' | 'ember' | 'moss' | 'tide';
+export type SpeciesId = 'parcelot' | 'thatchling' | 'wickit' | 'weirling' | 'ballotross';
+export type MoveId =
+  | 'nudge' | 'hotStamp' | 'strawWhip' | 'wickFlick' | 'sluice' | 'castVote'
+  | 'sortPost' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide';
+
+/** What an individual creature wants from you. Recruiting is reading this correctly. */
+export type Want = 'meal' | 'rest' | 'company';
+
+export interface Stats {
+  hp: number;
+  attack: number;
+  defence: number;
+  speed: number;
+}
+
+/** What a move does besides damage. Most of these bend the dice instead of just adding power. */
+export type Effect =
+  | { kind: 'heal'; ratio: number }
+  | { kind: 'stamps'; amount: number }
+  /** Roll the damage dice twice, keep the better. */
+  | { kind: 'lucky' }
+  /** The target's next attack rolls twice and keeps the worse. */
+  | { kind: 'jinx' };
+
+export interface Move {
+  name: string;
+  element: ElementId;
+  /** 0 = not an attack. */
+  power: number;
+  /** 0..1 */
+  accuracy: number;
+  effect?: Effect;
+  /** Shown on the button when the numbers alone don't explain the move. */
+  note?: string;
+}
+
+/** The "class": shared, read-only design data. */
+export interface Species {
+  name: string;
+  element: ElementId;
+  /** Stats at level 5. See statsOf() for how they grow. */
+  stats: Stats;
+  /** Moves unlock by level, so there is something to look forward to. */
+  moves: readonly { id: MoveId; level: number }[];
+  /** 1 = normal. Lower is harder to convince. */
+  recruitRate: number;
+  legendary?: boolean;
+  job: string;
+}
+
+/** The "instance": one particular creature. Plain data, so saving the game is JSON.stringify. */
+export interface Creature {
+  species: SpeciesId;
+  level: number;
+  xp: number;
+  hp: number;
+  want: Want;
+}
