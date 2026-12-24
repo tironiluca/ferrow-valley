@@ -4,7 +4,7 @@
 
 Un piccolo gioco di ruolo per il browser, con una storia originale: qui le creature non si catturano, si convincono.
 
-**[Gioca qui](https://tironiluca.github.io/retro-monster-trainer/?lang=it)**. Non c'è niente da installare e funziona anche sul telefono.
+**[Gioca qui](https://tironiluca.github.io/ferrow-valley/?lang=it)**. Non c'è niente da installare e funziona anche sul telefono.
 
 ![Il villaggio: un ufficio postale, un mulino, un fiume e l'erba alta](public/preview.png)
 

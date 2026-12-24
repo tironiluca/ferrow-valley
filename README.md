@@ -4,8 +4,8 @@
 
 A small creature-recruiting RPG for the browser, with an original story.
 
-**[Play it here](https://tironiluca.github.io/retro-monster-trainer/)**. There is nothing to install, it works on phones,
-and you can play in English or [Italian](https://tironiluca.github.io/retro-monster-trainer/?lang=it).
+**[Play it here](https://tironiluca.github.io/ferrow-valley/)**. There is nothing to install, it works on phones,
+and you can play in English or [Italian](https://tironiluca.github.io/ferrow-valley/?lang=it).
 
 ![The village: a post office, a mill, a river, and long grass](public/preview.png)
 
