@@ -8,10 +8,10 @@ import { createCreature, statsOf } from '../core/formulas.ts';
 import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import type { Creature, Want } from '../core/types.ts';
-import { directionTo, findPath, neighbour, same, type Cell, type Direction } from '../core/world.ts';
-import { ENCOUNTERS, isWalkable, LEGENDARY, MAP, SAFE_SPOT, tileAt, type Tile } from '../data/map.ts';
+import { directionTo, findPath, followStep, neighbour, same, type Cell, type Direction } from '../core/world.ts';
+import { ENCOUNTERS, exitAt, isWalkable, LEGENDARY, MAPS, SAFE_SPOT, START, tileAt, type Exit, type Tile } from '../data/map.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, statusOf, type SkillId } from '../data/skills.ts';
-import { CHAPTER_END, INTRO, LEGENDARY_JOINED, NPCS, objective, talkTo, type NpcId } from '../data/story.ts';
+import { CHAPTER_END, EXAMINE, INTRO, LEGENDARY_JOINED, NPCS, objective, talkTo, type NpcId } from '../data/story.ts';
 import { newSession, saveSession, type Session } from '../state.ts';
 import type { Ui } from '../ui/ui.ts';
 
@@ -28,8 +28,13 @@ const GROUND_OF: Partial<Record<Tile, keyof typeof GROUNDS>> = {
   '=': 'bridge',
   o: 'tall',
   r: 'reeds',
+  R: 'rug',
+  x: 'mat',
 };
-const BLOCK_OF: Partial<Record<Tile, keyof typeof BLOCKS>> = { h: 'hut', d: 'hutDoor', m: 'mill', M: 'millDoor', G: 'gate' };
+const BLOCK_OF: Partial<Record<Tile, keyof typeof BLOCKS>> = {
+  h: 'hut', d: 'hutDoor', m: 'mill', M: 'millDoor', G: 'gate',
+  W: 'wall', V: 'wall', A: 'advert', S: 'shelves', D: 'desk',
+};
 
 export class OverworldScene extends Phaser.Scene {
   private session: Session;
@@ -42,6 +47,8 @@ export class OverworldScene extends Phaser.Scene {
   private marker!: Phaser.GameObjects.Image;
   private player!: Phaser.GameObjects.Container;
   private body!: Phaser.GameObjects.Sprite;
+  /** Parcelot follows you. Not saved: after loading, it simply starts next to you. */
+  private cat!: { sprite: Phaser.GameObjects.Container; image: Phaser.GameObjects.Image; cell: Cell; moving: boolean };
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
   private facing: Direction = 'down';
@@ -83,13 +90,15 @@ export class OverworldScene extends Phaser.Scene {
     this.events.on('wake', (_: unknown, result: BattleState) => void this.afterBattle(result));
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.animateWater() });
 
-    this.buildWorld();
+    this.buildWorld(this.session.flags.introSeen ? undefined : START.cat);
     if (!this.session.flags.introSeen) void this.intro();
   }
 
   override update(): void {
     if (this.wheel && this.session.flags.millRunning) this.wheel.angle += 0.8;
-    if (!this.busy && !this.moving) this.nextStep();
+    if (this.busy) return;
+    if (!this.moving) this.nextStep();
+    this.moveCat();
   }
 
   private whenFree(action: () => void): void {
@@ -110,7 +119,12 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private isOpen = (cell: Cell): boolean =>
-    isWalkable(cell, this.session.flags.gateOpen) && !Object.values(NPCS).some((npc) => same(npc.cell, cell));
+    isWalkable(this.session.map, cell, this.session.flags.gateOpen) &&
+    !Object.values(NPCS).some((npc) => npc.map === this.session.map && same(npc.cell, cell));
+
+  private tile(cell: Cell): Tile {
+    return tileAt(this.session.map, cell);
+  }
 
   private nextStep(): void {
     const held = this.heldDirection();
@@ -120,6 +134,8 @@ export class OverworldScene extends Phaser.Scene {
 
     this.face(direction);
     const target = neighbour(this.session.cell, direction);
+    const exit = exitAt(this.session.map, target);
+    if (exit) return void this.travel(exit);
     if (!this.isOpen(target)) {
       // The last step of a tapped route can point at a person or a kettle: talk instead of walking.
       const tapped = !held && this.route.length === 0;
@@ -156,8 +172,8 @@ export class OverworldScene extends Phaser.Scene {
   private arrive(cell: Cell): void {
     this.session.stepsSinceBattle += 1;
     saveSession(this.session);
-    if (cell.y === 0) return void this.leaveValley();
-    const table = ENCOUNTERS[tileAt(cell)];
+    if (this.session.map === 'village' && cell.y === 0) return void this.leaveValley();
+    const table = ENCOUNTERS[this.tile(cell)];
     const modifiers = modifiersOf(this.session.skills.equipped);
     if (!table || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
 
@@ -166,6 +182,41 @@ export class OverworldScene extends Phaser.Scene {
     const { species, level } = rollWild(table, hunt, modifiers, Math.random);
     if (hunting) this.session.missedLegendary = species === LEGENDARY.species ? 0 : this.session.missedLegendary + 1;
     void this.startBattle(createCreature(species, level, pick(WANTS, Math.random)));
+  }
+
+  private travel(exit: Exit): Promise<void> {
+    return this.pause(async () => {
+      this.cameras.main.fadeOut(160, 35, 38, 58);
+      await this.wait(180);
+      this.session.map = exit.to;
+      this.session.cell = { ...exit.arrive };
+      this.facing = exit.facing;
+      if (exit.to === 'village') this.session.flags.steppedOut = true;
+      this.buildWorld();
+      this.cameras.main.fadeIn(200, 35, 38, 58);
+    });
+  }
+
+  /** The cat never steps on the rug. It doesn't say why, and neither does the game. */
+  private moveCat(): void {
+    const { cat } = this;
+    if (cat.moving || (this.moving && same(cat.cell, this.session.cell))) return;
+    const direction = followStep(cat.cell, this.session.cell, (cell) => this.isOpen(cell) && this.tile(cell) !== 'R');
+    if (!direction) return;
+    cat.moving = true;
+    cat.cell = neighbour(cat.cell, direction);
+    const iso = this.session.view === 'iso';
+    if (iso || direction === 'left' || direction === 'right') cat.image.setFlipX(direction === 'left' || (iso && direction === 'down'));
+    const { x, y } = this.projection.toScreen(cat.cell);
+    this.tweens.add({ targets: cat.image, y: '-=2', duration: STEP_MS / 2, yoyo: true });
+    this.tweens.add({
+      targets: cat.sprite,
+      x,
+      y,
+      duration: STEP_MS,
+      onUpdate: () => cat.sprite.setDepth(cat.sprite.y - 0.2),
+      onComplete: () => (cat.moving = false),
+    });
   }
 
   private face(direction: Direction): void {
@@ -185,6 +236,7 @@ export class OverworldScene extends Phaser.Scene {
     // People are taller than their tile, so check the sprites before the ground.
     const person = [...this.people].find(([, sprite]) => sprite.getBounds().contains(point.x, point.y));
     const goal = person ? NPCS[person[0]].cell : this.projection.toGrid(point);
+    if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact());
     this.route = findPath(this.session.cell, goal, this.isOpen) ?? [];
   }
 
@@ -192,9 +244,12 @@ export class OverworldScene extends Phaser.Scene {
 
   private async interact(): Promise<void> {
     const cell = neighbour(this.session.cell, this.facing);
-    const npc = (Object.keys(NPCS) as NpcId[]).find((id) => same(NPCS[id].cell, cell));
+    const npc = [...this.people.keys()].find((id) => same(NPCS[id].cell, cell));
     if (npc) return this.talk(npc);
-    if (tileAt(cell) !== 'k') return;
+    // What you face comes first, then what you stand on.
+    const found = EXAMINE[this.tile(cell)] ?? EXAMINE[this.tile(this.session.cell)];
+    if (found) return this.pause(() => this.ui.say('', found));
+    if (this.tile(cell) !== 'k') return;
     this.healParty();
     await this.pause(() => this.ui.say('', ['You put the kettle on. Everybody sits down for a bit.', 'The whole party feels better.']));
   }
@@ -202,9 +257,16 @@ export class OverworldScene extends Phaser.Scene {
   private async talk(npc: NpcId): Promise<void> {
     const back = directionTo(NPCS[npc].cell, this.session.cell);
     this.people.get(npc)?.setFlipX(back === 'left');
-    const { lines, sets } = talkTo(npc, this.session);
+    const { name } = NPCS[npc];
+    const { lines, choice, after, sets } = talkTo(npc, this.session);
     await this.pause(async () => {
-      await this.ui.say(NPCS[npc].name, lines);
+      await this.ui.say(name, lines);
+      if (choice) {
+        const picked = await this.ui.choose(choice.prompt, choice.options.map((option) => ({ ...option, value: option })));
+        if (picked.sets) this.session.flags[picked.sets] = true;
+        await this.ui.say(name, picked.lines);
+      }
+      if (after) await this.ui.say(name, after);
       if (!sets) return;
       this.session.flags[sets] = true;
       if (sets === 'millRunning') this.session.skills.points += 2;
@@ -239,7 +301,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private refresh(): void {
     const goal = objective(this.session);
-    this.ui.renderHud(this.session.party, goal.text, this.session.view === 'iso' ? 'isometric' : 'top-down', this.session.skills.points);
+    this.ui.renderHud(this.session.party, goal.text, this.session.view === 'iso' ? 'isometric' : 'top-down', this.hasHandbook ? this.session.skills.points : undefined);
     const sprite = goal.npc && this.people.get(goal.npc);
     this.marker.setVisible(!!sprite);
     if (sprite) this.marker.setPosition(sprite.x, sprite.y - 17).setDepth(sprite.depth + 1);
@@ -263,7 +325,13 @@ export class OverworldScene extends Phaser.Scene {
     this.buildWorld();
   }
 
+  /** Skills come with Odda's gift, so a new player has one thing less to understand at the start. */
+  private get hasHandbook(): boolean {
+    return this.session.flags.metOdda;
+  }
+
   private openSkills(): Promise<void> {
+    if (!this.hasHandbook) return Promise.resolve();
     return this.pause(async () => {
       const ids = Object.keys(SKILLS) as SkillId[];
       let focus = 0;
@@ -310,7 +378,8 @@ export class OverworldScene extends Phaser.Scene {
       ]);
       if (!yes) return;
       this.session = { ...newSession(), view: this.session.view };
-      this.buildWorld();
+      this.facing = 'down';
+      this.buildWorld(START.cat);
       await this.intro();
     });
   }
@@ -358,7 +427,7 @@ export class OverworldScene extends Phaser.Scene {
   // ---------------------------------------------------------------- drawing
 
   /** Throws the picture away and draws it again from the session. Simple, and fast enough for a map this size. */
-  private buildWorld(): void {
+  private buildWorld(cat: Cell = this.session.cell): void {
     for (const object of this.world) {
       this.tweens.killTweensOf(object);
       object.destroy();
@@ -368,9 +437,12 @@ export class OverworldScene extends Phaser.Scene {
     this.people.clear();
     this.wheel = undefined;
 
-    MAP.forEach((row, y) => [...row].forEach((tile, x) => this.buildTile(tile as Tile, { x, y })));
-    for (const id of Object.keys(NPCS) as NpcId[]) this.people.set(id, this.buildNpc(id));
+    MAPS[this.session.map].tiles.forEach((row, y) => [...row].forEach((tile, x) => this.buildTile(tile as Tile, { x, y })));
+    for (const id of Object.keys(NPCS) as NpcId[]) {
+      if (NPCS[id].map === this.session.map) this.people.set(id, this.buildNpc(id));
+    }
     this.buildPlayer();
+    this.buildCat(cat);
 
     this.marker = this.track(this.add.image(0, 0, texture.prop('marker')).setOrigin(0.5, 1));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -382,32 +454,39 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   private buildTile(tile: Tile, cell: Cell): void {
-    const { view, flags } = this.session;
+    const { view, flags, map } = this.session;
+    const { indoor } = MAPS[map];
     const { x, y } = this.projection.toScreen(cell);
+    if (tile === ' ' || (tile === 'V' && view === 'iso')) return;
+    if (this.isFlatWall(tile, cell)) {
+      this.track(this.add.image(x, y, texture.ground(view, 'wallTop')).setDepth(GROUND_DEPTH));
+      return;
+    }
     // Anything standing on the ground is sorted by its screen y: lower on screen = closer to the camera.
     const stand = (key: string, dx = 0, dy = 0, foot = 5) =>
       this.track(this.add.image(x + dx, y + dy + foot, key).setOrigin(0.5, 1).setDepth(y + dy));
 
     if (tile === '~' || tile === 'w') {
-      const north = !'~w='.includes(tileAt({ x: cell.x, y: cell.y - 1 }));
-      const west = !'~w='.includes(tileAt({ x: cell.x - 1, y: cell.y }));
+      const north = !'~w='.includes(this.tile(neighbour(cell, 'up')));
+      const west = !'~w='.includes(this.tile(neighbour(cell, 'left')));
       const image = this.track(this.add.image(x, y, texture.water(view, 0, north, west)).setDepth(GROUND_DEPTH));
       this.waterTiles.push({ image, north, west });
     } else {
       // Woodland floor only where trees close in on all sides. A lone tree stands on grass.
-      const inWoods = tile === 'T' && (['up', 'down', 'left', 'right'] as const).every((dir) => 'T~'.includes(tileAt(neighbour(cell, dir))));
+      const inWoods = tile === 'T' && (['up', 'down', 'left', 'right'] as const).every((dir) => 'T~'.includes(this.tile(neighbour(cell, dir))));
       const grass = `grass${Math.floor(hash(cell.x, cell.y) * 3)}` as keyof typeof GROUNDS;
-      const ground = inWoods ? 'dirt' : (GROUND_OF[tile] ?? grass);
+      const ground = inWoods ? 'dirt' : (GROUND_OF[tile] ?? (indoor ? 'floor' : grass));
       this.track(this.add.image(x, y, texture.ground(view, ground)).setDepth(GROUND_DEPTH));
     }
 
-    const block = BLOCK_OF[tile];
+    const block = this.blockOf(tile, cell);
     if (block && !(tile === 'G' && flags.gateOpen)) {
       // The texture's ground centre is 8px above its bottom edge. See blockTile().
       this.track(this.add.image(x, y + TILE / 2, texture.block(view, block)).setOrigin(0.5, 1).setDepth(y));
     }
     if (tile === 'T') stand(texture.tree(hash(cell.x, cell.y, 3) > 0.5 ? 1 : 0), Math.round(hash(cell.x, cell.y, 1) * 4 - 2), Math.round(hash(cell.x, cell.y, 2) * 3 - 1), 6);
     if (tile === 'k') stand(texture.prop('kettle'));
+    if (tile === 'p') stand(texture.prop('post'));
     if (tile === '*') stand(texture.prop('lamp'));
     if (tile === 'w') this.wheel = this.track(this.add.image(x, y - 7, texture.wheel).setDepth(y + TILE));
     if (tile === 'o' || tile === 'r') {
@@ -416,6 +495,16 @@ export class OverworldScene extends Phaser.Scene {
         stand(texture.tuft(tile === 'o' ? 'tall' : 'reeds'), Math.round(at.x - x), Math.round(at.y - y), 3);
       }
     }
+  }
+
+  /** From above, only the back wall has a face. The other walls lie flat, so they never hide the room or the player. */
+  private isFlatWall(tile: Tile, cell: Cell): boolean {
+    return this.session.view === 'topdown' && (tile === 'W' || tile === 'V') && cell.y > 0;
+  }
+
+  private blockOf(tile: Tile, cell: Cell): keyof typeof BLOCKS | undefined {
+    const isCorner = this.session.view === 'topdown' && tile === 'W' && 'WV'.includes(this.tile(neighbour(cell, 'down')));
+    return isCorner ? 'corner' : BLOCK_OF[tile];
   }
 
   private buildNpc(id: NpcId): Phaser.GameObjects.Sprite {
@@ -434,6 +523,15 @@ export class OverworldScene extends Phaser.Scene {
     this.face(this.facing);
   }
 
+  private buildCat(start: Cell): void {
+    const beside = same(start, this.session.cell) ? followStep(start, start, this.isOpen) : undefined;
+    const cell = beside ? neighbour(start, beside) : start;
+    const { x, y } = this.projection.toScreen(cell);
+    const image = this.add.image(0, 4, texture.prop('cat')).setOrigin(0.5, 1);
+    const shadow = this.add.image(0, 3, texture.shadow).setScale(0.85, 0.8);
+    this.cat = { sprite: this.track(this.add.container(x, y, [shadow, image]).setDepth(y - 0.2)), image, cell: { ...cell }, moving: false };
+  }
+
   private track<T extends Phaser.GameObjects.GameObject>(object: T): T {
     this.world.push(object);
     return object;
@@ -449,8 +547,10 @@ export class OverworldScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const camera = this.cameras.main;
     // A rectangular map can stop at its edge. An isometric one is a diamond, so there is no edge to stop at.
-    if (this.session.view === 'topdown') camera.setBounds(-TILE / 2, -TILE / 2, MAP[0].length * TILE, MAP.length * TILE);
+    const { tiles, indoor } = MAPS[this.session.map];
+    if (this.session.view === 'topdown' && !indoor) camera.setBounds(-TILE / 2, -TILE / 2, tiles[0]!.length * TILE, tiles.length * TILE);
     else camera.removeBounds();
+    camera.setBackgroundColor(indoor ? '#23263a' : '#2c5a45');
     camera.setZoom(Math.max(2, Math.floor(Math.min(width / 250, height / 170))));
   }
 }

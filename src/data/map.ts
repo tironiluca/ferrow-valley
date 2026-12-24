@@ -1,15 +1,22 @@
 import type { SpeciesId } from '../core/types.ts';
-import type { Cell } from '../core/world.ts';
+import type { Cell, Direction } from '../core/world.ts';
 
-/**
- * The village, one character per tile. Edit it and the game changes:
+/*
+ * One character per tile. Edit a map and the game changes.
  *
+ * Outdoors
  *   T tree      . grass     , flowers    : path      = bridge    ~ water
  *   o tall grass (meadow)   r reeds (riverside)     <- wild creatures live in these two
  *   h hut       d its door  m mill       M its door  w mill wheel
  *   k kettle    G gate      * lamp post
+ *
+ * Indoors
+ *   W wall      A wall with the advert   _ floor     R rug       x doormat
+ *   S shelves   D desk      p pile of post
+ *   V wall towards the camera: drawn from above, left out in isometric so you can see into the room
  */
-export const MAP = [
+
+const VILLAGE = [
   'TTTTTTTTTTT::TTTTT~~TTTT',
   'TTTTTTTTTTTGGTTTTT~~TTTT',
   'TTTT......*::.....~~TTTT',
@@ -28,22 +35,70 @@ export const MAP = [
   'TTTTTTTTTTTTTTTTTT~~TTTT',
 ] as const;
 
-export type Tile = 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*';
+/** The straight line from the advert to the door runs over the rug, so everybody crosses it in the first minute. */
+const POST_OFFICE = [
+  'WWWWAWWWWW',
+  'W_SS__pp_V',
+  'W______p_V',
+  'W__RR____V',
+  'W__RR__D_V',
+  'W________V',
+  'VVVVxVVVVV',
+] as const;
 
-const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r']);
+export type MapId = 'village' | 'postOffice';
 
-export const START: Cell = { x: 4, y: 11 };
-/** Where you wake up after losing: next to the kettle. */
-export const SAFE_SPOT: Cell = { x: 8, y: 11 };
-
-/** Outside the map counts as trees, so nobody can walk off the edge. */
-export function tileAt({ x, y }: Cell): Tile {
-  return (MAP[y]?.[x] ?? 'T') as Tile;
+/** Walking into `at` takes you to another map. */
+export interface Exit {
+  at: Cell;
+  to: MapId;
+  arrive: Cell;
+  facing: Direction;
 }
 
-export function isWalkable(cell: Cell, gateOpen: boolean): boolean {
-  const tile = tileAt(cell);
+export interface GameMap {
+  tiles: readonly string[];
+  indoor: boolean;
+  exits: readonly Exit[];
+}
+
+export const MAPS: Record<MapId, GameMap> = {
+  village: {
+    tiles: VILLAGE,
+    indoor: false,
+    exits: [{ at: { x: 4, y: 10 }, to: 'postOffice', arrive: { x: 4, y: 5 }, facing: 'up' }],
+  },
+  postOffice: {
+    tiles: POST_OFFICE,
+    indoor: true,
+    exits: [{ at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' }],
+  },
+};
+
+export type Tile =
+  | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
+  | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | ' ';
+
+const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', '_', 'R']);
+
+/** Where a new game begins, and where the cat is waiting. */
+export const START = { map: 'postOffice', cell: { x: 4, y: 2 }, cat: { x: 7, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
+/** Where you wake up after losing: next to the kettle in the village. */
+export const SAFE_SPOT: Cell = { x: 8, y: 11 };
+
+/** Outside the map counts as trees or nothing, so nobody can walk off the edge. */
+export function tileAt(map: MapId, { x, y }: Cell): Tile {
+  const { tiles, indoor } = MAPS[map];
+  return (tiles[y]?.[x] ?? (indoor ? ' ' : 'T')) as Tile;
+}
+
+export function isWalkable(map: MapId, cell: Cell, gateOpen: boolean): boolean {
+  const tile = tileAt(map, cell);
   return WALKABLE.has(tile) || (tile === 'G' && gateOpen);
+}
+
+export function exitAt(map: MapId, cell: Cell): Exit | undefined {
+  return MAPS[map].exits.find(({ at }) => at.x === cell.x && at.y === cell.y);
 }
 
 export interface EncounterRow {

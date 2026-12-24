@@ -21,6 +21,16 @@ export function directionTo(from: Cell, to: Cell): Direction | undefined {
 }
 
 /**
+ * One step for somebody who walks behind you: close enough to touch, never in the way.
+ * `isOpen` can be stricter for the follower than for the leader. That is how the cat refuses to cross the rug.
+ */
+export function followStep(follower: Cell, leader: Cell, isOpen: (cell: Cell) => boolean): Direction | undefined {
+  if (same(follower, leader)) return DIRECTIONS.find((dir) => isOpen(neighbour(follower, dir)));
+  if (directionTo(follower, leader)) return undefined;
+  return findPath(follower, leader, isOpen)?.[0];
+}
+
+/**
  * Shortest route by breadth-first search. Used for tap-to-walk, and by the tests to prove
  * that the map can be finished. The goal itself may be blocked (a person, a kettle): you stop next to it.
  */

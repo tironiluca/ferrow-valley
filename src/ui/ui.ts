@@ -95,7 +95,7 @@ export class Ui {
     });
   }
 
-  renderHud(party: readonly Creature[], goal: string, viewLabel: string, skillPoints: number): void {
+  renderHud(party: readonly Creature[], goal: string, viewLabel: string, skillPoints: number | undefined): void {
     this.partyList.replaceChildren(
       ...party.map((creature, index) => {
         const button = el('button', 'member', SPECIES[creature.species].name);
@@ -107,6 +107,8 @@ export class Ui {
     );
     this.goal.textContent = goal;
     this.viewButton.textContent = `View: ${viewLabel}`;
+    this.skillsButton.hidden = skillPoints === undefined;
+    skillPoints ??= 0;
     this.skillsButton.textContent = skillPoints > 0 ? `Skills (${skillPoints} to spend)` : 'Skills';
     this.skillsButton.className = skillPoints > 0 ? 'hot' : '';
   }
@@ -121,13 +123,17 @@ export class Ui {
     const catcher = el('div', 'catcher');
     const panel = el('div', 'panel');
     const text = el('p');
-    if (speaker) panel.append(el('div', 'who', speaker));
-    panel.append(text, el('div', 'next', '▼'));
+    const who = el('div', 'who', speaker);
+    panel.append(who, text, el('div', 'next', '▼'));
     text.setAttribute('aria-live', 'polite');
     catcher.append(panel);
     this.goal.hidden = true;
     this.root.append(catcher);
-    for (const line of lines) await this.type(text, line, catcher);
+    for (const line of lines) {
+      // Brackets are the narrator, so nobody's name belongs on the box.
+      who.hidden = !speaker || line.startsWith('(');
+      await this.type(text, line, catcher);
+    }
     catcher.remove();
     this.goal.hidden = this.hud.hidden;
   }

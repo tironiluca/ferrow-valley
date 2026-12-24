@@ -5,6 +5,8 @@ import { TILE, type View } from '../core/projection.ts';
  * so one description gives both a square top-down tile and an isometric diamond.
  */
 
+const WALL_TOP = '#4b3a36';
+
 type Paint = (x: number, y: number) => string | undefined;
 export type Ground = (u: number, v: number) => string;
 
@@ -49,6 +51,10 @@ export const GROUNDS = {
   reeds: speckle('#8fb068', '#7a9c5c', '#a5c27a', 0.16, 6),
   path: speckle('#e2c48d', '#d2b07a', '#eed6a6', 0.08, 7),
   bridge: (u, v) => (u % 5 === 0 ? '#7a5238' : v < 2 || v > 13 ? '#8f6244' : u % 5 === 1 ? '#c99a6b' : '#b58458'),
+  floor: (u, v) => (v % 5 === 4 || (u === (Math.floor(v / 5) * 6 + 2) % 16 && v % 5 < 4) ? '#8a5f42' : hash(u, v, 9) > 0.93 ? '#a97a55' : '#b58660'),
+  rug: (u, v) => ((u + v) % 8 < 2 || (u - v + 16) % 8 < 2 ? '#e0a94f' : (u + v) % 8 === 5 && (u - v + 16) % 8 === 5 ? '#fdf9f0' : '#9c3b46'),
+  wallTop: () => WALL_TOP,
+  mat: (u, v) => (u < 2 || u > 13 || v < 3 || v > 12 ? '#8a5f42' : (u + v) % 2 ? '#5b7a52' : '#4a6844'),
   dirt: speckle('#4c7a46', '#416c3e', '#578850', 0.1, 8),
 } satisfies Record<string, Ground>;
 
@@ -130,11 +136,46 @@ function wallWith(height: number, plaster: string, feature: 'window' | 'door') {
   };
 }
 
+/** Plaster above, wooden panels below. */
+function room(along: number, down: number): string {
+  if (down > 14) return down === 15 ? '#6b4631' : along % 4 === 0 ? '#7f573d' : '#96694a';
+  return down < 2 ? '#c9b994' : '#e9dcc0';
+}
+
 export const BLOCKS = {
   hut: { height: 17, roof: tiles('#d3524a'), wall: wallWith(17, '#f3e6cc', 'window') },
   hutDoor: { height: 17, roof: tiles('#d3524a'), wall: wallWith(17, '#f3e6cc', 'door') },
   mill: { height: 28, roof: tiles('#4f6f9e'), wall: wallWith(28, '#d9d3c6', 'window') },
   millDoor: { height: 28, roof: tiles('#4f6f9e'), wall: wallWith(28, '#d9d3c6', 'door') },
+  wall: { height: 22, roof: () => WALL_TOP, wall: room },
+  // A corner seen from above: as tall as the wall beside it, but with no face to show.
+  corner: { height: 22, roof: () => WALL_TOP, wall: () => WALL_TOP },
+  // Crooked letters and a smudge. The smudge is a paw print, for anyone who goes back to look at it after the ending.
+  advert: {
+    height: 22,
+    roof: () => WALL_TOP,
+    wall: (along, down) => {
+      if (along < 3 || along > 12 || down < 3 || down > 15) return room(along, down);
+      if (along === 3 || along === 12 || down === 3 || down === 15) return '#d8cfbd';
+      if ((along === 10 && down === 13) || (along === 11 && down === 12) || (along === 9 && down === 12)) return '#c9622a';
+      const crooked = along % 3 === 0 ? 1 : 0;
+      return [6, 9].includes(down - crooked) && along > 4 && along < 11 && along % 2 === 0 ? '#23263a' : '#fdf9f0';
+    },
+  },
+  shelves: {
+    height: 21,
+    roof: () => '#7a5238',
+    wall: (along, down) => (along % 5 === 0 || down % 5 === 0 || down > 19 ? '#7a5238' : '#4b3226'),
+  },
+  desk: {
+    height: 10,
+    roof: (u, v) => (u > 3 && u < 9 && v > 4 && v < 11 ? '#fdf9f0' : u === 12 && v < 9 ? '#d3423a' : '#9a6a47'),
+    wall: (along, down) => {
+      if (along % 5 === 0 || down < 2 || down > 8) return '#6b4631';
+      const second = along > 5 && along < 10;
+      return second ? (down < 5 ? '#2c1f1a' : '#ee8a3c') : down === 5 && along % 5 === 2 ? '#f7cf5e' : '#8f6244';
+    },
+  },
   gate: {
     height: 13,
     roof: (_u, v) => (v < 6 || v > 9 ? '#8f6244' : '#a9764f'),

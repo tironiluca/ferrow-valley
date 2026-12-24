@@ -16,9 +16,9 @@ npm run build     # one self-contained file: dist/index.html
 | Action | Keys | Touch |
 | --- | --- | --- |
 | Walk | Arrows or WASD | Tap where you want to go |
-| Talk, use | Space, Enter or E | Tap the person or thing |
+| Talk, look | Space, Enter or E | Tap the person or thing, or yourself for what you stand on |
 | Boost in battle | B | Boost button |
-| Skills | K | Skills button |
+| Skills (once you have the handbook) | K | Skills button |
 | Switch view | V | View button |
 
 Tap a party member to put it in the lead.

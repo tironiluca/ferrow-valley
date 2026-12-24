@@ -9,7 +9,7 @@ Nine days ago they all walked out on the same night. You are the new courier, se
 and to convince them, one at a time, to come back.
 
 **The secret, for us:** they held a vote, and every slip said "Please." They wanted to be asked.
-The whole plot, with spoilers, is in [STORY.md](STORY.md).
+The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and chapter one is its first act.
 
 ## Pillars
 

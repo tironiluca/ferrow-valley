@@ -1,12 +1,13 @@
 import type { Creature, SpeciesId } from '../core/types.ts';
 import type { Cell } from '../core/world.ts';
+import type { MapId, Tile } from './map.ts';
 
 /*
  * Every line of story lives here. The quest is a set of yes/no flags, and everything else is derived from
  * them: what people say, what the goal is, who has a "!" over their head. Nothing can get out of step.
  */
 
-export type Flag = 'introSeen' | 'metOdda' | 'millRunning' | 'gateOpen' | 'chapterDone' | 'boostExplained';
+export type Flag = 'introSeen' | 'steppedOut' | 'tookCart' | 'metOdda' | 'millRunning' | 'gateOpen' | 'chapterDone' | 'boostExplained';
 export type NpcId = 'odda' | 'pim' | 'bram';
 
 export interface StoryState {
@@ -16,28 +17,57 @@ export interface StoryState {
 
 export interface Npc {
   name: string;
+  map: MapId;
   cell: Cell;
 }
 
+export interface Choice {
+  label: string;
+  detail: string;
+  /** How the world answers. */
+  lines: readonly string[];
+  sets?: Flag;
+}
+
+/** Played in order: lines, then the choice and its answer, then `after`. A line in (brackets) is nobody's voice. */
 export interface Talk {
   lines: readonly string[];
-  /** Flag to raise once the lines have been read. */
+  choice?: { prompt: string; options: readonly Choice[] };
+  after?: readonly string[];
+  /** Flag to raise once everything has been read. */
   sets?: Flag;
 }
 
 export const NPCS: Record<NpcId, Npc> = {
-  odda: { name: 'Odda', cell: { x: 17, y: 7 } },
-  pim: { name: 'Pim', cell: { x: 10, y: 6 } },
-  bram: { name: 'Bram', cell: { x: 13, y: 2 } },
+  odda: { name: 'Odda', map: 'village', cell: { x: 17, y: 7 } },
+  pim: { name: 'Pim', map: 'village', cell: { x: 10, y: 6 } },
+  bram: { name: 'Bram', map: 'village', cell: { x: 13, y: 2 } },
 };
 
+/* Chapter one is the first act of a hero's journey. The beats are marked below; docs/STORY.md has the whole arc. */
+
+/** Ordinary world: a small room, a new job, and a letter you are not opening. */
 export const INTRO: readonly string[] = [
-  'Nine days ago, every creature in Ferrow Valley walked off the job.',
+  'First morning. The post office smells of dust, glue and cat.',
+  'The advert said “immediate start”. Now you know why: nine days ago, every creature in Ferrow Valley walked off the job.',
   'Same night, same hour, no note. The mill stopped. The lamps went out. The post piled up.',
-  'You are the new courier. The advert said “immediate start”, and now you know why.',
-  'One creature still turned up for work: Parcelot, the post office cat. It has not explained itself.',
-  '(Arrow keys or WASD to walk, Space to talk. Or just tap where you want to go.)',
+  'One creature still comes to work: Parcelot, the post office cat. It has not explained itself.',
+  'There is a letter in your bag that isn’t for the valley. It’s for you. You know the handwriting. You’ll open it later.',
+  '(Arrow keys or WASD to walk, Space to look or talk. Or just tap where you want to go.)',
 ];
+
+/** What you find when you look at something. The ending is hidden in here, in plain sight. */
+export const EXAMINE: Partial<Record<Tile, readonly string[]>> = {
+  A: [
+    'The advert you answered. COURIER WANTED. IMMEDIATE START.',
+    'It was made with rubber stamps, one letter at a time, all slightly crooked. There is a smudge in the corner.',
+    '(Parcelot is looking at something else. Very hard.)',
+  ],
+  R: ['An ugly rug. It’s the only thing in here without dust on it.', '(Parcelot has gone the long way round.)'],
+  D: ['The courier’s desk. Three drawers.', 'The second one is open. There is a cat-shaped dent in it.'],
+  S: ['Pigeonholes for every house in the valley. All empty. Somebody left them very tidy.'],
+  p: ['Nine days of post, for people who live close enough to shout.'],
+};
 
 const has = (s: StoryState, species: SpeciesId) => s.party.some((c) => c.species === species);
 const hasWeirling = (s: StoryState) => has(s, 'weirling');
@@ -47,7 +77,7 @@ const TALKS: Record<NpcId, (s: StoryState) => Talk> = {
     if (s.flags.millRunning) {
       return { lines: ['Hear that? That’s the sound of breakfast.', 'Take Bram his loaf. He’s up at the north gate, being hungry at people.'] };
     }
-    if (hasWeirling(s)) {
+    if (s.flags.metOdda && hasWeirling(s)) {
       return {
         sets: 'millRunning',
         lines: [
@@ -60,13 +90,39 @@ const TALKS: Record<NpcId, (s: StoryState) => Talk> = {
         ],
       };
     }
+    // Call, refusal, mentor. Refusing is allowed, and the answer to it is a clue.
     return {
       sets: 'metOdda',
       lines: [
-        'New courier, are you? There’s nothing to deliver. No wheel, no flour. No flour, no bread.',
-        'A Weirling used to run the wheel. You’ll find them in the reeds, over the bridge.',
+        'New courier, are you? Funny. I didn’t know we’d asked for one.',
+        'There’s nothing to deliver. No wheel, no flour. No flour, no bread.',
+        'The cart south leaves at noon. Nobody would blame you. The last courier didn’t even say goodbye.',
+      ],
+      choice: {
+        prompt: 'The cart is waiting by the bridge.',
+        options: [
+          { label: 'Stay', detail: 'You did say immediate start', lines: ['Stubborn. Good. The wheel likes stubborn.'] },
+          {
+            label: 'Take the cart',
+            detail: 'This isn’t your problem',
+            sets: 'tookCart',
+            lines: [
+              '(You get as far as the bend. Parcelot is sitting there. It has carried your cap all the way, and puts it down.)',
+              '(It isn’t blocking the road. It’s only waiting to see what you do.)',
+              '(You put your cap back on.)',
+              'Back already? I won’t ask. Well. Maybe that’s what’s wrong with us.',
+            ],
+          },
+        ],
+      },
+      after: [
+        ...(hasWeirling(s)
+          ? ['And that’s a Weirling behind you. Give me a minute. I need to sit down. Then come and talk to me.']
+          : ['A Weirling used to run my wheel. You’ll find them in the reeds, over the bridge.']),
         'You can’t just grab one. Spar with it until it respects you, then make it an offer.',
         'And watch what it does. They always show you what they want. We just stopped looking.',
+        'Here. The last courier’s handbook. He left it on my counter and couldn’t look at me.',
+        '(You got the courier’s handbook. You can now learn skills: top right, or press K.)',
       ],
     };
   },
@@ -95,10 +151,21 @@ const TALKS: Record<NpcId, (s: StoryState) => Talk> = {
     if (s.flags.millRunning) {
       return {
         sets: 'gateOpen',
-        lines: ['Is that bread? Is that warm bread?', 'I never saw you. The gate was open when I got here.'],
+        // Threshold guardian: he doesn't want to fight you, he wants to know if you mean it.
+        lines: [
+          'Is that bread? Is that warm bread?',
+          'You know that once you’re through there, it stops being our problem and starts being yours?',
+          'Right. I never saw you. The gate was open when I got here.',
+        ],
       };
     }
-    return { lines: ['Road’s closed. No creature to lift the gate, and I’m not doing it on an empty stomach.', 'Bring me bread and we’ll see how strong I feel.'] };
+    return {
+      lines: [
+        ...(s.flags.tookCart ? ['Weren’t you on the noon cart?'] : []),
+        'Road’s closed. No creature to lift the gate, and I’m not doing it on an empty stomach.',
+        'Bring me bread and we’ll see how strong I feel.',
+      ],
+    };
   },
 };
 
@@ -111,14 +178,15 @@ export interface Objective {
 
 /** The player should always be able to answer "what am I doing?" by glancing at one line. */
 export function objective(s: StoryState): Objective {
-  const { metOdda, millRunning, gateOpen, chapterDone } = s.flags;
+  const { steppedOut, metOdda, millRunning, gateOpen, chapterDone } = s.flags;
   if (chapterDone && has(s, 'ballotross')) return { text: 'Chapter one complete. The road north is waiting.' };
   if (chapterDone) return { text: 'Rumour: a white bird with a ballot box, in the tall grass' };
   if (gateOpen) return { text: 'Take the north road' };
   if (millRunning) return { text: 'Bring bread to Bram at the north gate', npc: 'bram' };
-  if (hasWeirling(s)) return { text: 'Bring the Weirling to Odda at the mill', npc: 'odda' };
+  if (metOdda && hasWeirling(s)) return { text: 'Bring the Weirling to Odda at the mill', npc: 'odda' };
   if (metOdda) return { text: 'Recruit a Weirling in the reeds, over the bridge' };
-  return { text: 'Find Odda at the mill, up by the river', npc: 'odda' };
+  if (steppedOut) return { text: 'Find Odda at the mill, up by the river', npc: 'odda' };
+  return { text: 'Your first day. Have a look around' };
 }
 
 export const LEGENDARY_JOINED: readonly string[] = [
@@ -132,6 +200,7 @@ export const CHAPTER_END = {
   title: 'End of chapter one',
   lines: [
     'The road climbs out of the valley. Behind you, the mill is turning.',
+    'You could still go home. Parcelot has already started up the hill.',
     'Whatever the creatures voted for, they are waiting for someone to ask.',
   ],
 };

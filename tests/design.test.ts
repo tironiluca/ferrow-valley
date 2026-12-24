@@ -3,11 +3,12 @@ import { legendaryChance } from '../src/core/encounter.ts';
 import { createCreature, recruitChance } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { encountersUntilLegendary, simulate } from '../src/core/simulate.ts';
-import { findPath, type Cell } from '../src/core/world.ts';
+import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
-import { ENCOUNTERS, isWalkable, MAP, SAFE_SPOT, START, tileAt } from '../src/data/map.ts';
+import { ENCOUNTERS, isWalkable, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { modifiersOf, pressSkill, SKILLS, SLOTS, type SkillBook, type SkillId } from '../src/data/skills.ts';
-import { NPCS } from '../src/data/story.ts';
+import { EXAMINE, NPCS, talkTo } from '../src/data/story.ts';
+import { migrate, newSession } from '../src/state.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 
 /*
@@ -95,35 +96,102 @@ describe('legendary', () => {
 
 describe('map', () => {
   const people = Object.values(NPCS).map((npc) => npc.cell);
+  const MAP = MAPS.village.tiles;
+  const DOORSTEP = MAPS.postOffice.exits[0]!.arrive;
   const open = (gateOpen: boolean) => (c: Cell) =>
-    isWalkable(c, gateOpen) && !people.some((p) => p.x === c.x && p.y === c.y);
+    isWalkable('village', c, gateOpen) && !people.some((p) => p.x === c.x && p.y === c.y);
   const find = (tile: string): Cell => {
     const y = MAP.findIndex((row) => row.includes(tile));
     return { x: MAP[y]!.indexOf(tile), y };
   };
 
   it('is a clean rectangle', () => {
-    expect(new Set(MAP.map((row) => row.length)).size).toBe(1);
+    for (const { tiles } of Object.values(MAPS)) expect(new Set(tiles.map((row) => row.length)).size).toBe(1);
   });
 
   it('puts people and spawn points on walkable ground', () => {
-    for (const cell of [START, SAFE_SPOT, ...people]) expect(isWalkable(cell, false), JSON.stringify(cell)).toBe(true);
+    for (const cell of [SAFE_SPOT, ...people]) expect(isWalkable('village', cell, false), JSON.stringify(cell)).toBe(true);
+    for (const cell of [START.cell, START.cat]) expect(isWalkable(START.map, cell, false)).toBe(true);
+  });
+
+  it('has doors that lead somewhere you can stand, and back again', () => {
+    for (const [id, map] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
+      for (const exit of map.exits) {
+        expect(isWalkable(exit.to, exit.arrive, false)).toBe(true);
+        expect(MAPS[exit.to].exits.some((back) => back.to === id)).toBe(true);
+      }
+    }
   });
 
   it('can be finished, but not before the gate opens', () => {
     for (const goal of [...people, find('o'), find('r'), find('k')]) {
-      expect(findPath(START, goal, open(false)), JSON.stringify(goal)).toBeDefined();
+      expect(findPath(DOORSTEP, goal, open(false)), JSON.stringify(goal)).toBeDefined();
     }
-    expect(tileAt({ x: 11, y: 0 })).toBe(':');
-    expect(findPath(START, { x: 11, y: 0 }, open(false))).toBeUndefined();
-    expect(findPath(START, { x: 11, y: 0 }, open(true))).toBeDefined();
+    expect(tileAt('village', { x: 11, y: 0 })).toBe(':');
+    expect(findPath(DOORSTEP, { x: 11, y: 0 }, open(false))).toBeUndefined();
+    expect(findPath(DOORSTEP, { x: 11, y: 0 }, open(true))).toBeDefined();
+  });
+});
+
+describe('clues in chapter one', () => {
+  const inRoom = (c: Cell) => isWalkable('postOffice', c, false);
+  const rug = (c: Cell) => tileAt('postOffice', c) === 'R';
+
+  it('sends everybody over the rug on the way out', () => {
+    const door = MAPS.postOffice.exits[0]!.at;
+    let cell: Cell = START.cell;
+    const crossed = findPath(cell, door, inRoom)!.map((dir) => (cell = neighbour(cell, dir))).some(rug);
+    expect(crossed).toBe(true);
+  });
+
+  it('never lets the cat step on it, wherever you go, and never loses the cat', () => {
+    const cells = MAPS.postOffice.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).filter(inRoom);
+    let cat: Cell = START.cat;
+    for (const you of cells) {
+      for (let i = 0; i < 40; i++) {
+        const dir = followStep(cat, you, (c) => inRoom(c) && !rug(c));
+        if (!dir) break;
+        cat = neighbour(cat, dir);
+        expect(rug(cat)).toBe(false);
+      }
+      expect(Math.abs(cat.x - you.x) + Math.abs(cat.y - you.y), JSON.stringify(you)).toBe(1);
+      expect(same(cat, you)).toBe(false);
+    }
+  });
+
+  it('are all there: the advert, the rug, the drawer, and what Odda says', () => {
+    expect(EXAMINE.A!.join(' ')).toMatch(/crooked.*smudge/);
+    expect(EXAMINE.R).toBeDefined();
+    expect(EXAMINE.D!.join(' ')).toMatch(/second.*cat/);
+    expect(talkTo('odda', newSession()).lines[0]).toMatch(/didn’t know we’d asked/);
+  });
+
+  it('let you refuse the call without closing the story', () => {
+    const talk = talkTo('odda', newSession());
+    expect(talk.choice!.options.map((o) => o.sets)).toContain('tookCart');
+    expect(talk.sets).toBe('metOdda');
+  });
+});
+
+describe('saves', () => {
+  it('keeps the progress of a version 1 save', () => {
+    const { steppedOut, tookCart, ...oldFlags } = { ...newSession().flags, introSeen: true, millRunning: true };
+    const { map, ...rest } = newSession();
+    const next = migrate({ ...rest, version: 1, flags: oldFlags, cell: { x: 6, y: 5 }, missedLegendary: 4 })!;
+    expect(next).toMatchObject({ version: 2, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4 });
+    expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true });
+    expect([map, steppedOut, tookCart]).toEqual(['postOffice', false, false]);
+  });
+
+  it('starts over instead of crashing on nonsense', () => {
+    for (const junk of [null, 'hello', 7, {}, { version: 99 }]) expect(migrate(junk)).toBeUndefined();
   });
 });
 
 describe('projection', () => {
   it('round-trips every cell in both views, so a tap always hits the right tile', () => {
     for (const projection of Object.values(PROJECTIONS)) {
-      MAP.forEach((row, y) => {
+      MAPS.village.tiles.forEach((row, y) => {
         for (let x = 0; x < row.length; x++) expect(projection.toGrid(projection.toScreen({ x, y }))).toEqual({ x, y });
       });
     }

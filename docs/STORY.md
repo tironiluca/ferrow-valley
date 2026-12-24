@@ -6,11 +6,11 @@
 
 ## The story in one paragraph
 
-Every creature in Ferrow Valley walks off the job on the same night. You are the new courier, and you set out to
-bring them back by asking, one at a time. You learn that they had been asking first, for years, in letters nobody
-could read, and that those letters are lying under your own post office. The one who knew was your cat. In the end
-you have to ask the oldest creature in the valley a question where "no" could drown everyone, and accept the answer.
-Then there is one creature left that you never asked anything: the one that has been walking beside you since the start.
+You are a courier who carries other people's letters and never opens your own. You arrive in a valley where every creature
+has walked off the job, and you set out to bring them back by asking, one at a time. You learn that they had been asking
+first, for years, in letters nobody could read, and that those letters are lying under your own post office. The one who
+knew was your cat. In the end you have to ask the oldest creature in the valley a question where "no" could drown everyone,
+and accept the answer. Then there are two things left: the one creature you never asked anything, and the letter in your bag.
 
 ## What it is about
 
@@ -26,6 +26,37 @@ Every chapter tests that sentence a little harder:
 | 4. Dead Letters | What if they already asked, and you never heard? |
 | 5. First Snow | Can you say sorry without wanting something back? |
 | 6. The Count | Can you live with a no? |
+
+## The shape: a hero's journey
+
+The hero's journey is a pattern found in many old stories and plenty of new ones: somebody leaves home, is broken by what
+they find, and comes back able to give something they couldn't give before. Twelve stages, as Christopher Vogler tells it:
+
+| Stage | In this story | Chapter |
+| --- | --- | --- |
+| 1. Ordinary world | A small post office, a new job, and a letter you won't open | 1 |
+| 2. Call to adventure | The mill is still. The whole valley has stopped | 1 |
+| 3. Refusal of the call | The noon cart. You may take it | 1 |
+| 4. Meeting the mentor | Odda, and the last courier's handbook | 1 |
+| 5. Crossing the threshold | Bram opens the north gate | 1 |
+| 6. Tests, allies, enemies | Tallow, Josper, Tobin, the Registrar, the High Meadow | 2, 3 |
+| 7. Approach to the inmost cave | The road leads back to your own front door | 4 |
+| 8. Ordeal | The cellar. Parcelot leaves you | 4 |
+| 9. Reward | The letters, and you can understand creatures by yourself | 4, 5 |
+| 10. The road back | You deliver every letter, and the dam begins to crack | 5 |
+| 11. Resurrection | You ask, you hear "no", and the night on the dam | 6 |
+| 12. Return with the elixir | The second drawer. You open your own letter | Ending |
+
+**The hero's flaw.** A hero needs something to overcome that isn't outside them. The courier's flaw is small and human:
+*you don't open the letters that matter.* You have one in your bag from the first minute of the game. That makes the valley's
+problem your own problem, seen from the other side. You aren't better than these people. You are one of them.
+
+**Where we bend the pattern.** There is no monster to kill. The shadow in this story isn't a person but a habit: assuming
+the answer instead of asking. The Registrar has it, Josper has it, and so do you. And the "elixir" you bring home isn't a
+treasure. It is one word.
+
+**How to use the pattern.** It is a checklist for finding what is missing, not a recipe. The first draft of this story had
+no refusal and a hero without a flaw. Comparing it with these twelve stages is how that came to light.
 
 ---
 
@@ -47,31 +78,32 @@ perfectly, right up to the moment you wonder whether Parcelot is telling you eve
 
 ## The people
 
-**You, the courier.** New in the valley. You came because of an advert that said "immediate start". You have no name and
-no past in the game, so the player can bring their own. Your job is to carry things from one person to another, and that
-turns out to be the most important job in the story.
+**You, the courier.** The hero. New in the valley. You came because of an advert that said "immediate start", and an
+immediate start is also a way of leaving somewhere quickly. You have no name in the game. You do have one letter in your bag
+that isn't for the valley: it is for you, you know the handwriting, and you will open it "later".
+*What you want:* a simple job. *What you need:* to answer.
 
-**Odda, the miller.** Practical, dry, honest. She is the first to admit the truth: "I'd have said yes, if anyone had
+**Odda, the miller.** The mentor. Practical, dry, honest. She gives you the handbook and the only rule that matters: watch. She is the first to admit the truth: "I'd have said yes, if anyone had
 asked me." She becomes the conscience of the village.
 
 **Pim.** A child who notices everything and is believed by nobody. Pim is right every single time.
 
-**Bram, the gatekeeper.** Follows rules until he is hungry. He is comic relief until chapter five, when his letter
+**Bram, the gatekeeper.** The threshold guardian. Follows rules until he is hungry, and wants to know if you mean it. He is comic relief until chapter five, when his letter
 arrives.
 
 **Josper Quill.** A gentle old man in Tallow who buys too much lamp oil and asks odd questions about your cat.
-He was the courier before you.
+He was the courier before you, the second mentor, and a picture of what you become if you keep your letter shut.
 
-**Tobin Rook.** A young clerk, and your rival. Quick, polite and proud of his paperwork. His creatures sign contracts.
+**Tobin Rook.** The rival. A young clerk. Quick, polite and proud of his paperwork. His creatures sign contracts.
 He has never noticed that they cannot read them.
 
-**Registrar Adela Ferrow.** The last of the family that gave the valley its name. She wants every creature back at work
+**Registrar Adela Ferrow.** The shadow. The last of the family that gave the valley its name. She wants every creature back at work
 before winter, by law if necessary. She is not greedy and she is not cruel. She is frightened, she has a good reason,
 and she has told nobody what it is.
 
 ## The creatures who matter
 
-**Parcelot** *(ember, courier).* The post office cat, and the only creature that did not walk out. "It has not
+**Parcelot** *(ember, courier).* The herald: the one who calls the hero. The post office cat, and the only creature that did not walk out. "It has not
 explained itself." It takes six chapters to do so.
 
 **The Ballotross** *(plain, returning officer).* A huge white bird who counted the votes. She is fair, silent, and
@@ -110,21 +142,40 @@ This is the true order of events. The player finds it out backwards.
 
 ## Chapter one: Immediate Start
 
-*Late summer. The village. Playable now.*
+*Late summer. The village. Playable now, exactly as described here.*
 
-The mill has stopped, the lamps are out, and the post is piling up. You have a bag, a red cap, and a cat that will not
-say why it is still here.
+**Ordinary world.** Your first morning, inside the post office. Dust, glue, cat. An empty set of pigeonholes, nine days of
+post in piles, and an advert on the wall. The straight line from the advert to the door runs over an ugly rug. Everybody
+walks across it. Parcelot, following you, goes round.
 
-Odda needs a Weirling to turn her wheel. Pim sings you the rule of the three elements. The reeds are too much for
-Parcelot alone, so you first befriend a Thatchling, and then a Weirling, and each time you do the one thing nobody in the
-valley has done for years: you ask what it wants.
+**The call.** Outside, nothing moves. The mill has stopped and the lamps are out. Odda is standing in front of a wheel
+that doesn't turn.
 
-The wheel turns. Odda gives you a sheet covered in paw prints that was left on her step.
+> **Odda:** New courier, are you? Funny. I didn't know we'd asked for one.
+
+**The refusal.** She tells you the cart south leaves at noon, and that nobody would blame you. The player can really take
+it. You get as far as the bend:
+
+> *(Parcelot is sitting there. It has carried your cap all the way, and puts it down.)*
+> *(It isn't blocking the road. It's only waiting to see what you do.)*
+
+You come back, and you will think it was your own idea. Later, Bram will ask: "Weren't you on the noon cart?"
+
+**The mentor.** Odda gives you the last courier's handbook, which opens the skills. "He left it on my counter and couldn't
+look at me." And one piece of advice: watch what they do.
+
+**First allies.** Pim sings you the rule of the three elements. The reeds are too much for Parcelot alone, so you first
+befriend a Thatchling and then a Weirling, and each time you do the one thing nobody here has done for years: you ask what it
+wants. The wheel turns. Odda gives you a sheet covered in paw prints that was left on her step.
 
 > *(Parcelot reads it. It goes very still.)*
 > *(They didn't run away. They held a vote.)*
 
-Bread opens the gate, and the road goes north.
+**Crossing the threshold.** You bring Bram his bread. He doesn't fight you, he asks you something:
+
+> **Bram:** You know that once you're through there, it stops being our problem and starts being yours?
+
+The gate opens. You could still go home. Parcelot has already started up the hill.
 
 **If the player finds the Ballotross**, she opens the box: *Please.* You take it to mean "please ask us". That is true,
 and it is only half of it.
@@ -133,7 +184,7 @@ and it is only half of it.
 
 ## Chapter two: The Unlit Road
 
-*Early autumn. The road to Tallow, and the town itself.*
+*Tests, allies, enemies. Early autumn. The road to Tallow, and the town itself.*
 
 Night on the mountain road is truly dark without Wickits. A Wickit in your party lights a small circle around you, and
 you cross from lamp post to lamp post.
@@ -150,8 +201,8 @@ leaks, and then:
 
 > "And the cat? Does it still sleep in the second drawer?"
 
-You have never told him about a drawer. If the player goes back and checks, there is a cat-shaped dent in the second
-drawer.
+You have never told him about a drawer. A player who looked at the desk on the first morning will feel the floor move a
+little: the second one had a cat-shaped dent in it.
 
 You beat Tobin. One of his contracted Wickits tears up its paper, looks at you, and waits. It isn't asking to join you.
 It wants to be asked. This is the first creature in the game that the player can lose by assuming.
@@ -163,7 +214,7 @@ its post. You notice that she keeps looking up the hill, towards the dam.
 
 ## Chapter three: The High Meadow
 
-*Mid autumn. Where everybody went.*
+*Tests, allies, enemies. Mid autumn. Where everybody went.*
 
 You expect a miserable camp. You find the nicest village in the valley. Thatchlings are building roofs. Wickits light
 lamps in patterns, for fun. Someone has made a mill wheel that isn't attached to anything, because they like the sound.
@@ -190,10 +241,10 @@ and one line that Parcelot cannot avoid translating, because the ram points at t
 
 ## Chapter four: Dead Letters
 
-*Late autumn. Back where you started.*
+*The inmost cave and the ordeal. Late autumn. Back where you started.*
 
 The road leads home. The Registrar's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
-been. The post office has a trapdoor under the rug. You have walked over it since the first minute of the game.
+been. The post office has a trapdoor under the rug. You have walked over it since the first minute of the game, and Parcelot never has.
 
 Parcelot will not go down. For the first time, it does not follow you.
 
@@ -210,8 +261,12 @@ And then, gently:
 
 > "It could read them, you know. The cat. It carried every one."
 
+One shelf is empty. It has a label in Josper's handwriting: *New courier.* It is exactly as wide as the letter in your bag.
+
 You come back up. Parcelot is sitting by the door. It does not defend itself. It puts its bag down in front of you, and it
 walks out.
+
+This is the lowest point of the journey, and it hurts because you can't be angry. It hid letters out of shame. So do you.
 
 **The player loses their starter.** The slot in the party stays open, with its name crossed out. Whatever team they have
 now, they have because they asked for it.
@@ -220,7 +275,10 @@ now, they have because they asked for it.
 
 ## Chapter five: First Snow
 
-*Early winter. The whole valley.*
+*The reward and the road back. Early winter. The whole valley.*
+
+At noon, the cart is waiting at the bend again. This time nobody offers it to you, and nobody is sitting in the road. You
+stand there for a moment. Then you go and fetch the first letter.
 
 At last you do your actual job. You deliver the letters, years too late.
 
@@ -254,7 +312,7 @@ She was never fighting the creatures. She was hiding a question.
 
 ## Chapter six: The Count
 
-*Deep winter. The Ferrow Dam.*
+*The resurrection. Deep winter. The Ferrow Dam.*
 
 Everyone climbs the hill: villagers with letters in their pockets, creatures from the High Meadow, the Registrar without
 her order. The **Ballotross** lands on the wall and sets down her box. This time the people vote, on the same question:
@@ -277,7 +335,7 @@ already. The only thing left is the question.
 >
 > *No.*
 
-It is the first real "no" in the game, and there is no way around it. The Registrar shuts her eyes.
+Everything you learned was for getting to yes. It is the first real "no" in the game, and there is no way around it. The Registrar shuts her eyes.
 
 Nothing breaks. The Oxbough gives a long breath, a hundred years long, and leans in again. Parcelot, who has come up the
 hill behind everyone, reads out the rest:
@@ -296,7 +354,9 @@ The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies
 
 ## The ending: the second drawer
 
-Spring. The post office. There is one thing left to do.
+*The return with the elixir. Spring. The post office.*
+
+The room is the one you started in, down to the rug, which somebody has rolled up. There are two things left to do.
 
 In the whole game you have made dozens of offers. You never made one to **Parcelot**. It was simply there when you started,
 and you never wondered about it. The game never mentioned it, and neither did you.
@@ -321,6 +381,14 @@ by now without any help.
 
 > *Please.*
 
+**And then the letter in your bag.** You put it on the desk, next to the advert. The player presses the button to open it, and
+only the player can. The game never shows what it says. You see the paper from behind, with the light through it, and the last
+word is one you can read from here.
+
+You take a clean sheet. You pick up the pen. The credits start.
+
+That is what you brought home: not the creatures, not the valley, but the ability to answer.
+
 **After the credits**, Parcelot is asleep in the second drawer. It can join the party again, but only if you ask. Some
 mornings it says no.
 
@@ -332,19 +400,19 @@ A twist is only fair if the player could have seen it coming.
 
 | Secret | Planted | Revealed |
 | --- | --- | --- |
+| The cellar | Ch. 1: the rug without dust. Parcelot walks around it | Ch. 4 |
 | Creatures had been writing for years | Ch. 1: "It's all paw prints. I can't read it." | Ch. 4, the cellar |
 | Parcelot knew | Ch. 1: "It goes very still." Ch. 3: the short translation | Ch. 4, Josper |
-| Josper was the courier | Ch. 2: the second drawer | Ch. 4 |
+| Josper was the courier | Ch. 1: the drawer, the handbook. Ch. 2: he asks about the drawer | Ch. 4 |
 | The dam is failing | The river is a little higher in every chapter | Ch. 5, the Registrar |
 | Why the Registrar will not ask | Ch. 2: she keeps looking uphill | Ch. 5 |
-| Parcelot wrote the advert | Ch. 1: "the advert said immediate start" | The ending |
-| You never asked Parcelot | It is in your party from the first second | The ending |
+| Parcelot wrote the advert | Ch. 1: crooked stamps, a smudge, Odda's "I didn't know we'd asked for one", the cap on the road | The ending |
+| You never asked Parcelot | It is beside you from the first second | The ending |
+| You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
-**Small changes chapter one would need** (not made yet):
-
-1. Odda, when you first meet: "New courier, are you? Funny. I didn't know we'd asked for one."
-2. The advert on the post office wall. Its letters are slightly crooked, and there is a smudge in the corner.
-3. A rug on the post office floor. Parcelot always walks around it.
+**All of the chapter one clues are in the game.** They live in `src/data/story.ts` (what things say) and `src/data/map.ts` (where
+they are). The rug is a rule, not a text: the cat's path simply excludes it, and `tests/design.test.ts` checks that it always
+will. If a clue ever gets lost in an edit, a test fails.
 
 ## How story and rules work together
 
@@ -354,7 +422,8 @@ The strongest moments are the ones where a rule the player already knows suddenl
 | --- | --- |
 | You always choose from three offers | At the dam, none of the three is right |
 | Recruiting works in the end, if you keep trying | The Oxbough says no, and that is the right ending |
-| Your starter is always there | In chapter four, it leaves |
+| A "no, thanks" button does nothing in most games | Take the cart, and the world answers |
+| The cat follows you everywhere | Except over one rug. In chapter four, it stops following |
 | You need Parcelot to understand creatures | In chapter five, you find that you don't |
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |
 | Creatures save up stamps and boost | Contracted creatures never do |
@@ -373,5 +442,6 @@ The strongest moments are the ones where a rule the player already knows suddenl
 
 - **Can the player fail with Parcelot?** In this version it always comes back in the end. It would be braver if it could
   say no for good, and sadder.
+- **Who wrote your letter?** The game should probably never say. Each player will have somebody in mind.
 - **How long is the game?** Six chapters is a complete arc. Chapters two and three could be merged for a shorter version.
 - **Names.** Tollwether, Oxbough and all the people are working names. Search for each one before any public release.
