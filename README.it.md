@@ -45,4 +45,10 @@ npm test          # regole, mappa, storia, traduzioni e bilanciamento
 npm run build     # un solo file: dist/index.html
 ```
 
+## Licenza
+
+- **Codice:** [MIT](LICENSE). Usalo per qualsiasi cosa, mantenendo la nota di copyright.
+- **Storia, testi, grafica e documentazione:** [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Puoi condividerli e adattarli citando
+  l'autore e con la stessa licenza, ma non a scopo commerciale.
+
 La struttura del codice, le lezioni di game design e i crediti sono nel [README in inglese](README.md).

@@ -77,6 +77,12 @@ articles and plurals. The game picks the language of your browser, and you can c
 
 These documents are in English only.
 
+## Licence
+
+- **Code:** [MIT](LICENSE). Use it for anything, and keep the copyright notice.
+- **Story, texts, art and documentation:** [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Share and adapt them with credit and under the
+  same licence, but not commercially.
+
 ## Credits
 
 The boost and equippable skills are inspired by *Octopath Traveler*, and the genre by classic monster-taming games. The world,
