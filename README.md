@@ -36,4 +36,5 @@ Tap a party member to put it in the lead.
 ## Learning
 
 - [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md): what the game is, on one page
+- [docs/STORY.md](docs/STORY.md): the full story, ending included (spoilers)
 - [docs/lessons/01-from-rules-to-game.md](docs/lessons/01-from-rules-to-game.md): lesson 1, with exercises

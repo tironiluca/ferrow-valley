@@ -9,6 +9,7 @@ Nine days ago they all walked out on the same night. You are the new courier, se
 and to convince them, one at a time, to come back.
 
 **The secret, for us:** they held a vote, and every slip said "Please." They wanted to be asked.
+The whole plot, with spoilers, is in [STORY.md](STORY.md).
 
 ## Pillars
 
@@ -46,4 +47,3 @@ whether asking creatures to join you is fun.
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. Here each creature could have
   one: Parcelot sniffs out hidden letters, Wickit lights dark places.
-- **Who called the vote?** The Ballotross only counted it.
