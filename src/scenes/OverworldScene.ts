@@ -13,7 +13,7 @@ import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
 import { createCreature, statsOf } from '../core/formulas.ts';
 import { seasoned } from '../core/practice.ts';
-import { rollGifts } from '../core/gifts.ts';
+import { COMMON, rollGifts } from '../core/gifts.ts';
 import type { Light } from '../core/light.ts';
 import type { Modifiers } from '../core/modifiers.ts';
 import { TILE, type Projection } from '../core/projection.ts';
@@ -475,7 +475,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const best = Math.max(...[...this.session.party, ...this.session.lodge].map((c) => c.level));
     const { species, level } = rollWild(habitat.rows, hunt, modifiers, Math.random, keepsUp ? { best, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
     if (hunting) this.session.missedLegendary = species === LEGENDARY.species ? 0 : this.session.missedLegendary + 1;
-    const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY_TALENT : undefined);
+    const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY_TALENT : COMMON + modifiers.talent);
     void this.startBattle(seasoned(createCreature(species, level, pick(WANTS, Math.random), gifts), Math.random), { foe: habitat.saving ? 'saving' : 'calm' });
   }
 
@@ -849,7 +849,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (rival === 'tollwether') await this.showCard(t().story.chapterThreeEnd);
   }
 
-  private collect({ points = 0, nails = 0, vows = {}, items = {} }: Partial<Prize>): void {
+  collect({ points = 0, nails = 0, vows = {}, items = {} }: Partial<Prize>): void {
     const { session } = this;
     session.skills.points += points;
     session.nails += nails;

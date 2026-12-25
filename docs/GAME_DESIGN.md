@@ -47,7 +47,8 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Languages | English and Italian. Jokes are adapted, clues are protected by tests | A story has to work in your own language |
 | Roll of Honour | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Glory (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or vow | Now or later? |
-| Hero skills | Fourteen, in ranks. Points come from new things: somebody new in the Guild, a duel, a chapter, and every sixth victory. Use 5 at a time, swap for free | Prepare for what you plan to do |
+| Hero skills | Eighteen, in ranks. Four of them only turn up after the dam: they change whom you meet and what you keep, never how hard you hit. Points come from new things: somebody new in the Guild, a duel, a chapter, and every sixth victory. Use 5 at a time, swap for free | Prepare for what you plan to do |
+| Offerings | After the dam, points buy things: a spark for 2, a candle or a golden vow for 3, a fig for 4, a lantern for 6. The badge on the menu only counts points while there is a skill left to learn | A reward that you can't spend is not a reward |
 | The smith | Nails from every battle buy better gear and things for your satchel. New things turn up on her shelf as the story goes on | Every fight pays, even a boring one |
 | The satchel | Eighteen kinds of things, for a fight, for the road, or both. Every one answers a different question, and the strong ones have a catch: they work once on everybody, stop when you switch, or are very rare | "Which one is best?" has no answer until you look at the fight |
 | Treasures | Fifty-four, on every map with a corner. Some lie around, twelve are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |

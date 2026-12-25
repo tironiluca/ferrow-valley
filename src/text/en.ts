@@ -285,6 +285,10 @@ const skills: Record<SkillId, { name: string; detail: (rank: number) => string }
   smallTalk: { name: 'Loki’s Excuses', detail: byRank('Wrong vows go down 40% better', 'Wrong vows go down 80% better', 'Wrong vows go down more than twice as well') },
   finePrint: { name: 'Ariadne’s Thread', detail: byRank('20% chance to get a refused vow back', '35% chance to get a refused vow back', '50% chance to get a refused vow back') },
   oldStories: { name: 'Old Sagas', detail: byRank('The legend is twice as likely', 'The legend is three times as likely', 'The legend is four times as likely') },
+  goldenEye: { name: 'Judgement of Paris', detail: byRank('An S in the grass is twice as likely', 'An S in the grass is three times as likely', 'An S in the grass is five times as likely') },
+  longTable: { name: 'Athena’s Homework', detail: byRank('A win teaches two lessons, not one', 'A win teaches three lessons, not one', 'A win teaches four lessons, not one') },
+  bottomless: { name: 'Cauldron of the Dagda', detail: byRank('20% chance that a thing used in a fight isn’t used up', '35% chance that a thing used in a fight isn’t used up', '50% chance that a thing used in a fight isn’t used up') },
+  midasGlove: { name: 'Gloves of Midas', detail: byRank('30% more nails from every fight', '60% more nails from every fight', 'Twice the nails from every fight') },
 };
 
 /** `used` is what happens when you take it out, `found` when it turns up, in the grass or on a map. */
@@ -638,6 +642,12 @@ export const en = {
     notYet: 'You have to learn it first',
     putAway: 'Put it away',
     putAwayDetail: 'You keep what you learned',
+    /** Points that nobody needs for a skill any more. */
+    goldDetail: 'The kind that is hardest to turn down',
+    altar: 'Make an offering',
+    altarDetail: 'Points for things. The gods are sorry it took them so long',
+    offering: (free: number) => `The altar takes points, and gives what it has. You have ${points(free)}. Whatever smoke is left over is for the gods. They are not picky.`,
+    offered: (parts: string) => `(It goes up in smoke. Where the smoke was, there is something: ${parts}.)`,
   },
 
   /** Learning something with five moves in hand. */
@@ -889,6 +899,7 @@ export const en = {
     tangled: (who: string) => `${who} is busy with the net.`,
     struck: (who: string) => `${who} has lost half of what it had left. Lightning never strikes twice.`,
     grit: (who: string) => `${who} should have fallen over. Nobody has told it.`,
+    itemSaved: '(You look into the satchel. There is still one in there. You decide not to ask.)',
     vowSaved: 'It didn’t even crease it. You can use that vow again.',
     mood: { listening: 'It is listening', curious: 'It is curious', unmoved: 'It is not impressed yet' },
     noVows: 'No vows left. Write more at your desk',

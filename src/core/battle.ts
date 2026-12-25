@@ -111,7 +111,7 @@ export type BattleEvent =
   /** Should have fallen, and didn't. */
   | { type: 'grit' }
   | { type: 'faint'; side: Side }
-  | { type: 'item'; item: ItemId }
+  | { type: 'item'; item: ItemId; kept?: true }
   | { type: 'revive'; indices: number[] }
   | { type: 'switchIn'; index: number }
   | { type: 'nextFoe'; creature: Creature }
@@ -270,7 +270,7 @@ export function step(
       if (accepted) {
         state.phase = 'recruited';
         grantXp(state, events, rng);
-        state.nails += nailsFor(state.wild);
+        state.nails += Math.round(nailsFor(state.wild) * state.modifiers.nailRate);
         events.push({ type: 'nails', amount: state.nails });
         catchBreath(state);
         state.party.push({ ...state.wild });
@@ -281,8 +281,9 @@ export function step(
     }
 
     case 'item': {
-      state.items[action.item] -= 1;
-      events.push({ type: 'item', item: action.item });
+      const kept = happens(state.modifiers.itemSaved, rng);
+      if (!kept) state.items[action.item] -= 1;
+      events.push({ type: 'item', item: action.item, ...(kept && { kept }) });
       useItem(state, action.item, action.index, events);
       wildTurn(state, events, rng);
       break;
@@ -462,7 +463,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
   events.push({ type: 'faint', side: target });
   if (target === 'wild') {
     grantXp(state, events, rng);
-    state.nails += nailsFor(state.wild);
+    state.nails += Math.round(nailsFor(state.wild) * state.modifiers.nailRate);
     const next = state.reserve.shift();
     if (next) {
       state.wild = next;
@@ -507,7 +508,7 @@ function grantXp(state: BattleState, events: BattleEvent[], rng: Rng): void {
     const share = index === state.active ? 1 : state.modifiers.benchShare;
     const amount = Math.max(1, Math.round(full * share * attention(member.level, state.wild.level)));
     // Everybody watches, but only whoever stood in front learns from it.
-    const lesson = index === state.active ? learnFrom(member, state.wild.species, rng) : { creature: member, leaps: [] };
+    const lesson = index === state.active ? learnFrom(member, state.wild.species, rng, state.modifiers.lessons) : { creature: member, leaps: [] };
     const { creature, levels, leaps, learned } = gainXp(lesson.creature, amount, rng);
     events.push({ type: 'xp', index, amount, levels, before: statsOf(member), leaps: [...lesson.leaps, ...leaps], creature: { ...creature }, learned: learned.map((id) => moveOf(id, creature.species)) });
     return creature;

@@ -487,7 +487,9 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.grit(who('ally')));
       case 'item':
         void this.takeOut(event.item);
-        return this.ui.announce(t().items[event.item].used);
+        await this.ui.announce(t().items[event.item].used);
+        if (event.kept) await this.ui.announce(text.itemSaved);
+        return;
       case 'revive':
         void this.magic((s) => s.bless(this.spot('ally'), 'ember'));
         return this.ui.announce(event.indices.length > 1 ? text.allRevived : text.revived(next.party[event.indices[0]!]!.species));

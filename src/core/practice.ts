@@ -65,8 +65,8 @@ export function seasoned(creature: Creature, rng: Rng): Creature {
  * leaps to make up for, and three lessons are enough for one. Without that, a stray with a great grade stayed behind a plain old
  * friend forever, and the grade was a lie.
  */
-export function learnFrom(creature: Creature, teacher: SpeciesId, rng: Rng): { creature: Creature; leaps: TrainedStat[] } {
+export function learnFrom(creature: Creature, teacher: SpeciesId, rng: Rng, worth = 1): { creature: Creature; leaps: TrainedStat[] } {
   const subject = teaches(teacher);
-  const wiser = { ...creature, lessons: { ...creature.lessons, [subject]: creature.lessons[subject] + 1 } };
+  const wiser = { ...creature, lessons: { ...creature.lessons, [subject]: creature.lessons[subject] + worth } };
   return leapsOwed(wiser) > 0 && sum(wiser.lessons) >= LESSONS_FOR_A_LEAP ? practise(wiser, 1, rng) : { creature: wiser, leaps: [] };
 }

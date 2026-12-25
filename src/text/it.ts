@@ -329,6 +329,10 @@ export const it: Messages = {
     smallTalk: { name: 'Scuse di Loki', detail: byRank('Un giuramento sbagliato funziona il 40% meglio', 'Un giuramento sbagliato funziona l’80% meglio', 'Un giuramento sbagliato funziona più del doppio') },
     finePrint: { name: 'Filo di Arianna', detail: byRank('20% di probabilità di riavere un giuramento rifiutato', '35% di probabilità di riavere un giuramento rifiutato', '50% di probabilità di riavere un giuramento rifiutato') },
     oldStories: { name: 'Vecchie Saghe', detail: byRank('Leggenda due volte più probabile', 'Leggenda tre volte più probabile', 'Leggenda quattro volte più probabile') },
+    goldenEye: { name: 'Giudizio di Paride', detail: byRank('Una S nell’erba è due volte più probabile', 'Una S nell’erba è tre volte più probabile', 'Una S nell’erba è cinque volte più probabile') },
+    longTable: { name: 'Compiti di Atena', detail: byRank('Una vittoria insegna due lezioni, non una', 'Una vittoria insegna tre lezioni, non una', 'Una vittoria insegna quattro lezioni, non una') },
+    bottomless: { name: 'Calderone del Dagda', detail: byRank('20% di probabilità che ciò che usi in battaglia non finisca', '35% di probabilità che ciò che usi in battaglia non finisca', '50% di probabilità che ciò che usi in battaglia non finisca') },
+    midasGlove: { name: 'Guanti di Mida', detail: byRank('30% di chiodi in più a ogni battaglia', '60% di chiodi in più a ogni battaglia', 'Il doppio dei chiodi a ogni battaglia') },
   },
 
   items: {
@@ -633,6 +637,11 @@ export const it: Messages = {
     notYet: 'Prima va imparata',
     putAway: 'Metti via',
     putAwayDetail: 'Quello che sai resta',
+    goldDetail: 'Il più difficile da rifiutare',
+    altar: 'Fai un’offerta',
+    altarDetail: 'Punti in cambio di cose. Gli dèi si scusano per il ritardo',
+    offering: (free) => `L’altare prende punti, e dà quello che ha. Hai ${points(free)}. Il fumo che avanza va agli dèi. Si accontentano.`,
+    offered: (parts) => `(Va tutto in fumo. Dove c’era il fumo, ora c’è qualcosa: ${parts}.)`,
   },
 
   learning: {
@@ -862,6 +871,7 @@ export const it: Messages = {
     tangled: (who) => `${who} ha da fare con la rete.`,
     struck: (who) => `${who} ha perso metà di quello che restava. Il fulmine non cade mai due volte nello stesso punto.`,
     grit: (who) => `Per ${who} era finita. Nessuno gliel’ha detto.`,
+    itemSaved: '(Guardi nella sacca. Ce n’è ancora uno. Meglio non fare domande.)',
     vowSaved: 'Non l’ha nemmeno stropicciato. Quel giuramento puoi usarlo ancora.',
     mood: { listening: 'Ti ascolta', curious: 'Ci sta pensando', unmoved: 'Non fa una piega' },
     noVows: 'Giuramenti finiti. Scrivine altri alla scrivania',

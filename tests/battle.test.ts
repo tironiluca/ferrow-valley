@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { canDo, chanceOfYes, startBattle, step, vowOdds } from '../src/core/battle.ts';
+import { canDo, chanceOfYes, startBattle, step, vowOdds, type BattleState } from '../src/core/battle.ts';
 import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
 import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, xpToNext } from '../src/core/formulas.ts';
 import { untrained } from '../src/core/practice.ts';
 import { moveOf, movesOf } from '../src/core/moves.ts';
-import { NO_MODIFIERS } from '../src/core/modifiers.ts';
+import { NO_MODIFIERS, type Modifiers } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { WANTS, type Creature, type MoveId, type SpeciesId, type TrainedStat, type VowKind, type Want } from '../src/core/types.ts';
 import { MOVES, SPECIES, VOWS } from '../src/data/creatures.ts';
+import { nothing } from '../src/data/items.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
 
@@ -435,6 +436,18 @@ describe('what skills do in a fight', () => {
     const { state, events } = step(startBattle([cat()], wild, { modifiers: { ...NO_MODIFIERS, vowSaved: 1 } }), { type: 'offer', offer: 'rest' }, () => 0.99);
     expect(events[0]).toMatchObject({ type: 'offer', accepted: false, saved: true });
     expect(state.vows.plain).toBe(5);
+  });
+
+  it('the late ones change what you keep: the thing you used, the lesson, the nails', () => {
+    const items = { ...nothing(), trumpet: 1 };
+    const used = (itemSaved: number) => step(startBattle([cat()], wild, { items, modifiers: { ...NO_MODIFIERS, itemSaved } }), { type: 'item', item: 'trumpet', index: 0 }, () => 0.5);
+    expect(used(0).state.items.trumpet).toBe(0);
+    expect(used(1).state.items.trumpet).toBe(1);
+    expect(used(1).events[0]).toMatchObject({ type: 'item', kept: true });
+    const won = (modifiers: Partial<Modifiers>) => step(startBattle([cat()], { ...wild, hp: 1 }, { modifiers: { ...NO_MODIFIERS, ...modifiers } }), { type: 'move', index: 0 }, always).state;
+    expect(won({ nailRate: 2 }).nails).toBe(won({}).nails * 2);
+    const learned = (state: BattleState) => Object.values(state.party[0]!.lessons).reduce((a, b) => a + b, 0);
+    expect(learned(won({ lessons: 2 }))).toBe(learned(won({})) + 1);
   });
 
   it('Packed Lunch heals everybody who is still standing after a win', () => {

@@ -20,6 +20,24 @@ less, or ask for more. Giving less feels like a punishment, so the sinks grew:
 Points decide what you *can* do. Slots decide what you do *today*. A test makes sure that you can never afford everything
 (*cost far more than one adventure pays, so you have to choose*): once you can, the choice is over.
 
+### When the shop is empty
+
+We wrote it down as a rule: all skills together cost far more than anybody will ever have. It was in a comment, and there was a test for it. The
+test counted creatures. It didn't count what somebody does who likes the game: go on playing.
+
+> I've unlocked all of them, but I'm still earning points.
+
+A currency makes a promise each time it goes up. If there is nothing left to buy, the promise is broken, and it is broken at the worst moment,
+to the player who has been there the longest. There are two ways out, and it takes both:
+
+- **Something new, late.** Four skills that nobody mentions before the dam, about as expensive as all the others together. They don't make a hit
+  harder, because by then you hit hard enough. They change whom you meet, what a fight teaches, and what is left in the satchel.
+- **Something endless.** Offerings: points for candles, figs and golden vows. It is never the best thing to do with a point while there is a skill to learn, and
+  it is always something. Economists call it a *sink*. Every currency needs one at the bottom.
+
+And the small thing that annoyed most: the red badge on the menu button went on saying "6 to spend". A badge is somebody tapping you on the
+shoulder. Now it stops when there is nothing left to learn.
+
 ## 2. Two of a kind are not the same
 
 Every creature is born with gifts: each stat is somewhere between 80% and 120% of what is normal for its kind. The average of

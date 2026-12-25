@@ -15,7 +15,8 @@ import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/cr
 import { betters, isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
 import { AWE, BEAST_IDS, type LegendId } from '../data/legends.ts';
 import { hauntsOf, MAPS } from '../data/map.ts';
-import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, WINS_PER_POINT, type SkillId } from '../data/skills.ts';
+import type { Prize } from '../data/challengers.ts';
+import { canImprove, canOffer, canToggle, improve, maxRank, OFFERINGS, priceOf, rankOf, type SkillId, skillsIn, SLOTS, toggle, WINS_PER_POINT } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
 import { laurels, wildLimit } from '../data/story.ts';
 import { TREASURES } from '../data/treasures.ts';
@@ -37,6 +38,9 @@ export interface MenuHost {
   startOver(): Promise<void>;
   /** Back to the last kettle, through the air. */
   flyHome(): Promise<void>;
+  collect(prize: Partial<Prize>): void;
+  /** The same prize, in words. */
+  partsOf(prize: Partial<Prize>): string[];
 }
 
 /** How many names a goodbye lists before it says "and others". */
@@ -63,9 +67,10 @@ export class Menus {
     return this.host.session;
   }
 
-  /** Unspent skill points, for the badge on the menu button. */
+  /** Points for the badge on the menu button. Once there is nothing left to learn, it stops nagging: an offering can wait. */
   toSpend(): number {
-    return this.hasHandbook ? this.session.skills.points : 0;
+    const { skills, flags } = this.session;
+    return this.hasHandbook && skillsIn(flags).some((id) => priceOf(skills, id)) ? skills.points : 0;
   }
 
   async open(): Promise<void> {
@@ -80,7 +85,7 @@ export class Menus {
         {
           label: text.skills,
           detail: this.hasHandbook ? text.skillsDetail(skills.points) : text.noHandbook,
-          active: this.hasHandbook && skills.points > 0,
+          active: this.toSpend() > 0,
           disabled: !this.hasHandbook,
           value: 'skills' as const,
         },
@@ -720,10 +725,11 @@ export class Menus {
     for (;;) {
       const book = this.session.skills;
       const text = t().skillBook;
-      const chosen = await this.ui.choose<SkillId | undefined>(
+      const known = skillsIn(this.session.flags);
+      const chosen = await this.ui.choose<SkillId | 'altar' | undefined>(
         `${text.title(book.points, book.equipped.length, SLOTS)}\n${text.nextPoint(WINS_PER_POINT - book.wins)}`,
         [
-          ...SKILL_IDS.map((id) => {
+          ...known.map((id) => {
             const [rank, price, inUse] = [rankOf(book, id), priceOf(book, id), book.equipped.includes(id)];
             return {
               label: t().skills[id].name,
@@ -734,13 +740,34 @@ export class Menus {
               value: id,
             };
           }),
+          ...(this.session.flags.damMended ? [{ label: text.altar, detail: text.altarDetail, value: 'altar' as const }] : []),
           { label: t().common.done, back: true, value: undefined },
         ],
         { focus, list: true },
       );
       if (!chosen) return;
-      focus = SKILL_IDS.indexOf(chosen);
-      await this.openSkill(chosen);
+      focus = chosen === 'altar' ? known.length : known.indexOf(chosen);
+      await (chosen === 'altar' ? this.openAltar() : this.openSkill(chosen));
+    }
+  }
+
+  /** Points for things, once the valley is all right again. Nobody has to earn anything for nothing. */
+  private async openAltar(): Promise<void> {
+    for (;;) {
+      const book = this.session.skills;
+      const text = t().skillBook;
+      const chosen = await this.ui.choose(text.offering(book.points), [
+        ...OFFERINGS.map(({ price, gives }) => {
+          const [item] = Object.keys(gives.items ?? {}) as ItemId[];
+          return { label: this.host.partsOf(gives).join(', '), aside: text.price(price), detail: item ? t().items[item].detail : text.goldDetail, disabled: !canOffer(book, price), ...(item && { picture: () => itemPicture(item) }), value: { price, gives } };
+        }),
+        { label: t().common.back, back: true, value: undefined },
+      ], { shelf: true });
+      if (!chosen) return;
+      this.session.skills = { ...book, points: book.points - chosen.price };
+      this.host.collect(chosen.gives);
+      await this.ui.say('', [text.offered(this.host.partsOf(chosen.gives).join(', '))]);
+      this.host.refresh();
     }
   }
 

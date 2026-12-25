@@ -162,6 +162,8 @@ describe('what the buttons promise', () => {
       case 'finePrint': return m.vowSaved;
       case 'softShoes': return 1 - m.encounterRate;
       case 'loudWhistle': return m.encounterRate - 1;
+      case 'bottomless': return m.itemSaved;
+      case 'midasGlove': return m.nailRate - 1;
       case 'smallTalk': return m.wrongOffer / NO_MODIFIERS.wrongOffer - 1;
       default: return undefined;
     }

@@ -13,11 +13,11 @@ import { findPath, followStep, neighbour, same, type Cell } from '../src/core/wo
 import { PROJECTIONS } from '../src/core/projection.ts';
 import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { seededRng } from '../src/core/rng.ts';
-import { afterFight, canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, WINS_PER_POINT, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
+import { OFFERINGS, skillsIn, afterFight, canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, WINS_PER_POINT, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
 import { buy, forge, GEAR_IDS, improvements, priceOfItem, priceOfGear, refusal, wearing, type Till } from '../src/data/smithy.ts';
 import { BATTLERS } from '../src/art/battlers.ts';
 import { auraOf, render } from '../src/art/sculpt.ts';
-import { evenGifts, gradeOf, GRADES, LEAST, MOST, powerOf, rollGifts, type Grade } from '../src/core/gifts.ts';
+import { COMMON, evenGifts, gradeOf, GRADES, LEAST, MOST, powerOf, rollGifts, type Grade } from '../src/core/gifts.ts';
 import { CHALLENGERS, KEEPERS, won } from '../src/data/challengers.ts';
 import { BEAST_IDS } from '../src/data/legends.ts';
 import { examine } from '../src/data/finds.ts';
@@ -380,6 +380,7 @@ describe('the Guild', () => {
 });
 
 describe('skills', () => {
+  const DIVINE_FIRST = SKILLS.goldenEye.prices[0]! + 1;
   const full = Object.fromEntries(SKILL_IDS.map((id) => [id, maxRank(id)])) as Ranks;
 
   it('every rank of every skill changes something, and more than the one before', () => {
@@ -419,6 +420,27 @@ describe('skills', () => {
     // One point for the start, one per creature you befriend or raise, and the story: nobody meets more than half of them by chapter two.
     expect(everything).toBeGreaterThan(ALL.length);
     for (const { prices } of Object.values(SKILLS)) expect([...prices].sort((a, b) => a - b)).toEqual([...prices]);
+  });
+
+  it('keep a few for later, and when even those are learned a point is still worth something', () => {
+    const early = newSession().flags;
+    const late = { ...early, damMended: true };
+    expect(skillsIn(early).length).toBeLessThan(SKILL_IDS.length);
+    expect(skillsIn(late)).toEqual(SKILL_IDS);
+    const cost = (ids: readonly SkillId[]) => ids.reduce((sum, id) => sum + SKILLS[id].prices.reduce<number>((a, b) => a + b, 0), 0);
+    // Somebody had bought all the early ones with the last keeper still far away.
+    expect(cost(SKILL_IDS) - cost(skillsIn(early))).toBeGreaterThan(cost(skillsIn(early)) * 0.8);
+    for (const { price, gives } of OFFERINGS) {
+      expect(price).toBeLessThan(DIVINE_FIRST);
+      expect(Object.keys({ ...gives.items, ...gives.vows })).toHaveLength(1);
+    }
+  });
+
+  it('an S is as much more likely as the label says', () => {
+    const rng = seededRng(3);
+    const often = (rank: number) => Array.from({ length: 20000 }, () => gradeOf({ gifts: rollGifts(rng, COMMON + using({ goldenEye: rank }).talent) })).filter((grade) => grade.startsWith('S')).length;
+    const [never, ...ranks] = [0, 1, 2, 3].map(often);
+    ranks.forEach((times, i) => expect(Math.round(times / never!), `rank ${i + 1}`).toBe([2, 3, 5][i]));
   });
 
   it('are bought rank by rank, used in a few slots, and swapped for free', () => {

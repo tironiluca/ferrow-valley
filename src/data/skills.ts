@@ -1,17 +1,23 @@
 import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
+import type { Prize } from './challengers.ts';
+import type { Flags } from './map.ts';
+import type { Flag } from './story.ts';
 
 /*
  * Hero skills: bought rank by rank with skill points, then used in a few slots, and swapped for free.
  * Points decide what you can do. Slots decide what you do today. The second one is where the choices are.
  *
- * All ranks together cost far more than anybody will have. That is on purpose: when you can buy everything, you never have to
- * decide anything, and the points after that are only a number that goes up. See docs/lessons/05.
+ * All ranks together were supposed to cost far more than anybody will have. Then somebody had them all, and kept earning points for
+ * nothing. So now there are four late ones that cost as much as the first ten, and after those there are the offerings, which never
+ * run out. A reward that you can't spend is not a reward. See docs/lessons/05.
  */
 
 /** Names and descriptions are in src/text. */
 export interface Skill {
   /** What each rank costs. As many ranks as there are prices. */
   prices: readonly number[];
+  /** Nobody mentions it before this. */
+  since?: Flag;
   apply: (m: Modifiers, rank: number) => Partial<Modifiers>;
 }
 
@@ -24,6 +30,8 @@ const at = (rank: number, ...values: number[]): number => values[rank - 1]!;
 const CHEAP = [1, 3, 6];
 const FAIR = [2, 4, 8];
 const DEAR = [3, 6, 10];
+// For after the dam, when the easy choices are all behind you.
+const DIVINE = [6, 12, 20];
 
 export const SKILLS = {
   // On the road.
@@ -44,11 +52,19 @@ export const SKILLS = {
   smallTalk: { prices: CHEAP, apply: (m, r) => ({ wrongOffer: m.wrongOffer * at(r, 1.4, 1.8, 2.2) }) },
   finePrint: { prices: FAIR, apply: (m, r) => ({ vowSaved: m.vowSaved + at(r, 0.2, 0.35, 0.5) }) },
   oldStories: { prices: DEAR, apply: (m, r) => ({ legendaryRate: m.legendaryRate * at(r, 2, 3, 4) }) },
+  // What a Hero learns last. None of them makes a hit harder: they change who you meet, and what you keep.
+  goldenEye: { prices: DIVINE, since: 'damMended', apply: (m, r) => ({ talent: m.talent + at(r, 6, 8.5, 11.4) }) },
+  longTable: { prices: DIVINE, since: 'damMended', apply: (m, r) => ({ lessons: m.lessons + r }) },
+  bottomless: { prices: DIVINE, since: 'damMended', apply: (m, r) => ({ itemSaved: m.itemSaved + at(r, 0.2, 0.35, 0.5) }) },
+  midasGlove: { prices: DIVINE, since: 'damMended', apply: (m, r) => ({ nailRate: m.nailRate * at(r, 1.3, 1.6, 2) }) },
 } satisfies Record<string, Skill>;
 
 export type SkillId = keyof typeof SKILLS;
 export const SKILL_IDS = Object.keys(SKILLS) as SkillId[];
 const skill = (id: SkillId): Skill => SKILLS[id];
+
+/** The ones somebody has told you about. */
+export const skillsIn = (flags: Flags): SkillId[] => SKILL_IDS.filter((id) => !skill(id).since || flags[skill(id).since!]);
 
 /** How many ranks you have of each skill. Missing means none. */
 export type Ranks = Partial<Record<SkillId, number>>;
@@ -102,3 +118,16 @@ export function toggle(book: SkillBook, id: SkillId): SkillBook {
   if (!canToggle(book, id)) return book;
   return { ...book, equipped: book.equipped.includes(id) ? book.equipped.filter((other) => other !== id) : [...book.equipped, id] };
 }
+
+/**
+ * What you can lay on the altar once there is something to be thankful for: points, for things. It is never the best use of a point while
+ * there is still a skill to learn, and it is always a use.
+ */
+export const OFFERINGS: readonly { price: number; gives: Pick<Prize, 'items' | 'vows'> }[] = [
+  { price: 2, gives: { items: { spark: 1 } } },
+  { price: 3, gives: { items: { candle: 1 } } },
+  { price: 3, gives: { vows: { gold: 1 } } },
+  { price: 4, gives: { items: { fig: 1 } } },
+  { price: 6, gives: { items: { lantern: 1 } } },
+];
+export const canOffer = (book: SkillBook, price: number): boolean => book.points >= price;

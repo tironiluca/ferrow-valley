@@ -40,6 +40,14 @@ export interface Modifiers {
   dodge: number;
   /** How many of each thing fit in the satchel. */
   bag: number;
+  /** Added to the worst that somebody wild can have been born with. See rollGifts(). */
+  talent: number;
+  /** How many lessons a win is worth, for whoever stood in front. */
+  lessons: number;
+  /** The chance that something you used in a fight is still there afterwards. */
+  itemSaved: number;
+  /** Multiplies the nails from a fight. */
+  nailRate: number;
 }
 
 export const NO_MODIFIERS: Readonly<Modifiers> = {
@@ -62,4 +70,8 @@ export const NO_MODIFIERS: Readonly<Modifiers> = {
   dodge: 0,
   // Things you are saving "for later" stay in the bag forever, so the bag is small.
   bag: 9,
+  talent: 0,
+  lessons: 1,
+  itemSaved: 0,
+  nailRate: 1,
 };

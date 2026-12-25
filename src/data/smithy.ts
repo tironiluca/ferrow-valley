@@ -24,7 +24,7 @@ const STOCK: readonly { item: ItemId; price: number; since?: Flag }[] = [
   { item: 'nectar', price: 30, since: 'highSeen' },
   { item: 'feather', price: 60, since: 'laboursSeen' },
   // Something to save up for, once the sword is as sharp as it gets.
-  { item: 'candle', price: 200, since: 'laboursSeen' },
+  { item: 'candle', price: 300, since: 'laboursSeen' },
 ];
 export const stockOf = (flags: Flags): ItemId[] => STOCK.filter(({ since }) => !since || flags[since]).map(({ item }) => item);
 /** Undefined for what no amount of nails will get you. */

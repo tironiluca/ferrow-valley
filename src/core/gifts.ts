@@ -15,8 +15,9 @@ const SWING = 10;
 
 export const evenGifts = (): Gifts => ({ hp: 100, attack: 100, defence: 100, spirit: 100, resolve: 100, speed: 100, luck: 100, charm: 100 });
 
-/** `talent` is the worst that the first roll can be, from -10 to 10. Legends are not born average. */
-export function rollGifts(rng: Rng, talent = -SWING): Gifts {
+/** The worst that the first roll can be, from -10 to 10. Legends are not born average. */
+export const COMMON = -SWING;
+export function rollGifts(rng: Rng, talent = COMMON): Gifts {
   const overall = talent + ((rng() + rng()) / 2) * (SWING - talent);
   const gifts = evenGifts();
   for (const stat of Object.keys(gifts) as (keyof Gifts)[]) gifts[stat] = Math.round(100 + overall + (rng() * 2 - 1) * SWING);
