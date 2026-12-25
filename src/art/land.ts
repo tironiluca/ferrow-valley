@@ -1,5 +1,6 @@
 import type { View } from '../core/projection.ts';
 import { neighbour, type Cell, type Direction } from '../core/world.ts';
+import { AWAKE } from '../data/houses.ts';
 import { cliffRows, MAPS, seasonOf, tileAt, tilesOf, type Flags, type MapId, type Season, type Tile } from '../data/map.ts';
 import { BUILDINGS, wheel, type Building, type Open } from './buildings.ts';
 import { hash } from './colour.ts';
@@ -15,10 +16,10 @@ const GROUND: Partial<Record<Tile, Material>> = {
   ':': 'path', G: 'path', '=': 'bridge', '~': 'water', w: 'water', o: 'tall', r: 'reeds', c: 'wheat', y: 'wheat', R: 'rug', x: 'mat', '^': 'rock',
   '%': 'cliff', '|': 'falls', t: 'steps',
   Q: 'hole', K: 'rugCorner', v: 'upstairs', '+': 'cobbles',
-  A: 'wallTop', C: 'wallTop', W: 'wallTop', V: 'wallTop',
+  A: 'wallTop', C: 'wallTop', W: 'wallTop', V: 'wallTop', '0': 'wallTop',
 };
 /** Walls are the edge of the picture, and a gate can be open. */
-const NO_SHADOW = 'WVACG';
+const NO_SHADOW = 'WVACG0';
 const shades = new Map<string, Shade>();
 /** Pushing over a house takes a moment, and there are streets full of them. */
 function shade(building: Building | 'wheel', view: View): Shade {
@@ -30,7 +31,7 @@ function shade(building: Building | 'wheel', view: View): Shade {
 const SIDES: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 export function landOf(map: MapId, view: View, flags: Flags): Land {
-  const { indoor, vault, paved } = MAPS[map];
+  const { indoor, vault, paved, carved } = MAPS[map];
   const [tiles, season] = [tilesOf(map, flags), indoor ? 'summer' : seasonOf(map, flags)];
   const at = (cell: Cell) => tileAt(map, cell, flags);
   const cells = tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
@@ -46,10 +47,10 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
       // Woodland floor only where trees close in on all sides. A lone tree stands on grass.
       if (down[cell.y] && tile !== 't') return tile === '|' ? 'water' : 'scree';
       if (tile === 'T' && SIDES.every((side) => 'T~'.includes(at(neighbour(cell, side))))) return 'woods';
-      if (tile === ':' && paved) return 'cobbles';
+      if (tile === ':' && paved) return carved ? 'stone' : 'cobbles';
       // Put down on the rug, in the one place that somebody has walked around for a year.
       if (tile === '$' && at(neighbour(cell, 'right')) === 'R') return 'rug';
-      return GROUND[tile] ?? (vault ? 'slabs' : indoor ? 'floor' : season === 'autumn' ? 'dry' : 'grass');
+      return GROUND[tile] ?? (carved ? 'stone' : vault ? 'slabs' : indoor ? 'floor' : season === 'autumn' ? 'dry' : 'grass');
     },
     shades: cells.flatMap((cell) => {
       const building = NO_SHADOW.includes(at(cell)) ? undefined : at(cell) === 'w' ? 'wheel' : buildingAt(map, cell, view, flags);
@@ -67,7 +68,7 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
 const GROUPS: readonly (readonly [tiles: string, name: Building | 'town' | 'burrow'])[] = [
   ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'], ['zZ', 'burrow'], ['+', 'dam'],
 ];
-const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard' };
+const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard', '?': 'tablet', '0': 'templeDoor' };
 const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', y: 'pole', q: 'floodStone', B: 'barrel', L: 'lantern', '&': 'cart', $: 'shield', O: 'rolledRug' };
 export const propAt = (tile: Tile): Prop | undefined => PROP[tile];
 export const tuftAt = (tile: Tile): Tuft | undefined => (tile === 'o' ? 'tall' : tile === 'r' ? 'reeds' : tile === 'c' ? 'wheat' : undefined);
@@ -84,6 +85,7 @@ export function buildingAt(map: MapId, cell: Cell, view: View, flags: Flags): Bu
     const [tiles, name] = group;
     if (tile === ' ' || tiles.includes(at('left')) || tiles.includes(at('up'))) return undefined;
     if (name === 'burrow') return `burrow${(cell.x + cell.y) % 3}` as Building;
+    if (name === 'pyramid') return flags.damMended ? 'pyramidOpen' : 'pyramid';
     if (name === 'dam') return flags.damMended ? 'damMended' : 'dam';
     return name === 'town' ? (`town${(cell.x + cell.y * 2) % 4}` as Building) : name;
   }
@@ -91,6 +93,8 @@ export function buildingAt(map: MapId, cell: Cell, view: View, flags: Flags): Bu
   if (tile === 'S' && map === 'guild') return 'ballads';
   // Where two walls meet, only the top shows from above.
   if (view === 'topdown' && tile === 'W' && 'WV'.includes(at('down'))) return 'corner';
+  if (tile === 'g') return map === 'lords' && cell.x === AWAKE.x && cell.y === AWAKE.y ? 'lordAwake' : 'lord';
+  if (MAPS[map].carved && tile === 'W') return 'temple';
   if (MAPS[map].vault) return tile === 'W' ? 'vault' : tile === 'u' ? 'bench' : SINGLES[tile];
   return SINGLES[tile];
 }

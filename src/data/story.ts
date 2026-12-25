@@ -1,11 +1,11 @@
 import { MAX_LEVEL } from '../core/formulas.ts';
 import { glowOf } from '../core/team.ts';
-import type { Creature, SpeciesId } from '../core/types.ts';
+import type { Creature, ItemId, SpeciesId } from '../core/types.ts';
 import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
 import { rootOf } from './creatures.ts';
-import { BEAST_IDS, BEASTS, heard, joined, type BeastId } from './legends.ts';
+import { BEAST_IDS, BEASTS, heard, joined, solved, type BeastId } from './legends.ts';
 import type { MapId } from './map.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
 
@@ -34,10 +34,12 @@ export const FLAGS = [
   'damSeen', 'voted', 'oxboughAsked', 'damMended',
   // The second drawer
   'catAsked', 'letterOpened',
+  // The pyramid
+  'lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen',
   // Everybody you have beaten in a duel
   ...CHALLENGER_IDS.map(won),
-  // The beasts
-  ...BEAST_IDS.map(heard), ...BEAST_IDS.map(joined),
+  // The beasts, and what they wanted to know first
+  ...BEAST_IDS.map(heard), ...BEAST_IDS.map(solved), ...BEAST_IDS.map(joined),
 ] as const;
 export type Flag = (typeof FLAGS)[number];
 
@@ -47,6 +49,8 @@ export interface StoryState {
   /** Those who joined you but are staying at the Guild for now. */
   lodge: readonly Creature[];
   lamps: readonly string[];
+  /** What is in the satchel. Only a few people ask. */
+  items?: Readonly<Partial<Record<ItemId, number>>>;
 }
 
 /** Grown-up creatures count as what they were, and it doesn't matter who stayed at home. */
@@ -88,6 +92,7 @@ export const THANKS: Partial<Record<Flag, Prize>> = {
   bramAnswered: { points: 0, nails: 0, vows: { solemn: 2 } },
   pimAnswered: { points: 2, nails: 0 },
   tobinAnswered: { points: 2, nails: 0 },
+  roofSeen: { points: 3, nails: 0 },
 };
 
 export interface Objective {

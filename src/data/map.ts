@@ -6,6 +6,7 @@ import { rootOf } from './creatures.ts';
 import { isBeast, type BeastId } from './legends.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
+import { HOUSES } from './houses.ts';
 import { groundOf, TRIALS } from './trials.ts';
 
 /*
@@ -29,6 +30,7 @@ import { groundOf, TRIALS } from './trials.ts';
  *   V wall towards the camera: drawn from above, left out in isometric so you can see into the room
  *   Q what was under the rug     v the way back up     Y shelf of pleas   E the same, with a drawing on top   U empty shelf
  *   K rug with a corner folded back             $ a small shield             O a rug, rolled up
+ *   g somebody made of wood, on a bench         ? a stone with writing on it 0 a door without a handle
  */
 
 /** The same place with a few tiles changed. Whatever isn't listed stays exactly where it was. */
@@ -357,7 +359,9 @@ const DAM = [
   '^^^^^^^^^^^^:^^^^^^^~~^^^^^^',
 ] as const;
 
-export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam';
+export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
+  /** Inside of the pyramid, from the ground up. See houses.ts. */
+  | 'lords' | 'counting' | 'darkHouse' | 'jaguars' | 'roof';
 export type Flags = Readonly<Record<Flag, boolean>>;
 
 export interface Place {
@@ -401,6 +405,8 @@ export interface GameMap {
   silent?: boolean;
   /** Stone walls and flagstones, and no window anywhere. */
   vault?: boolean;
+  /** Built by people who liked numbers, a very long time before anybody built the valley. */
+  carved?: boolean;
   /** The water is falling, or about to. Nobody carries you across that. */
   rapids?: boolean;
 }
@@ -417,10 +423,11 @@ export function seasonOf(map: MapId, flags: Flags): Season {
 /** What is behind a fight. */
 export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights' | 'falls' | 'winter';
 /** The skies that a legend brings along. No place in the valley looks like this. */
-export type Omen = 'summit' | 'abyss' | 'eclipse';
+export type Omen = 'summit' | 'equinox' | 'abyss' | 'eclipse';
 export type Sky = Scenery | Omen;
 export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
-  if (map === 'road') return 'night';
+  if (map === 'road' || map === 'darkHouse') return 'night';
+  if (MAPS[map].carved) return 'jungle';
   const season = seasonOf(map, flags);
   if (season === 'winter') return 'winter';
   if (map === 'tallow' || map === 'jospers') return 'town';
@@ -434,6 +441,9 @@ export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
 export const SAFE_SPOT: Cell = { x: 8, y: 11 };
 const CAMP: Place = { map: 'road', cell: { x: 11, y: 22 } };
 const STOVE: Place = { map: 'jospers', cell: { x: 5, y: 2 } };
+
+const UNDER_THE_TREES: Place = { map: 'further', cell: { x: 11, y: 10 } };
+const INSIDE = { indoor: true, vault: true, carved: true, catWaits: false } as const;
 
 export const MAPS: Record<MapId, GameMap> = {
   village: {
@@ -481,14 +491,18 @@ export const MAPS: Record<MapId, GameMap> = {
     keepsUp: 30,
     exits: [
       { at: { x: 25, y: 8 }, to: 'village', arrive: { x: 1, y: 12 }, facing: 'right' },
-      { at: { x: 0, y: 8 }, to: 'further', arrive: { x: 26, y: 10 }, facing: 'left', rest: { map: 'further', cell: { x: 11, y: 10 } } },
+      { at: { x: 0, y: 8 }, to: 'further', arrive: { x: 26, y: 10 }, facing: 'left', rest: UNDER_THE_TREES },
     ],
   },
   further: {
     tiles: FURTHER,
     indoor: false,
     keepsUp: 100,
-    exits: [{ at: { x: 27, y: 10 }, to: 'commons', arrive: { x: 1, y: 8 }, facing: 'right', rest: { map: 'village', cell: SAFE_SPOT } }],
+    exits: [
+      { at: { x: 27, y: 10 }, to: 'commons', arrive: { x: 1, y: 8 }, facing: 'right', rest: { map: 'village', cell: SAFE_SPOT } },
+      // The shadow comes down the stairs in spring, and where its head is, there is a door.
+      { at: { x: 19, y: 6 }, to: 'lords', arrive: { x: 5, y: 7 }, facing: 'up', needs: 'damMended' },
+    ],
   },
   road: {
     tiles: ROAD,
@@ -547,12 +561,68 @@ export const MAPS: Record<MapId, GameMap> = {
     autumn: true,
     exits: [{ at: { x: 12, y: 18 }, to: 'highMeadow', arrive: { x: 18, y: 3 }, facing: 'down' }],
   },
+
+  // The pyramid. You go in at the bottom, and the only way out that anybody recommends is at the top.
+  lords: {
+    ...INSIDE,
+    tiles: HOUSES.lords,
+    later: [{ since: 'lordsGreeted', tiles: HOUSES.lordsOpen }, { since: 'roofSeen', tiles: HOUSES.shortcut }],
+    darkness: 0.35,
+    lights: [{ cell: { x: 5, y: 1 }, radius: 3 }, { cell: { x: 5, y: 8 }, radius: 3.5 }],
+    exits: [
+      { at: { x: 5, y: 8 }, to: 'further', arrive: { x: 19, y: 7 }, facing: 'down', rest: UNDER_THE_TREES },
+      { at: { x: 5, y: 0 }, to: 'counting', arrive: { x: 4, y: 14 }, facing: 'up', needs: 'lordsGreeted' },
+      { at: { x: 9, y: 0 }, to: 'roof', arrive: { x: 4, y: 5 }, facing: 'right', needs: 'roofSeen' },
+    ],
+  },
+  counting: {
+    ...INSIDE,
+    tiles: HOUSES.counting,
+    darkness: 0.3,
+    lights: [{ cell: { x: 4, y: 14 }, radius: 4 }, { cell: { x: 4, y: 8 }, radius: 4 }, { cell: { x: 4, y: 1 }, radius: 4 }],
+    exits: [
+      { at: { x: 4, y: 15 }, to: 'lords', arrive: { x: 5, y: 1 }, facing: 'down' },
+      { at: { x: 4, y: 0 }, to: 'darkHouse', arrive: { x: 7, y: 10 }, facing: 'up' },
+    ],
+  },
+  darkHouse: {
+    ...INSIDE,
+    tiles: HOUSES.darkHouse,
+    later: [{ since: 'darkCrossed', tiles: HOUSES.planks }],
+    rapids: true,
+    darkness: 0.96,
+    lights: [{ cell: { x: 7, y: 11 }, radius: 2.4 }, { cell: { x: 7, y: 0 }, radius: 2.4 }],
+    keepsUp: 100,
+    exits: [
+      { at: { x: 7, y: 11 }, to: 'counting', arrive: { x: 4, y: 1 }, facing: 'down' },
+      { at: { x: 7, y: 0 }, to: 'jaguars', arrive: { x: 6, y: 8 }, facing: 'up', rest: { map: 'jaguars', cell: { x: 5, y: 8 } } },
+    ],
+  },
+  jaguars: {
+    ...INSIDE,
+    tiles: HOUSES.jaguars,
+    keepsUp: 100,
+    exits: [
+      { at: { x: 6, y: 9 }, to: 'darkHouse', arrive: { x: 7, y: 1 }, facing: 'down' },
+      { at: { x: 6, y: 0 }, to: 'roof', arrive: { x: 4, y: 5 }, facing: 'right' },
+    ],
+  },
+  roof: {
+    tiles: HOUSES.roof,
+    indoor: false,
+    paved: true,
+    carved: true,
+    exits: [
+      { at: { x: 3, y: 5 }, to: 'jaguars', arrive: { x: 6, y: 1 }, facing: 'down' },
+      { at: { x: 6, y: 9 }, to: 'further', arrive: { x: 19, y: 7 }, facing: 'down', rest: UNDER_THE_TREES },
+    ],
+  },
 };
 
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | ' ';
 
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R', 'K']);
 
@@ -668,10 +738,12 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 // ---------------------------------------------------------------- who lives where
 
 /** Names for the places where somebody lives, and for the other ways to meet somebody. The Roll of Honour uses them as hints. */
-export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | BeastId;
+export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | 'river' | 'courtyard' | BeastId;
 
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
+  /** Nobody comes out before this has happened. */
+  since?: Flag;
   haunt: Haunt;
   rows: readonly EncounterRow[];
   /** Out here they have learned to save up glory. */
@@ -730,6 +802,23 @@ const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> 
       ],
     },
   },
+  // These have come in for the quiet. As long as somebody is pushing boulders around, they stay away: nobody can count steps and bats at
+  // the same time. The levels are for the look of it. In here everybody keeps up.
+  darkHouse: {
+    dark: {
+      since: 'darkCrossed',
+      haunt: 'river',
+      saving: true,
+      rows: [row('dingbat', 24, 28, 26), row('owlphabet', 24, 28, 24), row('claygator', 24, 28, 22), row('potmole', 24, 28, 16), row('fawneral', 24, 28, 12)],
+    },
+  },
+  jaguars: {
+    o: {
+      haunt: 'courtyard',
+      saving: true,
+      rows: [row('ocelatte', 26, 30, 40), row('quetzel', 26, 30, 24), row('owlphabet', 26, 30, 14), row('recordadder', 26, 30, 12), row('acorntant', 26, 30, 10)],
+    },
+  },
 };
 
 /** Where to look for somebody: all the places they live, or the other way you get to know them. */
@@ -745,5 +834,6 @@ export function hauntsOf(species: SpeciesId): Haunt[] {
 
 /** On a dark road the light decides, not the ground: a lit path is as safe as a street. */
 export function habitatAt(map: MapId, cell: Cell, burning: readonly string[], flags: Flags): Habitat | undefined {
-  return HABITATS[map]?.[isPitchDark(map, cell, burning) ? 'dark' : tileAt(map, cell, flags)];
+  const habitat = HABITATS[map]?.[isPitchDark(map, cell, burning) ? 'dark' : tileAt(map, cell, flags)];
+  return habitat?.since && !flags[habitat.since] ? undefined : habitat;
 }

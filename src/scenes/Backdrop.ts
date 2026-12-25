@@ -16,6 +16,7 @@ export const DRIFT: Record<Sky, { colours: readonly number[]; glows?: true }> = 
   winter: { colours: [0xffffff, 0xf2f6ff, 0xe4ecfa] },
   night: { colours: [0x9af5d8, 0xe8ffa8, 0xaee6ff], glows: true },
   summit: { colours: [0xffd34a, 0xfff2b8, 0xffb3c4], glows: true },
+  equinox: { colours: [0xffe9a0, 0x7affc8, 0xfff6d8], glows: true },
   abyss: { colours: [0x7af0ff, 0xc8fff4, 0x3ab8ff], glows: true },
   eclipse: { colours: [0xff6a2a, 0xffc060, 0xff3a1a], glows: true },
 };

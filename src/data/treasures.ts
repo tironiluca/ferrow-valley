@@ -95,6 +95,18 @@ export const TREASURES: readonly Treasure[] = [
   at('dam', 18, 15, { items: { candle: 1 }, since: 'damMended' }),
   // It went looking for an honest man, and stopped at the house of the only one who had said what he did.
   at('jospers', 6, 4, { items: { lantern: 1 }, since: 'damMended' }),
+
+  // Inside of the pyramid. Whoever built it was generous with everything except for directions.
+  at('lords', 1, 1, { nails: 40 }),
+  at('counting', 7, 8, { items: { salts: 2 }, nails: 20 }),
+  at('counting', 1, 1, { items: { candle: 1 } }),
+  at('darkHouse', 13, 1, { vows: { gold: 1 } }),
+  at('darkHouse', 13, 5, { items: { candle: 1, nectar: 1 } }),
+  // Somebody has thought of the visitors. Or of the jaguar.
+  at('jaguars', 11, 7, { items: { stew: 1 } }),
+  at('jaguars', 1, 1, { items: { spark: 1 } }),
+  at('roof', 1, 1, { items: { candle: 2 } }),
+  at('roof', 11, 1, { items: { lantern: 1 }, nails: 50 }),
 ];
 
 /** Remembered in the save by this name, like a lamp. */

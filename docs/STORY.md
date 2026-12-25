@@ -147,7 +147,7 @@ did not walk out. "It has not explained itself." It takes six chapters to do so.
 bigger when they feel at home. Lancelynx begins to, and stops itself.
 
 **The Ballotross** *(plain, keeper of the ballot box).* A huge white bird who counted the votes. She is fair, silent, and
-slightly terrifying. She was the first legend. The other three come [after the credits](#after-the-credits-three-beasts).
+slightly terrifying. She was the first legend. The other four come [after the credits](#after-the-credits-four-beasts).
 
 **The Tollwether** *(moss, bell-ringer).* An old ram with a bell round its neck. For forty years that bell started every
 working day in the valley. It called the vote.
@@ -542,9 +542,9 @@ mornings it says no.
 
 ---
 
-## After the credits: three beasts
+## After the credits: four beasts
 
-A ballad needs a dragon, and for six chapters there isn't one. In spring, when nobody needs saving any more, three legends turn up for a story that is already over. None of them is angry, and none of them is
+A ballad needs a dragon, and for six chapters there isn't one. In spring, when nobody needs saving any more, four legends turn up for a story that is already over. None of them is angry, and none of them is
 evil. Each has been waiting for much longer than the Hero has.
 
 - **Fafnirvana**, the dragon that let go, sits on a lotus on the High Meadow. It guarded a hoard for a thousand years and then gave it away. One coin is left, and you get it. *(Fafnir and nirvana.)*
@@ -552,7 +552,23 @@ evil. Each has been waiting for much longer than the Hero has.
 - **Ragnarook**, the end of the world, stands where the Oxbough stood. It came for the night on which the dam should have broken. It was on time. The world wasn't, because of what you did in chapter six, so now it has an
   apocalypse and nobody to give it to. It comes along: that way you'll be the first to know. *(Ragnarök, and a rook, which is a bird and a tower.)*
 
-They wake one after the other, after four, seven and ten laurels. The mock-epic voice is back for them, and the joke is on the Hero, as always: the ballad already has you defeating the dragon, and it was finished this morning.
+- **Itzamnesia**, the scribe on the roof, invented writing, and wrote down why. It has been looking for the page ever since. It doesn't want to know how strong the Hero is. It wants to know whether anybody was paying
+  attention on the way up. *(Itzamna, who gave the Maya their writing, and amnesia.)*
+
+The first three wake one after the other, after four, seven and ten laurels. The fourth is on top of [the pyramid](#the-pyramid). The mock-epic voice is back for them, and the joke is on the Hero, as always: the ballad already has you defeating the dragon, and it was finished this morning.
+
+## The pyramid
+
+It stands Slightly Further, behind the thorns, and has been there since long before chapter one. On the first day of spring the shadow of a snake comes down the stairs, meets a snake's head made of stone at the bottom, and its mouth is open. Inside there are the
+rooms from the *Popol Vuh*, the book of the K'iche' Maya, in which two brothers are invited by the lords of the underworld and come through because they know when to laugh.
+
+1. **The six lords.** Five are made of wood. The sixth is an owl, and would like to be greeted.
+2. **The counting floor.** Dots, bars and a shell for nothing. You begin with nothing and add one, which is the story of the mighty Hero in one sentence.
+3. **The house of darkness.** Two rivers. Somebody lays planks behind you, because they would like you to be able to leave.
+4. **The house of jaguars.** It isn't angry. It hasn't had breakfast.
+5. **The roof**, and a scribe who has forgotten what it was going to say.
+
+As everywhere else, nobody in here is evil. They haven't had visitors for a while, and the last ones had no sense of humour.
 
 ## Secrets: where they are planted, where they pay off
 

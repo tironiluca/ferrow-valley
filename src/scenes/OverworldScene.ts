@@ -32,7 +32,7 @@ import {
   catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
-import { bouldersOn, entryAt, fieldOf, obstaclesOn, staysFilled, type Obstacle } from '../data/obstacles.ts';
+import { bouldersOn, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, type Obstacle } from '../data/obstacles.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
 import { objective, THANKS, wildLimit, type Flag, type Objective } from '../data/story.ts';
@@ -358,7 +358,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
         this.player.setDepth(y);
         if (under !== 'water') this.saddle(undefined);
         if (under === 'land') this.dropCat();
-        this.arrive(to);
+        if ('falls' in step && step.falls) void this.pause(() => (under === 'plate' ? this.tip(from, to) : this.fallIn(to)));
+        else this.arrive(to);
         // Chain here rather than waiting for the next frame, or walking would visibly stutter.
         const next = this.buffered ?? (() => this.nextStep());
         this.buffered = undefined;
@@ -426,6 +427,18 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     await this.startOver();
   }
 
+  /** The floor can count, and it isn't going to pretend that it can't. */
+  private async tip(from: Cell, to: Cell): Promise<void> {
+    const text = t().pyramid.counting;
+    this.obstacles.tip(to);
+    this.tweens.add({ targets: this.player, alpha: 0, y: '+=14', angle: 24, duration: 320, ease: 'Quad.in' });
+    await this.wait(460);
+    const [last, next] = [from, to].map((cell) => numberAt(this.session.map, cell));
+    await this.ui.say('', !this.heard.has('tipped') ? text.fell : [last === undefined ? text.start(next!) : text.again(last, next!)]);
+    this.heard.add('tipped');
+    await this.startOver();
+  }
+
   /** Boulders roll back, stones come up for air, and you are where you came in. */
   async startOver(): Promise<void> {
     const { session } = this;
@@ -452,7 +465,6 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.notice();
     const { session } = this;
     const under = this.field.ground(cell);
-    if (under === 'fake') return void this.pause(() => this.fallIn(cell));
     session.entry = { ...entryAt(session.map, cell, session.entry) };
     const hidden = session.unseen > 0;
     if (hidden) session.unseen -= 1;
@@ -764,6 +776,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (talk.read) await this.ui.say(name, talk.read, face);
     if (choice) {
       const picked = await this.ui.choose(choice.prompt, choice.options.map((option) => ({ ...option, value: option })));
+      for (const item of Object.keys(picked.costs ?? {}) as ItemId[]) this.session.items[item] -= picked.costs![item]!;
       if (picked.sets) this.raise(picked.sets);
       await this.ui.say(name, picked.lines, face);
       if (picked.sets) this.redraw();
@@ -787,6 +800,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       case 'shop': await this.menus.openShop(); break;
       case 'vows': await this.ui.say('', this.writeVows()); break;
       case 'plea': if (npc) await this.pieces.plea(npc); break;
+      case 'riddle': return npc && isBeast(npc) && (await this.pieces.riddle(npc)) ? 'more' : undefined;
       case 'catLeaves': await this.pieces.catLeaves(); break;
       case 'catWakes': await this.pieces.catWakes(); break;
       case 'catJoins': await this.pieces.catJoins(); break;

@@ -11,6 +11,7 @@ import type { TaughtId, WonderId } from '../data/wonders.ts';
 import type { GearId } from '../data/smithy.ts';
 import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
+import { pyramid } from './pyramid.en.ts';
 
 /*
  * Every word the player can read, in English. This file also decides which texts exist: the other languages have the type
@@ -254,6 +255,9 @@ const moves: Record<MoveId, string> = {
   soakedThrough: 'Soaked Through',
   puppyEyes: 'Puppy Eyes',
   lookingFabulous: 'Looking Fabulous',
+  longCount: 'The Long Count',
+  tipOfTheTongue: 'Tip of the Tongue',
+  twentyTwelve: 'Twenty-Twelve',
   letItGo: 'Let It Go',
   holyPeace: 'Hoard and Peace',
   innerFire: 'Inner Fire',
@@ -417,6 +421,7 @@ const jobs: Record<SpeciesId, string> = {
   ballotross: 'Keeper of the urn. She counted the votes, and she is not telling.',
   tollwether: 'It woke the valley at six for forty years. Then, one night, it woke it early.',
   fafnirvana: 'Guarded a hoard for a thousand years, and then let go of it. Now it guards the feeling.',
+  itzamnesia: 'Invented writing, and wrote everything down. Somewhere in there it also says why.',
   krakendelabra: 'Has laid the table at the bottom of the lagoon every night for nine hundred years. You were the first to sit down.',
   ragnarook: 'The end of the world. It arrived on time and found it cancelled, so it’s free at the moment.',
 };
@@ -562,6 +567,9 @@ export const en = {
       grown: 'Somebody grows into this',
       heights: 'High Meadow, in the square',
       fafnirvana: `High Meadow, between the houses. In spring, with ${BEASTS.fafnirvana.laurels} laurels`,
+      river: 'The pyramid, in the dark',
+      courtyard: 'The pyramid, among the jaguars',
+      itzamnesia: 'Slightly Further, on the roof of the pyramid. In spring, for whoever comes up on the inside',
       krakendelabra: `Slightly Further, by the island. In spring, with ${BEASTS.krakendelabra.laurels} laurels`,
       ragnarook: `The dam, where the Oxbough stood. In spring, with all ${BEASTS.ragnarook.laurels} laurels`,
     } satisfies Record<Haunt, string> as Record<Haunt, string>,
@@ -1604,6 +1612,7 @@ export const en = {
       rapids: '(The water is in a great hurry here. Nobody can carry you across that.)',
       stuck: '(It won’t go any further that way.)',
       fake: '(You look at that stone again, properly this time. There is no stone.)',
+      plate: '(Somebody next to you clears their throat. That isn’t the number that comes next.)',
       rope: '(A rope across the stairs, and a note: BACK AFTER THE END OF THE WORLD.)',
       stele: '(An old stele.)',
     },
@@ -1650,6 +1659,7 @@ export const en = {
 
   later,
   legends,
+  pyramid,
 };
 
 export type Messages = typeof en;

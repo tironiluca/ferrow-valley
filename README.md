@@ -26,16 +26,17 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 
 - **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
 - **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
-- **Grow a team.** A hundred and five creatures in ten elements, families of three, levels up to 100, and two hundred moves.
-- **Face a legend.** A dragon that has let go of its hoard, a kraken that has laid the table, and the end of the world, which was on time. Three beasts far above everybody else, and a bird
+- **Grow a team.** A hundred and six creatures in ten elements, families of three, levels up to 100, and two hundred moves.
+- **Face a legend.** A dragon that has let go of its hoard, a kraken that has laid the table, the end of the world, which was on time, and an iguana that has forgotten why it invented writing. Four beasts far above everybody else, and a bird
   with a ballot box. They wear a crown, so you can't say that nobody warned you.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
-- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and fifty-four places in the valley where somebody has left one. Your cat
+- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and sixty-three places in the valley where somebody has left one. Your cat
   can smell the buried ones.
 - **Ask for a wonder.** Thorns, boulders, rivers and gaps are in your way, and none of them is a problem for the right creature. Learn how to ask from four old stones, then try the
   ten puzzles on the way down the waterfall. You can always start one over.
-- **Twenty challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
+- **Go into the pyramid.** It has been standing there the whole time. In spring it opens, and behind every door there is another idea: six lords, a floor that counts, a house without light.
+- **Twenty-one challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
 - **A story with an ending.** Six chapters, four seasons, and a last battle without an enemy.
@@ -104,7 +105,8 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 7: endings, and rules that break](docs/lessons/07-endings.md): taking something away, silence, a battle without an enemy (**spoilers**, ending included)
 - [Lesson 8: things worth finding](docs/lessons/08-things-worth-finding.md): items that are answers, corners that are questions, and a wheel that was wrong from every side
 - [Lesson 9: slower, and over the wall](docs/lessons/09-slower-and-over-the-wall.md): runaway numbers, keys with a face, and a player who never gets bored
-- [Lesson 10: legends](docs/lessons/10-legends.md): how strong is strong, what that does to everybody else, and one sign for everything (gives away the three beasts)
+- [Lesson 10: legends](docs/lessons/10-legends.md): how strong is strong, what that does to everybody else, and one sign for everything (gives away three of the beasts)
+- [Lesson 11: rooms that teach](docs/lessons/11-rooms-that-teach.md): one idea per room, floors that count, and keys on the right side of the door (gives away the pyramid)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)

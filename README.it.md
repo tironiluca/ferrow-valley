@@ -19,16 +19,17 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
 - **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
   che cambiano le probabilità.
-- **Fai crescere la squadra.** Centocinque creature di dieci elementi, famiglie di tre, livelli fino a 100 e duecento mosse.
-- **Affronta una leggenda.** Un drago che ha lasciato andare il suo tesoro, un kraken che ha apparecchiato la tavola, e la fine del mondo, che era puntuale. Tre bestie molto al di
+- **Fai crescere la squadra.** Centosei creature di dieci elementi, famiglie di tre, livelli fino a 100 e duecento mosse.
+- **Affronta una leggenda.** Un drago che ha lasciato andare il suo tesoro, un kraken che ha apparecchiato la tavola, la fine del mondo, che era puntuale, e un’iguana che non ricorda perché ha inventato la scrittura. Quattro bestie molto al di
   sopra di tutti gli altri, e un uccello con un'urna elettorale. Portano la corona, così nessuno potrà dire che non era stato avvisato.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
-- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e cinquantaquattro posti nella valle in cui qualcuno ne ha
+- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e sessantatré posti nella valle in cui qualcuno ne ha
   lasciato uno. Quelli sepolti li fiuta il tuo gatto.
 - **Chiedi un prodigio.** Rovi, massi, fiumi e vuoti ti sbarrano la strada, e per la creatura giusta nessuno è un problema. Impara a chiedere da quattro
   vecchie steli, poi prova i dieci enigmi lungo la cascata. Puoi sempre ricominciarne uno da capo.
-- **Venti sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
+- **Entra nella piramide.** È lì da sempre. In primavera si apre, e dietro ogni porta c’è un’altra idea: sei signori, un pavimento che conta, una casa senza luce.
+- **Ventuno sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
 - **Una storia con un finale.** Sei capitoli, quattro stagioni e un'ultima battaglia senza nemici.

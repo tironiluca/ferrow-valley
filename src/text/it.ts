@@ -6,6 +6,7 @@ import { BEASTS } from '../data/legends.ts';
 import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
+import { pyramid } from './pyramid.it.ts';
 
 /*
  * Italiano. I nomi delle creature sono nomi propri e non si traducono; tutto il resto è adattato, non tradotto parola per parola.
@@ -262,6 +263,9 @@ const moves: Messages['moves'] = {
   soakedThrough: 'Fino alle Ossa',
   puppyEyes: 'Occhioni',
   lookingFabulous: 'Che Splendore',
+  longCount: 'Il Conto Lungo',
+  tipOfTheTongue: 'Sulla Punta della Lingua',
+  twentyTwelve: 'Duemiladodici',
   letItGo: 'Lascia Andare',
   holyPeace: 'In Santa Pace',
   innerFire: 'Fuoco Interiore',
@@ -461,6 +465,7 @@ export const it: Messages = {
     tollwether: 'Per quarant’anni ha svegliato la valle alle sei. Poi, una notte, l’ha svegliata prima.',
     fafnirvana: 'Ha fatto la guardia a un tesoro per mille anni, e poi lo ha lasciato andare. Adesso fa la guardia alla sensazione.',
     krakendelabra: 'Apparecchia in fondo alla laguna, ogni sera, da novecento anni. Prima di te non si era seduto nessuno.',
+    itzamnesia: 'Ha inventato la scrittura e si è scritto tutto. Da qualche parte c’è anche scritto perché.',
     ragnarook: 'La fine del mondo. È arrivato puntuale, ma era annullata, quindi al momento è libero.',
   },
 
@@ -561,6 +566,9 @@ export const it: Messages = {
       heights: 'Alto Prato, in piazza',
       fafnirvana: `Alto Prato, tra le due case. In primavera, con ${BEASTS.fafnirvana.laurels} allori`,
       krakendelabra: `Poco più in là, accanto all’isola. In primavera, con ${BEASTS.krakendelabra.laurels} allori`,
+      river: 'La piramide, al buio',
+      courtyard: 'La piramide, tra i giaguari',
+      itzamnesia: 'Poco più in là, sul tetto della piramide. In primavera, per chi sale dall’interno',
       ragnarook: `Alla diga, dove stava l’Oxbough. In primavera, con tutti e ${BEASTS.ragnarook.laurels} gli allori`,
     },
   },
@@ -1546,6 +1554,7 @@ export const it: Messages = {
       rapids: '(Qui l’acqua ha una gran fretta. Nessuno può portarti dall’altra parte.)',
       stuck: '(Da quella parte non va oltre.)',
       fake: '(Guardi di nuovo quella pietra, stavolta per bene. Non c’è nessuna pietra.)',
+      plate: '(Accanto a te qualcuno si schiarisce la voce. Non è il numero che viene dopo.)',
       rope: '(Una corda davanti alle scale, e un biglietto: TORNO DOPO LA FINE DEL MONDO.)',
       stele: '(Una vecchia stele.)',
     },
@@ -1588,4 +1597,5 @@ export const it: Messages = {
 
   later,
   legends,
+  pyramid,
 };

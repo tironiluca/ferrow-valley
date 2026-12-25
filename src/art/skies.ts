@@ -41,8 +41,9 @@ const WEATHER: Record<Sky, Weather> = {
   falls: weather(['#3f8fb8', '#6fbad2', '#a9dcdc', '#e6f3dc', '#ffeec0'], ['#ffffff', '#a4c6d2'], ['#8fb8cc', '#62909a', '#4a6f66'], ['#8fc06a', '#4f8f68', '#2f6656'], '#fff4c4', ['#ffffff', '#8fd8f0', '#ffd75a', '#f0a0c0'], '#a09a86'),
   winter: weather(['#5f7fae', '#8fa9cc', '#c0cde0', '#ecdfe0', '#ffd9bd'], ['#f6f6fb', '#a9b2cc'], ['#b9c5dc', '#a0aec9', '#8793ae'], ['#eef3fa', '#c3d0e6', '#a3b3d0'], '#fff0dc', ['#ffffff', '#dbe6f5', '#c9d6ec', '#fff6e8'], '#b9c4d8'),
   night: weather(['#0c1436', '#1a2a5c', '#30508a', '#5a80aa', '#8fb0bc'], ['#8fa6cc', '#26356a'], ['#2c4470', '#213658', '#192a44'], ['#3a6a66', '#254a50', '#18303c'], '#bfe8e0', ['#8af0d8', '#c8f0ff', '#f0e8a0', '#8ab8ff'], '#6a6a5e'),
-  // Legends bring their own: a sunrise that is meant for somebody else, the light at the bottom of the water, and the last afternoon there is.
+  // Legends bring their own: a sunrise that is meant for somebody else, the one day on which the shadow comes down the stairs, the light at the bottom of the water, and the last afternoon there is.
   summit: weather(['#7a4aa8', '#c878b0', '#f4a890', '#ffd890', '#fff0c0'], ['#fff6dc', '#d8a0b8'], ['#c8a0c8', '#a87ca0', '#8a6470'], ['#e8c86a', '#b88a4a', '#80583a'], '#fff2b0', ['#ffffff', '#ffb3c4', '#ffd75a', '#ff8a9a'], '#c8a05a'),
+  equinox: weather(['#0f3a5c', '#1f7a80', '#6fc09a', '#ffe08a', '#fff2c0'], ['#fff2d0', '#7ab0a8'], ['#7fc0a4', '#3f8a78', '#235f56'], ['#8fcf5a', '#3f8f56', '#1f5a44'], '#fff0a0', ['#ffd75a', '#7affc8', '#ff8a5a', '#fff6d8'], '#c8a868'),
   abyss: weather(['#020a1c', '#04203a', '#08485e', '#128090', '#5ad8d0'], ['#2a7a8c', '#06283e'], ['#0c4a5a', '#083a4c', '#062a3c'], ['#14808a', '#0a4a5c', '#052a3e'], '#9afff0', ['#7af0ff', '#c8fff4', '#ffe6a0', '#3ab8ff'], '#1c5a64'),
   eclipse: weather(['#08040f', '#24081e', '#5a1226', '#b8321e', '#ff8a3a'], ['#7a2430', '#1c0a1c'], ['#4a1628', '#341020', '#200a18'], ['#6a2a2c', '#3c1624', '#1c0a18'], '#ffb060', ['#ff6a3a', '#ffd08a', '#c83a3a', '#8a5ac8'], '#4a2c34'),
 };

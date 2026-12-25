@@ -6,8 +6,8 @@ import { neighbour, type Cell, type Direction } from './world.ts';
  * solve every puzzle in the game from both ends. If a program can't get stuck, neither can you.
  */
 
-/** What you would be standing on. `fake` looks exactly like `stone`. That is all that is wrong with it. */
-export type Ground = 'land' | 'water' | 'stone' | 'sinking' | 'fake' | 'none';
+/** What you would be standing on. `fake` looks exactly like `stone`. That is all that is wrong with it. A `plate` holds, if you come to it from the right number. */
+export type Ground = 'land' | 'water' | 'stone' | 'sinking' | 'fake' | 'plate' | 'none';
 /** What is standing there already. */
 export type Thing = 'thorns' | 'boulder' | 'stele' | 'rope';
 
@@ -30,22 +30,25 @@ export interface Field {
   isFree: (cell: Cell) => boolean;
   /** Could a boulder lie here? Not in front of a door. */
   isLevel: (cell: Cell) => boolean;
+  /** For plates: does this one hold, if you come from there? */
+  holds: (from: Cell, to: Cell) => boolean;
   /** The water is in too much of a hurry to carry anybody. */
   rapids: boolean;
   can: (wonder: WonderId) => boolean;
 }
 
 export type Step =
-  | { kind: 'walk' | 'ride' | 'leap'; to: Cell }
+  /** `falls`: you get there, but there is nothing to stand on when you do. */
+  | { kind: 'walk' | 'ride' | 'leap'; to: Cell; falls?: true }
   | { kind: 'push'; to: Cell; lands: Cell; splash: boolean }
   | { kind: 'cut'; at: Cell }
   /** `needs`: this is what would help. `stuck`: nothing would. */
-  | { kind: 'blocked'; needs?: WonderId; why?: Thing | 'water' | 'rapids' | 'stuck' | 'fake' };
+  | { kind: 'blocked'; needs?: WonderId; why?: Thing | 'water' | 'rapids' | 'stuck' | 'fake' | 'plate' };
 
-const SOLID: readonly Ground[] = ['land', 'stone', 'sinking', 'fake'];
+const SOLID: readonly Ground[] = ['land', 'stone', 'sinking', 'fake', 'plate'];
 
 export function stepOf(field: Field, from: Cell, direction: Direction): Step {
-  const { ground, thing, isFree, isLevel, rapids, can } = field;
+  const { ground, thing, isFree, isLevel, holds, rapids, can } = field;
   const to = neighbour(from, direction);
   const beyond = neighbour(to, direction);
   // On somebody's back you can only get off again. Everything else needs two feet on the ground.
@@ -63,11 +66,16 @@ export function stepOf(field: Field, from: Cell, direction: Direction): Step {
     }
   }
   const stands = (cell: Cell) => SOLID.includes(ground(cell)) && !thing(cell) && isFree(cell);
-  if (ground(to) === 'fake' && can('doubt')) return { kind: 'blocked', why: 'fake' };
-  if (stands(to)) return { kind: 'walk', to };
+  /** You find out by standing on it, unless somebody with you has their doubts. */
+  const arrive = (kind: 'walk' | 'leap', cell: Cell): Step => {
+    const under = ground(cell);
+    if (under !== 'fake' && (under !== 'plate' || holds(from, cell))) return { kind, to: cell };
+    return can('doubt') ? { kind: 'blocked', why: under } : { kind, to: cell, falls: true };
+  };
+  if (stands(to)) return arrive('walk', to);
   if (ground(to) !== 'water') return { kind: 'blocked' };
   const gap = !afloat && stands(beyond);
-  if (gap && can('leap')) return ground(beyond) === 'fake' && can('doubt') ? { kind: 'blocked', why: 'fake' } : { kind: 'leap', to: beyond };
+  if (gap && can('leap')) return arrive('leap', beyond);
   if (!rapids && can('ferry')) return { kind: 'ride', to };
   return { kind: 'blocked', needs: gap ? 'leap' : rapids ? undefined : 'ferry', why: rapids && !gap ? 'rapids' : 'water' };
 }

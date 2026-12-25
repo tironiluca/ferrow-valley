@@ -4,7 +4,7 @@ import type { BeastId, LegendId } from '../data/legends.ts';
 
 /*
  * The legends. They come when the story is over, so the mock-epic voice may be as loud as it likes again, and the joke is on the Hero
- * again too. None of the three is a monster, and none of them is angry. They have only been waiting for much longer than you have.
+ * again too. None of the four is a monster, and none of them is angry. They have only been waiting for much longer than you have.
  */
 
 const name = (id: SpeciesId): string => SPECIES[id].name;
@@ -19,6 +19,15 @@ interface Beast {
   joined: readonly string[];
   /** You have won, and it is still there. */
   stays: readonly string[];
+  /** What it wants to know before anything else happens. See riddles.ts. */
+  questions?: readonly { prompt: string; right: Reply; wrong: readonly Reply[] }[];
+  /** After a wrong answer, and once it has heard all the right ones. */
+  wrong?: readonly string[];
+  solved?: readonly string[];
+}
+interface Reply {
+  label: string;
+  lines: readonly string[];
 }
 
 export const legends = {
@@ -28,6 +37,7 @@ export const legends = {
   titles: {
     ballotross: 'She who counted the votes',
     fafnirvana: 'The dragon that let go',
+    itzamnesia: 'The one who wrote it all down',
     krakendelabra: 'The light at the bottom',
     ragnarook: 'The end of the world',
   } satisfies Record<LegendId, string> as Record<LegendId, string>,
@@ -35,6 +45,8 @@ export const legends = {
   /** The Ballotross. She is a legend from the first day, and it takes her a while to prove it. */
   counting: (percent: number, by: number) => `Still counting: ${percent}% of the votes are in. By level ${by} it’s all of them.`,
   goal: (id: BeastId) => `${name(id)} is waiting. It’s in no hurry`,
+
+  listen: { prompt: 'It isn’t in anybody’s way. It wants to know something.', label: 'Have a closer look', detail: 'You can always say you were just passing', lines: [] as readonly string[] },
 
   prompt: 'It has seen you. It’s waiting to see what you do.',
   yes: { label: 'Step forward', detail: (level: number) => `Level ${level}, and it counts for several`, lines: [] as readonly string[] },
@@ -56,6 +68,41 @@ export const legends = {
       arrives: ['The lotus stays where it is. Everything else takes a step back.', 'Fafnirvana opens its eyes. It isn’t angry. Somehow that’s worse.'],
       joined: ['(It looks at the last coin for a long time. Then it puts it in your hand.)', '(It looks lighter now. You don’t. The coin weighs as much as you do.)'],
       stays: ['(Fafnirvana sits down on its lotus again. It has lost before. It has let go of that, too.)'],
+    },
+    itzamnesia: {
+      heard: [
+        '(Slightly Further, the sun has come round the corner of the pyramid. A snake made of shadow is on its way down the stairs, all ninety-one of them.)',
+        '(Where its head touches the ground, there’s a door. In winter there wasn’t. Somebody has put out a doormat.)',
+      ],
+      hello: [
+        '(An iguana as long as the roof is sitting among its own pages. It invented writing, and then it wrote everything down: the rain, the maize, the days, and who owes whom a turkey.)',
+        '(It looks up from the last page. It has forgotten what all of this was for.)',
+      ],
+      questions: [
+        {
+          prompt: '(It draws six lords on six benches, and looks at you.) How many of them were at home?',
+          right: { label: 'One', lines: ['(It puts down a single dot, and seems to know that one from somewhere.)'] },
+          wrong: [{ label: 'All six, and very polite', lines: ['(You bow a little, from memory.)'] }, { label: 'Nobody', lines: ['(It draws a shell, and then an owl next to it, looking hurt.)'] }],
+        },
+        {
+          prompt: '(It draws three bars, and four dots on top of them. Then it leaves a space.) What comes next?',
+          right: { label: 'A dot, and a shell under it', lines: ['(It draws them, one above the other. It’s very fond of the shell. You can tell.)'] },
+          wrong: [{ label: 'Another dot', lines: ['(It draws a fifth dot. There’s no room for it. There has never been any room for it.)'] }, { label: 'Four bars', lines: ['(It draws a fourth bar, and has to lie down for a moment.)'] }],
+        },
+        {
+          prompt: '(It draws a pyramid with four stairs, ninety-one steps each, and the roof that you’re both sitting on.) How many is that altogether?',
+          right: { label: 'Three hundred and sixty-five', lines: ['(It writes that down. Its pen stops.)'] },
+          wrong: [{ label: 'Three hundred and sixty-four', lines: ['(It looks at the roof. It looks at you. It seems that you’re both sitting on nothing.)'] }, { label: 'I came up on the inside', lines: ['(It nods for a long time. It would have, too.)'] }],
+        },
+      ],
+      wrong: ['(It writes down what you’ve said, very carefully, and looks at it. Then it turns the page and has forgotten that it ever asked.)'],
+      solved: [
+        '(It turns back to the first page. Then it looks out over the forest, where everything has started to grow.)',
+        '(It’s a year. That’s what all of it was for: so that somebody would always know when it’s going to be spring again. It had only been waiting for somebody to ask.)',
+      ],
+      arrives: ['All the pages go up at once. Every single one of them is about today.', 'Itzamnesia remembers you. You’ve never met. That’s how good it is.'],
+      joined: ['(It writes your name on the last page, so that it won’t forget you. Then it writes down where it has put the page.)', '(It’s coming with you. It looks that up, twice, and it’s true both times.)'],
+      stays: ['(Itzamnesia makes a note of how that went. Then it sits down in the sun, until it has forgotten.)'],
     },
     krakendelabra: {
       heard: [
@@ -89,7 +136,7 @@ export const legends = {
   guide: {
     title: 'Who is a legend',
     about: (count: number) => `There are ${count}. You can’t miss them: a crown and a golden frame on every card, and a name that fills the screen.`,
-    power: { name: 'How strong', text: (least: number, most: number, others: number) => `The three beasts have ${least} to ${most} in total. The best of everybody else has ${others}.` },
+    power: { name: 'How strong', text: (least: number, most: number, others: number) => `The four beasts have ${least} to ${most} in total. The best of everybody else has ${others}.` },
     growing: { name: 'Growing up', text: 'They never change shape. This is as big as it gets. Only the Ballotross is still counting at first: at level 40, every vote is in.' },
     where: { name: 'Where', text: 'They don’t hide. They wait in spring, for whoever has enough laurels. The Roll of Honour says where.' },
     awe: { name: 'In the Labours', text: (more: number) => `Bring one, and the keeper’s team is ${more}% better at everything. Bring two, and it’s twice that.` },

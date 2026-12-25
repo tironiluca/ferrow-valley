@@ -1,9 +1,10 @@
 import { levelOf } from '../core/team.ts';
-import type { SpeciesId, Want } from '../core/types.ts';
+import type { ItemId, SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
 import { challenger, KEEPERS, won, type ChallengerId } from './challengers.ts';
-import { beast, isBeast, type BeastId } from './legends.ts';
+import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
+import { riddleOf } from './riddles.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
 import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
@@ -14,7 +15,7 @@ import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabou
 
 /** What happens after the talking. `more`: there is more to say, so the same talk starts again with whatever has changed. */
 export type Outcome =
-  | 'duel' | 'beast' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
+  | 'duel' | 'beast' | 'riddle' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
   /** Somebody in your party reads a plea to you, in the only way it can. */
   | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins';
 
@@ -37,6 +38,8 @@ export interface Choice {
   detail: string;
   /** How the world answers. */
   lines: readonly string[];
+  /** What it takes. Whoever hasn't got it is offered something else. */
+  costs?: Partial<Record<ItemId, number>>;
   sets?: Flag;
   /** What you see once the flag is up. */
   after?: readonly string[];
@@ -95,10 +98,12 @@ export interface Dare {
 }
 export function dareOf(id: ChallengerId): Dare {
   const { chosenOnes, volunteers, labours, tobin, tollwether } = t().story;
+  const { jaguars: jaguar } = t().pyramid;
   const dares: Record<ChallengerId, Dare> = {
     ...chosenOnes, ...volunteers, ...labours.keepers,
     tobin: { ...tobin, dare: tobin.demonstration },
     tollwether: { ...tollwether, dare: tollwether.waits },
+    jaguar,
   };
   return dares[id];
 }
@@ -239,6 +244,15 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   oldWeirling: () => ({ lines: t().later.winter.oldWeirling }),
   gateLifter: () => ({ lines: t().later.winter.gateLifter }),
   singer: () => ({ lines: t().later.winter.singer }),
+  // Two ways past it, and only one of them is in the sagas.
+  jaguar: (s) => {
+    const talk = daring('jaguar', s, s.flags.jaguarFed ? t().pyramid.jaguars.later : undefined);
+    if (s.flags.jaguarFed || s.flags.beatJaguar) return talk;
+    const { feed, nothing } = t().pyramid.jaguars;
+    const [fight, no] = talk.choice!.options;
+    const stew: Choice = (s.items?.stew ?? 0) > 0 ? { ...feed, costs: { stew: 1 }, sets: 'jaguarFed' } : nothing;
+    return { ...talk, choice: { ...talk.choice!, options: [fight!, stew, no!] } };
+  },
   ...(Object.fromEntries((['wilmot', 'ottoline', 'corvin', 'gableback', 'bruinoche', 'lampyre', 'scarecrew', 'weirwolf', ...KEEPERS] as const).map((id) => [id, (s: StoryState) => daring(id, s)])) as Record<
     'wilmot' | 'ottoline' | 'corvin' | Volunteer | (typeof KEEPERS)[number], (s: StoryState) => Talk>),
 };
@@ -355,14 +369,15 @@ function inSpring(npc: NpcId, s: StoryState): Talk | undefined {
   return npc in springtime ? { lines: springtime[npc as 'odda'] } : undefined;
 }
 
-/** It doesn't talk, and it doesn't chase you either. You get told how strong it is, and then it is your idea. */
-function beforeA(id: BeastId): Talk {
-  const { beasts, prompt, yes, no } = t().legends;
+/** It doesn't talk, and it doesn't chase you either. First it wants to know something. Then you get told how strong it is, and after that it is your idea. */
+function beforeA(id: BeastId, { flags }: StoryState): Talk {
+  const { beasts, prompt, yes, no, listen } = t().legends;
+  if (!flags[solved(id)] && riddleOf(id)) return { lines: beasts[id].hello, choice: { prompt: listen.prompt, options: [{ ...listen, then: 'riddle' }, no] }, onlyOnce: true };
   return { lines: beasts[id].hello, choice: { prompt, options: [{ ...yes, detail: yes.detail(beast(id).level), then: 'beast' }, no] }, onlyOnce: true };
 }
 
 export function talkTo(npc: NpcId, s: StoryState): Talk {
-  if (isBeast(npc)) return beforeA(npc);
+  if (isBeast(npc)) return beforeA(npc, s);
   const talk = whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s));
   return withoutCat(talk, s);
 }

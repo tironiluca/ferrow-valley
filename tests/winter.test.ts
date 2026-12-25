@@ -18,7 +18,7 @@ import { concede, pleaTo, talkTo, type Outcome, type Reader, type Talk } from '.
 import { nearestCell, NPC_IDS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { onFoot, openedBy } from './explore.ts';
+import { isAside, onFoot, openedBy, PYRAMID } from './explore.ts';
 
 /** Chapters four to six, and the ending. The beasts come after that, and are in legends.test.ts. */
 
@@ -26,7 +26,7 @@ afterEach(() => setLanguage('en'));
 
 const EVERY_LANGUAGE = Object.keys(LANGUAGES) as Language[];
 const EVERY_MAP = Object.keys(MAPS) as MapId[];
-const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag) && !/^(heard|joined)[A-Z]/.test(flag));
+const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag) && !isAside(flag));
 
 /** Everything that has happened by then, if you never did anything that wasn't asked of you. */
 const by = (flag: Flag, ...more: Flag[]): Session => {
@@ -182,7 +182,7 @@ describe('the way through chapters four to six', () => {
       const walker = new Walker(session);
       const reach = walker.reach();
       // Nobody asks anybody for a lift in here, so the first time across the High Meadow is missing.
-      const dry = EVERY_MAP.filter((map) => map !== 'dam' && map !== 'cellar' && (map !== 'waterfall' || session.flags.laboursSeen));
+      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && (map !== 'waterfall' || session.flags.laboursSeen));
       for (const map of dry) expect(reach.has(map), `${map} after ${flag}`).toBe(true);
       expect(reach.has('cellar'), flag).toBe(session.flags.cellarOpen);
       expect(reach.has('dam'), flag).toBe(session.flags.adelaAnswered);
@@ -224,7 +224,8 @@ describe('the way through chapters four to six', () => {
       const session = by(flag);
       for (const map of EVERY_MAP) {
         for (const { to, arrive, rest, needs } of MAPS[map].exits) {
-          if (needs && !session.flags[needs]) continue;
+          // Nobody has ever been on the roof without a word with the jaguar.
+          if ((needs && !session.flags[needs]) || (map === 'roof' && !session.flags.roofSeen)) continue;
           expect(isOpen(session, to)(arrive), `${map} to ${to} after ${flag}`).toBe(true);
           if (rest) expect(isWalkable(rest.map, rest.cell, session.flags), `rest in ${rest.map} after ${flag}`).toBe(true);
         }
@@ -531,7 +532,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 15, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 16, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

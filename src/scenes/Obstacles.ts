@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { Building } from '../art/buildings.ts';
 import { building, texture } from '../art/textures.ts';
+import type { Plate } from '../art/temple.ts';
 import { ART } from '../art/voxels.ts';
 import type { Cell } from '../core/world.ts';
 import { bouldersOn, isFilled, obstaclesOn, ropeOn, type ObstacleKind, type Trail } from '../data/obstacles.ts';
@@ -50,10 +51,10 @@ export class Obstacles {
     this.shadows.clear();
     const { map, flags, board, opened } = session;
     const doubt = canDo('doubt', session);
-    for (const { kind, cell, teaches } of obstaclesOn(map, session)) {
+    for (const { kind, cell, teaches, number } of obstaclesOn(map, session)) {
       if (kind === 'boulder' || (kind === 'sinking' && board.sunk.includes(key(cell)))) continue;
       const flat = kind !== 'thorns' && kind !== 'stele';
-      const picture = this.put(teaches ? STELES[teaches as keyof typeof STELES] : MODELS[kind]!, cell, flat);
+      const picture = this.put(teaches ? STELES[teaches as keyof typeof STELES] : number !== undefined ? `plate${number}` as Plate : MODELS[kind]!, cell, flat);
       // Whoever has read enough can see right through it.
       if (kind === 'fake' && doubt) picture.setAlpha(0.32).setTint(0x9fd8ff);
     }
@@ -104,6 +105,12 @@ export class Obstacles {
     if (calm()) return void picture.setVisible(false);
     this.scene.tweens.add({ targets: picture, x: '+=1', duration: 45, yoyo: true, repeat: 2 });
     this.scene.tweens.add({ targets: picture, y: '+=5', alpha: 0, delay: 200, duration: 320, ease: 'Quad.in', onStart: () => this.splash(cell, 0.6) });
+  }
+
+  /** Down on one side, and back up when nobody is looking. */
+  tip(cell: Cell): void {
+    const picture = this.pictures.get(key(cell));
+    if (picture && !calm()) this.scene.tweens.add({ targets: picture, y: '+=9', alpha: 0.25, duration: 200, ease: 'Quad.in' });
   }
 
   cut(cell: Cell): Promise<void> {

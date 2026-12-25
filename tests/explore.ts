@@ -5,6 +5,7 @@ import type { SpeciesId } from '../src/core/types.ts';
 import { exitAt, placeId, START, type Flags, type MapId } from '../src/data/map.ts';
 import { bouldersOn, fieldOf, OBSTACLES, staysFilled, type Trail } from '../src/data/obstacles.ts';
 import { NPC_IDS, standsOn, whereIs } from '../src/data/whereabouts.ts';
+import type { Flag } from '../src/data/story.ts';
 import { TAUGHT, WONDERS } from '../src/data/wonders.ts';
 import type { Session } from '../src/state.ts';
 
@@ -14,6 +15,12 @@ import type { Session } from '../src/state.ts';
  */
 
 export const key = ({ x, y }: Cell): string => `${x},${y}`;
+
+/** What the pyramid is hiding. It has a test of its own, because hardly anybody gets in there by walking straight on. */
+export const PYRAMID: readonly MapId[] = ['lords', 'counting', 'darkHouse', 'jaguars', 'roof'];
+
+/** Things that happen if you go looking for them. The story doesn't wait for any of these. */
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen'].includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];
@@ -53,10 +60,34 @@ export function flood(s: Session, start: { map: MapId; cell: Cell } = START): Ma
       const exit = exitAt(map, neighbour(cell, direction), s.flags);
       const step = stepOf(field, cell, direction);
       if (exit) queue.push({ map: exit.to, cell: exit.arrive });
-      else if ((step.kind === 'walk' || step.kind === 'leap' || step.kind === 'ride') && field.ground(step.to) !== 'fake') queue.push({ map, cell: step.to });
+      else if ((step.kind === 'walk' || step.kind === 'leap' || step.kind === 'ride') && !step.falls) queue.push({ map, cell: step.to });
     }
   }
   return found;
+}
+
+/** One room, with everything in it that can be moved. Says where you could stand if you had the whole afternoon. */
+export function rummage(trail: Trail, from: Cell, limit = 100_000): Set<string> {
+  const cells = new Set<string>();
+  const seen = new Set<string>();
+  const queue = [{ cell: from, board: trail.board }];
+  for (let next = queue.pop(); next; next = queue.pop()) {
+    const { cell, board } = next;
+    const name = [key(cell), ...bouldersOn({ ...trail, board }).map(({ cell: at }) => key(at)).sort(), '|', ...[...board.filled].sort(), '|', ...[...board.sunk].sort()].join(' ');
+    if (seen.has(name)) continue;
+    if (seen.size > limit) break;
+    seen.add(name);
+    cells.add(key(cell));
+    const now = { ...trail, board };
+    const field = fieldOf(now);
+    for (const direction of DIRECTIONS) {
+      const step = stepOf(field, cell, direction);
+      if (step.kind === 'blocked' || step.kind === 'cut' || ('falls' in step && step.falls)) continue;
+      const home = step.kind === 'push' ? bouldersOn(now).find(({ cell: at }) => key(at) === key(step.to))!.home : undefined;
+      queue.push({ cell: step.to, board: after(board, field, cell, step, home) });
+    }
+  }
+  return cells;
 }
 
 export interface Solution {
@@ -91,7 +122,7 @@ export function solve(trail: Trail, from: Cell, isGoal: (cell: Cell) => boolean,
     const field = fieldOf(now, within);
     for (const direction of DIRECTIONS) {
       const step = stepOf(field, node.cell, direction);
-      if (step.kind === 'blocked' || (step.kind !== 'cut' && field.ground(step.to) === 'fake')) continue;
+      if (step.kind === 'blocked' || ('falls' in step && step.falls)) continue;
       const letter = direction[0]!;
       const moves = [...node.moves, direction];
       let next: Node;

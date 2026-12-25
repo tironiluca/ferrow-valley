@@ -49,6 +49,13 @@ export const ARRIVALS: readonly Arrival[] = [
   { to: ['waterfall'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyFalls },
   { to: ['dam'], when: ({ flags }) => !flags.damSeen, card: () => t().later.chapterSix, lines: () => t().later.dam.arrive, sets: 'damSeen' },
 
+  // The pyramid. Every room says what it is once, and again after a night's sleep, until it has nothing left to prove.
+  { to: ['lords'], when: ({ flags }) => !flags.lordsGreeted, lines: () => t().pyramid.lords.arrive },
+  { to: ['counting'], when: ({ flags }) => !flags.darkCrossed, lines: () => t().pyramid.counting.arrive },
+  { to: ['darkHouse'], when: ({ flags }) => !flags.darkCrossed, lines: () => t().pyramid.dark.arrive },
+  { to: ['jaguars'], when: ({ flags }) => !flags.darkCrossed, lines: () => t().pyramid.dark.crossed, sets: 'darkCrossed' },
+  { to: ['roof'], when: ({ flags }) => !flags.roofSeen, lines: () => t().pyramid.roof.arrive, sets: 'roofSeen' },
+
   // Word gets around. You hear about a beast when it wakes up, and not when you happen to walk into it.
   ...BEAST_IDS.map((id): Arrival => ({ to: OUTSIDE, when: (s) => isAwake(id, s) && !s.flags[heard(id)], lines: () => t().legends.beasts[id].heard, sets: heard(id) })),
 ];

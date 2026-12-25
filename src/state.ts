@@ -16,7 +16,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 15;
+  version: 16;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -74,7 +74,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 15,
+    version: 16,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -270,6 +270,13 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   },
   // Until version 14 the only way to a better grade was a spark, and that was always one grade.
   14: (save) => ({ ...save, version: 15, items: { ...save.items, candle: 0, lantern: 0 } }),
+  // Until version 15 the pyramid was only good for looking at, and legends had no questions. Whoever has already said yes doesn't get asked.
+  15: (save) => {
+    const { flags } = save;
+    const beasts = ['Fafnirvana', 'Itzamnesia', 'Krakendelabra', 'Ragnarook'].flatMap((name) => [[`solved${name}`, !!flags[`joined${name}`]]]);
+    const later = ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'beatJaguar', 'heardItzamnesia', 'joinedItzamnesia'].map((flag) => [flag, false]);
+    return { ...save, version: 16, flags: { ...flags, ...Object.fromEntries([...later, ...beasts]) } };
+  },
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

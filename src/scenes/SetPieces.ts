@@ -10,6 +10,8 @@ import type { Cell, Direction } from '../core/world.ts';
 import type { Prize } from '../data/challengers.ts';
 import { examine } from '../data/finds.ts';
 import { SAFE_SPOT, START } from '../data/map.ts';
+import { solved, type BeastId } from '../data/legends.ts';
+import { riddleOf } from '../data/riddles.ts';
 import { ADDRESSEES, isAddressee, PLEAS, THANKS, unanswered, type Flag } from '../data/story.ts';
 import { pleaTo, type Outcome, type Talk } from '../data/talks.ts';
 import { NPCS, type NpcId } from '../data/whereabouts.ts';
@@ -139,6 +141,21 @@ export class SetPieces {
     else this.stage.raise(flag);
     this.stage.redraw();
     await this.ui.say('', [pleas.thanks(this.stage.partsOf(THANKS[flag]!).join(', '))]);
+  }
+
+  /** One question after the other. Whoever gets one wrong begins again: it has forgotten what the others were. */
+  async riddle(id: BeastId): Promise<boolean> {
+    const { wrong, solved: heard } = t().legends.beasts[id];
+    for (const { prompt, options } of riddleOf(id) ?? []) {
+      const answer = await this.ui.choose(prompt, options.map((option) => ({ label: option.label, value: option })), { list: true });
+      await this.ui.say('', answer.lines);
+      if (answer.right) continue;
+      await this.ui.say('', wrong ?? []);
+      return false;
+    }
+    this.stage.raise(solved(id));
+    await this.ui.say('', heard ?? []);
+    return true;
   }
 
   /** It should have grown up levels ago. It was only waiting until it didn't have to stand in a row any more. */

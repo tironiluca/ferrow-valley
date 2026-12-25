@@ -2,7 +2,7 @@ import { ball, blob, both, cut, eye, limb, mark, spikes, type Sculpture, type So
 import { claws, crack, fang, flame, line } from './kit.ts';
 
 /*
- * The three that stories are about. Everybody else is drawn on a sheet of 64 or 78, and these get 96: they should be too big for
+ * The four that stories are about. Everybody else is drawn on a sheet of 64 or 78, and these get 96: they should be too big for
  * the picture, and know it. Each one brings its own light, because nobody here is going to lend them any.
  */
 
@@ -69,6 +69,59 @@ export const LEGENDS = {
       ...both(48, limb('#ffe9b0', [[50.6, 15, 1.3], [57, 10.4, 1.8], [63, 11, 0.7]])),
       cut('#1f6a5a', [[48, 0.6], [51.4, 7], [48, 13.4], [44.6, 7]]), cut('#7affd8', [[48, 2.6], [50, 7], [48, 11.4], [46, 7]], { glow: true }),
       eye(40.4, 17.4, 5, 2.5, 6, '#fff6c8', { lid: 0.44, pupil: 'none', trail: [-10, -5] }), eye(55.6, 17.4, 5, 2.5, -6, '#fff6c8', { lid: 0.44, pupil: 'none', trail: [10, -5] }),
+    ],
+  },
+
+  // Invented writing. This is what it has written so far.
+  itzamnesia: {
+    aura: '#5affb0',
+    size: 96,
+    parts: [
+      // One long book, folded like a screen, and open at every page at once.
+      ...both(48, ...Array.from({ length: 7 }, (_, i): Solid[] => {
+        const [from, to] = [-98 + i * 19, -98 + (i + 1) * 19];
+        const [near, far] = [i % 2 ? 27 : 23, i % 2 ? 70 : 62];
+        const at = (angle: number, r: number) => { const [c, s] = turn(angle); return [48 + c * r, 40 + s * r] as const; };
+        const [near2, far2] = [i % 2 ? 23 : 27, i % 2 ? 62 : 70];
+        const [a, b] = [at(from, far), at(to, far2)];
+        const middle = from + 9.5;
+        return [
+          cut(i % 2 ? '#d8bd86' : '#f8eac6', [at(from, near), a, b, at(to, near2)]),
+          limb('#b5402f', [[a[0], a[1], 1.5], [b[0], b[1], 1.5]]),
+          ...[36, 44, 52].flatMap((r, row): Solid[] => {
+            const [x, y] = at(middle, r);
+            const [c, s] = turn(middle + 90);
+            if ((i + row) % 3 === 0) return [-3, 0, 3].slice(0, 1 + ((i * 2 + row) % 3)).map((off) => mark(ball('#8a2f22', x + c * off, y + s * off, 1.15, 1.15, 0, { flat: true })));
+            return [mark(limb((i + row) % 3 === 1 ? '#8a2f22' : '#1f7a6a', [[x - c * 4.4, y - s * 4.4, 1], [x + c * 4.4, y + s * 4.4, 1]], { flat: true }))];
+          }),
+        ];
+      }).flat()),
+      ring('#5affb0', 48, 40, 74, 0.6, 175, 365),
+      // The tail comes round, and holds the place.
+      limb('#23805a', [[62, 84, 9], [84, 91, 8], [103, 82, 6.2], [111, 64, 4.6], [105, 50, 3.2], [97, 52, 1.8]], { tex: 'scales' }), ...[[78, 84], [90, 82], [100, 74], [106, 62]].map(([x, y]) => cut('#ff9a4a', [[x! - 3, y! + 2], [x! + 2, y! - 7], [x! + 3.4, y! + 1.4]])),
+      cut('#8a2f22', [[94, 50], [101, 47], [104, 66], [98, 62], [94, 68]]),
+      // A hat that used to be several birds. They have all been asked.
+      ...both(48, ...Array.from({ length: 5 }, (_, i) => plume(i % 2 ? '#1f9d7c' : '#2fc29a', 50 + i * 2.6, 0, -88 + i * 17, 2, 41 - i * 3.4, 4.6)), ...Array.from({ length: 3 }, (_, i) => plume(i % 2 ? '#e8c25a' : '#d9503f', 52 + i * 3, 1, -80 + i * 22, 0, 22 - i * 2, 3.6))),
+      blob('#2f9464', [[25, 88], [28, 62], [36, 47], [60, 47], [68, 62], [71, 88], [48, 95]], { tex: 'scales' }),
+      blob('#f0e2a0', [[36, 88], [37, 62], [42, 50], [54, 50], [59, 62], [60, 88], [48, 92]]), ...[60, 67, 74, 81].map((y) => line([[38.4, y, 0.4], [48, y + 2.4, 0.9], [57.6, y, 0.4]], '#c9a24a')),
+      ...both(48, limb('#37a571', [[62, 80, 9.6], [80, 86, 8.2], [72, 92, 6.8], [56, 92, 5.4]], { tex: 'scales' }), ...claws(52, 93, 3, 3.4, '#fff2d0'), ...[[70, 74, 1.8], [76, 80, 1.5], [66, 68, 1.4]].map(([x, y, r]) => mark(ball('#8ff0b8', x!, y!, r!, r!, 0, { glow: true, soft: true })))),
+      // Jade, for the shoulders. It clinks when it nods.
+      ...both(48, limb('#e8b84a', [[50, 58, 1.8], [58, 54, 2], [66, 47, 1.8]], { tex: 'metal' }), ...[[53, 58.6], [58.4, 56], [63.4, 52]].map(([x, y]) => ball('#3fd0a0', x!, y! + 1.6, 2.5, 3.1, 0)), ball('#3fd0a0', 48, 61, 3.4, 4.2, 0)),
+      // The page it is on, and the pen that it was looking for.
+      cut('#f8eac6', [[21, 68], [47, 73], [45, 90], [19, 85]]), cut('#d8bd86', [[21, 68], [47, 73], [46.8, 75.4], [20.8, 70.4]]),
+      ...[0, 1, 2].map((i) => limb('#ffb02e', [[24.6, 74 + i * 3.6, 0.9], [34, 75.8 + i * 3.6, 0.9]], { glow: true })), ...[0, 1, 2, 3].map((i) => ball('#ffb02e', 38 + (i % 2) * 3.4, 77 + Math.floor(i / 2) * 4.4 + (i % 2) * 0.6, 1.1, 1.1, 0, { glow: true })),
+      limb('#37a571', [[33, 53, 7.4], [20, 63, 6.2], [19, 76, 5], [25, 80, 4]], { tex: 'scales' }), ...claws(23, 80, 3, 3, '#fff2d0'),
+      limb('#37a571', [[63, 53, 7.4], [79, 61, 6.2], [84, 48, 5]], { tex: 'scales' }), plume('#ff6a4a', 84, 45, -64, -4, 44, 4.6), limb('#fff2d0', [[78, 57, 1], [84, 45, 1.2], [101, 10, 0.5]]), cut('#17131f', [[76, 61], [79.4, 54], [81, 56]]), ball('#37a571', 84, 46, 4.8, 4.8, 0, { tex: 'scales' }), ...claws(81, 44, 3, 2.6, '#fff2d0'),
+      // An iguana wears its chin outside.
+      cut('#e88a3c', [[36, 31], [60, 31], [58, 46], [48, 59], [38, 46]], { tex: 'scales' }), ...[[44, 40], [52, 40], [48, 46], [48, 35]].map(([x, y]) => mark(ball('#ffe27a', x!, y!, 1.6, 1.6, 0, { glow: true, soft: true }))),
+      blob('#3fae78', [[28, 20], [32, 6], [41, -2], [55, -2], [64, 6], [68, 20], [61, 31], [48, 36], [35, 31]], { tex: 'scales' }),
+      ...both(48, ball('#c8f0b0', 64, 26, 5.2, 5.2, 0), mark(ring('#1f7a5a', 64, 26, 3, 0.5)), ball('#e8b84a', 70, 15, 4.6, 4.6, 0, { tex: 'metal' }), ball('#3fd0a0', 70, 15, 2.4, 2.4, 0, { glow: true }), limb('#d9503f', [[70, 20, 1.4], [71, 30, 1.1], [70, 38, 0.6]])),
+      blob('#8fdca0', [[37, 24], [42, 17], [54, 17], [59, 24], [56, 31], [48, 33.6], [40, 31]], { tex: 'scales' }), ...both(48, ball('#1c4a3a', 51.8, 22.4, 1.4, 1, 24, { flat: true })), line([[35, 27.4, 0.5], [41, 30.2, 0.8], [48, 29, 0.8], [55, 30.2, 0.8], [61, 27.4, 0.5]]),
+      ...[44.5, 48, 51.5].map((x, i) => cut('#ff9a4a', [[x - 1.6, 18 - (i % 2)], [x, 11 - (i % 2) * 2], [x + 1.6, 18 - (i % 2)]])),
+      limb('#e8b84a', [[31, 3, 2.4], [40, -2.4, 3], [48, -3.6, 3.4], [56, -2.4, 3], [65, 3, 2.4]], { tex: 'metal' }), cut('#d9503f', [[48, -14], [55, -6], [48, 3], [41, -6]]), ball('#3fd0a0', 48, -5.4, 3.6, 3.6, 0, { glow: true }), ball('#eafff6', 47, -6.4, 1.3, 1.3, 0, { glow: true, soft: true }),
+      // It knows exactly where the glasses are, for once.
+      eye(39, 13.6, 5.2, 3.6, 4, '#fff2a0', { lid: 0.36, pupil: 'slit', gaze: 0.15, trail: [-15, -7] }), eye(57, 13.6, 5.2, 3.6, -4, '#fff2a0', { lid: 0.36, pupil: 'slit', gaze: -0.15, trail: [15, -7] }),
+      ring('#ffe6a0', 39, 13.6, 7.4, 0.95), ring('#ffe6a0', 57, 13.6, 7.4, 0.95), limb('#ffe6a0', [[46, 12.6, 0.9], [48, 11.6, 0.9], [50, 12.6, 0.9]], { glow: true }),
     ],
   },
 

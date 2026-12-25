@@ -17,7 +17,7 @@ import { FLAGS, type Flag } from '../src/data/story.ts';
 import { glitters, TREASURES, treasureAt, treasureId, treasuresOn } from '../src/data/treasures.ts';
 import { migrate, newSession } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { EVERY_LOCK, flood, key, onFoot, teach } from './explore.ts';
+import { EVERY_LOCK, flood, isAside, key, onFoot, PYRAMID, teach } from './explore.ts';
 
 afterEach(() => setLanguage('en'));
 
@@ -222,7 +222,7 @@ describe('where things come from', () => {
 });
 
 /** The story, one flag at a time, and everywhere you can get to at that point. */
-const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag));
+const MAIN_STORY = FLAGS.filter((flag) => !isAside(flag) && !CHALLENGER_IDS.some((id) => won(id) === flag));
 const at = (count: number) => {
   const session = newSession();
   const { flags } = session;
@@ -242,12 +242,12 @@ describe('what is lying around in the valley', () => {
     for (let count = 0; count <= MAIN_STORY.length; count++) {
       const { flags, open } = at(count);
       for (const treasure of TREASURES) {
-        if (treasure.since && !flags[treasure.since]) continue;
+        if (PYRAMID.includes(treasure.map) || (treasure.since && !flags[treasure.since])) continue;
         expect(open(treasure.map, treasure.cell), `${treasureId(treasure)} after ${MAIN_STORY[count - 1]}`).toBe(true);
       }
     }
     const reach = flood(at(MAIN_STORY.length).session);
-    for (const { map, cell } of TREASURES) expect(reach.get(map)?.has(key(cell)), treasureId({ map, cell })).toBe(true);
+    for (const { map, cell } of TREASURES) expect(PYRAMID.includes(map) || reach.get(map)?.has(key(cell)), treasureId({ map, cell })).toBe(true);
   });
 
   it('is each somewhere else, and never on a doorstep', () => {
@@ -295,7 +295,7 @@ describe('an old save', () => {
     const { found: _found, unseen: _unseen, ...rest } = newSession();
     const old = JSON.parse(JSON.stringify({ ...rest, version: 9, items: { tea: 4, salts: 2, biscuit: 0, trumpet: 7 } }));
     const now = migrate(old)!;
-    expect(now).toMatchObject({ version: 15, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
+    expect(now).toMatchObject({ version: 16, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
     expect(Object.keys(now.items).sort()).toEqual([...ITEMS].sort());
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());
   });

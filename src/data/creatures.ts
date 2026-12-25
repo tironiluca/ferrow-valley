@@ -143,6 +143,9 @@ const ROWS: Record<MoveId, Row> = {
   letItGo: move('iron', 'spirit', 112, 0.95),
   holyPeace: move('iron', 'spirit', 0, 1, { kind: 'heal', ratio: 0.5 }),
   innerFire: move('ember', 'spirit', 104, 1),
+  longCount: move('lore', 'spirit', 112, 0.95),
+  tipOfTheTongue: move('plain', 'body', 84, 1, { kind: 'first' }),
+  twentyTwelve: move('dusk', 'spirit', 104, 1, { kind: 'mark' }),
   theDeepEnd: move('tide', 'spirit', 112, 0.95),
   candlelitDinner: move('ember', 'spirit', 84, 1, { kind: 'drain' }),
   allHands: move('tide', 'body', 104, 1, { kind: 'lucky' }),
@@ -355,6 +358,7 @@ export const SPECIES: Record<SpeciesId, Species> = {
 
   // Grown up, a family has about 136 in total, and 147 at the very best. These have 190, 195 and 200, and no family.
   fafnirvana: legend('fafnirvana', 'iron', stats(68, 17, 21, 20, 22, 11, 14, 17), 'letItGo', 'holyPeace', 'innerFire'),
+  itzamnesia: legend('itzamnesia', 'lore', stats(66, 14, 19, 24, 23, 12, 16, 18), 'longCount', 'tipOfTheTongue', 'twentyTwelve'),
   krakendelabra: legend('krakendelabra', 'tide', stats(76, 18, 19, 22, 19, 17, 12, 12), 'theDeepEnd', 'candlelitDinner', 'allHands'),
   ragnarook: legend('ragnarook', 'dusk', stats(62, 22, 17, 23, 18, 21, 19, 18), 'twilightOfTheOdds', 'castling', 'endOfTheWorld'),
 };

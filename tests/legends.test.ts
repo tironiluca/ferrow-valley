@@ -12,16 +12,16 @@ import { WANTS, type SpeciesId } from '../src/core/types.ts';
 import { arrivalsAt } from '../src/data/arrivals.ts';
 import { challenger, KEEPERS, won, type KeeperId } from '../src/data/challengers.ts';
 import { mortalBest, SPECIES, totalOf } from '../src/data/creatures.ts';
-import { AWE, beast, BEAST_IDS, BEASTS, heard, isBeast, joined } from '../src/data/legends.ts';
+import { AWE, beast, BEAST_IDS, BEASTS, heard, isBeast, joined, solved } from '../src/data/legends.ts';
 import { hauntsOf, LEGENDARY, LEGENDARY_TALENT, MAPS, type MapId } from '../src/data/map.ts';
 import { FLAGS, isAwake, objective, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
 import { whereIs } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { EVERY_LOCK, flood, key, teach } from './explore.ts';
+import { EVERY_LOCK, flood, isAside, key, teach } from './explore.ts';
 
-/** Three beasts, far above everybody else, and a crown on whatever has their name on it. */
+/** Four beasts, far above everybody else, and a crown on whatever has their name on it. */
 
 afterEach(() => setLanguage('en'));
 
@@ -41,7 +41,7 @@ const SIX: readonly SpeciesId[] = ['quetzalcoatlas', 'mansaurd', 'cathedracula',
 const gifted = (seed: number) => rollGifts(seededRng(seed), LEGENDARY_TALENT);
 
 describe('the legends', () => {
-  it('are the Ballotross and three beasts, and none of them grows into anything, or out of anything', () => {
+  it('are the Ballotross and four beasts, and none of them grows into anything, or out of anything', () => {
     expect(ALL.filter((id) => SPECIES[id].legendary)).toEqual([LEGENDARY.species, ...BEAST_IDS]);
     for (const id of BEAST_IDS) {
       expect(SPECIES[id].evolution, id).toBeUndefined();
@@ -99,8 +99,8 @@ describe('where the beasts wait', () => {
   it('nobody sees them before spring, or before you have the laurels', () => {
     for (const id of BEAST_IDS) {
       const { laurels } = beast(id);
-      expect(isAwake(id, spring(laurels - 1)), id).toBe(false);
-      expect(whereIs(id, spring(laurels - 1)), id).toBeUndefined();
+      // One of them has never heard of the Waterfall. It asks for something else.
+      if (laurels) expect([isAwake(id, spring(laurels - 1)), whereIs(id, spring(laurels - 1))], id).toEqual([false, undefined]);
       expect(isAwake(id, spring(laurels)), id).toBe(true);
       expect(whereIs(id, spring(laurels)), id).toMatchObject({ map: beast(id).map, creature: id });
       const winter = spring(laurels);
@@ -131,7 +131,7 @@ describe('where the beasts wait', () => {
       for (const map of ['village', 'commons', 'dam'] as const) {
         expect(said(spring(laurels, ...before), map), map).toContain(heard(id));
         expect(said(spring(laurels, ...before, heard(id)), map), map).not.toContain(heard(id));
-        expect(said(spring(laurels - 1, ...before), map), map).not.toContain(heard(id));
+        if (laurels) expect(said(spring(laurels - 1, ...before), map), map).not.toContain(heard(id));
       }
       expect(MAPS.guild.indoor && said(spring(laurels), 'guild')).toEqual([]);
     }
@@ -156,7 +156,7 @@ describe('where the beasts wait', () => {
         expect(no!.then).toBeUndefined();
         // The Roll of Honour knows the way as well.
         expect(hauntsOf(id)).toEqual([id]);
-        expect(t().book.where[id]).toContain(String(beast(id).laurels));
+        if (beast(id).laurels) expect(t().book.where[id]).toContain(String(beast(id).laurels));
       }
     }
   });
@@ -242,10 +242,10 @@ describe('a beast on your side', () => {
 describe('an old save', () => {
   it('from version 12 finds out that there is more in the valley than it thought', () => {
     const { flags, ...rest } = spring(10);
-    const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !/^(heard|joined)/.test(flag)));
+    const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !isAside(flag as Flag) && flag !== 'beatJaguar'));
     const now = migrate({ ...rest, version: 12, flags: old })!;
     expect(Object.keys(now.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
-    expect(now).toMatchObject({ version: 15, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [joined(id), false]])) } });
+    expect(now).toMatchObject({ version: 16, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [solved(id), false], [joined(id), false]])) } });
     expect(objective(now)).toMatchObject({ npc: 'fafnirvana' });
   });
 });
@@ -256,7 +256,7 @@ describe('what it says on the card', () => {
       setLanguage(language);
       const { titles, total, guide } = t().legends;
       expect(Object.keys(titles).sort()).toEqual([LEGENDARY.species, ...BEAST_IDS].sort());
-      expect(new Set(Object.values(titles)).size).toBe(4);
+      expect(new Set(Object.values(titles)).size).toBe(5);
       expect(total(185, 147)).toMatch(/185.*147/);
       expect(guide.about(4)).toContain('4');
       for (const id of BEAST_IDS) expect(isBeast(id) && BEASTS[id].sky).toBeTruthy();

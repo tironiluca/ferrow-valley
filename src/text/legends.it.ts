@@ -4,7 +4,7 @@ import type { Messages } from './en.ts';
 
 /*
  * Le leggende. Arrivano a storia finita, quindi la voce epica può tornare a farsi sentire, e la battuta torna a cadere sull'Eroe.
- * "Leggenda" va bene per tutte e quattro: "leggendario" vorrebbe sapere se è un lui o una lei.
+ * "Leggenda" va bene per tutte e cinque: "leggendario" vorrebbe sapere se è un lui o una lei.
  */
 
 const name = (id: SpeciesId): string => SPECIES[id].name;
@@ -14,12 +14,15 @@ export const legends: Messages['legends'] = {
   titles: {
     ballotross: 'Colei che ha contato i voti',
     fafnirvana: 'Il drago che ha lasciato andare',
+    itzamnesia: 'Tutto scritto, tranne il perché',
     krakendelabra: 'La luce là in fondo',
     ragnarook: 'La fine del mondo',
   },
   total: (mine, others) => `${mine} in totale. Senza corona, nessuno supera ${others}.`,
   counting: (percent, by) => `Sta ancora contando: finora il ${percent}% dei voti. Al livello ${by} ci sono tutti.`,
   goal: (id) => `${name(id)} ti aspetta. Senza fretta`,
+
+  listen: { prompt: 'Non è d’intralcio a nessuno. Vuole sapere una cosa.', label: 'Guarda da vicino', detail: 'Puoi sempre dire che passavi di qui', lines: [] },
 
   prompt: 'Ti ha visto. Aspetta di vedere che cosa fai.',
   yes: { label: 'Fatti avanti', detail: (level) => `Livello ${level}, e vale per parecchi`, lines: [] },
@@ -40,6 +43,41 @@ export const legends: Messages['legends'] = {
       arrives: ['Il loto resta dov’è. Tutto il resto fa un passo indietro.', 'Fafnirvana apre gli occhi. Non è in collera. In qualche modo è peggio.'],
       joined: ['(Guarda a lungo l’ultima moneta. Poi te la mette in mano.)', '(Adesso sembra più leggero. Tu no. La moneta pesa quanto te.)'],
       stays: ['(Fafnirvana si risiede sul loto. Ha già perso altre volte. Ha lasciato andare anche quelle.)'],
+    },
+    itzamnesia: {
+      heard: [
+        '(Poco più in là, il sole ha girato l’angolo della piramide. Un serpente fatto d’ombra sta scendendo le scale, tutti e novantuno i gradini.)',
+        '(Dove la testa tocca terra c’è una porta. D’inverno non c’era. Qualcuno ha messo fuori uno zerbino.)',
+      ],
+      hello: [
+        '(Un’iguana lunga quanto il tetto siede in mezzo alle proprie pagine. Ha inventato la scrittura, e poi si è scritta tutto: la pioggia, il mais, i giorni, e chi deve un tacchino a chi.)',
+        '(Alza gli occhi dall’ultima pagina. Si è dimenticata a che cosa serviva.)',
+      ],
+      questions: [
+        {
+          prompt: '(Disegna sei signori su sei panche, e ti guarda.) Quanti erano in casa?',
+          right: { label: 'Uno', lines: ['(Mette un punto solo. Ha l’aria di conoscerlo da qualche parte.)'] },
+          wrong: [{ label: 'Tutti e sei, gentilissimi', lines: ['(Fai un piccolo inchino, a memoria.)'] }, { label: 'Nessuno', lines: ['(Disegna una conchiglia, e accanto un gufo dall’aria offesa.)'] }],
+        },
+        {
+          prompt: '(Disegna tre barre, con sopra quattro punti. Poi lascia uno spazio.) Che cosa viene dopo?',
+          right: { label: 'Un punto, e sotto una conchiglia', lines: ['(Li disegna uno sopra l’altra. Alla conchiglia vuole molto bene. Si vede.)'] },
+          wrong: [{ label: 'Un altro punto', lines: ['(Disegna un quinto punto. Non ci sta. Non ci è mai stato.)'] }, { label: 'Quattro barre', lines: ['(Disegna una quarta barra, e deve sdraiarsi un momento.)'] }],
+        },
+        {
+          prompt: '(Disegna una piramide con quattro scale, novantuno gradini l’una, e il tetto su cui state seduti.) Quanto fa in tutto?',
+          right: { label: 'Trecentosessantacinque', lines: ['(Lo scrive. La penna si ferma.)'] },
+          wrong: [{ label: 'Trecentosessantaquattro', lines: ['(Guarda il tetto. Guarda te. A quanto pare state seduti sul niente.)'] }, { label: 'Io ho preso le scale interne', lines: ['(Annuisce a lungo. Avrebbe fatto lo stesso.)'] }],
+        },
+      ],
+      wrong: ['(Scrive quello che hai detto, con molta cura, e lo guarda. Poi volta pagina, e ha già dimenticato di averti chiesto qualcosa.)'],
+      solved: [
+        '(Torna alla prima pagina. Poi guarda la foresta, dove tutto ha cominciato a crescere.)',
+        '(È un anno. Ecco a che cosa serviva tutto quanto: perché qualcuno sapesse sempre quando torna la primavera. Aspettava soltanto che qualcuno glielo chiedesse.)',
+      ],
+      arrives: ['Tutte le pagine si alzano insieme. Parlano tutte di oggi, dalla prima all’ultima.', 'Itzamnesia si ricorda di te. Non vi siete mai visti. Ecco quanto è brava.'],
+      joined: ['(Scrive il tuo nome sull’ultima pagina, per non dimenticarti. Poi si scrive dove ha messo la pagina.)', '(Viene con te. Va a controllare due volte, ed è vero tutte e due.)'],
+      stays: ['(Itzamnesia prende nota di com’è andata. Poi si siede al sole, finché non se ne dimentica.)'],
     },
     krakendelabra: {
       heard: [
@@ -72,7 +110,7 @@ export const legends: Messages['legends'] = {
   guide: {
     title: 'Chi è una leggenda',
     about: (count) => `Sono ${count}. Impossibile non notarle: una corona e una cornice d’oro su ogni scheda, e un nome che riempie lo schermo.`,
-    power: { name: 'Quanto è forte', text: (least, most, others) => `Le tre bestie hanno da ${least} a ${most} in totale. Il migliore di tutti gli altri ne ha ${others}.` },
+    power: { name: 'Quanto è forte', text: (least, most, others) => `Le quattro bestie hanno da ${least} a ${most} in totale. Il migliore di tutti gli altri ne ha ${others}.` },
     growing: { name: 'Crescere', text: 'Non cambia forma. Più di così non si può. La Ballotross, all’inizio, sta ancora contando i voti: al livello 40 ci sono tutti.' },
     where: { name: 'Dove', text: 'Non si nasconde. In primavera aspetta chi ha abbastanza allori. L’Albo d’onore dice dove.' },
     awe: { name: 'Nelle Fatiche', text: (more) => `Se ne porti una, la squadra del custode è migliore del ${more}% in tutto. Se ne porti due, il doppio.` },

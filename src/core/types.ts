@@ -38,7 +38,7 @@ export type SpeciesId =
   | 'sootkit' | 'smokestoat' | 'stoatosphere'
   | 'lancelynx' | 'ballotross' | 'tollwether'
   // Nobody's family, nobody's trade. See src/data/legends.ts.
-  | 'fafnirvana' | 'krakendelabra' | 'ragnarook';
+  | 'fafnirvana' | 'itzamnesia' | 'krakendelabra' | 'ragnarook';
 
 export type MoveId =
   // For everybody, and for whoever needs an answer to another element.
@@ -96,7 +96,8 @@ export type MoveId =
   | 'glazedOver' | 'rocketStart' | 'upTheNose' | 'signalFire' | 'condolences' | 'tangledUp' | 'fiveADay' | 'measureTwice' | 'doubleShot'
   | 'lookingFabulous' | 'soakedThrough' | 'inkBlot' | 'waterHammer' | 'redInk' | 'crescendo' | 'compoundInterest' | 'shortCut'
   // What legends do. Three each, and nobody can teach them.
-  | 'letItGo' | 'holyPeace' | 'innerFire' | 'theDeepEnd' | 'candlelitDinner' | 'allHands' | 'endOfTheWorld' | 'castling' | 'twilightOfTheOdds';
+  | 'letItGo' | 'holyPeace' | 'innerFire' | 'theDeepEnd' | 'candlelitDinner' | 'allHands' | 'endOfTheWorld' | 'castling' | 'twilightOfTheOdds'
+  | 'longCount' | 'tipOfTheTongue' | 'twentyTwelve';
 
 /** What an individual creature wants from you. Recruiting is reading this correctly. */
 export const WANTS = ['meal', 'rest', 'company'] as const;

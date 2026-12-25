@@ -1,6 +1,7 @@
 import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
-import { tileAt, tilesOf, type MapId, type Tile } from './map.ts';
+import { AWAKE } from './houses.ts';
+import { MAPS, tileAt, tilesOf, type MapId, type Tile } from './map.ts';
 import type { StoryState } from './story.ts';
 import { withoutCat, type Choice, type Talk } from './talks.ts';
 
@@ -53,7 +54,7 @@ function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number
 
 export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined {
   const tile = tileAt(map, cell, s.flags);
-  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : undefined;
+  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : undefined;
   if (talk) return withoutCat(talk, s);
   const { homeAgain, adelaAnswered } = s.flags;
   // Somebody else's table, somebody else's desk. They all let you write on them.
@@ -95,4 +96,16 @@ function inTheCellar(tile: Tile, cell: Cell, s: StoryState): Talk | undefined {
   if (tile === 'E') return { lines: [cellar.drawings[rank('cellar', 'E', cell, s) % cellar.drawings.length]!] };
   if (s.flags.damMended) return tile === 'Y' ? { lines: springtime.cellar } : tile === 'U' ? { lines: springtime.nextOne } : undefined;
   return tile === 'Y' ? { lines: [cellar.pleas[rank('cellar', 'Y', cell, s) % cellar.pleas.length]!] } : undefined;
+}
+
+/** Five of them are made of wood, and one of them is enjoying this. */
+function inThePyramid(map: MapId, tile: Tile, cell: Cell, s: StoryState): Talk | undefined {
+  const { lords, counting, jaguars, roof } = t().pyramid;
+  if (tile === '0') return { lines: lords.door };
+  if (tile === '?') return { lines: map === 'lords' ? lords.stone : map === 'counting' ? counting.stones[rank(map, tile, cell, s)]! : map === 'jaguars' ? jaguars.stone : roof.stone };
+  if (tile !== 'g') return undefined;
+  const awake = cell.x === AWAKE.x && cell.y === AWAKE.y;
+  if (s.flags.lordsGreeted) return { lines: awake ? lords.awakeAgain : lords.woodAgain };
+  const greet: Choice = { ...lords.greet, lines: awake ? lords.awake : lords.wood, ...(awake && { sets: 'lordsGreeted' as const }) };
+  return { lines: [lords.each[rank(map, tile, cell, s)]!], choice: { prompt: lords.prompt, options: [greet, lords.pass] } };
 }
