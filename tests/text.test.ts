@@ -42,7 +42,8 @@ describe('Italian', () => {
 
   it('is really translated', () => {
     const copied = [...english].filter(([path, text]) => typeof text === 'string' && text.length > 5 && translated.get(path) === text);
-    expect(copied.map(([path]) => path)).toEqual([]);
+    // The valley has the same name everywhere.
+    expect(copied.map(([path]) => path)).toEqual(['later.credits.title']);
   });
 
   it('gives every line to the same voice: brackets stay brackets', () => {

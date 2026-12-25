@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { canDo, startBattle, step } from '../src/core/battle.ts';
+import { canDo, chanceOfYes, startBattle, step, vowOdds } from '../src/core/battle.ts';
 import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
 import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, untrained, xpToNext } from '../src/core/formulas.ts';
 import { moveOf, movesOf } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
-import type { Creature, MoveId, SpeciesId, TrainedStat, Want } from '../src/core/types.ts';
-import { MOVES, SPECIES } from '../src/data/creatures.ts';
+import { WANTS, type Creature, type MoveId, type SpeciesId, type TrainedStat, type VowKind, type Want } from '../src/core/types.ts';
+import { MOVES, SPECIES, VOWS } from '../src/data/creatures.ts';
+import { en } from '../src/text/en.ts';
+import { it as italian } from '../src/text/it.ts';
 
 const cat = (level = 5) => createCreature('lancelynx', level);
 const always = () => 0; // hits, lucky, minimum damage, every offer accepted
@@ -384,6 +386,35 @@ describe('moves with a trick', () => {
     const { state } = step(startBattle([me], wild), use(me, 'puppyEyes'), never);
     expect(state.swayed).toBeGreaterThan(1);
     expect(step(state, { type: 'offer', offer: 'rest' }, never).state.swayed).toBe(1);
+  });
+});
+
+describe('what the button says about a vow', () => {
+  const wild = { ...createCreature('thatchling', 8, 'rest'), hp: 12 };
+  const kinds = Object.keys(VOWS) as VowKind[];
+
+  it('is what the dice do, for every kind of vow and every star', () => {
+    const state = { ...startBattle([cat(10)], wild), glory: 3 };
+    for (const vow of kinds) for (const glory of [0, 1, 2, 3]) for (const offer of WANTS) {
+      const { right, wrong } = vowOdds(state, vow, glory);
+      const said = offer === 'rest' ? right : wrong;
+      const accepted = (roll: number) => step({ ...state, vows: { plain: 1, solemn: 1, gold: 1 } }, { type: 'offer', offer, vow, glory }, () => roll).state.phase === 'recruited';
+      expect(accepted(said - 0.001), `${vow} ${offer} ${glory}`).toBe(true);
+      expect(accepted(said + 0.001), `${vow} ${offer} ${glory}`).toBe(false);
+    }
+  });
+
+  it('makes being right worth more than good paper', () => {
+    const state = startBattle([cat(10)], wild);
+    expect(vowOdds(state, 'plain', 0).right).toBeGreaterThan(vowOdds(state, 'gold', 0).wrong);
+    expect(chanceOfYes({ ...state, swayed: Infinity }, 'meal', 'plain', 0)).toBe(1);
+  });
+
+  it('is explained with the numbers from the rules', () => {
+    for (const [text, comma] of [[en, '.'], [italian, ',']] as const) {
+      const lesson = text.battle.vowsLesson.join(' ');
+      for (const vow of ['solemn', 'gold'] as const) expect(lesson).toContain(String(VOWS[vow].rate).replace('.', comma));
+    }
   });
 });
 

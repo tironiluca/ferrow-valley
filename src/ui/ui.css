@@ -123,8 +123,29 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 @keyframes peek { from { transform: translateY(26px); opacity: 0; } }
 @keyframes nudge { 50% { transform: translateY(4px); } }
 
+/* The team above a menu. The ring is how much each of them can still take. */
+.crew { position: absolute; left: 0; right: 0; bottom: calc(var(--menu, 0px) + 14px); display: flex; justify-content: safe center; gap: 9px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
+.crew::-webkit-scrollbar { display: none; }
+.crew button { --ring: #6fd078; flex: none; width: 50px; height: 50px; padding: 4px; border-radius: 50%; background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px var(--ink), 0 3px 7px #0a103066; }
+.crew .mid { --ring: #f0b040; }
+.crew .low { --ring: #ee5a4e; }
+.crew .frame { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #8fa9f2, #1d2c69 75%); }
+.crew .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.crew .out .frame { filter: grayscale(1) brightness(0.6); }
+.crew [aria-current] { box-shadow: 0 0 0 3px var(--gold), 0 0 16px #ffd35cb3; }
+/* They are the same six, so once is enough. */
+#ui:has(> .crew) .hud { visibility: hidden; }
+.panel.slid { animation: slid 0.18s ease-out; }
+@keyframes slid { from { transform: translateX(var(--from)); opacity: 0.3; } }
+.vitals { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 12px; margin: -4px 0 13px; color: var(--faint); font-size: var(--note); font-variant-numeric: tabular-nums; line-height: 1.2; }
+/* Yes or no, next to each other. */
+.vitals + .choices .back:nth-child(2) { grid-column: auto; min-height: 52px; }
+.vitals .bar { height: 11px; margin: 0; }
+.vitals .bar.xp { height: 9px; }
+
 .menu { max-height: calc(100% - 20px); overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
 .menu.wide { width: min(1040px, calc(100% - 16px)); }
+.crew + .menu { max-height: calc(100% - 86px); }
 .menu p { min-height: 0; margin-bottom: 12px; white-space: pre-line; }
 .choices { display: grid; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); gap: 8px; }
 .choices h2 { grid-column: 1 / -1; margin: 6px 0 -2px; color: var(--gold); font-size: var(--text); }
@@ -183,10 +204,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .choices.roster .bar { overflow: hidden; }
 
 /* Menus that can get longer than the screen keep the way out in sight. */
-.list .back, .roster .back, .book .choices, .chart + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
-:is(.list, .roster, .book, .chart + .choices, .sheet, .progress) .back { background: #1c2b67; }
+.list .back, .roster .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
+:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: #1c2b67; }
 /* Lit up, but still nothing to look through. */
-:is(.list, .roster, .book, .chart + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), #1c2b67; }
+:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), #1c2b67; }
 
 /* Glory comes in stars. */
 .glory i, .saved i { background: linear-gradient(135deg, #fffbe0, var(--gold) 45%, #f39a2d); clip-path: var(--star); }
@@ -199,6 +220,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .glory .vow { margin-left: auto; font-size: var(--note); }
 .glory .vow[data-kind='solemn'] { background: #6fb0ff66; }
 .glory .vow[data-kind='gold'] { background: #ffc94a80; }
+/* What a vow is worth right now. The room for two lines is always there, so nothing jumps when you change it. */
+.menu .worth { margin: -2px 0 9px; color: var(--faint); font-size: var(--note); line-height: 1.3; }
 .glory i { width: 28px; height: 28px; transition: translate 0.15s; }
 .glory i.spent { translate: 0 -5px; }
 
@@ -232,6 +255,20 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .page.unknown, .page.seen { background: #0a113066; }
 .page.unknown canvas, .page.seen canvas { filter: brightness(0) drop-shadow(0 0 3px #b9ccff99); }
 .page.unknown canvas { opacity: 0.55; }
+
+/* How it works: names on the left, and what they do on the right. */
+.guide { margin-bottom: 12px; }
+.guide h2 { margin: 16px 0 4px; color: var(--gold); font-size: calc(var(--text) * 1.05); }
+.guide h2:first-child { margin-top: 0; }
+.guide p { margin-bottom: 8px; }
+.guide dl { display: grid; gap: 5px; margin: 0; }
+.guide dl > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 7px 12px; border-radius: 10px; background: #ffffff14; }
+.guide .pictured { grid-template-columns: 40px calc(11em - 52px) minmax(0, 1fr); }
+.guide dt { font-weight: 700; }
+.guide dd { margin: 0; }
+.guide .frame { width: 40px; height: 40px; }
+.guide .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.guide .grade { justify-self: center; }
 
 .chart { display: grid; gap: 6px; margin-bottom: 12px; }
 .chart .row { display: grid; grid-template-columns: 6.4em minmax(0, 1.25fr) minmax(0, 1.25fr) minmax(0, 1.4fr); align-items: center; gap: 4px 12px; padding: 7px 12px; border-radius: 10px; background: #ffffff14; }
@@ -402,8 +439,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .plate .saved i { width: 18px; height: 18px; }
   .plate.wild .saved { position: absolute; right: 11px; top: 44px; margin: 0; gap: 2px; }
   .plate.wild .saved i { width: 16px; height: 16px; }
-  /* A row of stars says that you are picking a move. */
-  .menu:has(> .glory) > p { display: none; }
+  /* A row of stars says that you are picking a move. A vow is different: what it is doing right now is the whole question. */
+  .menu:has(> .glory):not(:has(.vow)) > p { display: none; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* The button you use most gets the most room. */
   .choices .big:first-child { grid-column: 1 / -1; }
@@ -424,14 +461,20 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .choices.shelf button:not(.back) { min-height: 60px; }
   .menu:has(> .shelf) { max-height: calc(100% - 138px); }
   .glory { flex-wrap: wrap; }
+  .glory:has(.vow) i { width: min(28px, 7vw); height: min(28px, 7vw); }
   .glory .vow { margin-left: 0; width: 100%; }
   .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .page { padding: 6px; }
   .page .frame { height: 88px; }
+  .guide dl > div { grid-template-columns: minmax(0, 1fr); }
+  .guide .pictured { grid-template-columns: 40px minmax(0, 1fr); }
+  .guide .pictured :is(.frame, .grade) { grid-row: 1 / 3; }
   .chart .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chart .row > .gem, .chart .why { grid-column: 1 / -1; }
   .chart .against { align-content: start; gap: 0 10px; }
   .chart .against small { width: 100%; }
+  .crew { gap: min(8px, 1.6vw); padding: 5px 8px; bottom: calc(var(--menu, 0px) + 11px); }
+  .crew button { width: min(50px, 14vw); height: min(50px, 14vw); }
   .waterfall .step { grid-template-columns: 6.4em minmax(0, 1fr) 2.6em; gap: 0 6px; padding: 0 4px; font-size: calc(var(--text) * 0.9); }
   .waterfall .scale { font-size: calc(var(--text) * 0.9); margin: 0 calc(2.6em + 10px) 0 calc(6.4em + 10px); }
   .ledges li { width: 76%; margin-left: calc(var(--down) * 24% / 9); }
@@ -446,6 +489,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .sheet .stats { grid-template-columns: max-content minmax(40px, 1fr) max-content 3.3em; }
   .gains { font-size: calc(var(--text) * 0.9); }
 }
+/* On a short screen the numbers need the room more than the faces do. You can still swipe. */
+@media (max-height: 620px) {
+  .crew:has(+ .sheet) { visibility: hidden; }
+  .crew + .sheet { max-height: calc(100% - 20px); }
+  .crew button { width: 42px; height: 42px; }
+}
 /* A phone held sideways: one row of buttons, so that there is room for the fight. See isFlat() in BattleScene.ts. */
 @media (max-height: 500px) and (min-width: 561px) {
   :root { --text: 17px; }
@@ -457,16 +506,20 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .choices .back { grid-column: auto; padding-inline: 4px; }
   .choices.list, .choices.roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choices.roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .choices:is(.list, .roster) .back { grid-column: 1 / -1; }
+  .choices:is(.list, .roster, .sheet > *, .guide + *, .chart + *) .back { grid-column: 1 / -1; }
   .choices .big { padding-left: 44px; }
   .choices .big::before { margin-left: 0; }
   .choices button { padding: 5px 8px; }
   .glory { margin-bottom: 6px; }
+  .crew { gap: 7px; padding: 4px 8px; }
+  .crew button { width: 40px; height: 40px; padding: 3px; }
+  .crew + .menu { max-height: calc(100% - 72px); }
+  .vitals { margin: 0 0 8px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
   .plate { min-width: 0; width: 25%; padding: 7px 12px 9px; }
   .plate .grade { top: -14px; width: 24px; height: 24px; font-size: 14px; }
   .plate.wild { left: 3%; }
   .plate.ally { right: 3%; bottom: max(205px, calc(var(--menu, 0px) + 20px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel .next, .panel .bust, .sheet.fresh .frame .grade { animation: none; }
+  .panel .next, .panel .bust, .panel.slid, .sheet.fresh .frame .grade { animation: none; }
 }

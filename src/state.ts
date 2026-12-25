@@ -15,7 +15,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 11;
+  version: 12;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -73,7 +73,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 11,
+    version: 12,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -254,6 +254,8 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       flags: { ...flags, knowsKnot: false, knowsBoulder: false, knowsFerry: false, knowsLeap: false },
     };
   },
+  // Until version 11 nobody explained vows. Whoever has made forty of them gets told as well: it was a player who asked.
+  11: (save) => ({ ...save, version: 12, flags: { ...save.flags, vowsExplained: false } }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

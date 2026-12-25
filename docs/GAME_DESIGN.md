@@ -33,6 +33,9 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Elements | Ten. Each beats two others and loses to two, and plain stays out of it. There is a chart in the menu, with reasons | No creature is best at everything |
 | Three vows | A hot meal, proper rest or good company: one is right, and behaviour gives it away | Turns catching from a dice roll into a decision |
 | Paper to vow on | Every vow uses one up. Solemn is worth 1.5 plain ones, gold-edged 2.5. Wins and your desk give more | "Now, or wear it down first?" |
+| Odds on the button | The chance of a yes if you are right, and if you are wrong. Never which one is right | You can compare a gold-edged vow with one more round |
+| The team above the menu | Six faces, with their HP as a ring. Swiping looks at the next one and costs nothing; only the button sends somebody in | You decide on a switch before you pay for it |
+| A light, once or twice | An S lights up once when you meet it, an S+ twice | A reason to get out the good paper, before you know why |
 | Levels and leaps | XP for the whole party, half on the bench. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
 | Four brakes | A level takes more fights the higher you are, from two at the start to eight. You learn little from somebody far below you. Wild creatures only get stronger when the story moves on. Challengers who are behind catch up most of the way | It should take an adventure to get to 100, not an evening next to a field |
 | Evolution | Families of three: somebody small, somebody grown, somebody to look up to. They ask you first, and you can say "not yet" | A reward you can see from a distance |

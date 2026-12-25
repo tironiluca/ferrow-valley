@@ -53,6 +53,8 @@ design decisions are written down as [lessons](#learn-from-it).
 | Change the kind of vow | V | Vow button, while making a vow |
 | Menu | M | Menu button |
 | Team, skills | T, K | In the menu |
+| How it works | H | In the menu |
+| The next one in your team | 1 to 6 | Swipe left or right, or tap a face |
 | Switch view | V, outside battle | View button |
 
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
@@ -66,6 +68,7 @@ npm install
 npm run dev       # play at http://localhost:5173
 npm test          # rules, map, story and balance
 npm run balance   # simulate thousands of battles; try: npm run balance 5 6 steadyHand,earlyBird
+npm run bestiary  # write docs/BESTIARY.md again, after you have changed a creature
 npm run build     # one self-contained file: dist/index.html
 ```
 
@@ -98,6 +101,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 7: endings, and rules that break](docs/lessons/07-endings.md): taking something away, silence, a battle without an enemy (**spoilers**, ending included)
 - [Lesson 8: things worth finding](docs/lessons/08-things-worth-finding.md): items that are answers, corners that are questions, and a wheel that was wrong from every side
 - [Lesson 9: slower, and over the wall](docs/lessons/09-slower-and-over-the-wall.md): runaway numbers, keys with a face, and a player who never gets bored
+- [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 

@@ -1,16 +1,17 @@
-import { itemPicture, personFace, portrait, stamp } from '../art/textures.ts';
-import { bestOf, changeOf, createCreature, evolve, MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
+import { itemPicture, personFace, portrait, scrollPicture, stamp } from '../art/textures.ts';
+import { MAX_SPEND } from '../core/battle.ts';
+import { bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, statsOf } from '../core/formulas.ts';
 import { evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
 import { isUntouched } from '../core/field.ts';
-import type { Modifiers } from '../core/modifiers.ts';
+import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
 import { progressOf } from '../core/progress.ts';
 import { helps, treat } from '../core/satchel.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
-import { ELEMENTS, ITEMS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
+import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { same } from '../core/world.ts';
-import { BEATS, SPECIES } from '../data/creatures.ts';
-import { isForOne, ITEM_EFFECTS, onTheRoad } from '../data/items.ts';
+import { BEATS, DESK_VOWS, SPECIES, VOWS } from '../data/creatures.ts';
+import { isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
 import { hauntsOf, LEGENDARY, MAPS } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, WINS_PER_POINT, type SkillId } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
@@ -37,6 +38,9 @@ export interface MenuHost {
 
 /** How many names a goodbye lists before it says "and others". */
 const NAMED = 8;
+
+/** What you can eat, drink or sniff at. From the cup of tea to the one that you save for the end. */
+const FOOD = ['tea', 'stew', 'nectar', 'porridge', 'fig', 'salts', 'feather'] as const satisfies readonly ItemId[];
 
 const fearsOf = (element: ElementId): ElementId[] => ELEMENTS.filter((other) => BEATS[other].includes(element));
 
@@ -81,6 +85,7 @@ export class Menus {
         { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
         { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), value: 'progress' as const },
         { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
+        { label: text.guide, detail: text.guideDetail, value: 'guide' as const },
         { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
         { label: text.restart, detail: text.restartDetail, value: 'restart' as const },
         { label: t().common.close, back: true, value: undefined },
@@ -96,6 +101,7 @@ export class Menus {
       else if (choice === 'book') await this.openBook();
       else if (choice === 'progress') await this.ui.progress(progressOf(this.session), this.session.flags.laboursSeen, wildLimit(this.session));
       else if (choice === 'chart') await this.openChart();
+      else if (choice === 'guide') await this.openGuide();
       else if (choice === 'language') await this.openLanguages();
       else if (choice === 'restart') return this.host.restart();
       else return;
@@ -231,6 +237,40 @@ export class Menus {
     }
   }
 
+  /** Every number on this page comes from the rules, and what an item does comes from the item. */
+  openGuide(): Promise<void> {
+    const { guide, battle, offers, vows, stats, items, info } = t();
+    const { what, how, helps, rest, fight, shine } = guide;
+    const thing = (id: ItemId) => ({ name: items[id].name, text: `${items[id].detail}.`, picture: () => itemPicture(id) });
+    return this.ui.guide(guide.title, [
+      {
+        title: what.title,
+        about: what.about(Math.round(FITS / NO_MODIFIERS.wrongOffer)),
+        rows: WANTS.map((want) => ({ name: offers[want].label, text: what.wants[want] })),
+      },
+      {
+        title: how.title,
+        about: how.about,
+        rows: [
+          { name: vows.plain, text: how.plain(DESK_VOWS), picture: () => scrollPicture('vowPlain') },
+          { name: vows.solemn, text: how.solemn(VOWS.solemn.rate), picture: () => scrollPicture('vowSolemn') },
+          { name: vows.gold, text: how.gold(VOWS.gold.rate), picture: () => scrollPicture('vowGold') },
+        ],
+      },
+      {
+        title: helps.title,
+        rows: [helps.spar, { name: stats.charm.name, text: helps.charm }, { name: helps.glory.name, text: helps.glory.text(GLORY_PERSUASION * 100, MAX_SPEND) }, thing('biscuit'), thing('apple')],
+      },
+      {
+        title: rest.title,
+        about: rest.about,
+        rows: [{ name: rest.kettle.name, text: rest.kettle.text(KETTLE_TEA) }, ...FOOD.map(thing)],
+      },
+      { title: fight.title, rows: (['attack', 'talk', 'items', 'switch', 'run'] as const).map((id) => ({ name: battle[id], text: fight[id] })) },
+      { title: shine.title, about: shine.about, rows: [{ name: info.grade('S'), text: shine.once, grade: 'S' }, { name: info.grade('S+'), text: shine.twice, grade: 'S+' }] },
+    ]);
+  }
+
   private openChart(): Promise<void> {
     const text = t().chart;
     return this.ui.chart(text.title, ELEMENTS.map((id) => ({ id, beats: BEATS[id], fears: fearsOf(id), why: text.why[id] })));
@@ -292,7 +332,13 @@ export class Menus {
     }
   }
 
-  /** Follows one creature around, whatever it turns into on the way. */
+  /** Who is in the same place, in the same order as on the team's page. */
+  private besides(creature: Creature): readonly Creature[] {
+    const { party, lodge } = this.session;
+    return lodge.includes(creature) ? sorted(lodge, this.sort) : party;
+  }
+
+  /** Follows one creature around, whatever it turns into on the way. Or the next one, if you go on to that. */
   private async openMember(creature: Creature): Promise<void> {
     for (;;) {
       const { party, lodge, flags } = this.session;
@@ -302,12 +348,12 @@ export class Menus {
       const { evolution } = SPECIES[species];
       const about = [
         text.member(species, level),
-        level >= MAX_LEVEL ? text.fullyGrown : text.nextLevel(xpToNext(level) - creature.xp),
         evolution && level < evolution.level ? text.stirs(evolution.level) : '',
       ];
       const change = changeOf(creature);
       const full = party.length >= placesIn(this.session.flags);
-      const choice = await this.ui.choose<'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'goodbye' | undefined>(
+      const others = this.besides(creature);
+      const choice = await this.ui.choose<'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'goodbye' | Creature | undefined>(
         about.filter(Boolean).join(' '),
         [
           { label: text.info, detail: text.infoDetail, grade: gradeOf(creature), value: 'info' },
@@ -321,10 +367,11 @@ export class Menus {
           { label: text.goodbye, detail: !canLeave(creature) ? text.cannotLeave : !home && !canSendHome(creature, party) ? text.nobodyElse : text.goodbyeDetail, disabled: !canLeave(creature) || (!home && !canSendHome(creature, party)), value: 'goodbye' },
           { label: t().common.back, back: true, value: undefined },
         ],
-        { columns: 2 },
+        { columns: 2, vitals: creature, crew: { creatures: others, at: others.indexOf(creature), value: (index) => others[index]! } },
       );
       if (!choice) return;
-      if (choice === 'info') await this.openInfo(creature);
+      if (typeof choice === 'object') creature = choice;
+      else if (choice === 'info') creature = await this.openInfos(creature);
       else if (choice === 'moves') creature = await this.openMoves(creature);
       else if (choice === 'lead') this.session.party = [creature, ...party.filter((c) => c !== creature)];
       else if (choice === 'move') return home ? this.bring(creature) : this.sendHome(creature);
@@ -430,8 +477,17 @@ export class Menus {
     await this.ui.say('', [text.cleared(leaving.length)]);
   }
 
+  /** One page after the other. Returns whoever you stopped at. */
+  private async openInfos(creature: Creature): Promise<Creature> {
+    for (;;) {
+      const next = await this.openInfo(creature, false, this.besides(creature));
+      if (!next) return creature;
+      creature = next;
+    }
+  }
+
   /** Everything about one creature: what it was born with, and what has become of that. */
-  openInfo(creature: Creature, fresh = false): Promise<void> {
+  openInfo(creature: Creature, fresh = false, others: readonly Creature[] = []): Promise<Creature | undefined> {
     const { species, level, gifts } = creature;
     const text = t().info;
     const now = statsOf(creature);
@@ -459,7 +515,7 @@ export class Menus {
       }),
       note: text.note,
       fresh,
-    });
+    }, { creatures: others, at: others.indexOf(creature), value: (index) => others[index]! });
   }
 
   /** Hild sells a few things, and makes yours better. It all costs nails, so every nail can only go to one of them. */

@@ -69,6 +69,17 @@ actually happens.
 
 65% sounds harsh, but that is for one creature on its own, with a player who ignores the warning.
 
+It happened to us again much later, and a player had to tell us. *"What is the difference between the vows?"* The answer had been on the screen from the start: "It
+yawns while glaring at you" wants a proper rest. But on a phone, one line in the stylesheet hid that sentence as soon as the menu with the vows opened, to save
+some room. So on the screen most people play on, the choice had become a guess. Three things came out of that:
+
+- **The hint is back,** in the one menu where it decides something.
+- **The menu shows the odds:** what you get if you are right, and if you are wrong. It still doesn't say which is which. A test checks that they are what the dice
+  use.
+- **There is a page that explains it all,** for whoever wants to look something up. It takes its numbers from the rules, so it can't get old.
+
+If somebody asks how a thing works, don't answer first. Look at their screen first.
+
 ## 5. A rule can tell a story
 
 Tobin's creatures use the same battle system as everybody else, with three things taken away. They always use their first

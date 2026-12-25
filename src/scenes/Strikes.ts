@@ -271,6 +271,15 @@ export class Strikes {
     }
   }
 
+  /** Like the sun on a window, a long way off: over before you can be sure. */
+  gleam(at: Spot): void {
+    this.fade(this.light(at.x, heart(at), 'lore', at.height * 2.2), 420);
+    for (const [x, y, size] of [[-0.3, 0.86, 0.34], [0.34, 0.66, 0.24], [-0.1, 0.38, 0.18]] as const) {
+      const star = this.scene.add.image(at.x + x * at.width, at.feet - y * at.height, mote(this.scene, 'plain')).setDepth(ABOVE).setDisplaySize(at.height * size, at.height * size);
+      this.fade(star, 420, { alpha: 0, scale: star.scale * 0.3, rotation: 0.8 });
+    }
+  }
+
   /** The big one, for a new level: light from the ground, and stars. */
   triumph(at: Spot): void {
     this.circle(at, 'lore', 900, 1.1);

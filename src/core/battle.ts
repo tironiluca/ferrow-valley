@@ -3,7 +3,7 @@ import { moveOf, movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { FINDS, inFight, isOncePerFoe, ITEM_EFFECTS, nothing } from '../data/items.ts';
-import type { Creature, ElementId, ItemId, Move, Stats, TrainedStat, VowKind, Want } from './types.ts';
+import { WANTS, type Creature, type ElementId, type ItemId, type Move, type Stats, type TrainedStat, type VowKind, type Want } from './types.ts';
 import { pick, pickWeighted, type Rng } from './rng.ts';
 
 /*
@@ -203,6 +203,18 @@ export function forecast(state: BattleState, move: Move, glory: number): { damag
   return { damage: Math.round(full), chance: hitChance(me, state.wild, move, glory) };
 }
 
+/** How likely a yes is. The dice and the button both ask this, so the button can't promise something that the dice don't know about. */
+export function chanceOfYes(state: BattleState, offer: Want, vow: VowKind, glory: number): number {
+  if (state.swayed === Infinity) return 1;
+  return Math.min(0.95, recruitChance(activeOf(state), state.wild, offer, glory, state.modifiers, vow) * state.swayed);
+}
+
+/** What is at stake, without saying which one is right. That is still up to whoever has been paying attention. */
+export function vowOdds(state: BattleState, vow: VowKind, glory: number): { right: number; wrong: number } {
+  const { want } = state.wild;
+  return { right: chanceOfYes(state, want, vow, glory), wrong: chanceOfYes(state, WANTS.find((other) => other !== want)!, vow, glory) };
+}
+
 export const isQuicker = (state: BattleState): boolean => statsOf(state.wild).speed > statsOf(activeOf(state)).speed;
 
 /** Glory would do nothing for these. Offering that would be a trap. */
@@ -242,8 +254,7 @@ export function step(
 
     case 'offer': {
       const vow = action.vow ?? 'plain';
-      const usual = recruitChance(activeOf(state), state.wild, action.offer, glory, state.modifiers, vow);
-      const chance = state.swayed === Infinity ? 1 : Math.min(0.95, usual * state.swayed);
+      const chance = chanceOfYes(state, action.offer, vow, glory);
       state.swayed = 1;
       const roll = rng();
       const accepted = roll < chance;

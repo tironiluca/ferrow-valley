@@ -186,6 +186,9 @@ export function itemPicture(item: ItemId): HTMLCanvasElement {
   return found;
 }
 
+/** The same scroll that flies over in a fight. */
+export const scrollPicture = (name: keyof typeof SCROLLS): HTMLCanvasElement => develop(draw(SCROLLS[name]));
+
 /** Drawn when somebody first needs it. Drawing a hundred at the start would make a phone wait for creatures it may never meet. */
 export const battler = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): string =>
   hang(scene, `stage/battler/${species}/${mirrored ? 'ally' : 'wild'}`, () => portrait(species, mirrored));

@@ -16,7 +16,7 @@ import type { Modifiers } from '../core/modifiers.ts';
 import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
-import type { Creature, ItemId, SpeciesId, VowKind, Want } from '../core/types.ts';
+import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
 import { after, freshBoard, stepOf, type Field, type Step } from '../core/field.ts';
 import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
 import { arrivalsAt } from '../data/arrivals.ts';
@@ -64,7 +64,6 @@ const SHOULDERS = 17;
 const WHEEL_MS = 150;
 /** The first duel with somebody teaches more than any field. After that you both know how it ends. */
 const FIRST_DUEL = 1.5;
-const WANTS: readonly Want[] = ['meal', 'rest', 'company'];
 const GROUND_DEPTH = -10_000;
 /** The "!" is a message to the player, so nothing covers it, not even the night. */
 const MARKER_DEPTH = 2_000_000;
@@ -155,6 +154,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     keyboard.on('keydown-V', () => this.whenFree(() => this.toggleView()));
     keyboard.on('keydown-K', () => this.whenFree(() => void this.pause(() => this.menus.openSkills())));
     keyboard.on('keydown-T', () => this.whenFree(() => void this.pause(() => this.menus.openTeam())));
+    keyboard.on('keydown-H', () => this.whenFree(() => void this.pause(() => this.menus.openGuide())));
     keyboard.on('keydown-M', () => this.whenFree(() => void this.pause(() => this.menus.open())));
 
     this.ui.bindHud({
@@ -953,6 +953,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   spriteOf(npc: NpcId): Phaser.GameObjects.Sprite | undefined {
     return this.people.get(npc);
   }
+  heroSpot(): Cell {
+    return { x: this.player.x, y: this.player.y };
+  }
   catSpot(): Cell {
     return this.projection.toScreen(this.cat.cell);
   }
@@ -1003,7 +1006,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       wild,
       setup,
       scenery: sceneryAt(map, this.session.cell, flags),
-      lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained, stats: !flags.statsExplained },
+      lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained, stats: !flags.statsExplained, vows: !flags.vowsExplained },
       onLesson: (lesson) => (flags[`${lesson}Explained`] = true),
     };
     this.scene.launch('battle', data);

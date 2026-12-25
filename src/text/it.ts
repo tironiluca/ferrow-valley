@@ -28,6 +28,8 @@ const wonderers: Record<WonderId, string> = {
 };
 
 const vows: Messages['vows'] = { plain: 'Giuramento semplice', solemn: 'Giuramento solenne', gold: 'Giuramento bordato d’oro' };
+/** 1.5 is "1,5 volte": one of the things that a translation has to translate. */
+const times = (n: number): string => `${String(n).replace('.', ',')} volte`;
 const manyVows = (n: number, kind: VowKind): string => {
   const words = { plain: ['semplice', 'semplici'], solemn: ['solenne', 'solenni'], gold: ['bordato d’oro', 'bordati d’oro'] } as const;
   return `${n} ${words[kind][n === 1 ? 0 : 1]}`;
@@ -275,17 +277,17 @@ const gearRank = (...values: string[]) => (rank: number): string => values[rank]
 const offers: Messages['offers'] = {
   meal: {
     label: 'Un pasto caldo',
-    detail: 'Ambrosia, nettare, minestra',
+    detail: 'Per chi ha fame',
     tells: ['Continua a guardare il tuo pranzo.', 'Ha la pancia che brontola. Fa finta che sia un tuono.'],
   },
   rest: {
     label: 'Vero riposo',
-    detail: 'La domenica riposa anche Atlante',
+    detail: 'Per chi ha sonno',
     tells: ['Sbadiglia mentre ti guarda male.', 'Si appoggia a un albero e spera che tu non te ne accorga.'],
   },
   company: {
     label: 'Buona compagnia',
-    detail: 'Anche Ercole portava il nipote',
+    detail: 'Per chi si sente solo',
     tells: ['Si guarda sempre alle spalle, come se cercasse qualcuno.', 'Si avvicina un po’ ogni volta che parli.'],
   },
 };
@@ -474,6 +476,8 @@ export const it: Messages = {
     chart: 'Elementi',
     chartDetail: 'Chi batte chi, e perché',
     language: 'Lingua',
+    guide: 'Come funziona',
+    guideDetail: 'Giuramenti, cibo e riposo (H)',
     restart: 'Nuova partita',
     restartDetail: 'La leggenda ricomincia',
   },
@@ -557,7 +561,7 @@ export const it: Messages = {
     clearNo: 'No, restano tutti',
     cleared: (n) => (n === 1 ? 'Fa le valigie, saluta con la mano, e per cena è a casa. Tu, su quella strada, hai già sbagliato due volte.' : 'Se ne vanno in fila ordinata, chiacchierando. Nessuno si volta. Tu saluti con la mano ancora per un bel po’.'),
     member: (id, level) => `${name(id)}, livello ${level}.`,
-    nextLevel: (xp) => `Prossimo livello tra ${xp} ESP.`,
+    nextLevel: (xp, level) => `${xp} ESP al livello ${level}`,
     fullyGrown: 'Ha finito di crescere.',
     stirs: (level) => `Qualcosa si muove al livello ${level}.`,
     info: 'Scheda',
@@ -607,6 +611,51 @@ export const it: Messages = {
     skip: (move) => `Per ora niente ${moves[move]}`,
     skipDetail: 'La tiene da parte. Si cambia dal menu della squadra',
     done: (id, old, move) => `${name(id)} mette via ${moves[old]} e tira fuori ${moves[move]}.`,
+  },
+
+  guide: {
+    title: 'Come funziona. Il segnalibro dell’ultimo eroe è ancora a pagina uno.',
+    what: {
+      title: 'Che cosa giuri',
+      about: (times) => `Un giuramento è una promessa, quindi dalla sacca non esce niente. Prima di premere Parla, guarda che cosa fa: è così che mostra quello che vuole. Quello giusto funziona circa ${times} volte più spesso di uno sbagliato.`,
+      wants: {
+        meal: 'Guarda il tuo pranzo, o gli brontola la pancia. Ambrosia, nettare, minestra.',
+        rest: 'Sbadiglia, o si appoggia a un albero. La domenica riposa anche Atlante.',
+        company: 'Cerca qualcuno con lo sguardo, o si avvicina quando parli. Anche Ercole portava il nipote.',
+      },
+    },
+    how: {
+      title: 'Con quanta solennità lo giuri',
+      about: 'La stessa promessa, su carta migliore. Ogni tentativo ne consuma uno, qualunque sia la risposta. Mentre giuri, premi il pulsante con il suo nome per cambiarlo.',
+      plain: (desk) => `Quello di tutti i giorni. Alla tua scrivania torni sempre ad averne ${desk}.`,
+      solemn: (rate) => `Vale ${times(rate)} uno semplice. Qualcuno resta nell’erba dopo uno scontro, qualcun altro è un premio.`,
+      gold: (rate) => `Vale ${times(rate)} uno semplice. Ce ne sono pochi. Tienili per chi potresti non incontrare più.`,
+    },
+    helps: {
+      title: 'Che cos’altro aiuta',
+      spar: { name: 'Lo scontro', text: 'Meno PS gli restano, più ti rispetta. Niente conta di più.' },
+      charm: 'A parlare è chi sta davanti. C’è chi con gli altri ci sa fare, e chi ha altre qualità.',
+      glory: { name: 'Gloria', text: (percent, most) => `Ogni punto rende un giuramento il ${percent}% più convincente. Puoi aggiungerne fino a ${most}.` },
+    },
+    rest: {
+      title: 'Cibo e riposo',
+      about: 'Questo è per chi è già con te. Non c’entra niente con il giurare a qualcuno un pasto caldo o del vero riposo. Il cibo costa un turno durante uno scontro, e niente tra uno scontro e l’altro.',
+      kettle: { name: 'Una sosta al bollitore', text: (cups) => `Tutti recuperano tutti i PS, anche alla Gilda, e il tuo thermos torna ad avere ${cups} tazze di tè. È gratis. Se perdi, è qui che ti risvegli.` },
+    },
+    fight: {
+      title: 'Durante uno scontro',
+      attack: 'Lo indebolisce. Il numero è il danno che puoi aspettarti.',
+      talk: 'Fai un giuramento. Se la risposta è no, tocca all’altro.',
+      items: 'Tiri fuori qualcosa dalla sacca. Costa un turno.',
+      switch: 'Mandi avanti qualcun altro. Costa un turno, a meno che qualcuno non sia appena finito a terra.',
+      run: 'Riesce sempre, e nessuno ci impara niente.',
+    },
+    shine: {
+      title: 'Chi ha talento',
+      about: 'Non ce ne sono due uguali. Quando una creatura si unisce a te, scopri il suo grado, da F a S+. Prima vedi soltanto la luce che ha intorno. E le migliori non riescono a nasconderlo:',
+      once: 'Brilla una volta quando la incontri. Succede circa a una su venti.',
+      twice: 'Brilla due volte. Circa una su cento.',
+    },
   },
 
   chart: {
@@ -703,6 +752,7 @@ export const it: Messages = {
   battle: {
     who: (id, wild) => (wild ? capital(the(id)) : name(id)),
     appears: (id) => `${capital(a(id))} ${isShe(id) ? 'selvatica' : 'selvatico'} viene a vedere di che pasta sei.`,
+    blinks: (times) => (times === 1 ? 'Ha brillato, una volta. Non capita tutti i giorni.' : 'Ha brillato, due volte. Potrebbe non capitarti mai più.'),
     legendary: [
       'L’erba ammutolisce. Qualcosa di molto grande e molto bianco ti guarda dall’alto.',
       'È la Ballotross. Ha con sé un’urna elettorale, e le fa la guardia.',
@@ -715,6 +765,11 @@ export const it: Messages = {
       'Ogni mossa usa l’Attacco o lo Spirito. L’Attacco deve superare la Difesa, lo Spirito deve superare la Volontà.',
       'Sull’altra scheda leggi qual è il punto debole. Il numero su una mossa è il danno che puoi aspettarti.',
     ],
+    vowsLesson: [
+      'Un giuramento sono due scelte. La prima è che cosa: una pancia che brontola vuole un pasto, uno sbadiglio vuole riposo, e chi si guarda sempre intorno vuole compagnia.',
+      'La seconda è con quanta solennità. Uno solenne vale 1,5 volte uno semplice, uno bordato d’oro 2,5 volte. Ognuno si consuma, qualunque sia la risposta.',
+      'E prima, lo scontro: meno PS gli restano, più ti ascolta. Puoi rileggere tutto nel menu, alla voce «Come funziona».',
+    ],
     softSpot: (guard) => (guard ? `Punto debole: ${stats[guard].name}` : 'Nessun punto debole'),
     quicker: (theyAre) => (theyAre ? 'Più veloce di te' : 'Più lento di te'),
     expect: (by, damage, chance) => `${stats[by === 'body' ? 'attack' : 'spirit'].name} ≈${damage}${chance < 0.9 ? `, riesce al ${Math.round(chance * 100)}%` : ''}`,
@@ -723,7 +778,7 @@ export const it: Messages = {
     marked: (who) => `${who} ha mostrato dove fa male. Il prossimo colpo sarà fortunato.`,
     sways: 'Comincia a sciogliersi. Il prossimo giuramento convincerà di più.',
     swaysSure: 'Ha dimenticato ogni obiezione che abbia mai avuto. Il prossimo giuramento è cosa fatta.',
-    speaks: (id, well) => (well ? `Parla ${name(id)}. Con le persone ci sa fare.` : `Parla ${name(id)}. Non è il suo forte.`),
+    speaksBadly: (id) => `Parla ${name(id)}. Non è il suo forte.`,
     boost: (spend) => (spend > 0 ? `Potenzia ×${spend}` : 'Potenzia (B)'),
     boostLabel: (spend, held) => `Potenzia. Punti gloria usati: ${spend} su ${held}`,
     savingLesson: [
@@ -775,11 +830,15 @@ export const it: Messages = {
     concedes: (who) => `${who} ne ha avuto abbastanza, e lo ammette.`,
     backInLine: (who) => `${who} torna in fila.`,
     whatToVow: 'Che cosa giuri?',
+    vowWorth: (rate) => (rate === 1 ? 'Alla scrivania ne trovi altri.' : `Vale ${times(rate)} uno semplice.`),
+    vowOdds: (right, wrong) => `Quello giusto: ${Math.round(right * 100)}%. Uno sbagliato: ${Math.round(wrong * 100)}%.`,
     vowButton: (kind, left, canChange) => `${vows[kind]}: ${left}${canChange ? ' (V)' : ''}`,
 
     switch: 'Cambia',
     switchDetail: 'Costa un turno',
     sendWho: 'Chi mandi?',
+    sendIn: 'Manda in campo',
+    alreadyOut: 'È già in campo',
     whoNext: 'A chi tocca?',
     fit: (element, hp) => `${elements[element]}, ${hp} PS`,
     needsKettle: 'Gli serve il bollitore',

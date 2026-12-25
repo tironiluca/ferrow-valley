@@ -457,6 +457,12 @@ export const later = {
       '(The Oxbough takes half a step back. Then a whole one.)',
     ],
     holds: ['(The wall holds.)'],
+    /** At six in the morning, like every day for forty years. */
+    bell: [
+      '(You take the bell out of your bag. This is about when it always rang. You ring it, once.)',
+      '(For forty years that has meant: get up. All along the wall, they put down what they’re carrying.)',
+      '(The Tollwether sits down in the snow, and shuts its eyes.)',
+    ],
     walks: ['(It walks down the hill, slowly, because everything hurts, and people make room. Nobody cheers. Bram says good morning.)', '(In the first field without a stone in it, it lies down.)'],
   },
 

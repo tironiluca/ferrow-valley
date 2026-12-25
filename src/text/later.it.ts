@@ -447,6 +447,11 @@ export const later: Messages['later'] = {
       '(L’Oxbough fa mezzo passo indietro. Poi uno intero.)',
     ],
     holds: ['(Il muro regge.)'],
+    bell: [
+      '(Tiri fuori la campana dalla borsa. È più o meno l’ora in cui ha sempre suonato. La suoni, una volta.)',
+      '(Per quarant’anni ha voluto dire: in piedi. Lungo tutto il muro, posano quello che stanno portando.)',
+      '(Il Tollwether si siede nella neve, e chiude gli occhi.)',
+    ],
     walks: ['(Scende dalla collina, piano, perché gli fa male tutto, e la gente gli fa posto. Nessuno applaude. Bram dice buongiorno.)', '(Nel primo campo senza nemmeno un sasso, si sdraia.)'],
   },
 
@@ -494,7 +499,7 @@ export const later: Messages['later'] = {
   },
 
   credits: {
-    title: 'La valle dei Ferrow',
+    title: 'Ferrow Valley',
     subtitle: 'Poema eroicomico in sei capitoli',
     verseTitle: 'Terza strofa',
     verse: ['Venne un eroe a cercare la gloria,', 'spada in prestito e pentola in testa.', 'Chiese e basta: è tutta la storia.', 'Chi disse sì, chi disse no, e poi festa.'],

@@ -95,7 +95,8 @@ export type MoveId =
   | 'lookingFabulous' | 'soakedThrough' | 'inkBlot' | 'waterHammer' | 'redInk' | 'crescendo' | 'compoundInterest' | 'shortCut';
 
 /** What an individual creature wants from you. Recruiting is reading this correctly. */
-export type Want = 'meal' | 'rest' | 'company';
+export const WANTS = ['meal', 'rest', 'company'] as const;
+export type Want = (typeof WANTS)[number];
 
 /** What is in your satchel. Using something takes your turn, like everything else that is worth doing. */
 export const ITEMS = [

@@ -486,7 +486,11 @@ before all the others have had their first. Creatures who refused you earlier tu
 up anyway. People work beside them. The ten keepers finally know what "it" is, and they turn out to be very good at it. If the wall gives, the
 Oxbough leans in once more. It can still do that. It would just rather not. By morning the dam is mended, a hundred years late.
 
-The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies down in a field. In spring the river is back under the lowest line on
+The Oxbough steps back. The wall holds. It is about the hour at which the bell always rang, so you take it out of your bag, and ring it once. For
+forty years that has meant *get up*. All along the wall, they put down what they are carrying, and the Tollwether sits down in the snow and shuts its
+eyes. Nobody says that this is what it was for.
+
+The Oxbough walks down the hill, slowly, and lies down in a field. In spring the river is back under the lowest line on
 the flood stone, and somebody has carved a new one above all the others, with a hoof next to it.
 
 ---
@@ -554,6 +558,7 @@ A twist is only fair if the player could have seen it coming.
 | The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone. Ch. 3: "Only until we mend it", and ten people who have forgotten what "it" is | Ch. 5, Adela Ferrow |
 | Who is holding everything up | "Even Atlas gets Sundays off", on the button for a vow of rest. Ch. 3: Constance's "Somebody else is", and a shelf full of the same hoofprint | Ch. 6 |
 | Why Adela Ferrow will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
+| The bell | Ch. 3: the Tollwether takes it off. Ch. 5: the Temple rings its own all night, and nobody comes | Ch. 6, at dawn: you ring it once, and everybody may stop |
 | How the ending starts | Ch. 4: a shelf labelled *The next one*, exactly as wide as the letter in your bag | The ending |
 | Lancelynx put out the call | Ch. 1: crooked letters, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road. Wilmot's copy says NO CAT REQUIRED, underlined | The ending |
 | Why Lancelynx won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |

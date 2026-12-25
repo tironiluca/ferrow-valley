@@ -149,6 +149,9 @@ export const appeal = (speaker: Creature, wild: Creature): number => clamp(conte
 /** What a move like Puppy Eyes does for the next vow. */
 export const SWAYED = 1.6;
 
+/** What reading somebody correctly is worth. The other side of it is `wrongOffer`, in modifiers.ts. */
+export const FITS = 1.25;
+
 /**
  * Two inputs, two different player skills: sparring well raises respect, paying attention gets the offer right.
  * A wrong offer is still possible late on, so a misread costs you turns and not the creature.
@@ -161,7 +164,7 @@ export function recruitChance(
   m: Modifiers = NO_MODIFIERS,
   vow: VowKind = 'plain',
 ): number {
-  const fit = offer === wild.want ? 1.25 : m.wrongOffer;
+  const fit = offer === wild.want ? FITS : m.wrongOffer;
   const base = (0.1 + 0.6 * respect(wild)) * fit * appeal(speaker, wild) * SPECIES[wild.species].recruitRate * VOWS[vow].rate;
   return Math.min(0.95, base * m.offerRate * (1 + GLORY_PERSUASION * glory));
 }

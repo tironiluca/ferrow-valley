@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
-import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
+import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
 import { appeal, effectiveness, respect, softSpot, statsOf } from '../core/formulas.ts';
 import { evenGifts, gradeOf, type Grade } from '../core/gifts.ts';
 import { movesOf } from '../core/moves.ts';
@@ -26,15 +26,19 @@ export interface BattleData {
   lessons: Record<Lesson, boolean>;
   onLesson: (lesson: Lesson) => void;
 }
-export type Lesson = 'boost' | 'saving' | 'stats';
+export type Lesson = 'boost' | 'saving' | 'stats' | 'vows';
 
 /** The main menu: first what kind of thing, then which one. */
 type Topic = 'attack' | 'talk' | 'items' | 'switch' | 'run';
 /** Slow enough to look like a fire and not like a fault. */
 const AURA_MS = 130;
+const FADE_IN = 220;
 const SIDES = ['wild', 'ally'] as const;
 /** The chance of a spark each time the light flickers. */
 const SPARKS: Partial<Record<Grade, number>> = { A: 0.2, S: 0.6, 'S+': 1 };
+
+/** How often somebody lights up when you meet them. */
+const BLINKS: Partial<Record<Grade, number>> = { S: 1, 'S+': 2 };
 
 const VOW_ART = { plain: 'vowPlain', solemn: 'vowSolemn', gold: 'vowGold' } as const;
 
@@ -104,7 +108,7 @@ export class BattleScene extends Phaser.Scene {
 
     if (!calm()) this.time.addEvent({ delay: AURA_MS, loop: true, callback: () => this.burn() });
 
-    this.cameras.main.fadeIn(220, 35, 38, 58);
+    this.cameras.main.fadeIn(FADE_IN, 35, 38, 58);
     this.ui.showPlate('wild', this.state.wild);
     if (this.state.foe !== 'calm') this.ui.showFoeGlory(this.state.foeGlory);
     this.showMine(activeOf(this.state), this.state.glory);
@@ -159,6 +163,32 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: spark, y: `-=${displayHeight * (0.3 + Math.random() * 0.3)}`, x: `+=${(Math.random() - 0.5) * 20}`, alpha: 0, duration: 900, onComplete: () => spark.destroy() });
   }
 
+  /**
+   * The best can't hide it: once for an S, twice for an S+. Two flashes a second and never more than two of them, because a picture
+   * that flickers can make somebody ill. Whoever has asked for less movement gets a slow glow. It is news, so they get it as well.
+   */
+  private async blink(): Promise<void> {
+    const times = BLINKS[this.grades.wild] ?? 0;
+    if (times === 0) return;
+    const { wild } = this.sprites;
+    const flash = this.add.image(wild.x, wild.y, wild.texture.key).setOrigin(wild.originX, wild.originY).setScale(wild.scaleX, wild.scaleY);
+    flash.setTintMode(Phaser.TintModes.FILL).setTint(0xfff6d6).setAlpha(0);
+    this.children.moveAbove(flash, wild);
+    const [alpha, duration] = calm() ? [0.55, 420] : [1, 110];
+    for (let i = 0; i < times; i++) {
+      void this.magic((s) => s.gleam(this.spot('wild')));
+      await this.tween({ targets: flash, alpha, duration, hold: 80, yoyo: true });
+      await this.wait(220);
+    }
+    flash.destroy();
+  }
+
+  /** In words as well, for whoever has just looked away. */
+  private async tellBlinks(): Promise<void> {
+    const times = BLINKS[this.grades.wild];
+    if (times) await this.ui.announce(t().battle.blinks(times));
+  }
+
   private showMine(creature: Creature, glory: number): void {
     this.ui.showPlate('ally', creature);
     this.ui.showGlory(glory);
@@ -166,6 +196,8 @@ export class BattleScene extends Phaser.Scene {
 
   private async run(): Promise<void> {
     const { species } = this.state.wild;
+    if (BLINKS[this.grades.wild]) await this.wait(FADE_IN);
+    await this.blink();
     if (SPECIES[species].legendary) {
       this.cameras.main.shake(500, 0.004);
       for (const line of t().battle.legendary) await this.ui.announce(line);
@@ -174,6 +206,7 @@ export class BattleScene extends Phaser.Scene {
     } else {
       await this.ui.announce(t().battle.appears(species));
     }
+    await this.tellBlinks();
     // One lesson per battle. Glory comes first, then this.
     if (!this.lessons.boost && softSpot(this.state.wild)) await this.teach('stats', t().battle.statsLesson);
     while (!isOver(this.state)) {
@@ -225,11 +258,33 @@ export class BattleScene extends Phaser.Scene {
     const menu = this.mainMenu();
     let focus = 0;
     for (;;) {
-      const topic = await this.ui.choose<Topic>([this.tell, ...this.stillOn()].join(' '), menu, { columns: menu.length, focus });
-      const action = await this.askAbout(topic);
+      const topic = await this.ui.choose<Topic | number>([this.tell, ...this.stillOn()].join(' '), menu, { columns: menu.length, focus, crew: this.crew(this.state.active) });
+      const action = typeof topic === 'number' ? await this.lookAt(topic) : await this.askAbout(topic);
       if (action) return action;
       // Changed your mind: back to the button you came from.
       focus = menu.filter((option) => !option.disabled).findIndex((option) => option.value === topic);
+    }
+  }
+
+  private crew(at: number) {
+    return { creatures: this.state.party, at, value: (index: number) => index };
+  }
+
+  /** Looking is free. Only the button costs a turn, so that a thumb that slips doesn't lose you a fight. */
+  private async lookAt(index: number): Promise<BattleAction | undefined> {
+    const text = t().battle;
+    for (;;) {
+      const creature = this.state.party[index]!;
+      const { species, level, hp } = creature;
+      const action = { type: 'switch', index } as const;
+      const why = index === this.state.active ? text.alreadyOut : hp > 0 ? text.switchDetail : text.needsKettle;
+      const about = `${t().team.member(species, level)} ${t().info.element(SPECIES[species].element)}\n${movesOf(creature).map((move) => t().moves[move.id]).join(', ')}.`;
+      const choice = await this.ui.choose<BattleAction | number | undefined>(about, [
+        { label: text.sendIn, detail: why, disabled: !canDo(this.state, action), value: action },
+        this.backButton,
+      ], { columns: 2, vitals: creature, crew: this.crew(index) });
+      if (typeof choice !== 'number') return choice;
+      index = choice;
     }
   }
 
@@ -336,12 +391,21 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async askOffer(): Promise<BattleAction | undefined> {
+    await this.teach('vows', t().battle.vowsLesson);
     const purse: Purse = { held: this.state.glory, spend: 0 };
-    const vows: VowTray = { held: this.state.vows, use: this.vowKinds()[0]! };
+    const vows: VowTray = {
+      held: this.state.vows,
+      use: this.vowKinds()[0]!,
+      about: (kind, glory) => {
+        const { right, wrong } = vowOdds(this.state, kind, glory);
+        return `${t().battle.vowWorth(VOWS[kind].rate)} ${t().battle.vowOdds(right, wrong)}`;
+      },
+    };
     const offers = Object.entries(t().offers) as [Want, { label: string; detail: string }][];
     const speaker = activeOf(this.state);
-    const speaks = t().battle.speaks(speaker.species, appeal(speaker, this.state.wild) >= 1);
-    const offer = await this.ui.choose<Want | undefined>(`${this.tell} ${speaks} ${t().battle.whatToVow}`, [
+    const { speaksBadly, whatToVow } = t().battle;
+    const prompt = [this.tell, ...(appeal(speaker, this.state.wild) < 1 ? [speaksBadly(speaker.species)] : []), whatToVow].join(' ');
+    const offer = await this.ui.choose<Want | undefined>(prompt, [
       ...offers.map(([value, { label, detail }]) => ({ label, detail, value })),
       this.backButton,
     ], { purse, vows });
@@ -459,7 +523,9 @@ export class BattleScene extends Phaser.Scene {
         this.layout();
         this.ui.showPlate('wild', event.creature);
         this.ui.showFoeGlory(next.foeGlory);
-        return this.ui.announce(this.comesForward(this.foe));
+        await this.blink();
+        await this.ui.announce(this.comesForward(this.foe));
+        return this.tellBlinks();
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
         this.dress('ally', creature);
@@ -612,10 +678,14 @@ export class BattleScene extends Phaser.Scene {
     // On a phone held upright the cards are at the top, and nobody stands behind them.
     const top = narrow ? this.ui.cardsEnd + 6 : 0;
     // Five moves are the tallest menu there is. Everybody makes room for it, as long as nobody has to get smaller to do so.
-    const room = Math.max(300, Math.min(400, height - top - (width / 194) * 100));
+    // The team above the main menu always gets its place.
+    const room = Math.max(335, Math.min(400, height - top - (width / 240) * 100));
     const stage = height - (narrow ? room : flat ? 205 : 285);
-    // Portraits are paintings, so any size will do. This is how many pixels one unit of the drawing gets.
-    const unit = narrow ? Math.max(1.2, Math.min(4, (stage - top) / 100, width / 194)) : Math.max(1.6, Math.min(6, stage / 118, width / 176));
+    // Portraits are paintings, so any size will do. This is how many pixels one unit of the drawing gets. Two big ones share the width,
+    // because a clock in front of a snake is a picture of neither.
+    const broad = { ally: this.sprites.ally.width / DETAIL - 2 * PAD, wild: this.sprites.wild.width / DETAIL - 2 * PAD };
+    const share = (width - 12) / (broad.ally + broad.wild);
+    const unit = narrow ? Math.max(1, Math.min(3.4, (stage - top) / 100, width / 240, share)) : Math.max(1.4, Math.min(5, stage / 142, width / 215, share));
     const size = unit / DETAIL;
     // On a wide screen the two stand closer together, because their cards are next to them and not above and below.
     const wide = !narrow;
@@ -630,6 +700,14 @@ export class BattleScene extends Phaser.Scene {
       wild: fit('wild', wide ? 0.64 : 0.74, flat ? 0.88 : narrow ? 0.72 : 0.64),
       ally: { ...fit('ally', wide ? 0.36 : 0.26, 0), y: stage * 0.97 },
     };
+    // Whoever is in front of somebody else takes a step to the side, and then the other one does.
+    const [allyHalf, wildHalf] = [(broad.ally / 2) * unit, (broad.wild / 2) * unit];
+    const over = spots.ally.x + allyHalf - (spots.wild.x - wildHalf);
+    if (over > 0) {
+      const aside = Math.max(0, Math.min(over / 2, spots.ally.x - allyHalf - 4));
+      spots.ally.x -= aside;
+      spots.wild.x = Math.min(width - wildHalf - 4, spots.wild.x + over - aside);
+    }
     this.backdrop.layout();
     for (const side of SIDES) {
       const { x, y } = spots[side];

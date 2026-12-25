@@ -46,6 +46,8 @@ I sei capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 | Cambiare tipo di giuramento | V | Pulsante del giuramento, mentre giuri |
 | Menu | M | Pulsante Menu |
 | Squadra, abilità | T, K | Nel menu |
+| Come funziona | H | Nel menu |
+| Il prossimo della squadra | Da 1 a 6 | Scorri a destra o a sinistra, o tocca un ritratto |
 | Cambiare vista | V, fuori dalle battaglie | Pulsante Vista |
 
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
@@ -67,5 +69,7 @@ npm run build     # un solo file: dist/index.html
 - **Codice:** [MIT](LICENSE). Usalo per qualsiasi cosa, mantenendo la nota di copyright.
 - **Storia, testi, grafica e documentazione:** [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Puoi condividerli e adattarli citando
   l'autore e con la stessa licenza, ma non a scopo commerciale.
+
+Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base e il totale.
 
 La struttura del codice, le lezioni di game design e i crediti sono nel [README in inglese](README.md).

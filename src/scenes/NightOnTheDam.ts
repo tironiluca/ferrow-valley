@@ -20,6 +20,7 @@ export interface DamStage extends Phaser.Scene {
   /** How dark it is, and what is still burning. Undefined: whatever the map says. */
   setNight(night: { darkness: number; lights: readonly Light[] } | undefined): void;
   screenOf(cell: Cell): Cell;
+  heroSpot(): Cell;
   spriteOf(npc: 'oxbough'): Phaser.GameObjects.Sprite | undefined;
 }
 
@@ -205,9 +206,31 @@ export class NightOnTheDam {
     if (body) await this.walk(body, 0, 10, 1700);
     await this.wait(900);
     await this.ui.say('', text.holds);
+    await this.ui.say('', text.bell.slice(0, 1));
+    await this.ring();
+    await this.ui.say('', text.bell.slice(1));
     // Everything hurts, so it takes its time.
     if (body) void this.walk(body, 60, 70, 7000);
     await this.ui.say('', text.walks);
+  }
+
+  /** There is no sound in this game, so you get to see it: three rings that get wider until they have reached everybody. */
+  private async ring(): Promise<void> {
+    if (calm()) return;
+    const { scene } = this;
+    const { x, y } = scene.heroSpot();
+    for (let i = 0; i < 3; i++) {
+      const wave = scene.add.ellipse(x, y - 12, 1, 1).setStrokeStyle(3 - i * 0.7, 0xffd75a).setDepth(1_000_003).setAlpha(0);
+      scene.tweens.addCounter({
+        from: 0, to: 1, delay: i * 380, duration: 2400, ease: 'Sine.out',
+        onUpdate: (tween) => {
+          const at = tween.getValue() ?? 1;
+          wave.setSize(16 + at * 620, 10 + at * 390).setAlpha(1 - at);
+        },
+        onComplete: () => wave.destroy(),
+      });
+    }
+    await this.wait(1500);
   }
 
   private walk(body: Phaser.GameObjects.Sprite, dx: number, dy: number, duration: number): Promise<void> {

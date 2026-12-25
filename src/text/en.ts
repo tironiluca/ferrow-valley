@@ -400,21 +400,21 @@ const jobs: Record<SpeciesId, string> = {
   tollwether: 'It woke the valley at six for forty years. Then, one night, it woke it early.',
 };
 
-/** The three things you can vow, and the behaviour that gives away which one it wants. */
+/** The three things you can vow, and the behaviour that gives away which one it wants. The detail is on the button, so it says who it is for. */
 const offers: Record<Want, { label: string; detail: string; tells: readonly string[] }> = {
   meal: {
     label: 'A hot meal',
-    detail: 'Ambrosia, nectar, soup',
+    detail: 'For somebody hungry',
     tells: ['It keeps glancing at your lunch.', 'Its stomach growls. It pretends that was thunder.'],
   },
   rest: {
     label: 'Proper rest',
-    detail: 'Even Atlas gets Sundays off',
+    detail: 'For somebody tired',
     tells: ['It yawns in the middle of glaring at you.', 'It is leaning on a tree and hoping you won’t notice.'],
   },
   company: {
     label: 'Good company',
-    detail: 'Even Hercules took his nephew',
+    detail: 'For somebody lonely',
     tells: ['It keeps looking over its shoulder for someone.', 'It edges closer whenever you talk.'],
   },
 };
@@ -476,6 +476,8 @@ export const en = {
     progressDetail: (percent: number, laurels: number | undefined) => `${percent}%${laurels === undefined ? '' : `, ${laurels} of 10 laurels`}`,
     chart: 'Elements',
     chartDetail: 'Who beats whom, and why',
+    guide: 'How it works',
+    guideDetail: 'Vows, food and rest (H)',
     language: 'Language',
     restart: 'New game',
     restartDetail: 'The legend starts over',
@@ -563,7 +565,7 @@ export const en = {
     clearNo: 'No, everybody stays',
     cleared: (n: number): string => (n === 1 ? 'It packs, waves, and is home by supper. You have got lost on that road twice.' : 'They leave in a neat line, chatting. None of them looks back. You wave for quite a while.'),
     member: (id: SpeciesId, level: number) => `${name(id)}, level ${level}.`,
-    nextLevel: (xp: number) => `Next level in ${xp} XP.`,
+    nextLevel: (xp: number, level: number) => `${xp} XP to level ${level}`,
     fullyGrown: 'Fully grown.',
     stirs: (level: number) => `Something stirs at level ${level}.`,
     info: 'Profile',
@@ -619,6 +621,53 @@ export const en = {
   },
 
   /** The table of who beats whom, and why. */
+  /** Everything in one place, for whoever wants to know. The numbers come from the rules, so this page can't be out of date. */
+  guide: {
+    title: 'How it works. The last hero’s bookmark is still on page one.',
+    what: {
+      title: 'What you vow',
+      about: (times: number) =>
+        `A vow is a promise, so nothing leaves your satchel. Before you press Talk, watch what it does: that’s how it shows what it wants. The right vow works about ${times} times as often as a wrong one.`,
+      wants: {
+        meal: 'It looks at your lunch, or its stomach growls. Ambrosia, nectar, soup.',
+        rest: 'It yawns, or it leans on a tree. Even Atlas gets Sundays off.',
+        company: 'It keeps looking for somebody, or comes closer when you talk. Even Hercules took his nephew.',
+      } satisfies Record<Want, string> as Record<Want, string>,
+    },
+    how: {
+      title: 'How solemnly you vow it',
+      about: 'The same promise, on better paper. Every try uses one up, whatever the answer is. While you’re making a vow, press the button with its name on it to change it.',
+      plain: (desk: number) => `The usual one. Your desk always fills you up to ${desk}.`,
+      solemn: (rate: number) => `${rate} times as convincing as a plain one. Some are left in the grass after a fight, and some are prizes.`,
+      gold: (rate: number) => `${rate} times as convincing as a plain one. There are only a few. Keep them for somebody you may not meet again.`,
+    },
+    helps: {
+      title: 'What else gets you a yes',
+      spar: { name: 'Sparring', text: 'The fewer HP it has left, the more it respects you. Nothing counts for more.' },
+      charm: 'Whoever is in front does the talking. Some have a way with people, and some have other qualities.',
+      glory: { name: 'Glory', text: (percent: number, most: number) => `Each one makes a vow ${percent}% more convincing. You can add up to ${most}.` },
+    },
+    rest: {
+      title: 'Food and rest',
+      about: 'This is for those who are with you already. It has nothing to do with vowing somebody a hot meal or proper rest. Food costs a turn in a fight, and nothing between two fights.',
+      kettle: { name: 'A rest by the kettle', text: (cups: number) => `Everybody gets all their HP back, at the Guild too, and your flask is filled up to ${cups} cups of tea. It’s free. If you lose, this is where you wake up.` },
+    },
+    fight: {
+      title: 'In a fight',
+      attack: 'Wears it down. The number is the damage to expect.',
+      talk: 'Makes a vow. If the answer is no, it’s the other side’s turn.',
+      items: 'Takes something out of the satchel. Costs a turn.',
+      switch: 'Somebody else goes in. Costs a turn, unless somebody has just been knocked over.',
+      run: 'Always works, and nobody learns anything from it.',
+    },
+    shine: {
+      title: 'Who is gifted',
+      about: 'No two of them are the same. When one joins you, you find out its grade, from F to S+. Before that you only see the light around it. And the best can’t hide it:',
+      once: 'Lights up once when you meet it. About one in twenty does.',
+      twice: 'Lights up twice. About one in a hundred.',
+    },
+  },
+
   chart: {
     title: 'Each element beats two others, and loses to two others. The bards have a song about it. It’s long.',
     beats: 'beats',
@@ -723,6 +772,8 @@ export const en = {
     /** Always starts a sentence. */
     who: (id: SpeciesId, wild: boolean) => (wild ? `The ${name(id)}` : name(id)),
     appears: (id: SpeciesId) => `A wild ${name(id)} steps out to see what you’re made of.`,
+    /** Only for the best. What it means is on the page "How it works", and what grade it is stays a secret until it has joined. */
+    blinks: (times: number): string => (times === 1 ? 'It lit up, once. You don’t see that every day.' : 'It lit up, twice. You may never see that again.'),
     legendary: [
       'The grass goes quiet. Something very large and very white looks down at you.',
       'It’s the Ballotross. She has a ballot box, and she is guarding it.',
@@ -734,6 +785,12 @@ export const en = {
     statsLesson: [
       'Every move runs on Attack or Spirit. Attack has to get through Defence, and Spirit has to get through Resolve.',
       'The other card tells you which one is the soft spot. The number on a move is the damage to expect.',
+    ],
+    /** The first time you press Talk. There are two questions in that menu, and it looks like one. */
+    vowsLesson: [
+      'A vow is two choices. First, what: a growling stomach wants a meal, a yawn wants rest, and whoever keeps looking around wants company.',
+      'Then, how solemnly. Solemn is 1.5 times as convincing as plain, and gold-edged is 2.5 times. Each of them is used up, whatever the answer is.',
+      'And spar first: the fewer HP it has left, the better it listens. You can read all of this again in the menu, under “How it works”.',
     ],
     /** On the other side's card. */
     softSpot: (guard: 'defence' | 'resolve' | undefined) => (guard ? `Soft spot: ${stats[guard].name}` : 'No soft spot'),
@@ -747,8 +804,8 @@ export const en = {
     marked: (who: string) => `${who} has shown where it hurts. The next hit will be a lucky one.`,
     sways: 'It’s warming to you. The next vow will go down better.',
     swaysSure: 'It has forgotten every objection it ever had. The next vow is as good as sworn.',
-    /** Whoever is in front does the talking. */
-    speaks: (id: SpeciesId, well: boolean) => (well ? `${name(id)} does the talking. It has a way with people.` : `${name(id)} does the talking. This isn’t its strong side.`),
+    /** Whoever is in front does the talking. You only get told if somebody else would be better at it. */
+    speaksBadly: (id: SpeciesId) => `${name(id)} does the talking. This isn’t its strong side.`,
     boost: (spend: number) => (spend > 0 ? `Boost ×${spend}` : 'Boost (B)'),
     boostLabel: (spend: number, held: number) => `Boost. Using ${spend} of ${held} glory`,
     savingLesson: [
@@ -803,11 +860,16 @@ export const en = {
     concedes: (who: string) => `${who} has had enough, and says so.`,
     backInLine: (who: string) => `${who} steps back into line.`,
     whatToVow: 'What do you vow?',
+    /** Below the button for the kind. Nobody can tell you which one is right, but you may know what is at stake. */
+    vowWorth: (rate: number): string => (rate === 1 ? 'Your desk has more of these.' : `${rate} times as convincing as a plain one.`),
+    vowOdds: (right: number, wrong: number) => `The right vow: ${Math.round(right * 100)}%. A wrong one: ${Math.round(wrong * 100)}%.`,
     vowButton: (kind: VowKind, left: number, canChange: boolean) => `${vows[kind]}, ${left} left${canChange ? ' (V)' : ''}`,
 
     switch: 'Switch',
     switchDetail: 'Costs a turn',
     sendWho: 'Send in who?',
+    sendIn: 'Send it in',
+    alreadyOut: 'It’s already out there',
     whoNext: 'Who goes next?',
     fit: (element: ElementId, hp: number) => `${elements[element]}, ${hp} HP`,
     needsKettle: 'Needs the kettle',

@@ -60,6 +60,10 @@ The last battle had to feel like a battle, and there was nobody to beat. So we a
 The last line does the work. "Who is strongest?" is an easy question, and you have answered it for three chapters. "Who can wait?" is a new one, and you can only answer it if
 you look at your whole team. It is also the first time that it matters how many you asked, which is what the game was about.
 
+And then it has to stop. In chapter three the Tollwether gave you its bell, and in our first version that was the last you heard of it. A player asked for it to be
+rung here. They were right: whatever you put into somebody's bag is a promise as well. For forty years that bell has meant *get up*. At dawn on the dam it is rung
+once more, and everybody sits down. There is no button for it and it changes no number. It only had to be the same bell.
+
 ## 6. Letting people fail without sending them away
 
 You can't lose the night. When the wall gives, the Oxbough holds it, and you go on. Is that cheating? Look at what is at stake. In a normal battle, losing costs you a short walk, and that is fine,

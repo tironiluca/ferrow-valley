@@ -17,7 +17,7 @@ import type { NpcId, PersonNpc } from './whereabouts.ts';
 
 export const FLAGS = [
   // Chapter one
-  'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'statsExplained', 'lancelynxRefused',
+  'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'statsExplained', 'vowsExplained', 'lancelynxRefused',
   // Not on the way to anything
   'furtherSeen', 'metSmith', 'knowsKnot', 'knowsBoulder', 'knowsFerry', 'knowsLeap',
   // Chapter two

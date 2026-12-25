@@ -1,4 +1,4 @@
-import { catFace, type Face } from '../art/textures.ts';
+import { catFace, stamp, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
 import type { Progress } from '../core/progress.ts';
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
@@ -68,6 +68,15 @@ export interface Purse {
 export interface VowTray {
   held: Record<VowKind, number>;
   use: VowKind;
+  /** What this kind is worth right now. */
+  about: (kind: VowKind, glory: number) => string;
+}
+
+/** One heading on the page "How it works", and what belongs to it. */
+export interface GuideSection {
+  title: string;
+  about?: string;
+  rows: readonly { name: string; text: string; picture?: () => HTMLCanvasElement; grade?: Grade }[];
 }
 
 /** One entry in the Roll of Honour. */
@@ -115,7 +124,19 @@ export interface ChartRow {
   why: string;
 }
 
-export interface MenuLook {
+/** The team above a menu, as a row of faces. Tap one, swipe, or press its number. */
+export interface Crew<T> {
+  creatures: readonly Creature[];
+  /** Who this menu is about. */
+  at: number;
+  /** What the menu answers if you go to somebody else. */
+  value: (index: number) => T;
+}
+
+export interface MenuLook<T = unknown> {
+  crew?: Crew<T>;
+  /** Under the prompt: how somebody is doing, and how far it is to the next level. */
+  vitals?: Creature;
   purse?: Purse;
   vows?: VowTray;
   /** Which button to start on, counting only those you can press. */
@@ -204,11 +225,61 @@ function xpBar(creature: Creature): HTMLElement {
   return bar;
 }
 
+function vitalsOf(creature: Creature): HTMLElement {
+  const { level, xp } = creature;
+  const { hp } = statsOf(creature);
+  const box = el('div', 'vitals');
+  box.append(hpBar(creature.hp, hp), el('span', '', t().common.hp(creature.hp, hp)), xpBar(creature), el('span', '', level >= MAX_LEVEL ? t().team.fullyGrown : t().team.nextLevel(xpToNext(level) - xp, level + 1)));
+  return box;
+}
+
 function setBar(bar: Element, hp: number, max: number): void {
   const fill = bar.firstElementChild as HTMLElement;
   const ratio = hp / max;
   fill.style.width = `${Math.ceil(ratio * 100)}%`;
   fill.className = ratio > 0.5 ? '' : ratio > 0.25 ? 'mid' : 'low';
+}
+
+/** This far is on purpose, and this steep is somebody who wanted to scroll. */
+const SWIPE = 45;
+const STEEP = 1.4;
+
+/**
+ * Left is the next one, right the one before, like turning a page. It counts anywhere on the screen, and `panel` comes along with your
+ * finger, so that you can feel it before you let go. Whoever drags across a button hasn't pressed it.
+ */
+function onSwipe(panel: HTMLElement, signal: AbortSignal, turn: (way: 1 | -1) => void): void {
+  let from: { x: number; y: number } | undefined;
+  let dragged = false;
+  const letGo = () => {
+    from = undefined;
+    panel.style.transform = '';
+  };
+  const across = (event: PointerEvent) => {
+    const [dx, dy] = [event.clientX - from!.x, event.clientY - from!.y];
+    return Math.abs(dx) > Math.abs(dy) * STEEP ? dx : 0;
+  };
+  document.addEventListener('pointerdown', (event) => {
+    dragged = false;
+    from = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY } : undefined;
+  }, { signal });
+  document.addEventListener('pointermove', (event) => {
+    if (!from) return;
+    const dx = across(event);
+    dragged ||= Math.abs(dx) > 12;
+    if (dragged) panel.style.transform = `translateX(${dx * 0.4}px)`;
+  }, { signal });
+  document.addEventListener('pointerup', (event) => {
+    if (!from) return;
+    const dx = across(event);
+    letGo();
+    if (Math.abs(dx) >= SWIPE) turn(dx < 0 ? 1 : -1);
+  }, { signal });
+  document.addEventListener('pointercancel', letGo, { signal });
+  document.addEventListener('click', (event) => {
+    if (dragged) event.stopPropagation();
+    dragged = false;
+  }, { signal, capture: true });
 }
 
 export class Ui {
@@ -221,6 +292,8 @@ export class Ui {
   private readonly plates: Record<Side, HTMLElement> = { ally: el('div', 'plate ally'), wild: el('div', 'plate wild') };
   /** The plate for the one night on the dam. */
   private readonly watch = el('div', 'plate watch');
+  /** Which way the next menu comes in: 1 from the right, -1 from the left. */
+  private slides = 0;
   /** What the confirm keys do right now. Set only while some text is waiting for the player. */
   private advance: (() => void) | undefined;
 
@@ -399,14 +472,21 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false, rows = false, shelf = false, roster = shelf }: MenuLook = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { crew, vitals, purse, vows, focus = 0, columns = 3, list = false, rows = false, shelf = false, roster = shelf }: MenuLook<T> = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu${roster ? ' wide' : ''}`);
       const grid = el('div', `choices${list ? ' list' : shelf ? ' roster shelf' : roster ? ' roster' : rows ? ' rows' : ''}`);
       const pictures = gallery(panel);
       grid.style.setProperty('--columns', String(columns));
       grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
-      panel.append(el('p', '', prompt), grid);
+      panel.append(el('p', '', prompt), ...(vitals ? [vitalsOf(vitals)] : []), grid);
+      let dismiss = () => {};
+      const answer = (value: T) => {
+        dismiss();
+        pictures.close();
+        panel.remove();
+        resolve(value);
+      };
       for (const option of options) {
         if (option.section) grid.append(el('h2', '', option.section));
         const button = el('button');
@@ -432,24 +512,72 @@ export class Ui {
         if (option.hp) button.append(hpBar(option.hp.now, option.hp.max));
         if (detail) button.append(el('small', '', typeof detail === 'string' ? detail : detail(0)));
         button.disabled = option.disabled ?? false;
-        button.addEventListener('click', () => {
-          pictures.close();
-          panel.remove();
-          resolve(option.value);
-        });
+        button.addEventListener('click', () => answer(option.value));
         grid.append(button);
       }
-      if (purse) panel.insertBefore(this.gloryRow(purse, grid, options), grid);
-      if (vows) panel.querySelector('.glory')?.append(this.vowButton(vows));
+      if (purse) {
+        const about = el('p', 'worth');
+        const tell = () => {
+          about.textContent = vows ? vows.about(vows.use, purse.spend) : '';
+        };
+        const row = this.gloryRow(purse, grid, options, tell);
+        panel.insertBefore(row, grid);
+        if (vows) {
+          row.append(this.vowButton(vows, tell));
+          panel.insertBefore(about, grid);
+        }
+      }
       this.root.append(panel);
+      if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       const enabled = grid.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
       (enabled[focus] ?? enabled[0])?.focus();
     });
   }
 
+  /** Everybody in a row above `panel`. Returns what has to happen when the menu closes. */
+  private lineUp<T>({ creatures, at, value }: Crew<T>, panel: HTMLElement, answer: (value: T) => void): () => void {
+    if (this.slides) {
+      panel.classList.add('slid');
+      panel.style.setProperty('--from', `${this.slides * 60}px`);
+      this.slides = 0;
+    }
+    if (creatures.length < 2) return () => {};
+    const row = el('div', 'crew');
+    const pictures = gallery(row);
+    const goTo = (index: number, way = Math.sign(index - at)) => {
+      if (index === at || !creatures[index]) return;
+      this.slides = way;
+      answer(value(index));
+    };
+    creatures.forEach((creature, index) => {
+      const { hp } = statsOf(creature);
+      const left = creature.hp / hp;
+      const button = el('button', left > 0.5 ? '' : left > 0.25 ? 'mid' : left > 0 ? 'low' : 'out');
+      button.type = 'button';
+      button.style.setProperty('--left', `${Math.ceil(left * 100)}%`);
+      button.setAttribute('aria-label', `${t().common.creature(creature.species, creature.level)}, ${t().common.hp(creature.hp, hp)}`);
+      if (index === at) button.setAttribute('aria-current', 'true');
+      button.append(pictures.frame(() => stamp(creature.species)));
+      button.addEventListener('click', () => goTo(index));
+      row.append(button);
+    });
+    this.root.insertBefore(row, panel);
+    const now = row.children[at] as HTMLElement;
+    row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2;
+    const listening = new AbortController();
+    const { signal } = listening;
+    window.addEventListener('keydown', ({ key }) => goTo(Number(key) - 1), { signal });
+    onSwipe(panel, signal, (way) => goTo((at + way + creatures.length) % creatures.length, way));
+    return () => {
+      listening.abort();
+      pictures.close();
+      row.remove();
+    };
+  }
+
   /** Tap the button (or press B) to put 0, 1, 2 or 3 glory on whatever you pick next. */
-  private gloryRow(purse: Purse, grid: HTMLElement, options: readonly Option<unknown>[]): HTMLElement {
+  private gloryRow(purse: Purse, grid: HTMLElement, options: readonly Option<unknown>[], changed: () => void): HTMLElement {
     const row = el('div', 'glory');
     const button = el('button', 'boost');
     const slots = Array.from({ length: MAX_GLORY }, () => el('i'));
@@ -463,6 +591,7 @@ export class Ui {
       options.forEach(({ detail }, i) => {
         if (typeof detail === 'function') grid.querySelectorAll('button')[i]!.querySelector('small')!.textContent = detail(purse.spend);
       });
+      changed();
     };
     button.disabled = purse.held === 0;
     button.addEventListener('click', () => {
@@ -475,12 +604,13 @@ export class Ui {
   }
 
   /** Tap (or press V) to change which kind of vow goes with the offer. */
-  private vowButton(tray: VowTray): HTMLElement {
+  private vowButton(tray: VowTray, changed: () => void): HTMLElement {
     const button = el('button', 'vow');
     const kinds = (Object.keys(VOWS) as VowKind[]).filter((kind) => tray.held[kind] > 0);
     const render = () => {
       button.textContent = t().battle.vowButton(tray.use, tray.held[tray.use], kinds.length > 1);
       button.dataset.kind = tray.use;
+      changed();
     };
     button.addEventListener('click', () => {
       tray.use = kinds[(kinds.indexOf(tray.use) + 1) % kinds.length] ?? tray.use;
@@ -511,6 +641,38 @@ export class Ui {
         resolve();
       });
       panel.append(el('p', '', title), pages, row);
+      this.root.append(panel);
+      close.focus({ preventScroll: true });
+    });
+  }
+
+  /** How it works, on one page. Nobody has to read it, so it is in the menu and not in the way. */
+  guide(title: string, sections: readonly GuideSection[]): Promise<void> {
+    return new Promise((resolve) => {
+      const panel = el('div', 'panel menu wide');
+      const page = el('div', 'guide');
+      const pictures = gallery(panel);
+      for (const { title: heading, about, rows } of sections) {
+        page.append(el('h2', '', heading), ...(about ? [el('p', '', about)] : []));
+        const list = el('dl');
+        for (const { name, text, picture, grade } of rows) {
+          const row = el('div', picture || grade ? 'pictured' : '');
+          if (picture) row.append(pictures.frame(picture));
+          if (grade) row.append(gradeBadge(grade));
+          row.append(el('dt', '', name), el('dd', '', text));
+          list.append(row);
+        }
+        page.append(list);
+      }
+      const close = el('button', 'back', t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
+        pictures.close();
+        panel.remove();
+        resolve();
+      });
+      panel.append(el('p', '', title), page, choices);
       this.root.append(panel);
       close.focus({ preventScroll: true });
     });
@@ -617,7 +779,7 @@ export class Ui {
   }
 
   /** One creature: its portrait, its grade, and every stat next to what is usual for its kind. */
-  sheet({ name, about, matchups, picture, grade, verdict, overall, rows, note, fresh = false }: Sheet): Promise<void> {
+  sheet<T = never>({ name, about, matchups, picture, grade, verdict, overall, rows, note, fresh = false }: Sheet, crew?: Crew<T>): Promise<T | undefined> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu sheet${fresh ? ' fresh' : ''}`);
       const frame = el('div', 'frame');
@@ -647,12 +809,17 @@ export class Ui {
       const close = el('button', 'back', fresh ? t().common.done : t().common.back);
       const choices = el('div', 'choices');
       choices.append(more, close);
-      close.addEventListener('click', () => {
+      let dismiss = () => {};
+      const answer = (value: T | undefined) => {
+        dismiss();
         panel.remove();
-        resolve();
-      });
+        resolve(value);
+      };
+      close.addEventListener('click', () => answer(undefined));
       panel.append(frame, words, judged, table, choices);
       this.root.append(panel);
+      if (crew) dismiss = this.lineUp(crew, panel, answer);
+      this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       close.focus({ preventScroll: true });
     });
   }
@@ -818,7 +985,7 @@ export class Ui {
       event.stopImmediatePropagation();
       if (event.repeat) return;
       if (this.advance) this.advance();
-      else (menu!.contains(document.activeElement) ? (document.activeElement as HTMLElement) : menu!.querySelector('button'))?.click();
+      else (document.activeElement?.closest('.menu, .card, .crew') ? (document.activeElement as HTMLElement) : menu!.querySelector('button'))?.click();
       return;
     }
     const shortcut = { b: '.boost:not(:disabled)', v: '.vow', escape: '.back', backspace: '.back' }[event.key.toLowerCase()];

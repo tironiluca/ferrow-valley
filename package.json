@@ -14,7 +14,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "balance": "node scripts/balance.ts"
+    "balance": "node scripts/balance.ts",
+    "bestiary": "node scripts/bestiary.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
