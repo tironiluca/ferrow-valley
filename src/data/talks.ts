@@ -4,7 +4,6 @@ import { t } from '../text/index.ts';
 import { challenger, KEEPERS, won, type ChallengerId } from './challengers.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
-import { riddleOf } from './riddles.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
 import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
@@ -372,7 +371,7 @@ function inSpring(npc: NpcId, s: StoryState): Talk | undefined {
 /** It doesn't talk, and it doesn't chase you either. First it wants to know something. Then you get told how strong it is, and after that it is your idea. */
 function beforeA(id: BeastId, { flags }: StoryState): Talk {
   const { beasts, prompt, yes, no, listen } = t().legends;
-  if (!flags[solved(id)] && riddleOf(id)) return { lines: beasts[id].hello, choice: { prompt: listen.prompt, options: [{ ...listen, then: 'riddle' }, no] }, onlyOnce: true };
+  if (!flags[solved(id)]) return { lines: beasts[id].hello, choice: { prompt: listen.prompt, options: [{ ...listen, then: 'riddle' }, no] }, onlyOnce: true };
   return { lines: beasts[id].hello, choice: { prompt, options: [{ ...yes, detail: yes.detail(beast(id).level), then: 'beast' }, no] }, onlyOnce: true };
 }
 

@@ -6,6 +6,8 @@ import { arrivalsAt } from '../src/data/arrivals.ts';
 import { examine } from '../src/data/finds.ts';
 import { AWAKE, COUNTS, ENDS } from '../src/data/houses.ts';
 import { BEAST_IDS, solved } from '../src/data/legends.ts';
+import { KEEPERS, won } from '../src/data/challengers.ts';
+import { SPECIES } from '../src/data/creatures.ts';
 import { exitAt, habitatAt, MAPS, tileAt, type MapId } from '../src/data/map.ts';
 import { entryAt, fieldOf, freshBoard, numberAt, OBSTACLES, type Trail } from '../src/data/obstacles.ts';
 import { riddleOf } from '../src/data/riddles.ts';
@@ -22,11 +24,12 @@ import { crowded, EVERY_LOCK, flood, key, PYRAMID, rummage, solve, teach } from 
 afterEach(() => setLanguage('en'));
 
 const EVERY_LANGUAGE = Object.keys(LANGUAGES) as Language[];
+const KEEPS = KEEPERS.map(won) as string[];
 const INSIDE = ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'beatJaguar'];
 /** The first day of spring, with friends who can do everything. */
 const spring = (...more: string[]): Session => {
   const session = teach(newSession());
-  for (const flag of FLAGS) session.flags[flag] = more.includes(flag) || !(INSIDE.includes(flag) || /^(joined|solved)/.test(flag));
+  for (const flag of FLAGS) session.flags[flag] = more.includes(flag) || !(INSIDE.includes(flag) || KEEPS.includes(flag) || /^(joined|solved)/.test(flag));
   session.flags.catLeft = false;
   session.opened = [...EVERY_LOCK];
   return session;
@@ -214,30 +217,53 @@ describe('the house of jaguars', () => {
 });
 
 describe('what a legend wants to know', () => {
-  const asking = BEAST_IDS.filter((id) => riddleOf(id));
+  const rich = { candle: 1 };
 
   it('comes before the fight, once, and has one right answer', () => {
-    expect(asking).toContain('itzamnesia');
+    const everything = spring(...INSIDE, ...KEEPERS.map(won));
     for (const language of EVERY_LANGUAGE) {
       setLanguage(language);
-      for (const id of asking) {
-        const session = spring(...INSIDE);
+      for (const id of BEAST_IDS) {
+        const session = structuredClone(everything);
         expect(isAwake(id, session), id).toBe(true);
         expect(talkTo(id, session).choice!.options[0]!.then, id).toBe('riddle');
         session.flags[solved(id)] = true;
         expect(talkTo(id, session).choice!.options[0]!.then, id).toBe('beast');
-        for (const { prompt, options } of riddleOf(id)!) {
+        const questions = riddleOf(id, rich);
+        expect(questions).toHaveLength(3);
+        for (const { prompt, options } of questions) {
           expect(options.filter(({ right }) => right), prompt).toHaveLength(1);
-          expect(options.length).toBeGreaterThanOrEqual(3);
-          expect(new Set(options.map(({ label }) => label)).size).toBe(options.length);
-          for (const { label, lines } of options) {
-            expect(label.length, label).toBeLessThanOrEqual(60);
+          expect(options).toHaveLength(3);
+          expect(new Set(options.map(({ label }) => label)).size).toBe(3);
+          for (const { label, detail, lines } of options) {
+            expect(Math.max(label.length, detail?.length ?? 0), label).toBeLessThanOrEqual(40);
             expect(lines.length, label).toBeGreaterThan(0);
           }
         }
-        expect(t().legends.beasts[id].wrong, id).toBeDefined();
-        expect(t().legends.beasts[id].solved, id).toBeDefined();
+        // It is never always the same button.
+        expect(new Set(questions.map(({ options }) => options.findIndex(({ right }) => right))).size, id).toBeGreaterThan(1);
       }
     }
+  });
+
+  it('is sometimes a thing and not a word, and you can’t pretend to have it', () => {
+    const [, , last] = riddleOf('krakendelabra', rich);
+    expect(last!.options.filter(({ right }) => right)).toMatchObject([{ costs: 'candle' }]);
+    const [, , without] = riddleOf('krakendelabra', { candle: 0 });
+    expect(without!.options.some(({ right, costs }) => right || costs)).toBe(false);
+    expect(without!.options.map(({ label }) => label)).toEqual(last!.options.map(({ label }) => label));
+    // Nobody else asks for anything.
+    for (const id of BEAST_IDS) if (id !== 'krakendelabra') expect(riddleOf(id).flatMap(({ options }) => options).some(({ costs }) => costs), id).toBe(false);
+  });
+
+  it('is in the book on the shelf in the Guild, for as long as there is a question open', () => {
+    const shelf = { x: MAPS.guild.tiles.map((row) => row.indexOf('S')).find((x) => x >= 0)!, y: MAPS.guild.tiles.findIndex((row) => row.includes('S')) };
+    const pages = (...more: string[]) => examine('guild', shelf, spring(...more))?.choice?.options.map(({ label }) => label).slice(0, -1);
+    expect(pages()).toEqual([SPECIES.itzamnesia.name]);
+    expect(pages(...KEEPERS.map(won))).toEqual(BEAST_IDS.map((id) => SPECIES[id].name));
+    expect(pages(solved('itzamnesia'))).toBeUndefined();
+    const winter = spring();
+    winter.flags.damMended = false;
+    expect(examine('guild', shelf, winter)!.choice).toBeUndefined();
   });
 });

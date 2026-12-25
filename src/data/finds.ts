@@ -1,8 +1,10 @@
 import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
+import { SPECIES } from './creatures.ts';
 import { AWAKE } from './houses.ts';
+import { BEAST_IDS, solved } from './legends.ts';
 import { MAPS, tileAt, tilesOf, type MapId, type Tile } from './map.ts';
-import type { StoryState } from './story.ts';
+import { isAwake, type StoryState } from './story.ts';
 import { withoutCat, type Choice, type Talk } from './talks.ts';
 
 /*
@@ -72,8 +74,16 @@ function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined 
   if (tile === 'R' && flags.cellarOpen) return { lines: autumn.rugMoved };
   if (tile === 'D' && flags.pleasTaken && !flags.sealed) return { lines: pleas.seal, sets: 'sealed' };
   if (!flags.damMended) return undefined;
+  if (tile === 'S') {
+    // Whoever is waiting out there, and hasn't had an answer yet.
+    const open = BEAST_IDS.filter((id) => isAwake(id, { flags }) && !flags[solved(id)]);
+    if (open.length === 0) return { lines: springtime.shelves };
+    const { prompt, close } = t().legends.shelf;
+    const pages = open.map((id): Choice => ({ label: SPECIES[id].name, detail: t().legends.titles[id], lines: t().legends.beasts[id].page }));
+    return { lines: springtime.shelves, choice: { prompt, options: [...pages, close] } };
+  }
   if (tile !== 'D') {
-    const now: Finds = { A: springtime.call, S: springtime.shelves, p: springtime.pleas, $: springtime.shield };
+    const now: Finds = { A: springtime.call, p: springtime.pleas, $: springtime.shield };
     return now[tile] && { lines: now[tile] };
   }
   if (!flags.catAsked) return undefined;

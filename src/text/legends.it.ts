@@ -23,6 +23,9 @@ export const legends: Messages['legends'] = {
   goal: (id) => `${name(id)} ti aspetta. Senza fretta`,
 
   listen: { prompt: 'Non è d’intralcio a nessuno. Vuole sapere una cosa.', label: 'Guarda da vicino', detail: 'Puoi sempre dire che passavi di qui', lines: [] },
+  hint: '(Sullo scaffale della Gilda c’è un libro su quasi tutti. Il possente Eroe non si è mai visto nei paraggi.)',
+
+  shelf: { prompt: 'Lì accanto c’è un libro bello grosso: «Chi mi aspetta, e perché?»', close: { label: 'Chiudi il libro', detail: 'Un Eroe non legge', lines: [] } },
 
   prompt: 'Ti ha visto. Aspetta di vedere che cosa fai.',
   yes: { label: 'Fatti avanti', detail: (level) => `Livello ${level}, e vale per parecchi`, lines: [] },
@@ -40,6 +43,26 @@ export const legends: Messages['legends'] = {
         '(Un drago d’oro siede su un fior di loto. Ha fatto la guardia a un tesoro per mille anni, e poi lo ha regalato. Gli è rimasta una moneta.)',
         '(Guarda la tua borsa. Poi guarda te, con grande compassione.)',
       ],
+      page: ['(«Draghi: istruzioni per l’uso.» Qualcuno ha cancellato tutto, tranne la prima pagina.)', '(Rimane questo: «Non vuole quello che hai. Vuole vedere se sai posarlo.»)'],
+      questions: [
+        {
+          prompt: '(Mette l’ultima moneta per terra, tra voi due.) Quanto vale?',
+          right: { label: 'Quello che daresti per averla', lines: ['(Apre un occhio. Non tanto.)'] },
+          wrong: [{ label: 'Due chiodi e mezzo', lines: ['(Guarda la moneta con compassione. Una volta la vedeva così anche lui.)'] }, { label: 'Una fortuna, nelle mani giuste', lines: ['(Ti guarda le mani per un bel po’.)'] }],
+        },
+        {
+          prompt: '(Apre un artiglio e te lo porge. È vuoto.) Che cosa c’è dentro?',
+          right: { label: 'Posto', lines: ['(Lo richiude, con molta attenzione, per non perderlo.)'] },
+          wrong: [{ label: 'Niente', lines: ['(L’hanno detto anche i nani. È stato un lungo pomeriggio.)'] }, { label: 'È nell’altra manica', lines: ['(Gira anche l’altro artiglio. Non c’è niente nemmeno lì. Sembra andarne fiero.)'] }],
+        },
+        {
+          prompt: '(Guarda la tua borsa. Non dice niente. Gli riesce benissimo.)',
+          right: { label: 'Posa la borsa', detail: 'Con tutto quello che c’è dentro', lines: ['(La posi per terra. È più difficile delle Fatiche.)', '(Il drago te la spinge indietro con un artiglio. I tuoi chiodi non li ha mai voluti. Voleva vedere se ne eri capace.)'] },
+          wrong: [{ label: 'Tienila stretta', detail: 'Non si sa mai', lines: ['(Tieni stretta la borsa. La borsa tiene stretto te.)'] }, { label: 'Offrigliene metà', detail: 'La metà più piccola', lines: ['(Guarda la metà che ti stai tenendo.)'] }],
+        },
+      ],
+      wrong: ['(Richiude gli occhi. Non c’è fretta. È proprio questo il punto.)'],
+      solved: ['(Respira. Mille anni fa, quello sarebbe stato un villaggio.)', '(Puoi provarci. Non gli importa come va a finire. È per questo che batterlo è così difficile.)'],
       arrives: ['Il loto resta dov’è. Tutto il resto fa un passo indietro.', 'Fafnirvana apre gli occhi. Non è in collera. In qualche modo è peggio.'],
       joined: ['(Guarda a lungo l’ultima moneta. Poi te la mette in mano.)', '(Adesso sembra più leggero. Tu no. La moneta pesa quanto te.)'],
       stays: ['(Fafnirvana si risiede sul loto. Ha già perso altre volte. Ha lasciato andare anche quelle.)'],
@@ -53,6 +76,7 @@ export const legends: Messages['legends'] = {
         '(Un’iguana lunga quanto il tetto siede in mezzo alle proprie pagine. Ha inventato la scrittura, e poi si è scritta tutto: la pioggia, il mais, i giorni, e chi deve un tacchino a chi.)',
         '(Alza gli occhi dall’ultima pagina. Si è dimenticata a che cosa serviva.)',
       ],
+      page: ['(«Contare per principianti.» È di pietra, e regge lo scaffale.)', '(All’ultima pagina: «Tutto il resto è scritto sui muri.» Non dice su quali.)'],
       questions: [
         {
           prompt: '(Disegna sei signori su sei panche, e ti guarda.) Quanti erano in casa?',
@@ -88,6 +112,27 @@ export const legends: Messages['legends'] = {
         '(L’acqua si fa blu dal basso. Prima arrivano le candele, una dopo l’altra. Poi arriva tutto quello che le regge.)',
         '(Un tentacolo ti scosta la sedia. Nessuno accettava un invito da novecento anni, e tu hai i piedi nella zuppa.)',
       ],
+      page: ['(«Le buone maniere degli abissi.» È ancora un po’ umido.)', '(«Loda la zuppa. Aspetta chi ti ospita. E porta una candela: ne manca sempre una, e nessuno ne parla mai.»)'],
+      questions: [
+        {
+          prompt: '(Ti riempie il piatto. È zuppa. Nel resto della zuppa ci stai in piedi.) Com’è?',
+          right: { label: 'Squisita, grazie', lines: ['(Sette fiammelle si alzano un pochino.)'] },
+          wrong: [{ label: 'Bagnata', lines: ['(Prende nota. È l’unica lamentela in novecento anni. Del resto non c’erano mai stati ospiti.)'] }, { label: 'C’è dentro un tentacolo', lines: ['(Lo tira fuori. Era proprio quello che stava cercando.)'] }],
+        },
+        {
+          prompt: '(Accanto al piatto ci sono undici forchette. L’ultima è dall’altra parte dell’isola.) Da quale cominci?',
+          right: { label: 'Dopo di lei', lines: ['(Prende la quarta da sinistra. Tu anche. Non ha mai avuto una serata così bella.)'] },
+          wrong: [{ label: 'Dalla più esterna', lines: ['(Esatto. Torni con la forchetta verso sera. La zuppa è fredda.)'] }, { label: 'Faccio con le mani', lines: ['(Ti guarda le dieci dita, poi si guarda i tentacoli, uno per uno. Non saprebbe da dove cominciare.)'] }],
+        },
+        {
+          prompt: '(Un tentacolo regge un candeliere vuoto, e cerca di farlo dietro la schiena.)',
+          right: { label: 'Mettici una candela', detail: 'Una Candela di Estia', lines: ['(È accesa. Il tentacolo non sa più dove guardare.)'] },
+          empty: { label: 'Mettici una candela', detail: 'Non ne hai', lines: ['(Ti frughi in tutte le tasche, per educazione. Dice che non fa niente. Non è vero.)'] },
+          wrong: [{ label: 'Non dire niente', detail: 'È buona educazione', lines: ['(Tu non dici niente. Nemmeno lui. Il candeliere lo dice per tutti e due.)'] }, { label: 'Di’ che così è più intimo', detail: 'Il pensiero è gentile', lines: ['(Ti ringrazia. Se lo ripete da novecento anni.)'] }],
+        },
+      ],
+      wrong: ['(Sparecchia, e apparecchia di nuovo dall’inizio. Ha avuto novecento anni per fare pratica.)'],
+      solved: ['(Otto candele. Non aveva mai visto la tavola tutta intera.)', '(Poi cerca il secondo, e guarda te. Ve ne accorgete nello stesso momento.)'],
       arrives: ['La laguna si alza. No. Era qualcuno che si alzava in piedi.', 'Krakendelabra accende l’ultima candela. Si può cominciare.'],
       joined: ['(Spegne le candele, una per una. L’ultima la dà a te, per la strada del ritorno.)', '(Poi viene con te lo stesso. Nessuno era mai rimasto fino al dolce.)'],
       stays: ['(Krakendelabra torna giù nella laguna, candele per ultime. La tavola resta apparecchiata.)'],
@@ -101,6 +146,26 @@ export const legends: Messages['legends'] = {
         '(Un corvo alto come il muro, proprio dove stava l’Oxbough. È la fine del mondo. È venuta per la notte in cui la diga doveva crollare.)',
         '(Lei era puntuale. Il mondo no. Adesso si ritrova con un’apocalisse intera e nessuno a cui darla. Guarda te.)',
       ],
+      page: ['(«La fine del mondo: orario ufficiale.» Prima, tre inverni di fila. Poi una nave fatta di chiodi, che non è mai stata pronta in tempo.)', '(Le ultime due pagine sono incollate. Le stacchi, e c’è una riga sola: «E poi torna tutto verde.»)'],
+      questions: [
+        {
+          prompt: '(Srotola un orario lungo quanto il muro, e mette un artiglio sulla prima riga.) Quanti inverni avete avuto?',
+          right: { label: 'Uno, ed è finito', lines: ['(Cancella qualcosa. Se la prende comoda.)'] },
+          wrong: [{ label: 'Tre di fila', lines: ['(Guarda il prato. C’è una farfalla. Guarda te.)'] }, { label: 'Non li ho contati', lines: ['(Lui sì. Conta dall’inizio dei tempi.)'] }],
+        },
+        {
+          prompt: '(Seconda riga: una nave fatta di chiodi. Ti mostra a che punto è. È un’ancora, e nemmeno grande.) Che cosa ci vuole?',
+          right: { label: 'Altro tempo', lines: ['(Ci pensa. Ne ha parecchio. Non gli era mai venuto in mente che si potesse usare.)'] },
+          wrong: [{ label: 'I miei chiodi', lines: ['(Martella per un po’. Adesso le ancore sono due. Ti restituisce quello che avanza, cioè tutto.)'] }, { label: 'Qualcuno al comando', lines: ['(Ti squadra dalla testa ai piedi. Poi scrive il tuo nome accanto a MOZZO.)'] }],
+        },
+        {
+          prompt: '(L’ultima riga dice FINE. Gira il foglio. Dietro non c’è niente.) Che cosa viene dopo?',
+          right: { label: 'La primavera', lines: ['(Si guarda intorno. Il prato, il muro, i panni che qualcuno ha steso nonostante tutto.)'] },
+          wrong: [{ label: 'Niente', lines: ['(Annuisce. L’ha sempre pensato anche lui. Ci resta male lo stesso.)'] }, { label: 'I titoli di coda', lines: ['(Non sa che cosa siano. La musica, però, l’ha sentita.)'] }],
+        },
+      ],
+      wrong: ['(Arrotola l’orario e ricomincia da capo, cioè dall’inizio dei tempi.)'],
+      solved: ['(Piega l’orario, piccolo piccolo.)', '(Quello gli piacerebbe vederlo. Però è venuto a finire il mondo, e tu a impedirglielo, e nessuno dei due vuole essere il primo a dirlo.)'],
       arrives: ['Il sole si spegne. In tutta la valle la gente alza gli occhi dal piatto.', 'Ragnarook prova questa scena dall’inizio dei tempi. Tu la provi da colazione.'],
       joined: ['(Il sole si riaccende. Ragnarook lo guarda per un po’. Non aveva mai visto che cosa succede dopo.)', '(La fine del mondo è rinviata. Viene con te, così lo saprai prima di tutti.)'],
       stays: ['(Ragnarook ripiega le ali, e poi il cielo. Questa non era la fine del mondo. Se ne sarebbe accorto.)'],

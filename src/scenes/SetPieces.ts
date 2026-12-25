@@ -145,18 +145,23 @@ export class SetPieces {
 
   /** One question after the other. Whoever gets one wrong begins again: it has forgotten what the others were. */
   async riddle(id: BeastId): Promise<boolean> {
-    const { wrong, solved: heard } = t().legends.beasts[id];
-    for (const { prompt, options } of riddleOf(id) ?? []) {
-      const answer = await this.ui.choose(prompt, options.map((option) => ({ label: option.label, value: option })), { list: true });
+    const { hint, beasts } = t().legends;
+    const { items } = this.stage.session;
+    for (const { prompt, options } of riddleOf(id, items)) {
+      const answer = await this.ui.choose(prompt, options.map((option) => ({ label: option.label, ...(option.detail && { detail: option.detail }), value: option })), { list: true });
       await this.ui.say('', answer.lines);
+      if (answer.costs) items[answer.costs]--;
       if (answer.right) continue;
-      await this.ui.say('', wrong ?? []);
+      await this.ui.say('', [...beasts[id].wrong, ...(this.hinted ? [] : [hint])]);
+      this.hinted = true;
       return false;
     }
     this.stage.raise(solved(id));
-    await this.ui.say('', heard ?? []);
+    await this.ui.say('', beasts[id].solved);
     return true;
   }
+  /** Once per visit is enough. Whoever doesn't read, doesn't read. */
+  private hinted = false;
 
   /** It should have grown up levels ago. It was only waiting until it didn't have to stand in a row any more. */
   private async numberFour(name: string, flag: Flag): Promise<void> {

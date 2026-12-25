@@ -20,13 +20,16 @@ interface Beast {
   /** You have won, and it is still there. */
   stays: readonly string[];
   /** What it wants to know before anything else happens. See riddles.ts. */
-  questions?: readonly { prompt: string; right: Reply; wrong: readonly Reply[] }[];
+  questions: readonly { prompt: string; right: Reply; wrong: readonly Reply[]; /** Instead of the right one, if you can't pay for it. */ empty?: Reply }[];
   /** After a wrong answer, and once it has heard all the right ones. */
-  wrong?: readonly string[];
-  solved?: readonly string[];
+  wrong: readonly string[];
+  solved: readonly string[];
+  /** What the shelf in the Guild says about it, for whoever does their reading first. */
+  page: readonly string[];
 }
 interface Reply {
   label: string;
+  detail?: string;
   lines: readonly string[];
 }
 
@@ -47,6 +50,11 @@ export const legends = {
   goal: (id: BeastId) => `${name(id)} is waiting. It’s in no hurry`,
 
   listen: { prompt: 'It isn’t in anybody’s way. It wants to know something.', label: 'Have a closer look', detail: 'You can always say you were just passing', lines: [] as readonly string[] },
+  /** After the first wrong answer. */
+  hint: '(On the shelf in the Guild there’s a book about nearly everybody. The mighty Hero has never been seen near it.)',
+
+  /** In the Guild, in spring. Josper has been carrying books up from the cellar. */
+  shelf: { prompt: 'Next to them is a thick book: “Who Is Waiting for Me, and Why?”', close: { label: 'Close the book', detail: 'Heroes don’t read', lines: [] as readonly string[] } },
 
   prompt: 'It has seen you. It’s waiting to see what you do.',
   yes: { label: 'Step forward', detail: (level: number) => `Level ${level}, and it counts for several`, lines: [] as readonly string[] },
@@ -65,6 +73,26 @@ export const legends = {
         '(A golden dragon is sitting on a lotus. It guarded a hoard for a thousand years, and then it gave it away. One coin is left.)',
         '(It looks at your purse. Then it looks at you, with great sympathy.)',
       ],
+      page: ['(“Dragons, and How to Keep Them.” Somebody has crossed out everything after page one.)', '(What’s left is: “It doesn’t want what you have. It wants to see whether you can put it down.”)'],
+      questions: [
+        {
+          prompt: '(It puts the last coin on the ground between you.) What is it worth?',
+          right: { label: 'Whatever you’d give up for it', lines: ['(One of its eyes opens. Not far.)'] },
+          wrong: [{ label: 'Two and a half nails', lines: ['(It looks at the coin with pity. It used to see it that way, too.)'] }, { label: 'A fortune, in the right hands', lines: ['(It looks at your hands for quite a while.)'] }],
+        },
+        {
+          prompt: '(It opens a claw and holds it out to you. The claw is empty.) What’s in there?',
+          right: { label: 'Room', lines: ['(It closes the claw around it, very carefully.)'] },
+          wrong: [{ label: 'Nothing', lines: ['(That’s what the dwarves said. It was a long afternoon.)'] }, { label: 'It’s up the other sleeve', lines: ['(It turns the other claw over. There’s nothing in there either. It seems proud of that.)'] }],
+        },
+        {
+          prompt: '(It looks at your purse. It doesn’t say anything. It’s very good at that.)',
+          right: { label: 'Put the purse down', detail: 'With everything in it', lines: ['(You put it on the ground. It’s harder than the Labours.)', '(The dragon pushes it back to you with one claw. It never wanted your nails. It wanted to see whether you could.)'] },
+          wrong: [{ label: 'Hold on to it', detail: 'Better safe than sorry', lines: ['(You hold on to the purse. The purse holds on to you.)'] }, { label: 'Offer it half', detail: 'The smaller half', lines: ['(It looks at the half that you’re keeping.)'] }],
+        },
+      ],
+      wrong: ['(It closes its eyes again. There’s no hurry. That’s the whole idea.)'],
+      solved: ['(It breathes out. A thousand years ago, that would have been a village.)', '(You may try. It doesn’t mind how it ends. That’s what makes it so hard to beat.)'],
       arrives: ['The lotus stays where it is. Everything else takes a step back.', 'Fafnirvana opens its eyes. It isn’t angry. Somehow that’s worse.'],
       joined: ['(It looks at the last coin for a long time. Then it puts it in your hand.)', '(It looks lighter now. You don’t. The coin weighs as much as you do.)'],
       stays: ['(Fafnirvana sits down on its lotus again. It has lost before. It has let go of that, too.)'],
@@ -78,6 +106,7 @@ export const legends = {
         '(An iguana as long as the roof is sitting among its own pages. It invented writing, and then it wrote everything down: the rain, the maize, the days, and who owes whom a turkey.)',
         '(It looks up from the last page. It has forgotten what all of this was for.)',
       ],
+      page: ['(“Counting for Beginners.” It’s made of stone, and it’s holding up the shelf.)', '(On the last page: “Everything else is written on the walls.” It doesn’t say on which.)'],
       questions: [
         {
           prompt: '(It draws six lords on six benches, and looks at you.) How many of them were at home?',
@@ -113,6 +142,27 @@ export const legends = {
         '(The water turns blue from below. First come the candles, one after the other. Then comes everything that’s holding them.)',
         '(An arm pulls out a chair for you. You are the first guest in nine hundred years, and you are standing in the soup.)',
       ],
+      page: ['(“Table Manners of the Deep.” It’s still a little damp.)', '(“Praise the soup. Wait for your host. And bring a candle: there’s always one missing, and nobody ever mentions it.”)'],
+      questions: [
+        {
+          prompt: '(It fills your plate. It’s soup. You’re standing in the rest of it.) How is it?',
+          right: { label: 'Excellent, thank you', lines: ['(Seven flames get a little taller.)'] },
+          wrong: [{ label: 'Rather wet', lines: ['(It makes a note. That’s the only complaint in nine hundred years. You’re also the only guest.)'] }, { label: 'There’s an arm in it', lines: ['(It takes the arm out. It had been looking for that one.)'] }],
+        },
+        {
+          prompt: '(There are eleven forks next to your plate. The last one is on the far side of the island.) Which one do you start with?',
+          right: { label: 'After you', lines: ['(It takes the fourth from the left. So do you. It has never been so happy.)'] },
+          wrong: [{ label: 'From the outside in', lines: ['(That’s correct. You’re back with the fork by evening. The soup is cold.)'] }, { label: 'I’ll use my fingers', lines: ['(It looks at your ten fingers, and then along its own arms. It wouldn’t know where to begin.)'] }],
+        },
+        {
+          prompt: '(One arm is holding an empty candlestick, and trying to do it behind its back.)',
+          right: { label: 'Put a candle in it', detail: 'One Candle of Hestia', lines: ['(It’s burning. The arm doesn’t know where to look.)'] },
+          empty: { label: 'Put a candle in it', detail: 'You haven’t got one', lines: ['(You go through all your pockets, for the look of it. It says that it’s quite all right. It isn’t.)'] },
+          wrong: [{ label: 'Say nothing', detail: 'You’re well brought up', lines: ['(You say nothing. It says nothing. The candlestick says it for both of you.)'] }, { label: 'Say it’s cosier like this', detail: 'It’s well meant', lines: ['(It thanks you. That’s what it has been telling itself for nine hundred years.)'] }],
+        },
+      ],
+      wrong: ['(It clears the table, and lays it again from the beginning. It has had nine hundred years to practise.)'],
+      solved: ['(Eight candles. It has never seen the whole table before.)', '(Then it looks for the main course, and it looks at you. You both notice at the same moment.)'],
       arrives: ['The lagoon rises. No. That was somebody standing up.', 'Krakendelabra lights the last candle. You may begin.'],
       joined: ['(It blows out the candles, one by one. The last one it gives to you, for the way back.)', '(Then it comes along anyway. Nobody has ever stayed until dessert before.)'],
       stays: ['(Krakendelabra sinks back into the lagoon, candles last. The table stays laid.)'],
@@ -126,6 +176,26 @@ export const legends = {
         '(A raven, as tall as the wall, exactly where the Oxbough stood. It’s the end of the world. It came for the night on which the dam should have broken.)',
         '(It was on time. The world wasn’t. Now it has a whole apocalypse on its hands and nobody to give it to. It looks at you.)',
       ],
+      page: ['(“The End of the World: A Timetable.” First, three winters in a row. Then a ship made of nails, which has never once been ready on time.)', '(The last two pages are stuck together. You pull them apart, and there’s only one line: “And then it all turns green again.”)'],
+      questions: [
+        {
+          prompt: '(It unrolls a timetable as long as the wall, and puts a claw on the first line.) How many winters have you had?',
+          right: { label: 'One, and it’s over', lines: ['(It crosses something out. It takes its time.)'] },
+          wrong: [{ label: 'Three in a row', lines: ['(It looks at the meadow. There’s a butterfly on it. It looks at you.)'] }, { label: 'I wasn’t counting', lines: ['(It was. It has been counting since the beginning of time.)'] }],
+        },
+        {
+          prompt: '(Second line: a ship made of nails. It shows you what there is so far. It’s an anchor, and not a big one.) What does it need?',
+          right: { label: 'More time', lines: ['(It thinks about that. It has rather a lot of it. It had never looked at it as something you could use.)'] },
+          wrong: [{ label: 'My nails', lines: ['(It hammers for a while. Now there are two anchors. It gives you back what’s left, and that’s all of them.)'] }, { label: 'A captain', lines: ['(It looks you up and down. Then it writes your name next to CABIN BOY.)'] }],
+        },
+        {
+          prompt: '(The last line says THE END. It turns the paper over. There’s nothing on the back.) What comes after that?',
+          right: { label: 'Spring', lines: ['(It looks round. At the meadow, and the wall, and the washing that somebody has put out in spite of everything.)'] },
+          wrong: [{ label: 'Nothing', lines: ['(It nods. That’s what it has always thought. It looks disappointed all the same.)'] }, { label: 'The credits', lines: ['(It doesn’t know what those are. It has heard the music, though.)'] }],
+        },
+      ],
+      wrong: ['(It rolls up the timetable and begins again, at the beginning of time.)'],
+      solved: ['(It folds up the timetable, very small.)', '(It would rather like to see that. But it has come to end the world, and you have come to stop it, and neither of you wants to be the first to say so.)'],
       arrives: ['The sun goes out. All over the valley, people look up from their lunch.', 'Ragnarook has rehearsed this since the beginning of time. You have rehearsed it since breakfast.'],
       joined: ['(The sun comes back on. Ragnarook watches it for a while. It has never seen what happens afterwards.)', '(The end of the world has been postponed. It’s coming with you, so you’ll be the first to know.)'],
       stays: ['(Ragnarook folds up its wings, and then the sky. This wasn’t the end of the world. It would know.)'],
