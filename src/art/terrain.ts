@@ -15,7 +15,7 @@ import { T, type Shade } from './voxels.ts';
 
 export type Material =
   | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone'
-  | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'nothing';
+  | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'scree' | 'nothing';
 
 /** What the painter needs to know about a map. The scene fills this in, so nothing here has to know what a hut is. */
 export interface Land {
@@ -29,6 +29,8 @@ export interface Land {
   trees: readonly Cell[];
   flowers: (cell: Cell) => boolean;
   snowy?: boolean;
+  /** Rows that are the foot of a cliff, for the view in which cliffs stand up. See ledges.ts. */
+  down?: readonly boolean[];
 }
 
 export interface Plane {
@@ -168,25 +170,14 @@ const SHADERS: Record<Paintable, Shader> = {
   /** Seen from the front, which is how you draw a drop when everything else is seen from above. */
   cliff: (x, y, _, land) => {
     const { from, high } = faceAt(x, y, land);
-    // A ragged edge of grass that hangs over.
-    const fringe = 3 + hills(x, 1, 6, 111) * 9;
-    if (from < fringe) return pickTone(GRASS, 0.55 - (from / fringe) * 0.5 + (grain(x, y) - 0.5) * 0.3);
-    if (from < fringe + 3) return int('#3a3542');
-    const crack = Math.abs(hills(x * 1.7, y * 0.5, 17, 112) - 0.5) < 0.022;
-    if (crack) return int('#3f3a47');
-    const layer = hills(x * 0.35, y, 8, 113) * 0.55 + hills(x, y * 0.4, 13, 114) * 0.45;
-    const light = pickTone(CLIFF, 0.98 - (from / high) * 0.55 + (layer - 0.5) * 0.95 + (grain(x, y) - 0.5) * 0.12);
-    if (hills(x, y, 11, 115) > 0.74) return times(int('#7d9450'), 1.05 - (from / high) * 0.4 + (grain(x, y) - 0.5) * 0.2);
-    return from > high - 7 ? times(light, 0.62 + (high - from) * 0.04) : light;
+    return rockFace(x, y, from, high, land.snowy);
   },
   falls: (x, y, _, land) => {
     const { from, high } = faceAt(x, y, land);
-    if (from < 5) return pickTone(FALLING, 0.35 + from * 0.1);
-    const foam = high - from;
-    if (foam < 9 + hills(x, y, 6, 121) * 14) return pickTone(FALLING, 0.72 + hills(x, y, 5, 122) * 0.5);
-    const strand = hills(x * 2.2, y * 0.16, 9, 123) * 0.7 + hills(x * 5, y * 0.3, 9, 124) * 0.3;
-    return pickTone(FALLING, strand * 1.15 - 0.12);
+    return fallFace(x, y, from, high);
   },
+  /** The earth between what has come down so far. The stones themselves are in ledges.ts, because they are a lot higher than this. */
+  scree: (x, y) => (pebble(x, y, 0.8, 118) > 0 ? pickTone(CLIFF, 0.3 + grain(x, y) * 0.3) : pickTone(WOODS, hills(x, y, 13, 118) * 0.7 + grain(x, y) * 0.2)),
   /** Cut into the rock, all of them the same height. Somebody was very sure about this part. */
   steps: (x, y, _, land) => {
     const u = x % T;
@@ -248,6 +239,67 @@ const SHADERS: Record<Paintable, Shader> = {
   },
   wallTop: (x, y) => times(int('#4b3a36'), y % 12 === 11 ? 0.8 : 0.94 + hills(x, y * 4, 20, 64) * 0.16),
 };
+
+/** The side of a ledge, `from` pixels below its edge. */
+export function rockFace(x: number, y: number, from: number, high: number, snowy = false): number {
+  // A ragged edge of grass that hangs over.
+  const fringe = 3 + hills(x, 1, 6, 111) * 9;
+  if (from < fringe) return snowy ? snow(x, y, 0.1 - (from / fringe) * 0.3) : pickTone(GRASS, 0.55 - (from / fringe) * 0.5 + (grain(x, y) - 0.5) * 0.3);
+  if (from < fringe + 3) return int('#3a3542');
+  const crack = Math.abs(hills(x * 1.7, y * 0.5, 17, 112) - 0.5) < 0.022;
+  if (crack) return int('#3f3a47');
+  const layer = hills(x * 0.35, y, 8, 113) * 0.55 + hills(x, y * 0.4, 13, 114) * 0.45;
+  const light = pickTone(CLIFF, 0.98 - (from / high) * 0.55 + (layer - 0.5) * 0.95 + (grain(x, y) - 0.5) * 0.12);
+  if (hills(x, y, 11, 115) > 0.74) return times(int('#7d9450'), 1.05 - (from / high) * 0.4 + (grain(x, y) - 0.5) * 0.2);
+  return from > high - 7 ? times(light, 0.62 + (high - from) * 0.04) : light;
+}
+
+export function fallFace(x: number, y: number, from: number, high: number): number {
+  if (from < 5) return pickTone(FALLING, 0.35 + from * 0.1);
+  const foam = high - from;
+  if (foam < 9 + hills(x, y, 6, 121) * 14) return pickTone(FALLING, 0.72 + hills(x, y, 5, 122) * 0.5);
+  const strand = hills(x * 2.2, y * 0.16, 9, 123) * 0.7 + hills(x * 5, y * 0.3, 9, 124) * 0.3;
+  return pickTone(FALLING, strand * 1.15 - 0.12);
+}
+
+/** One stone out of a heap. In winter, whatever the light reaches is white. */
+export function boulderFace(x: number, y: number, z: number, light: number, luck: number, snowy = false): number {
+  if (snowy && light > 0.86) return snow(x, y);
+  const stone = pickTone(CLIFF, 0.56 + (luck - 0.5) * 0.4 + (hills(x, y + z, 9, 120) - 0.5) * 0.22);
+  return times(hills(x, y, 15, 118) > 0.62 && luck > 0.3 ? blend(stone, int('#7d9450'), 0.66) : stone, light);
+}
+
+/** What the water does in the first moment after it has landed. Nothing, further away than that. */
+export function foam(x: number, y: number, from: number): number | undefined {
+  if (from < 7 + hills(x, y, 9, 126) * 17) return pickTone(FALLING, 0.7 + hills(x, y, 5, 127) * 0.5);
+  // Streaks that it drags along.
+  return from < 46 && hills(x * 2.6, y * 0.34, 9, 128) > 0.6 + from * 0.006 ? pickTone(FALLING, 0.34 + (1 - from / 46) * 0.4) : undefined;
+}
+
+/** Every boulder has a middle somewhere in its square, and every pixel belongs to the nearest one. The gaps are where two are equally near. */
+export function rubble(size: number): (x: number, y: number) => { gap: number; dx: number; dy: number; luck: number } {
+  const known = new Map<number, readonly [x: number, y: number, luck: number]>();
+  const middle = (column: number, row: number) => {
+    const id = row * 4096 + column;
+    let found = known.get(id);
+    if (!found) known.set(id, (found = [(column + 0.15 + hash(column, row, 116) * 0.7) * size, (row + 0.15 + hash(column, row, 117) * 0.7) * size, hash(column, row, 119)]));
+    return found;
+  };
+  return (x, y) => {
+    const [column, row] = [Math.floor(x / size), Math.floor(y / size)];
+    let [first, second, nearest] = [1e9, 1e9, middle(column, row)];
+    for (let r = row - 1; r <= row + 1; r++) {
+      for (let c = column - 1; c <= column + 1; c++) {
+        const stone = middle(c, r);
+        const far = Math.hypot(x - stone[0], y - stone[1]);
+        if (far < first) [second, first, nearest] = [first, far, stone];
+        else if (far < second) second = far;
+      }
+    }
+    return { gap: (second - first) / 2, dx: x - nearest[0], dy: y - nearest[1], luck: nearest[2] };
+  };
+}
+
 const NOWHERE: Land = { size: { x: 0, y: 0 }, material: () => 'nothing', shades: [], things: [], trees: [], flowers: () => false };
 
 /** How far down a rock face this is, and how high the face is altogether. */
@@ -320,6 +372,8 @@ export function paintLand(land: Land, view: View): Plane {
   const { size } = land;
   const [width, height] = [size.x * T, size.y * T];
   const cells = Array.from({ length: size.y }, (_, y) => Array.from({ length: size.x }, (_, x) => land.material({ x, y })));
+  // Nothing wanders over the edge of a ledge. It is a long way down.
+  const isEdge = (row: number) => !!land.down?.[row] && !land.down[row - 1];
   const cellAt = (x: number, y: number): Material => cells[Math.max(0, Math.min(size.y - 1, Math.floor(y / T)))]![Math.max(0, Math.min(size.x - 1, Math.floor(x / T)))]!;
 
   // In the middle of a meadow there is no border to wobble. That is most of every map.
@@ -335,7 +389,8 @@ export function paintLand(land: Land, view: View): Plane {
       // Look a few pixels to the side, a different few everywhere, and borders start to wander. Blades of grass make them ragged.
       const dx = (hills(x, y, 13, 23) - 0.5) * 15 + (grain(x, y >> 2, 24) - 0.5) * 3;
       const dy = (hills(x, y, 13, 25) - 0.5) * 15 + (grain(x >> 1, 7, 26) - 0.5) * 5;
-      const seen = cellAt(x + dx, y + dy);
+      const [from, to] = [Math.floor(y / T), Math.floor((y + dy) / T)];
+      const seen = cellAt(x + dx, from !== to && isEdge(Math.max(from, to)) ? y : y + dy);
       what[y * width + x] = STRAIGHT.has(seen) ? own : seen;
     }
   }
@@ -392,7 +447,7 @@ export function paintLand(land: Land, view: View): Plane {
 }
 
 /** How much of it is white. Where people walk it isn't, and that is how you can tell that somebody still does. */
-const COVERED: Partial<Record<Material, number>> = { grass: 1, dry: 1, rock: 0.8, woods: 0.62, tall: 0.6, reeds: 0.42, wheat: 0.66, path: 0.4, cobbles: 0.42, bridge: 0.34, steps: 0.4 };
+const COVERED: Partial<Record<Material, number>> = { grass: 1, dry: 1, rock: 0.8, woods: 0.62, tall: 0.6, reeds: 0.42, wheat: 0.66, path: 0.4, cobbles: 0.42, bridge: 0.34, steps: 0.4, scree: 0.5 };
 function winter(material: Paintable, x: number, y: number, edge: number, land: Land): number | undefined {
   if (material === 'water') {
     // It starts at the bank, and it hasn't made it to the middle yet.
@@ -466,18 +521,4 @@ function boxOf(cells: readonly (readonly Material[])[], materials: readonly Mate
   const [xs, ys] = [found.map((c) => c.x), found.map((c) => c.y)];
   const [x, y] = [Math.min(...xs), Math.min(...ys)];
   return { x, y, width: Math.max(...xs) - x + 1, height: Math.max(...ys) - y + 1 };
-}
-
-/** The same ground from the corner: every pixel of the diamond looks up its place on the plane. */
-export function tiltLand({ width, height, pixels }: Plane): { width: number; height: number; pixels: Uint32Array } {
-  const [wide, high] = [width + height, (width + height) / 2];
-  const tilted = new Uint32Array(wide * high);
-  for (let y = 0; y < high; y++) {
-    for (let x = 0; x < wide; x++) {
-      const [across, down] = [(x + 0.5 - height) / 2, y + 0.5];
-      const [u, v] = [Math.floor(down + across), Math.floor(down - across)];
-      if (u >= 0 && v >= 0 && u < width && v < height) tilted[y * wide + x] = pixels[v * width + u]!;
-    }
-  }
-  return { width: wide, height: high, pixels: tilted };
 }

@@ -116,7 +116,8 @@ whether asking creatures to join you is fun.
 ## Open questions
 
 - **View.** Both work. Recommendation: top-down. In isometric, buildings hide things, every building needs two
-  painted walls, ready-made art is harder to find, and arrow keys point diagonally.
+  painted walls, ready-made art is harder to find, and arrow keys point diagonally. Heights are another one: from above, a cliff
+  can be a picture of a cliff, but from the corner the ledges of the waterfall have to be at different heights (`src/art/ledges.ts`).
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. The wonders are half of that: creatures help with
   places now. What could they do for people?

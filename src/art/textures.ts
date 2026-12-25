@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { Grade } from '../core/gifts.ts';
 import type { View } from '../core/projection.ts';
 import type { ItemId, SpeciesId } from '../core/types.ts';
-import { editionOf, seasonOf, type Flags, type MapId, type Season, type Sky } from '../data/map.ts';
+import { editionOf, seasonOf, tilesOf, type Flags, type MapId, type Season, type Sky } from '../data/map.ts';
 import { BATTLERS } from './battlers.ts';
 import { BUILDINGS, rockModel, ROCKS, wheel, type Building, type Open } from './buildings.ts';
 import type { Facing, PersonId } from './cast.ts';
@@ -11,10 +11,11 @@ import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type P
 import { good } from './goods.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
+import { SPRING, tiltLand } from './ledges.ts';
 import { OXBOUGH, OXBOUGH_ASLEEP } from './oxbough.ts';
 import { AURA_FRAMES, AURA_ROOM, AURA_SCALE, auraOf, DETAIL, eyesOf, INK, PAD, render, type Picture } from './sculpt.ts';
 import { paintCloud, paintPatch, paintScene } from './skies.ts';
-import { paintLand, tiltLand, type Plane } from './terrain.ts';
+import { paintLand, type Plane } from './terrain.ts';
 import { ART, shoot, type Shot } from './voxels.ts';
 
 /** One colour per pixel, or nothing. Slow, and good enough for small things. */
@@ -95,17 +96,47 @@ export function wheelAt(scene: Phaser.Scene, view: View, frame: number, snowy = 
 
 /** The ground of a map is one big picture. Three of them are kept: where you are, where you came from, and one for luck. */
 const grounds = new Map<string, Plane>();
-export function ground(scene: Phaser.Scene, map: MapId, view: View, flags: Flags): { key: string; plane: Plane } {
+/** `rise` is how much of the picture is above the northern corner of the map. */
+export function ground(scene: Phaser.Scene, map: MapId, view: View, flags: Flags): { key: string; plane: Plane; rise: number } {
   const key = `ground/${view}/${map}/${editionOf(map, flags)}/${seasonOf(map, flags)}`;
-  const plane = grounds.get(key) ?? paintLand(landOf(map, view, flags), view);
+  const land = landOf(map, view, flags);
+  const plane = grounds.get(key) ?? paintLand(land, view);
   grounds.delete(key);
   grounds.set(key, plane);
-  once(scene, key, () => (view === 'iso' ? tiltLand(plane) : { ...plane, pixels: plane.pixels.slice() }));
+  once(scene, key, () => (view === 'iso' ? tiltLand(plane, land) : { ...plane, pixels: plane.pixels.slice() }));
   for (const old of [...grounds.keys()].slice(0, -3)) {
     grounds.delete(old);
     scene.textures.remove(old);
   }
-  return { key, plane };
+  return { key, plane, rise: view === 'iso' && tilesOf(map, flags)[0]!.includes('|') ? SPRING : 0 };
+}
+
+/** Water running down a wall that faces south-west, in as many pictures as it takes to get back to the first. */
+export const FLOW = 16;
+export function flow(scene: Phaser.Scene, wide: number, high: number): string {
+  const key = `flow/${wide}/${high}`;
+  if (scene.textures.exists(key)) return key;
+  const [width, height] = [wide, high + wide / 2];
+  const pixels = new Uint8ClampedArray(width * FLOW * height * 4).fill(255);
+  for (let frame = 0; frame < FLOW; frame++) {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const from = y - Math.floor(x / 2);
+        const seen = from >= 3 && from < high - 6;
+        pixels[(y * width * FLOW + frame * width + x) * 4 + 3] = seen ? strandAt(x % 64, (from - frame * (64 / FLOW) + 64) % 64) : 0;
+      }
+    }
+  }
+  const texture = scene.textures.addCanvas(key, print(width * FLOW, height, pixels))!;
+  for (let frame = 0; frame < FLOW; frame++) texture.add(frame, 0, frame * width, 0, width, height);
+  return key;
+}
+/** Strands of falling water, 64 by 64. The bottom fits on the top, so it can run for ever. */
+function strandAt(x: number, y: number): number {
+  const strand = Math.floor(x / 2 + hash(x >> 3, 1, 131));
+  const from = (y + hash(strand, 2, 131) * 64) % 64;
+  const long = 14 + hash(strand, 3, 131) * 30;
+  return hash(strand, 4, 131) > 0.62 || from > long ? 0 : 150 * Math.sin((from / long) * Math.PI);
 }
 
 /** A piece of forest floor that can be laid next to itself, for everything past the edge of the map. */
@@ -292,16 +323,8 @@ export function registerTextures(scene: Phaser.Scene): void {
   add(texture.shadow, oval(24, 10, 'rgba(20, 26, 46, 0.38)'));
   add(texture.puff, oval(12, 11, '#f4efe6'));
   add(texture.leaf, paint(4, 3, (x, y) => ((x + y) % 4 === 0 ? undefined : x > 1 ? '#e0913a' : '#c9622a')));
-  // Strands of falling water. The bottom fits on the top, so it can run for ever.
   const strands = new Uint8ClampedArray(64 * 64 * 4).fill(255);
-  for (let y = 0; y < 64; y++) {
-    for (let x = 0; x < 64; x++) {
-      const strand = Math.floor(x / 2 + hash(x >> 3, 1, 131));
-      const from = (y + hash(strand, 2, 131) * 64) % 64;
-      const long = 14 + hash(strand, 3, 131) * 30;
-      strands[(y * 64 + x) * 4 + 3] = hash(strand, 4, 131) > 0.62 || from > long ? 0 : 150 * Math.sin((from / long) * Math.PI);
-    }
-  }
+  for (let at = 0; at < 64 * 64; at++) strands[at * 4 + 3] = strandAt(at % 64, at >> 6);
   add(texture.cascade, print(64, 64, strands));
   // Four points, like something that wants to be found.
   haze(texture.star, 32, 32, (x, y) => (0.09 / (Math.abs(x) * Math.abs(y) * 9 + 0.05) - 0.35) * (1 - Math.hypot(x, y)) * 1.5);

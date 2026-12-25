@@ -1,4 +1,5 @@
 import { isLit, type Light } from '../core/light.ts';
+import { PROJECTIONS, stepped, type Projection, type View } from '../core/projection.ts';
 import type { SpeciesId } from '../core/types.ts';
 import { KEEPERS, won, type KeeperId } from './challengers.ts';
 import { rootOf } from './creatures.ts';
@@ -568,6 +569,19 @@ export function editionOf(map: MapId, flags: Flags): number {
 export function tilesOf(map: MapId, flags: Flags): readonly string[] {
   const { tiles, later } = MAPS[map];
   return later?.[editionOf(map, flags) - 1]?.tiles ?? tiles;
+}
+/** Rows with nothing in them but a cliff, and what falls or climbs down it. They are the same all year. */
+export const cliffRows = (map: MapId): readonly boolean[] => MAPS[map].tiles.map((row) => /^[%|t]+$/.test(row));
+const ledges = new Map<MapId, Projection>();
+/** Where things are on the screen, in this place. From the corner, a place with cliffs has a top and a bottom. */
+export function projectionOf(map: MapId, view: View): Projection {
+  if (view === 'topdown') return PROJECTIONS.topdown;
+  let found = ledges.get(map);
+  if (!found) {
+    const down = cliffRows(map);
+    ledges.set(map, (found = down.includes(true) ? stepped(down) : PROJECTIONS.iso));
+  }
+  return found;
 }
 /** Outside the map counts as trees or nothing, so nobody can walk off the edge. */
 export function tileAt(map: MapId, { x, y }: Cell, flags: Flags): Tile {

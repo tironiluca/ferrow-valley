@@ -6,7 +6,8 @@ import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
-import { building, creatureFace, feetOf, forestFloor, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
+import { SPRING } from '../art/ledges.ts';
+import { building, creatureFace, feetOf, FLOW, flow, forestFloor, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
@@ -14,7 +15,7 @@ import { createCreature, statsOf, seasoned } from '../core/formulas.ts';
 import { rollGifts } from '../core/gifts.ts';
 import type { Light } from '../core/light.ts';
 import type { Modifiers } from '../core/modifiers.ts';
-import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
+import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
@@ -28,7 +29,7 @@ import { KETTLE_TEA } from '../data/items.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
   catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
-  type Exit, type MapId, type Sky, type Tile,
+  type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
 import { bouldersOn, entryAt, fieldOf, obstaclesOn, staysFilled, type Obstacle } from '../data/obstacles.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
@@ -136,7 +137,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** No key was down a moment ago, so whatever comes next is on purpose. */
   private wasIdle = true;
   /** Falling water. The pictures stand still, and what is on them runs down. */
-  private falls: Phaser.GameObjects.TileSprite[] = [];
+  /** Whatever makes the water run, given the time. */
+  private falls: ((now: number) => void)[] = [];
 
   constructor(session: Session, ui: Ui) {
     super('overworld');
@@ -147,7 +149,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   private get projection(): Projection {
-    return PROJECTIONS[this.session.view];
+    return projectionOf(this.session.map, this.session.view);
   }
 
   create(): void {
@@ -181,7 +183,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   override update(now: number): void {
     this.ambience.move(now);
     if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(now / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
-    for (const fall of this.falls) fall.tilePositionY = -now * 0.1;
+    for (const fall of this.falls) fall(now);
     this.hero.live(now);
     this.cat.actor.live(now, this.cat.moving);
     this.passenger.live(now, false);
@@ -1142,10 +1144,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   private buildGround(): void {
     const { map, view, flags } = this.session;
-    const { key, plane } = ground(this, map, view, flags);
+    const { key, plane, rise } = ground(this, map, view, flags);
     // The picture starts at the outer corner of the first tile, and positions are in the middle of one.
     const left = view === 'iso' ? -plane.height * FINE : -TILE / 2;
-    this.track(this.add.image(left, -TILE / 2, key).setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH));
+    this.track(this.add.image(left, -TILE / 2 - rise * FINE, key).setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH));
     if (calm()) return;
     this.glitter(plane);
     this.cascade(map);
@@ -1159,16 +1161,27 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       let [wide, high] = [1, 1];
       while (at(x + wide, y)) wide++;
       while (at(x, y + high)) high++;
-      const foot = [0, wide - 1].map((dx) => this.projection.toScreen({ x: x + dx, y: y + high - 0.5 }));
+      const iso = this.session.view === 'iso';
+      // From the corner, the river comes over the first row of rocks, and everything after that falls where a ledge ends.
+      const [edge, tall] = y === 0 ? [0.5, SPRING] : [y - 0.5, high * T];
+      const from = this.projection.toScreen({ x: x - 0.5, y: edge });
+      if (y === 0) from.y -= SPRING * FINE;
+      const foot = [0, wide - 1].map((dx) =>
+        iso ? { x: from.x + (dx + 0.5) * TILE, y: from.y + tall * FINE + (dx + 0.5) * (TILE / 2) } : this.projection.toScreen({ x: x + dx, y: y + high - 0.5 }));
       const line = new Phaser.Geom.Line(foot[0]!.x, foot[0]!.y, foot[1]!.x, foot[1]!.y);
       this.track(this.add.particles(0, 0, texture.puff, {
         frequency: 240, lifespan: 1900, speedY: { min: -11, max: -4 }, speedX: { min: -4, max: 4 }, scale: { start: 0.25, end: 0.9 }, alpha: { start: 0.4, end: 0 }, advance: 1900,
         emitZone: { type: 'random', source: { getRandomPoint: (point) => line.getRandomPoint(point as Phaser.Math.Vector2) } },
       }).setDepth(GROUND_DEPTH + 3));
-      if (this.session.view === 'iso') return;
+      if (iso) {
+        const water = this.track(this.add.image(from.x, from.y, flow(this, wide * T, tall), 0).setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH + 2));
+        this.falls.push((now) => water.setFrame(Math.floor(now / 40) % FLOW, false, false));
+        return;
+      }
       const { x: left, y: top } = this.projection.toScreen({ x, y });
       const fall = this.add.tileSprite(left - TILE / 2, top - TILE / 2 + 2, wide * T, high * T - 12, texture.cascade);
-      this.falls.push(this.track(fall.setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH + 2)));
+      this.track(fall.setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH + 2));
+      this.falls.push((now) => void (fall.tilePositionY = -now * 0.1));
     }));
   }
 
@@ -1207,7 +1220,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const house = buildingAt(map, cell, view, flags);
     if (house && !(tile === 'G' && isGateOpen(map, flags))) this.buildHouse(house, cell);
     if (tile === '^') {
-      const { key, anchor } = rock(this, view, hash(cell.x, cell.y), openSides(map, cell, flags), snowy);
+      const { key, anchor } = rock(this, view, hash(cell.x, cell.y), openSides(map, cell, view, flags), snowy);
       this.place(key, anchor, cell).setDepth(y);
     }
     if (tile === 'T') {

@@ -1,6 +1,6 @@
 import type { View } from '../core/projection.ts';
 import { neighbour, type Cell, type Direction } from '../core/world.ts';
-import { MAPS, seasonOf, tileAt, tilesOf, type Flags, type MapId, type Season, type Tile } from '../data/map.ts';
+import { cliffRows, MAPS, seasonOf, tileAt, tilesOf, type Flags, type MapId, type Season, type Tile } from '../data/map.ts';
 import { BUILDINGS, wheel, type Building, type Open } from './buildings.ts';
 import { hash } from './colour.ts';
 import type { Prop, Tuft } from './figures.ts';
@@ -35,12 +35,16 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
   const at = (cell: Cell) => tileAt(map, cell, flags);
   const cells = tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
   const trees = cells.filter((cell) => at(cell) === 'T');
+  // From the corner a cliff stands up. What is left for the ground is whatever lies at the foot of it.
+  const down = view === 'iso' ? cliffRows(map) : [];
   return {
+    down,
     size: { x: tiles[0]!.length, y: tiles.length },
     material: (cell) => {
       const tile = at(cell);
       if (tile === ' ' || (tile === 'V' && view === 'iso')) return 'nothing';
       // Woodland floor only where trees close in on all sides. A lone tree stands on grass.
+      if (down[cell.y] && tile !== 't') return tile === '|' ? 'water' : 'scree';
       if (tile === 'T' && SIDES.every((side) => 'T~'.includes(at(neighbour(cell, side))))) return 'woods';
       if (tile === ':' && paved) return 'cobbles';
       // Put down on the rug, in the one place that somebody has walked around for a year.
@@ -92,12 +96,13 @@ export function buildingAt(map: MapId, cell: Cell, view: View, flags: Flags): Bu
 }
 export const sizeOf = (building: Building) => BUILDINGS[building].size;
 
-export function openSides(map: MapId, cell: Cell, flags: Flags): Open {
+export function openSides(map: MapId, cell: Cell, view: View, flags: Flags): Open {
   const tiles = tilesOf(map, flags);
-  // The edge of the map doesn't count: nobody has ever seen the other side of it.
+  // The edge of the map doesn't count: nobody has ever seen the other side of it. From the corner, the river comes over at the same height.
+  const closed = view === 'iso' ? '^|' : '^';
   const open = (side: Direction) => {
     const next = neighbour(cell, side);
-    return next.x >= 0 && next.y >= 0 && next.y < tiles.length && next.x < tiles[0]!.length && tileAt(map, next, flags) !== '^';
+    return next.x >= 0 && next.y >= 0 && next.y < tiles.length && next.x < tiles[0]!.length && !closed.includes(tileAt(map, next, flags));
   };
   return { north: open('up'), south: open('down'), west: open('left'), east: open('right') };
 }

@@ -2,9 +2,9 @@ import type Phaser from 'phaser';
 import type { Building } from '../art/buildings.ts';
 import { building, texture } from '../art/textures.ts';
 import { ART } from '../art/voxels.ts';
-import { PROJECTIONS } from '../core/projection.ts';
 import type { Cell } from '../core/world.ts';
 import { bouldersOn, isFilled, obstaclesOn, ropeOn, type ObstacleKind, type Trail } from '../data/obstacles.ts';
+import { projectionOf } from '../data/map.ts';
 import { canDo } from '../data/wonders.ts';
 import type { Session } from '../state.ts';
 import { calm } from './screen.ts';
@@ -137,7 +137,7 @@ export class Obstacles {
   }
 
   private at(cell: Cell): Cell {
-    return PROJECTIONS[this.session.view].toScreen(cell);
+    return projectionOf(this.session.map, this.session.view).toScreen(cell);
   }
 
   private put(model: Building, cell: Cell, flat = false): Phaser.GameObjects.Image {
