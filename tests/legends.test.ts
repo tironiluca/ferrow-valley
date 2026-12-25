@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { canDo, isDuel, startBattle, step } from '../src/core/battle.ts';
-import { bestOf, createCreature, peakOf, recruitChance } from '../src/core/formulas.ts';
+import { bestOf, createCreature, peakOf, recruitChance, strengthOf } from '../src/core/formulas.ts';
 import { evenGifts, gradeOf, MOST, rollGifts } from '../src/core/gifts.ts';
-import { movesOf } from '../src/core/moves.ts';
+import { movesOf, repertoire } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { pick, seededRng } from '../src/core/rng.ts';
 import { simulateTeams } from '../src/core/simulate.ts';
@@ -60,6 +60,17 @@ describe('the legends', () => {
         expect(SPECIES[id].stats[stat], `${id}, ${stat}`).toBeGreaterThan(usual * 0.75);
       }
     }
+  });
+
+  it('are above everybody else, all four of them. She takes until level 40, or there would be no chapter two', () => {
+    const [mortal, hers] = [mortalBest(), totalOf(LEGENDARY.species)];
+    expect(hers).toBeGreaterThan(mortal * 1.2);
+    for (const id of BEAST_IDS) expect(totalOf(id), id).toBeGreaterThan(hers);
+    const strongest = (level: number) => Math.max(...ALL.filter((id) => !SPECIES[id].legendary).map((id) => strengthOf(createCreature(id, level))));
+    expect(strengthOf(createCreature(LEGENDARY.species, 8))).toBeLessThan(strongest(8));
+    expect(strengthOf(createCreature(LEGENDARY.species, 40))).toBeGreaterThan(strongest(40) * 1.2);
+    // Whoever has had her for longer finds it in the list of moves.
+    expect([39, 40, 60].map((level) => repertoire(createCreature(LEGENDARY.species, level)).includes('unanimous'))).toEqual([false, true, true]);
   });
 
   it('don’t make everybody else’s bars look short', () => {
@@ -216,8 +227,8 @@ describe('a beast on your side', () => {
     expect(gifts(two)).toEqual(gifts(plain).map((gift) => gift + 2 * AWE));
     expect(teamOf('cyclops', one).map((c) => c.level)).toEqual(teamOf('cyclops', plain).map((c) => c.level));
     expect(teamOf('gableback', one)).toEqual(teamOf('gableback', plain));
-    // She isn't one of the three. She has been voted in, and that doesn't scare anybody.
-    expect(aweOf('cyclops', [createCreature(LEGENDARY.species, 50)])).toBe(0);
+    // She has to finish counting first.
+    expect([30, 40, 50].map((level) => aweOf('cyclops', [createCreature(LEGENDARY.species, level)]))).toEqual([0, 1, 1]);
   });
 
   it('is a great help in the Labours, and you still have to be there yourself', () => {

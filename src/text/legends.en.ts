@@ -32,8 +32,8 @@ export const legends = {
     ragnarook: 'The end of the world',
   } satisfies Record<LegendId, string> as Record<LegendId, string>,
   total: (mine: number, others: number) => `${mine} in total. Without a crown, nobody gets past ${others}.`,
-  /** The Ballotross. She is as strong as a grown-up, and she starts out like that. */
-  early: 'Fully grown from the first day.',
+  /** The Ballotross. She is a legend from the first day, and it takes her a while to prove it. */
+  counting: (percent: number, by: number) => `Still counting: ${percent}% of the votes are in. By level ${by} it’s all of them.`,
   goal: (id: BeastId) => `${name(id)} is waiting. It’s in no hurry`,
 
   prompt: 'It has seen you. It’s waiting to see what you do.',
@@ -90,7 +90,7 @@ export const legends = {
     title: 'Who is a legend',
     about: (count: number) => `There are ${count}. You can’t miss them: a crown and a golden frame on every card, and a name that fills the screen.`,
     power: { name: 'How strong', text: (least: number, most: number, others: number) => `The three beasts have ${least} to ${most} in total. The best of everybody else has ${others}.` },
-    growing: { name: 'Growing up', text: 'They don’t. This is as big as it gets.' },
+    growing: { name: 'Growing up', text: 'They never change shape. This is as big as it gets. Only the Ballotross is still counting at first: at level 40, every vote is in.' },
     where: { name: 'Where', text: 'They don’t hide. They wait in spring, for whoever has enough laurels. The Roll of Honour says where.' },
     awe: { name: 'In the Labours', text: (more: number) => `Bring one, and the keeper’s team is ${more}% better at everything. Bring two, and it’s twice that.` },
     losing: { name: 'If it says no', text: 'It stays where it is, whoever wins. Come back with better vows.' },

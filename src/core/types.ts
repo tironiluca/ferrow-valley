@@ -91,7 +91,7 @@ export type MoveId =
   | 'smallLeak' | 'wrenchLoose' | 'mainsPressure'
   | 'brushOff' | 'cleanSweep' | 'holeInTheSky'
   // One each, and none of them is just more damage.
-  | 'heroicPose' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide' | 'digIn' | 'upTheFlue' | 'bellyFlop' | 'puppyEyes'
+  | 'unanimous' | 'heroicPose' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide' | 'digIn' | 'upTheFlue' | 'bellyFlop' | 'puppyEyes'
   | 'earlyAlarm' | 'muckSpreading' | 'secondHelping' | 'canOpener' | 'lockUp' | 'dingDong' | 'waggleDance' | 'houseCall' | 'bigScare'
   | 'glazedOver' | 'rocketStart' | 'upTheNose' | 'signalFire' | 'condolences' | 'tangledUp' | 'fiveADay' | 'measureTwice' | 'doubleShot'
   | 'lookingFabulous' | 'soakedThrough' | 'inkBlot' | 'waterHammer' | 'redInk' | 'crescendo' | 'compoundInterest' | 'shortCut'
@@ -179,6 +179,8 @@ export interface Species {
   /** 1 = normal. Lower is harder to convince. */
   recruitRate: number;
   legendary?: boolean;
+  /** Doesn't show what it can do all at once: this share of its stats at first, and all of them by that level. */
+  wakes?: { from: number; share: number; by: number };
   /** Lights up this many tiles around you on a dark road. */
   glow?: number;
 }

@@ -139,6 +139,7 @@ const ROWS: Record<MoveId, Row> = {
   lookingFabulous: move('plain', 'spirit', 0, 1, { kind: 'sway' }),
 
   // What legends do. The first is their trade, and it is better than anything a school has to offer. The last is what the stories are about.
+  unanimous: move('plain', 'spirit', 112, 0.95, { kind: 'lucky' }),
   letItGo: move('iron', 'spirit', 112, 0.95),
   holyPeace: move('iron', 'spirit', 0, 1, { kind: 'heal', ratio: 0.5 }),
   innerFire: move('ember', 'spirit', 104, 1),
@@ -322,12 +323,16 @@ export const SPECIES: Record<SpeciesId, Species> = {
 
   ballotross: {
     name: 'Ballotross', element: 'plain',
-    stats: stats(46, 12.5, 11.5, 13, 13.5, 13, 11, 15),
+    // Far above anybody without a crown, and close to the beasts. But she joins on the second day, and with all of that there would be no
+    // chapter two. So she counts, and with every level a few more votes are in.
+    stats: stats(62, 15, 17, 18, 19, 17, 15, 21),
+    wakes: { from: 8, share: 0.74, by: 40 },
     moves: [
       { id: 'castVote', level: 1 },
       { id: 'recount', level: 1 },
       { id: 'landslide', level: 8 },
       { id: 'coldShower', level: ANSWER_LEVEL },
+      { id: 'unanimous', level: 40 },
       ...curriculum('plain'),
     ],
     recruitRate: 0.6,

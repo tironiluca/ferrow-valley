@@ -3,7 +3,7 @@ import type { Cell } from '../core/world.ts';
 import type { MapId, Omen } from './map.ts';
 
 /*
- * The three beasts that stories are about. The Ballotross hides in tall grass and is there for the plot. These hide from nobody: each
+ * The three beasts that stories are about. The Ballotross hides in tall grass, is there for the plot, and gets this strong on the way. These hide from nobody: each
  * one waits in its own place, once it is spring, for whoever has enough laurels. No luck in finding them, and all of it in winning them.
  *
  * They don't grow into anything, and what they are is far above what anybody else can become. That is why they come this late: with one

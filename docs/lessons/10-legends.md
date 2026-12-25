@@ -39,7 +39,9 @@ Most important is that the game **says so**, before the fight, with the number. 
 
 ## 3. A legend is a promise, so keep it visible
 
-The Ballotross hides in tall grass, and there is a small chance every time. That is good for a rumour. For a beast we wanted the opposite: you can see it from across the meadow, it isn't going anywhere, and you know its level before you start. The
+The Ballotross was a legend in name only: fully grown at level 8, and by level 30 half of the team was better. A player noticed at once. Making her stronger would have been easy, and the end of chapter two, so now she starts with 74% of what she is and has all of it at level 40. **A promise can take its time, but it has to be kept.**
+
+She hides in tall grass, and there is a small chance every time. That is good for a rumour. For a beast we wanted the opposite: you can see it from across the meadow, it isn't going anywhere, and you know its level before you start. The
 question isn't *will I be lucky?* but *am I ready?* That is also why losing costs nothing. It sits back down on its lotus and waits.
 
 They come when the story is over. Ragnarook was meant for the night on which the dam should have broken. It was on time. You had spoiled the plan.

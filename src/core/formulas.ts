@@ -20,9 +20,16 @@ export const MAX_LEVEL = 100;
  */
 export const pace = (a: number, b: number): number => 1 + Math.max(0, (a + b) / 2 - 13) * 0.016;
 
+/** How much of a species is there at this level. For nearly everybody that is all of it. */
+export function awake(species: SpeciesId, level: number): number {
+  const { wakes } = SPECIES[species];
+  return wakes ? wakes.share + (1 - wakes.share) * clamp((level - wakes.from) / (wakes.by - wakes.from), 0, 1) : 1;
+}
+
 export function statsOf(creature: Creature): Stats {
   const base = SPECIES[creature.species].stats;
-  const born = (stat: keyof Stats) => base[stat] * growth(creature.level) * (creature.gifts[stat] / 100);
+  const there = growth(creature.level) * awake(creature.species, creature.level);
+  const born = (stat: keyof Stats) => base[stat] * there * (creature.gifts[stat] / 100);
   const trained = TRAINED_STATS.map((stat) => [stat, born(stat) * (1 + TRAINING * creature.training[stat])]);
   return { ...(Object.fromEntries(trained) as Record<TrainedStat, number>), hp: Math.round(born('hp')) };
 }

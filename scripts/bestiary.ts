@@ -56,7 +56,7 @@ function legends(): string {
     `There are ${LEGENDS.length}, and they don’t grow into anything. Three of them are beasts, far above everybody else: the best total without a crown is **${number(mortalBest())}**. They don’t hide. They wait in spring, for whoever has enough laurels, and they stay until one of your vows convinces them.`,
     `<table><tr>${cards.join('')}</tr></table>`,
     table(['Name', 'Level', 'Where', 'Moves that nobody else has'], [':---', '---:', ':---', ':---'], LEGENDS.map((id) => [`**${SPECIES[id].name}**`, isBeast(id) ? beast(id).level : LEGENDARY.level, hauntsOf(id).map((haunt) => en.book.where[haunt]).join('. '), moves(id)])),
-    'The Ballotross joins at level 8 and is part of the story, so she is only as strong as somebody who has grown up. Whoever brings a beast to the Labours will find the keepers better prepared.',
+    'The Ballotross joins at level 8 and is part of the story, so she starts with 74% of her stats. The rest arrives with her levels, and at 40 she is all there. Whoever brings a beast to the Labours will find the keepers better prepared.',
   ].join('\n\n');
 }
 

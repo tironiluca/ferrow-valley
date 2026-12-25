@@ -125,6 +125,7 @@ const moves: Messages['moves'] = {
   grandFinale: 'Gran Finale',
   curtainCall: 'Chiamata alla Ribalta',
   castVote: 'Ai Voti',
+  unanimous: 'Unanimità',
   wakeUpCall: 'La Sveglia delle Sei',
   strawWhip: 'Frusta di Paglia',
   roofSlam: 'Tetto in Testa',

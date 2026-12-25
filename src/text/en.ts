@@ -117,6 +117,7 @@ const moves: Record<MoveId, string> = {
   grandFinale: 'Grand Finale',
   curtainCall: 'Curtain Call',
   castVote: 'Cast a Vote',
+  unanimous: 'Unanimous',
   wakeUpCall: 'Wake-up Call',
   strawWhip: 'Straw Whip',
   roofSlam: 'Raise the Roof',

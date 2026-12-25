@@ -8,16 +8,16 @@ All 105 creatures of Ferrow Valley with their base stats, in the order of the Ro
 
 There are 4, and they don’t grow into anything. Three of them are beasts, far above everybody else: the best total without a crown is **146.8**. They don’t hide. They wait in spring, for whoever has enough laurels, and they stay until one of your vows convinces them.
 
-<table><tr><td align="center" width="25%"><img src="images/bestiary/ballotross.webp" width="180" alt="Ballotross"><br><b>👑 Ballotross</b><br><i>She who counted the votes</i><br>Plain, <b>135.5</b></td><td align="center" width="25%"><img src="images/bestiary/fafnirvana.webp" width="180" alt="Fafnirvana"><br><b>👑 Fafnirvana</b><br><i>The dragon that let go</i><br>Iron, <b>190.0</b></td><td align="center" width="25%"><img src="images/bestiary/krakendelabra.webp" width="180" alt="Krakendelabra"><br><b>👑 Krakendelabra</b><br><i>The light at the bottom</i><br>Tide, <b>195.0</b></td><td align="center" width="25%"><img src="images/bestiary/ragnarook.webp" width="180" alt="Ragnarook"><br><b>👑 Ragnarook</b><br><i>The end of the world</i><br>Dusk, <b>200.0</b></td></tr></table>
+<table><tr><td align="center" width="25%"><img src="images/bestiary/ballotross.webp" width="180" alt="Ballotross"><br><b>👑 Ballotross</b><br><i>She who counted the votes</i><br>Plain, <b>184.0</b></td><td align="center" width="25%"><img src="images/bestiary/fafnirvana.webp" width="180" alt="Fafnirvana"><br><b>👑 Fafnirvana</b><br><i>The dragon that let go</i><br>Iron, <b>190.0</b></td><td align="center" width="25%"><img src="images/bestiary/krakendelabra.webp" width="180" alt="Krakendelabra"><br><b>👑 Krakendelabra</b><br><i>The light at the bottom</i><br>Tide, <b>195.0</b></td><td align="center" width="25%"><img src="images/bestiary/ragnarook.webp" width="180" alt="Ragnarook"><br><b>👑 Ragnarook</b><br><i>The end of the world</i><br>Dusk, <b>200.0</b></td></tr></table>
 
 | Name | Level | Where | Moves that nobody else has |
 | :--- | ---: | :--- | :--- |
-| **Ballotross** | 8 | Tall grass, for the patient | Cast a Vote, Recount, Landslide |
+| **Ballotross** | 8 | Tall grass, for the patient | Cast a Vote, Recount, Landslide, Unanimous |
 | **Fafnirvana** | 45 | High Meadow, between the houses. In spring, with 4 laurels | Let It Go, Hoard and Peace, Inner Fire |
 | **Krakendelabra** | 75 | Slightly Further, by the island. In spring, with 7 laurels | The Deep End, Candlelit Dinner, All Hands on Deck |
 | **Ragnarook** | 100 | The dam, where the Oxbough stood. In spring, with all 10 laurels | Twilight of the Odds, Castling, The End of the World |
 
-The Ballotross joins at level 8 and is part of the story, so she is only as strong as somebody who has grown up. Whoever brings a beast to the Labours will find the keepers better prepared.
+The Ballotross joins at level 8 and is part of the story, so she starts with 74% of her stats. The rest arrives with her levels, and at 40 she is all there. Whoever brings a beast to the Labours will find the keepers better prepared.
 
 ## How to read it
 
@@ -295,7 +295,7 @@ The Ballotross joins at level 8 and is part of the story, so she is only as stro
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| <img src="images/bestiary/tadstool.webp" width="72" alt="Tadstool"> | **Tadstool** | 30.0 | 10.5 | 12.0 | 8.0 | 10.0 | 6.0 | 12.5 | 8.0 | **97.0** | Defence | Croakabinet, Lv 10 |
+| <img src="images/bestiary/tadstool.webp" width="72" alt="Tadstool"> | **Tadstool** | 30.0 | 10.5 | 12.0 | 8.0 | 10.0 | 6.0 | 12.5 | 8.0 | **97.0** | Luck | Croakabinet, Lv 10 |
 | <img src="images/bestiary/croakabinet.webp" width="72" alt="Croakabinet"> | **Croakabinet** | 34.0 | 12.3 | 14.5 | 8.9 | 11.6 | 6.4 | 15.3 | 8.9 | **111.9** | Luck | Toadthrone, Lv 28 |
 | <img src="images/bestiary/toadthrone.webp" width="72" alt="Toadthrone"> | **Toadthrone** | 38.0 | 14.2 | 17.2 | 9.9 | 13.3 | 6.9 | 18.3 | 9.9 | **127.7** | Luck | – |
 
@@ -519,7 +519,7 @@ The Ballotross joins at level 8 and is part of the story, so she is only as stro
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| <img src="images/bestiary/ballotross.webp" width="72" alt="Ballotross"> | **Ballotross** | 46.0 | 12.5 | 11.5 | 13.0 | 13.5 | 13.0 | 11.0 | 15.0 | **135.5** | Charm | – |
+| <img src="images/bestiary/ballotross.webp" width="72" alt="Ballotross"> | **Ballotross** | 62.0 | 15.0 | 17.0 | 18.0 | 19.0 | 17.0 | 15.0 | 21.0 | **184.0** | Charm | – |
 
 - **Ballotross:** Keeper of the urn. She counted the votes, and she is not telling.
 
@@ -570,25 +570,25 @@ The Ballotross joins at level 8 and is part of the story, so she is only as stro
 | 1 | <img src="images/bestiary/ragnarook.webp" width="36" alt="Ragnarook"> | 👑 Ragnarook | Dusk | – | **200.0** |
 | 2 | <img src="images/bestiary/krakendelabra.webp" width="36" alt="Krakendelabra"> | 👑 Krakendelabra | Tide | – | **195.0** |
 | 3 | <img src="images/bestiary/fafnirvana.webp" width="36" alt="Fafnirvana"> | 👑 Fafnirvana | Iron | – | **190.0** |
-| 4 | <img src="images/bestiary/dreadnoodle.webp" width="36" alt="Dreadnoodle"> | Dreadnoodle | Tide | 3 | **146.8** |
-| 5 | <img src="images/bestiary/crabarossa.webp" width="36" alt="Crabarossa"> | Crabarossa | Tide | 3 | **144.7** |
-| 6 | <img src="images/bestiary/ursourdough.webp" width="36" alt="Ursourdough"> | Ursourdough | Ember | 3 | **144.6** |
-| 7 | <img src="images/bestiary/gourmander.webp" width="36" alt="Gourmander"> | Gourmander | Brew | 3 | **144.2** |
-| 8 | <img src="images/bestiary/waxcalibur.webp" width="36" alt="Waxcalibur"> | Waxcalibur | Ember | 3 | **142.8** |
-| 9 | <img src="images/bestiary/sturgeneral.webp" width="36" alt="Sturgeneral"> | Sturgeneral | Brew | 3 | **142.3** |
-| 10 | <img src="images/bestiary/leviatap.webp" width="36" alt="Leviatap"> | Leviatap | Tide | 3 | **141.5** |
-| 11 | <img src="images/bestiary/moosoleum.webp" width="36" alt="Moosoleum"> | Moosoleum | Dusk | 3 | **138.7** |
-| 12 | <img src="images/bestiary/symphython.webp" width="36" alt="Symphython"> | Symphython | Gale | 3 | **138.3** |
-| 13 | <img src="images/bestiary/fenriver.webp" width="36" alt="Fenriver"> | Fenriver | Tide | 3 | **137.7** |
-| 14 | <img src="images/bestiary/tempestacle.webp" width="36" alt="Tempestacle"> | Tempestacle | Gale | 3 | **137.6** |
-| 15 | <img src="images/bestiary/mulchiraptor.webp" width="36" alt="Mulchiraptor"> | Mulchiraptor | Moss | 3 | **137.6** |
-| 16 | <img src="images/bestiary/peacrackatoa.webp" width="36" alt="Peacrackatoa"> | Peacrackatoa | Ember | 3 | **136.5** |
-| 17 | <img src="images/bestiary/kilnosaur.webp" width="36" alt="Kilnosaur"> | Kilnosaur | Stone | 3 | **136.3** |
-| 18 | <img src="images/bestiary/scarecrowd.webp" width="36" alt="Scarecrowd"> | Scarecrowd | Dusk | 3 | **136.1** |
-| 19 | <img src="images/bestiary/mansaurd.webp" width="36" alt="Mansaurd"> | Mansaurd | Moss | 3 | **136.1** |
-| 20 | <img src="images/bestiary/quetzalcoatlas.webp" width="36" alt="Quetzalcoatlas"> | Quetzalcoatlas | Gale | 3 | **135.6** |
-| 21 | <img src="images/bestiary/beamoth.webp" width="36" alt="Beamoth"> | Beamoth | Ember | 3 | **135.5** |
-| 22 | <img src="images/bestiary/ballotross.webp" width="36" alt="Ballotross"> | 👑 Ballotross | Plain | – | **135.5** |
+| 4 | <img src="images/bestiary/ballotross.webp" width="36" alt="Ballotross"> | 👑 Ballotross | Plain | – | **184.0** |
+| 5 | <img src="images/bestiary/dreadnoodle.webp" width="36" alt="Dreadnoodle"> | Dreadnoodle | Tide | 3 | **146.8** |
+| 6 | <img src="images/bestiary/crabarossa.webp" width="36" alt="Crabarossa"> | Crabarossa | Tide | 3 | **144.7** |
+| 7 | <img src="images/bestiary/ursourdough.webp" width="36" alt="Ursourdough"> | Ursourdough | Ember | 3 | **144.6** |
+| 8 | <img src="images/bestiary/gourmander.webp" width="36" alt="Gourmander"> | Gourmander | Brew | 3 | **144.2** |
+| 9 | <img src="images/bestiary/waxcalibur.webp" width="36" alt="Waxcalibur"> | Waxcalibur | Ember | 3 | **142.8** |
+| 10 | <img src="images/bestiary/sturgeneral.webp" width="36" alt="Sturgeneral"> | Sturgeneral | Brew | 3 | **142.3** |
+| 11 | <img src="images/bestiary/leviatap.webp" width="36" alt="Leviatap"> | Leviatap | Tide | 3 | **141.5** |
+| 12 | <img src="images/bestiary/moosoleum.webp" width="36" alt="Moosoleum"> | Moosoleum | Dusk | 3 | **138.7** |
+| 13 | <img src="images/bestiary/symphython.webp" width="36" alt="Symphython"> | Symphython | Gale | 3 | **138.3** |
+| 14 | <img src="images/bestiary/fenriver.webp" width="36" alt="Fenriver"> | Fenriver | Tide | 3 | **137.7** |
+| 15 | <img src="images/bestiary/tempestacle.webp" width="36" alt="Tempestacle"> | Tempestacle | Gale | 3 | **137.6** |
+| 16 | <img src="images/bestiary/mulchiraptor.webp" width="36" alt="Mulchiraptor"> | Mulchiraptor | Moss | 3 | **137.6** |
+| 17 | <img src="images/bestiary/peacrackatoa.webp" width="36" alt="Peacrackatoa"> | Peacrackatoa | Ember | 3 | **136.5** |
+| 18 | <img src="images/bestiary/kilnosaur.webp" width="36" alt="Kilnosaur"> | Kilnosaur | Stone | 3 | **136.3** |
+| 19 | <img src="images/bestiary/scarecrowd.webp" width="36" alt="Scarecrowd"> | Scarecrowd | Dusk | 3 | **136.1** |
+| 20 | <img src="images/bestiary/mansaurd.webp" width="36" alt="Mansaurd"> | Mansaurd | Moss | 3 | **136.1** |
+| 21 | <img src="images/bestiary/quetzalcoatlas.webp" width="36" alt="Quetzalcoatlas"> | Quetzalcoatlas | Gale | 3 | **135.6** |
+| 22 | <img src="images/bestiary/beamoth.webp" width="36" alt="Beamoth"> | Beamoth | Ember | 3 | **135.5** |
 | 23 | <img src="images/bestiary/ibexplosion.webp" width="36" alt="Ibexplosion"> | Ibexplosion | Ember | 3 | **135.4** |
 | 24 | <img src="images/bestiary/balamocha.webp" width="36" alt="Balamocha"> | Balamocha | Brew | 3 | **135.2** |
 | 25 | <img src="images/bestiary/stoatosphere.webp" width="36" alt="Stoatosphere"> | Stoatosphere | Dusk | 3 | **135.1** |

@@ -18,7 +18,7 @@ export const GESTURES = {
   /** One thing, thrown. */
   bolt: ['cinders', 'quill', 'pebble', 'looseScrew', 'firstStone', 'longShot', 'wickFlick', 'hotHeaded', 'rootVegetable', 'potShot', 'crackpot', 'bitterPill', 'bitterBeans', 'poisonPen', 'redInk', 'castVote', 'footnote', 'overdueNotice', 'broadside', 'gunboatDiplomacy', 'funeralWreath', 'inkBlot', 'hotTopic', 'finalNail'],
   stream: ['burningZeal', 'slowBurn', 'hotWax', 'pepperMill', 'infernalRelish', 'lighthouse', 'coldShower', 'sluice', 'millrace', 'rinse', 'smallLeak', 'mainsPressure', 'undertow', 'draught', 'hotAir', 'hotSoup', 'soupOfTheDay', 'highPour', 'lukewarmTea', 'oneForTheRoad'],
-  rain: ['letItGo', 'hayFever', 'lightDrizzle', 'downpour', 'soakedThrough', 'muckSpreading', 'heapOfTrouble', 'sparkler', 'grandFinale', 'spellingTest', 'finalExam', 'wellActually', 'secretRecipe', 'deathByChocolate', 'restInPieces', 'biblicalBarbecue', 'lateBloomer', 'weatherWarning', 'rockBottom'],
+  rain: ['letItGo', 'unanimous', 'hayFever', 'lightDrizzle', 'downpour', 'soakedThrough', 'muckSpreading', 'heapOfTrouble', 'sparkler', 'grandFinale', 'spellingTest', 'finalExam', 'wellActually', 'secretRecipe', 'deathByChocolate', 'restInPieces', 'biblicalBarbecue', 'lateBloomer', 'weatherWarning', 'rockBottom'],
   wave: ['theDeepEnd', 'highWater', 'floodgate', 'chanceOfFlood', 'windOfChange', 'hedgeYourBets', 'burningBridges', 'glazedOver', 'strongStuff'],
   /** Sound, or something else you can't hold on to. */
   rings: ['candlelitDinner', 'wakeUpCall', 'clang', 'deadRinger', 'eveningService', 'dingDong', 'shrillNote', 'slowMovement', 'fullOrchestra', 'crescendo', 'plainSpeaking', 'backInMyDay', 'waggleDance', 'signalFire', 'condolences', 'darkThoughts', 'heavyMetal'],

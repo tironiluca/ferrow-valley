@@ -18,7 +18,7 @@ export const legends: Messages['legends'] = {
     ragnarook: 'La fine del mondo',
   },
   total: (mine, others) => `${mine} in totale. Senza corona, nessuno supera ${others}.`,
-  early: 'Adulta fin dal primo giorno.',
+  counting: (percent, by) => `Sta ancora contando: finora il ${percent}% dei voti. Al livello ${by} ci sono tutti.`,
   goal: (id) => `${name(id)} ti aspetta. Senza fretta`,
 
   prompt: 'Ti ha visto. Aspetta di vedere che cosa fai.',
@@ -73,7 +73,7 @@ export const legends: Messages['legends'] = {
     title: 'Chi è una leggenda',
     about: (count) => `Sono ${count}. Impossibile non notarle: una corona e una cornice d’oro su ogni scheda, e un nome che riempie lo schermo.`,
     power: { name: 'Quanto è forte', text: (least, most, others) => `Le tre bestie hanno da ${least} a ${most} in totale. Il migliore di tutti gli altri ne ha ${others}.` },
-    growing: { name: 'Crescere', text: 'Non cresce. Più di così non si può.' },
+    growing: { name: 'Crescere', text: 'Non cambia forma. Più di così non si può. La Ballotross, all’inizio, sta ancora contando i voti: al livello 40 ci sono tutti.' },
     where: { name: 'Dove', text: 'Non si nasconde. In primavera aspetta chi ha abbastanza allori. L’Albo d’onore dice dove.' },
     awe: { name: 'Nelle Fatiche', text: (more) => `Se ne porti una, la squadra del custode è migliore del ${more}% in tutto. Se ne porti due, il doppio.` },
     losing: { name: 'Se dice di no', text: 'Resta dov’è, chiunque vinca. Torna con giuramenti migliori.' },

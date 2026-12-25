@@ -1,6 +1,6 @@
 import { itemPicture, personFace, portrait, scrollPicture, stamp } from '../art/textures.ts';
 import { MAX_SPEND } from '../core/battle.ts';
-import { bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
+import { awake, bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
 import { leapChances, leapsAt, leapsOf, LESSONS_FOR_A_LEAP, MOST_TRAINING, teaches, TRAINING, untrained } from '../core/practice.ts';
 import { MOST, evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
 import { isUntouched } from '../core/field.ts';
@@ -13,7 +13,7 @@ import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, typ
 import { same } from '../core/world.ts';
 import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/creatures.ts';
 import { isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
-import { AWE, BEAST_IDS, isBeast, type LegendId } from '../data/legends.ts';
+import { AWE, BEAST_IDS, type LegendId } from '../data/legends.ts';
 import { hauntsOf, MAPS } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, WINS_PER_POINT, type SkillId } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
@@ -538,6 +538,8 @@ export class Menus {
     const peak = peakOf(creature);
     const grade = gradeOf(creature);
     const strength = strengthOf(creature);
+    const { wakes } = SPECIES[species];
+    const here = awake(species, level);
     const [likely] = leapChances(creature).sort((a, b) => b.weight - a.weight);
     return this.ui.sheet({
       name: t().common.creature(species, level),
@@ -545,7 +547,7 @@ export class Menus {
       matchups: text.matchups(BEATS[SPECIES[species].element], fearsOf(SPECIES[species].element)),
       picture: portrait(species),
       grade,
-      ...(SPECIES[species].legendary && { legend: isBeast(species) ? t().legends.total(totalOf(species), Math.round(mortalBest())) : t().legends.early }),
+      ...(SPECIES[species].legendary && { legend: here < 1 && wakes ? t().legends.counting(Math.round(here * 100), wakes.by) : t().legends.total(totalOf(species), Math.round(mortalBest())) }),
       verdict: species === 'lancelynx' ? text.squire : text.verdicts[grade],
       overall: text.overall(species, Math.round(powerOf(creature) * 100)),
       strength: {
