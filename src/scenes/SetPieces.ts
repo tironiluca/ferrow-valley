@@ -65,7 +65,7 @@ export class SetPieces {
     const said = await this.ui.choose(leaving.begin, [leaving.why, leaving.quiet].map((option) => ({ ...option, value: option })));
     await this.ui.say('', said.lines);
     await this.ui.say('', leaving.bag);
-    // Straight across the rug. It has gone the long way round for a year.
+    // Straight across the rug. It has gone the long way round since the first morning.
     await this.stage.walkCat('left', 'down', 'left');
     await this.stage.wait(700);
     const cat = [...session.party, ...session.lodge].find((c) => c.species === 'lancelynx');

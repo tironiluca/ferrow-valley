@@ -931,6 +931,7 @@ export const en = {
         barrel: ['A barrel with a hole in it, under a drip. It has been nearly full for a hundred years.'],
         bench: ['An anvil, with a hammer hanging over it by a single hair. A label says: DAMOCLES.', '(There used to be something on the anvil. It’s very flat now.)'],
         hut: ['The hut of Atlas. It has one door, one window, and a hundred years of steam.'],
+        hutAired: ['The hut of Atlas. It has one door, and one window. The window is open.'],
       },
     },
 
@@ -938,10 +939,10 @@ export const en = {
     smith: {
       hello: [
         'Mind the sparks. Mind the anvil. Mind me.',
-        'So you’re the new hero. The call said “own sword preferred”. I know. I’m the one who prefers it.',
+        'So you’re the new hero. The call said “own sword preferred”. I’d have preferred it, too. I’ve only got the one.',
         '(She looks at the place where a sword would be. Then she takes one down from the shop sign.)',
         'On loan. It’s blunt, which is safest for everybody. Your lot does the fighting. You point. They hit harder when they can see where.',
-        'I don’t take coins. My bellows walked out with the rest, and nothing has been mended in nine days. This valley is dropping nails everywhere.',
+        'I don’t take coins. My bellows walked out with the rest, and nothing has been mended since. This valley is dropping nails everywhere.',
         'So bring me nails. After every scuffle there are some in the grass. I’ll make your things better, one at a time.',
         '(You got a sword, on loan. One side of it says OPEN MORNINGS.)',
       ],
@@ -950,6 +951,8 @@ export const en = {
 
     odda: {
       breakfast: ['Hear that? That’s the sound of breakfast.', 'Take Bram his loaf. He’s up at the north gate, being hungry at people.'],
+      /** Once he has had it. It is also the first anybody says about him and that gate. */
+      later: ['Hear that? That’s the sound of breakfast.', 'Bram has had his loaf. He says good morning to that gate before he says it to me.'],
       millTurns: [
         'Is that a Weirling? And it came on its own feet?',
         'Mornings only, it says. Fair. I’d have said yes to that nine days ago, if anyone had asked me.',
@@ -995,22 +998,23 @@ export const en = {
         'And if you walk west across the Commons until the map stops, there’s more. Mum calls it Slightly Further.',
         'Mum says I made it up. I only make things up in ballads.',
       ],
-      thatchling: ['You got a Thatchling! That’s a whole verse.', 'In my ballad all your fights are at sunset. It was ten in the morning, but nothing rhymes with that.', 'Weirlings hate those. Moss just drinks them up.'],
+      thatchling: ['You got a Thatchling! That’s going straight into the ballad.', 'In my ballad all your fights are at sunset. It was ten in the morning, but nothing rhymes with that.', 'Weirlings hate those. Moss just drinks them up.'],
       song: [
-        'I’m writing your ballad. You haven’t done anything yet, so it’s mostly about the elements.',
+        'I’m writing your ballad. You haven’t done anything yet, so for now it’s the old one, about the elements. It’s got two verses.',
         'Ember burns moss! Moss drinks tide! Tide puts out ember!',
         'There are ten elements, actually. The whole table is in your menu. It doesn’t rhyme.',
         'Your squire is ember. So don’t take it near the reeds on its own. That’s the second verse.',
-        'Thatchlings are moss. They nap in the tall grass right here.',
-        'And there are loads more on the Commons, out past the Guild. I’ve got a verse for each.',
+        'Thatchlings are moss. They nap in the tall grass right here. They’ve slept through both verses.',
+        'And there are loads more on the Commons, out past the Guild. I’ve got a rhyme for nearly all of them.',
       ],
     },
 
     bram: {
-      open: ['Best bread in nine days.', 'Road’s yours. If you find out what they voted for, come back and tell me.'],
+      open: ['Road’s yours. If you find out what they voted for, come back and tell me.'],
       bread: [
         'Halt! Who goes... is that bread? Is that warm bread?',
         'You know that once you’re through there, it stops being our problem and starts being yours?',
+        'Best bread in nine days. Also the only bread.',
         'Right. I never saw you. The gate was open when I got here.',
       ],
       tookCart: ['Weren’t you on the noon cart?'],
@@ -1055,6 +1059,8 @@ export const en = {
         'You’ll be looking for young Rook, in the square. He has nine of them back, each one bound by a pact. In the sagas that never ends well.',
         'Take some of my paper if you run short. A vow wants good paper. And come back when you’re cold.',
       ],
+      /** Instead of the middle one, if you met Tobin first. */
+      knowsRook: 'You’ve met young Rook, then. He bound all of his creatures by a pact. In the sagas that never ends well.',
       later: ['Cold again? Sit. The stove likes company.', '(He looks past you, at the window. There is nobody there. There is a tail.)'],
       order: ['So she gave it to you to carry. And sealed it, too.', 'There are two seals in that box. That’s the one that says QUEST.', '(He doesn’t tell you what the other one says.)'],
     },
@@ -1064,6 +1070,7 @@ export const en = {
         'Ah, the new hero. Tobin Rook, Argonaut, second class. You may lay down your arms. It’s solved.',
         'Nine creatures, nine pacts, sealed for all eternity. Look. Paw print, bottom right.',
         '(You notice that the pact is upside down.)',
+        'Four stand guard here, and five at the temple. Nobody has ever attacked it.',
         'That Thatchling is level eleven and still small. They usually grow. I asked the oracle. It said: “Hm.”',
       ],
       again: ['You’re back. The oracle said you would be. It says that to everybody.'],
@@ -1083,6 +1090,7 @@ export const en = {
       thatchling: ['(The Thatchling looks straight ahead. There is a number pinned to it: 4.)'],
       weirling: ['(The Weirling is standing in a puddle, and only in the puddle. It must be in the pact.)'],
       wickit: ['(The Wickit could light every lamp in this square. Nobody has told it to.)'],
+      wickitLit: ['(The Wickit is looking at the lamps. Somebody else has lit them. It seems it would have liked to.)'],
       sootkit: ['(The Sootkit looks at Tobin before it looks at you. Its number is 9.)'],
       waiting: ['(The Sootkit is holding the two halves of its pact. It isn’t leaving. It isn’t coming, either.)'],
       itIsWaiting: 'It looks at you, and waits.',
@@ -1156,6 +1164,8 @@ export const en = {
     duel: {
       yes: { label: 'Let’s duel', detail: (creatures: number, level: number) => (creatures === 1 ? `One creature, level ${level}` : `${creatures} creatures, up to level ${level}`), lines: [] as readonly string[] },
       no: { label: 'Not now', detail: 'They’ll still be here', lines: [] as readonly string[] },
+      /** Spring, and somebody you got to know without one. */
+      late: 'The two of you never did have that duel.',
       again: { prompt: 'Another round? There’s nothing left to win, except practice.', label: 'Once more' },
       prize: (parts: string) => `You win ${parts}.`,
       points: (n: number) => points(n, 'skill '),
@@ -1366,7 +1376,7 @@ export const en = {
           hello: [
             'So it’s you. I heard you coming down. It took a while.',
             'Upstairs they call this ledge Atlas. They think we’re the ones holding everything up. We aren’t. Somebody else is.',
-            '(Once a year there’s a sign: a single sheet, with a hoofprint on it as wide as your helmet. There’s a whole shelf of them, and it’s always the same hoof.)',
+            '(Once a year a sign comes down with the water: a single sheet, with a hoofprint on it as wide as a table. There’s a whole shelf of them, and it’s always the same hoof.)',
           ],
           dare: 'Nobody’s ever come down here with nine laurels. I’d like to see how you did that.',
           beaten: [
@@ -1458,11 +1468,11 @@ export const en = {
     steles: {
       knot: ['(An old stele. Whoever carved it was very sure of himself.)', 'There was a knot that nobody could untie. A king came, looked at it, and cut it in half. They called that wisdom.', 'Thorns are only knots with opinions. Ask somebody of ember or iron. Ask, and don’t order. The king skipped that part.'],
       boulder: ['(An old stele. It leans a little, as if somebody had been pushing it.)', 'Sisyphus pushed a boulder up a hill for ever. Nobody ever asked him to push it somewhere useful.', 'Ask somebody of stone or moss. What falls into the water stays there, and you can walk on it.', '(In smaller letters: if you get stuck, go away and come back. The boulder will have done the same.)'],
-      ferry: ['(An old stele, all about boats. The nearest water is an hour from here. Whoever ordered it has never mentioned it.)', 'Charon takes everybody across. One coin, no luggage, no way back.', 'Ask somebody of tide or brew. They don’t want your coin, and you may come back.'],
+      ferry: ['(An old stele, all about boats. The deepest water in town is a puddle, and that’s taken. Nobody remembers who ordered the stele.)', 'Charon takes everybody across. One coin, no luggage, no way back.', 'Ask somebody of tide or brew. They don’t want your coin, and you may come back.'],
       leap: ['(An old stele, a bit singed at the top.)', 'Everybody knows how Icarus came down. Nobody mentions all the gaps he had cleared by then.', 'Ask somebody of gale or plain. One step of nothing is fine. Two is a different story, and it’s the same one.', 'Some stones hold for ever, and some hold once. The ones with cracks are at least honest about it.'],
     } satisfies Record<TaughtId, readonly string[]>,
     /** The same stele, the second time. */
-    again: { knot: '(The one about the knot. The king still hasn’t asked.)', boulder: '(The one about the boulder. It leans a little more than before.)', ferry: '(The one about the ferry. There is still no water.)', leap: '(The one about Icarus. You look up, just in case.)' } satisfies Record<TaughtId, string>,
+    again: { knot: '(The one about the knot. The king still hasn’t asked.)', boulder: '(The one about the boulder. It leans a little more than before.)', ferry: '(The one about the ferry. The puddle hasn’t got any deeper.)', leap: '(The one about Icarus. You look up, just in case.)' } satisfies Record<TaughtId, string>,
     learned: (id: WonderId) => `(You know now how to ask for this: ${wonders[id]}.)`,
     ready: (id: SpeciesId) => `(${name(id)} has been reading over your shoulder, and is ready when you are.)`,
 

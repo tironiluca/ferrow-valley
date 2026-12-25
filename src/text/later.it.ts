@@ -28,7 +28,7 @@ export const later: Messages['later'] = {
   },
   chapterFive: {
     title: 'Capitolo cinque: Prima neve',
-    lines: ['Nel quale nessuno dà all’Eroe qualcosa da fare, e l’Eroe comincia.', 'Inizio inverno. Con la prima neve, ogni creatura doveva tornare al suo posto. Era scritto.', 'Era soltanto scritto.'],
+    lines: ['Nel quale nessuno dà all’Eroe qualcosa da fare, e l’Eroe comincia.', 'Inizio inverno. Con la prima neve, ogni creatura doveva tornare al suo posto. Era scritto.', 'Il Tempio ha suonato la campana tutta la notte. Era soltanto scritto.'],
     button: 'Avanti',
   },
   chapterFiveEnd: {
@@ -76,17 +76,19 @@ export const later: Messages['later'] = {
 
   autumn: {
     flooded: ['(Il fiume è uscito dalla riva, e il canneto è nell’acqua fino al collo. Il mulino non gira.)'],
-    notice: ['IL FIUME È IN COLLERA, E IL MULINO RIPOSERÀ. COSÌ È SCRITTO. A. FERROW', '(L’inchiostro è fresco. L’acqua arriva al perno della ruota. Per una volta, come profezia non è male.)'],
+    notice: ['IL FIUME È IN COLLERA, E IL MULINO RIPOSERÀ. COSÌ È SCRITTO. A. FERROW', '(L’acqua arriva al perno della ruota. Per una volta, come profezia non è male.)'],
     odda: ['Due persone e un lucchetto, ecco che cosa ha mandato il Tempio. Dicono che l’acqua è troppo alta per la ruota.', 'E hanno anche ragione. È questo che dà fastidio. Il pane basta per tre giorni. Dopo c’è la zuppa.'],
     pim: ['Il fiume ha superato la pietra delle piene! Non ci fa rima niente.', 'Alla seconda strofa ho smesso. Nella terza finisce tutto bene, e io come si fa non lo so.'],
-    bram: ['Eccoti! Hai scoperto per che cosa hanno votato? No? Fai con calma.', 'A quel cancello dico buongiorno tutte le mattine. Una volta si apriva da solo. Un cancello molto educato.'],
+    bram: ['Eccoti! Mi devi ancora dire per che cosa hanno votato. Fai con calma.', 'A quel cancello dico buongiorno tutte le mattine. Una volta si apriva da solo. Un cancello molto educato.'],
     corner: ['(Un angolo del tappeto è ripiegato. Non è opera tua.)'],
     rug: ['(Da sotto il tappeto più brutto della valle sale aria fredda.)', '(Lancelynx si è fermato. Guarda te, non il tappeto.)'],
     draught: 'Là sotto c’è qualcosa.',
     look: { label: 'Guarda', detail: 'Ci cammini sopra dal primo giorno', lines: ['(Una botola. Non è chiusa a chiave. Non lo è mai stata.)'] },
     leave: { label: 'È solo un tappeto', detail: 'È sempre stato solo un tappeto', lines: ['(Rimetti giù l’angolo. Si ripiega da solo.)'] },
     openStairs: ['(Undici gradini, verso il basso. In fondo c’è una luce.)'],
+    rugMoved: ['(Il brutto tappeto, ripiegato per lasciare libera la scala. Non c’è polvere nemmeno sotto.)'],
     emptyTable: ['(Due tazze, lavate tutte e due. La lampada non c’è più.)'],
+    noOil: ['(Lo scaffale dov’era l’olio. Ci sono undici segni tondi, uno accanto all’altro.)'],
   },
 
   cellar: {
@@ -156,11 +158,13 @@ export const later: Messages['later'] = {
     bram: ['È aperto. Resta aperto. Non c’è nessuno che lo chiuda.', 'Ne manca uno. Vero?', '(Fai di sì con la testa. Si toglie l’elmo, e dopo un po’ se lo rimette.)'],
     nell: ['Che faccia fredda. Prendi una candela. Dai, ne ho di nuovo tante.', 'Stamattina ce n’era una cassa intera sulla mia soglia. Nessun biglietto. Solo orme nella neve, piccolissime.'],
     tobin: ['Gli ho detto che possono venire dentro. Hanno guardato il patto.', 'Di venire dentro non dice niente. L’ho scritto io. Lo so bene.'],
-    adela: ['La prima neve, e nessuna di loro è al suo posto.', '(Non è arrabbiata. Continua a guardare su per la collina.)', 'Ecco quanto vale quello che è scritto.'],
+    adela: ['La prima neve. Ho suonato tutta la notte, e non è scesa nemmeno una creatura.', '(Non è arrabbiata. Continua a guardare su per la collina.)', 'Ecco quanto vale quello che è scritto.'],
     oldWeirling: ['(Il vecchio Weirling ha un orecchio contro il mulino. Ti fa un cenno, come tra gente del mestiere.)'],
     gateLifter: ['(Il Portcupine adesso sta davanti al cancello, non dietro. Dice qualcosa. Con ogni probabilità è buongiorno.)'],
     singer: ['(Il Thatchling scrive. Tiene il pastello con tutte e due le zampe, e la lingua di fuori.)'],
     emptyMeadow: ['(L’Alto Prato è vuoto. Il pane è ancora caldo. Tutte le orme vanno al cancello vicino al fiume.)'],
+    townDoor: ['Non risponde nessuno. Stavolta non si muove nemmeno una tenda.'],
+    smallDoor: ['Una porta tonda, alta esattamente quanto un Thatchling. Non è chiusa a chiave, e dentro non c’è nessuno.'],
     emptyFalls: ['(Sulle scale non c’è nessuno. Sulla prima balza c’è un biglietto: SIAMO SU A VEDERE CHE COS’È.)'],
   },
 
@@ -171,6 +175,7 @@ export const later: Messages['later'] = {
         'Leggertele non posso. Ma so davanti a quale porta era stata lasciata ognuna. Quello l’ho scritto. Mi sembrava importante.',
         '(Ne prende cinque. Non ha bisogno di cercarle.)',
         'Odda. Bram. Pim, con le canzoni. Il giovane Rook. E questa è per Adela Ferrow. È la più vecchia che ho. Lasciala per ultima.',
+        'Quella di Rook è la più nuova. L’ho trovata sulla sua soglia quest’autunno, e l’ho sigillata come tutte le altre. La mano ha fatto da sola.',
         'Nella scatola sulla tua scrivania ci sono due sigilli. Io prendevo sempre quello sbagliato.',
       ],
       later: ['Ce ne sono altre centinaia. Ma da una bisogna pur cominciare. Io non l’ho mai fatto.'],
@@ -247,7 +252,7 @@ export const later: Messages['later'] = {
       later: ['Lavoriamo alla terza strofa. Il mio socio continua a disegnare un drago sul margine.', 'Ho spiegato che il drago non c’è. Adesso ne disegna uno triste per questo.'],
     },
     tobin: {
-      brings: ['Una supplica? A me? E da chi? Le mie sono tutte qui.'],
+      brings: ['Una supplica? A me? E da chi? Le mie sono tutte dove gli ho detto di stare.'],
       acts: ['(Prende un foglio, lo tiene sottosopra, e annuisce con grande serietà.)', '(Poi ti guarda da sopra il bordo. Non ha idea di che cosa ci sia scritto.)'],
       wrong: [
         { label: 'Sta facendo la tua imitazione', lines: ['(Ci pensa su. Non è quello che voleva dire, ma non dice nemmeno di no.)'] },
@@ -258,7 +263,7 @@ export const later: Messages['later'] = {
       after: [
         '(Tobin chiede se può vederla. Poi chiede se può vederla di nuovo.)',
         'Ho detto: firmate qui. Ho detto: è per l’eternità. Nessuno ha chiesto che cosa ci fosse scritto, e ho pensato che lo sapessero.',
-        '(Tira fuori dal cappotto otto patti. Percorre la fila, e li restituisce uno per uno.)',
+        '(Fa venire anche quelle del tempio. Poi tira fuori dal cappotto otto patti, e li restituisce uno per uno.)',
         'Ecco. Questo è tuo. Non devi stare in piedi da nessuna parte. Puoi andare. Io andrei.',
         '(Si gira dall’altra parte, così per loro è più facile, e si siede nella neve.)',
         '(Zampe di corsa, come si corre quando finisce la scuola. Il Wickit per primo. Poi altri due.)',
@@ -266,7 +271,7 @@ export const later: Messages['later'] = {
         '(Il numero quattro si stacca il numero dal petto. È al livello undici da che se ne ha memoria.)',
       ],
       grown: ['(Tobin si gira. Guarda in su. Poi guarda ancora un po’ più in su.)', 'Ciao. Io sono Tobin. Mi sa che non l’avevo mai detto.'],
-      later: ['Sono venuti dentro, tutti e cinque. Ho una sedia sola.', 'Facciamo a turno.'],
+      later: ['Adesso vengono dentro quando ne hanno voglia, tutti e cinque. Ho una sedia sola.', 'Facciamo a turno.'],
     },
     adela: {
       others: ['Una di quelle è per me. Si vede da qui. Nella tua borsa non ci sta.', 'Fai prima le altre. Ho aspettato fino a oggi.'],
@@ -324,7 +329,7 @@ export const later: Messages['later'] = {
       sootkitHome: ['(Il Sootkit sta un po’ in disparte. Quando ti vede, si avvicina un poco.)'],
       oracle: ['Una visione così l’avevo avuta davvero. Pensavo che fosse la zuppa.'],
       sphinx: ['E così è lei, «La». Ho quattrocento pagine da correggere.'],
-      norn: ['Avevo detto due settimane. Sono passati cento anni. D’ora in poi, prima chiedo.'],
+      norn: ['Avevamo detto due settimane. Sono passati cento anni. D’ora in poi, prima chiedo.'],
       labyrinth: ['Avevo girato tutte le frecce verso il basso. A quanto pare, si possono seguire anche al contrario.'],
       loki: ['Il trucco non c’è. Ho controllato. Sta lì e basta, e nessuno l’ha mai pagato.'],
       cyclops: ['Ho aperto anche l’altro occhio. Quel muro non è dritto. Quel muro non è mai stato dritto.'],
@@ -446,7 +451,7 @@ export const later: Messages['later'] = {
   },
 
   ending: {
-    never: ['(In un anno hai fatto decine di giuramenti. Con l’inchiostro, e la mano sul cuore.)', '(A Lancelynx non ne hai mai fatto uno. Al tuo arrivo era già lì, e non hai mai pensato a chiedere perché.)'],
+    never: ['(Dall’estate scorsa hai fatto decine di giuramenti. Con l’inchiostro, e la mano sul cuore.)', '(A Lancelynx non ne hai mai fatto uno. Al tuo arrivo era già lì, e non hai mai pensato a chiedere perché.)'],
     hands: 'È seduto sulla tua scrivania. Ti guarda le mani.',
     ask: { label: 'Chiedi', detail: 'Ormai sai come si fa' },
     asked: ['(Gli chiedi che cosa vorrebbe.)', '(Nessuno gliel’ha mai chiesto. Si capisce da quanto ci mette.)', '(Poi scende al secondo cassetto, e ne tira fuori un foglio.)'],
@@ -455,7 +460,7 @@ export const later: Messages['later'] = {
     chosen: [
       '(È la chiamata. Quella vera, timbrata una lettera alla volta, tutte un po’ storte. Nell’angolo, al posto del sigillo, c’è una zampa.)',
       '(La Gilda non ti ha mai mandato a chiamare. Odda te l’aveva detto il primo giorno. Non sapeva che avessero chiesto un eroe.)',
-      '(Qualcuno aveva portato centinaia di suppliche su per quelle scale, e non era mai servito a niente. Così ne ha scritta una sua, a qualcuno che forse avrebbe fatto di meglio.)',
+      '(Qualcuno aveva portato centinaia di suppliche su questa scrivania, e non era mai servito a niente. Così ne ha scritta una sua, a qualcuno che forse avrebbe fatto di meglio.)',
       '(Ogni poema ha un Prescelto. Qui a scegliere è stato un gatto.)',
       '(Per questo quella mattina era ancora qui. Aspettava te.)',
       '(Tu sei la prima persona a cui l’hanno chiesto. Hai detto di sì, senza mai domandarti di chi fosse la domanda.)',
@@ -534,6 +539,8 @@ export const later: Messages['later'] = {
       pandora: ['Lo apriamo ancora tutte le sere. Dentro c’è la zuppa.'],
       atlas: ['Adesso un foglio glielo mando io, una volta l’anno, con una mano sopra. Non sa leggerlo nemmeno lui. Ma sa di chi è.'],
     },
+    floodStone: ['Una pietra delle piene. Il fiume è tornato sotto la tacca più bassa.', '(Qualcuno ha inciso una tacca nuova, sopra tutte le altre. Accanto non c’è l’anno. C’è uno zoccolo.)'],
+    laboursSign: ['LE DIECI FATICHE. INIZIATE CENTO ANNI FA, PER RIPARARLA. Sotto, con la vernice fresca: RIPARATA.', '(Adesso le frecce sono due. Quella piccola punta in su.)'],
     call: ['La chiamata. È solo una copia. La macchia nell’angolo non c’è più: qualcuno ci ha messo una zampa, bella chiara, e apposta.'],
     shelves: ['Ballate, una per ogni eroe che la Gilda abbia mai avuto. L’ultima non si ferma più a metà.', '(Il finale nuovo è scritto con il pastello verde.)'],
     pleas: ['Suppliche, tutte in una pila sola. Grondaie e impronte di zampa. Nella scatola è rimasto un sigillo solo.'],

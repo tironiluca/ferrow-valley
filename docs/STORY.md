@@ -101,8 +101,9 @@ years ago, and nobody has read the stones since.
 creatures can read it. Lancelynx has lived among people long enough to pass the meaning on to you. That arrangement works
 perfectly, right up to the moment you wonder whether your squire is telling you everything.
 
-**The Heroes' Guild** has a branch in every valley. Anybody can send it a plea. The Keeper of the Seals reads them first and
-seals them: QUEST, or NOT A QUEST. A quest needs a dragon, a duchess or a deadline. In practice, it needs a person.
+**The Heroes' Guild** has a branch in every valley. Anybody can send it a plea, and before it counts it gets a seal: QUEST, or NOT A QUEST.
+The Keeper of the Seals has one set of them, and there is another in the box on the Hero's desk. A quest needs a dragon, a duchess or a
+deadline. In practice, it needs a person.
 
 ---
 
@@ -152,7 +153,7 @@ slightly terrifying.
 working day in the valley. It called the vote.
 
 **The Oxbough** *(moss, keeper of the dam).* An ox the size of a barn, with branches for horns. It has been holding the
-dam shut for a hundred years, on the strength of one vow made by one person. It is the real Atlas. *Not in the game yet.*
+dam shut for a hundred years, on the strength of one vow made by one person. It is the real Atlas.
 
 ---
 
@@ -168,8 +169,8 @@ This is the true order of events. The player finds it out backwards.
    that anybody has kept in good repair.
 2. **Over many years**, people stopped asking creatures and started expecting them. Creatures began to write to the Heroes'
    Guild about it. Small pleas. *Could I have Sundays. My foot hurts. I made you something. Did you like it?*
-3. **Josper Quill**, the Hero of the day, could not read paw prints. He asked the Keeper of the Seals what to do. The answer was a
-   seal: **NOT A QUEST**. He was told to burn them. He couldn't, so he hid them in the cellar.
+3. **Josper Quill**, the Hero of the day, could not read paw prints. He asked the Temple what to do. The answer was that it must be scribbling,
+   and that he should burn it. He couldn't. He put the other seal on every one of them, **NOT A QUEST**, and hid them in the cellar.
 4. **Lancelynx** had carried every one of those pleas to his desk, because that is what a squire does. It could read them all,
    and it saw where they ended up. It never told the others. They believed that a hero had read their pleas and chosen not to come.
 5. **Two months before the game begins**, Josper hung up his cape, ashamed. The Guild stood empty, except for a cat.
@@ -177,14 +178,17 @@ This is the true order of events. The player finds it out backwards.
 7. **Nine days before the game begins**, the Tollwether rang its bell in the middle of the night. Every creature in the
    valley came. There was one question on the ballot: *What do we say to them?* They voted in secret, and
    **every slip had the same word on it: "Please."** It was how every one of their pleas had ended.
-8. They left a copy of the result on Odda's doorstep, and they walked up the hill to wait for an answer.
+8. They left a copy of the result on Odda's doorstep, and they walked up the hill to wait for an answer. Nine of them were soon back in Tallow,
+   each one bound by one of Tobin Rook's pacts.
 9. **You arrive.**
+10. **While you are on your way through chapter two and three**, Tobin's number four leaves a plea on his doorstep. Josper finds it, takes it down
+    to the cellar, and seals it like all the others. "The hand did it by itself." He hasn't been the Hero for months.
 
 ---
 
 ## Chapter one: Immediate Destiny
 
-*Late summer. The village. Playable now, exactly as described here.*
+*Late summer. The village.*
 
 **Ordinary world.** "Sing, O Muse, of the mighty Hero of Ferrow Valley!" The Muse isn't in today. It is your first morning in the
 Heroes' Guild, valley branch. Dust, brass polish, cat. There is a shelf of ballads, one for every hero this branch has had, and
@@ -208,7 +212,8 @@ You come back, and you will think it was your own idea. Later, Bram will ask: "W
 **The mentor.** Odda gives you the last hero's handbook, which opens the skills. "He left it on my counter and couldn't
 look at me." And one piece of advice: watch what they do.
 
-**First allies.** Pim is writing your ballad, and its first verse is the rule of the three elements. The reeds are too much for Lancelynx alone, so you first
+**First allies.** Pim is writing your ballad. You haven't done anything yet, so for now it is an old one with two verses, and the first is the rule
+of the three elements. Pim sings it next to the tall grass, and is quite sure that the Thatchlings in there have slept through both. The reeds are too much for Lancelynx alone, so you first
 befriend a Thatchling and then a Weirling, and each time you do the one thing nobody here has done for years: you ask what it
 wants. The wheel turns. Odda gives you a sheet covered in paw prints that was left on her step.
 
@@ -219,7 +224,7 @@ wants. The wheel turns. Odda gives you a sheet covered in paw prints that was le
 
 > **Bram:** You know that once you're through there, it stops being our problem and starts being yours?
 
-The gate opens. You could still go home. Lancelynx has already started up the hill.
+The gate opens. From now on Odda will tell you that he says good morning to it before he says it to her. You could still go home. Lancelynx has already started up the hill.
 
 **If the player finds the Ballotross**, she opens the box: *Please.* You take it to mean "please ask us". That is true,
 and it is only half of it.
@@ -228,7 +233,7 @@ and it is only half of it.
 
 ## Chapter two: The Unlit Road
 
-*Tests, allies, enemies. Early autumn. The road to Tallow, and the town itself. Playable now, exactly as described here.*
+*Tests, allies, enemies. Early autumn. The road to Tallow, and the town itself.*
 
 **The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Lancelynx
 won't either. A Wickit in your party lights a small circle around you, and you cross from lamp post to lamp post. Every lamp
@@ -250,7 +255,8 @@ A player who looked at the desk on the first morning will feel the floor move a 
 in it. If you ask him how he knows, he pours more tea into a full cup. There is an empty hook on his wall, and
 the wallpaper under it has kept its colour, in the shape of a cape. And when you leave: "It didn't want to come in, I suppose. No. I wouldn't, either."
 
-**Tobin Rook**, Argonaut, second class, is standing in the square with four of his nine creatures. You may lay down your arms: he has
+**Tobin Rook**, Argonaut, second class, is standing in the square with four of his nine creatures. The other five guard the temple, which nobody
+has ever attacked. You may lay down your arms: he has
 already solved it.
 
 > **Tobin:** Nine creatures, nine pacts, sealed for all eternity. Look. Paw print, bottom right.
@@ -391,7 +397,8 @@ This is the lowest point of the journey, and it hurts because you can't be angry
 now, they have because they asked for it. (If they never asked anybody, there is a Thatchling on the doorstep, with a very small suitcase. It heard
 that there was a place free.) The shield stays on the floor, exactly where you have to walk around it.
 
-**Hook:** the first snowflake. In the distance, a bell that isn't the Tollwether's.
+**Hook:** the first snowflake. In the distance, a bell that isn't the Tollwether's. It is the Temple's. Adela Ferrow rings it all night, because it
+is written, and nobody comes down.
 
 ## Chapter five: First Snow
 
@@ -400,11 +407,12 @@ that there was a place free.) The shield stays on the floor, exactly where you h
 The noon cart is standing in the village again. This time nobody offers it to you, and nobody is sitting in the road. You
 stand there for a moment. The line that has always told you what to do says that nobody tells you what to do any more, and there is no arrow.
 
-If you go back down to the cellar, Josper gives you five pleas. He doesn't have to look for them. There is another seal in the box on your desk, and
+If you go back down to the cellar, Josper gives you five pleas. He doesn't have to look for them. One is only weeks old. He sealed it himself, this
+autumn, before he noticed what his hand was doing. There is another seal in the box on your desk, and
 you press it on top of the first one, so that you can still see both. It takes about four seconds.
 
-At last you do your actual job. These are the smallest quests in the history of heroism, and they are years too late. Most of
-them only need one thing: to be read out to the right person.
+At last you do your actual job. These are the smallest quests in the history of heroism, and nearly all of them are years too late. Most
+only need one thing: to be read out to the right person.
 
 This chapter is open: any door, any order. Lancelynx is gone, so nobody translates for you any more. Instead, a creature from
 your party acts each plea out, and you find that you can follow. You have spent four chapters watching what creatures do.
@@ -478,7 +486,8 @@ before all the others have had their first. Creatures who refused you earlier tu
 up anyway. People work beside them. The ten keepers finally know what "it" is, and they turn out to be very good at it. If the wall gives, the
 Oxbough leans in once more. It can still do that. It would just rather not. By morning the dam is mended, a hundred years late.
 
-The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies down in a field.
+The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies down in a field. In spring the river is back under the lowest line on
+the flood stone, and somebody has carved a new one above all the others, with a hoof next to it.
 
 ---
 
@@ -489,7 +498,7 @@ The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies
 The room is the one you started in, down to the rug, which somebody has rolled up. On the shelf, the last ballad doesn't stop
 halfway any more: Pim has written Josper an ending. There are two things left to do.
 
-In the whole game you have made dozens of vows. You never made one to **Lancelynx**. It was simply there when you started,
+Since last summer you have made dozens of vows. You never made one to **Lancelynx**. It was simply there when you started,
 and you never wondered about it. The game never mentioned it, and neither did you.
 
 It is sitting on the desk. The vow menu opens for the last time, and it has only one button.
@@ -499,7 +508,7 @@ It is sitting on the desk. The vow menu opens for the last time, and it has only
 Lancelynx goes to the second drawer and takes out a sheet of paper. It is the call, the original. The words are stamped one
 letter at a time, all slightly crooked. **HERO WANTED. IMMEDIATE DESTINY.** In the corner, where the seal should be, is a paw print.
 
-The Guild never hired you. Nobody in the valley knew who had. Lancelynx had carried hundreds of pleas it was too ashamed
+The Guild never hired you. Nobody in the valley knew who had. Lancelynx had carried hundreds of pleas to that desk, and was too ashamed
 to explain, so it wrote one of its own, and addressed it to someone who might do better. Every epic has a chosen one. This one
 was chosen by a cat.
 
@@ -549,11 +558,16 @@ A twist is only fair if the player could have seen it coming.
 | Lancelynx put out the call | Ch. 1: crooked letters, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road. Wilmot's copy says NO CAT REQUIRED, underlined | The ending |
 | Why Lancelynx won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
 | You never asked Lancelynx | It is beside you from the first second | The ending |
+| Somebody is behind the gate | Ch. 1: Odda, about Bram's good mornings. Ch. 4: "a very polite gate" | Ch. 5, his plea |
+| Somebody is listening to the ballad | Ch. 1: two verses, and Thatchlings who "slept through both" | Ch. 5, Pim's plea |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
 **All of the clues are in the game.** They live in `src/text` (what things say, in every language) and
 `src/data/map.ts` (where they are). The rug is a rule, not a text: the cat's path simply excludes it, and a test checks that it always
 will, until the day it walks out over it. Another test walks through every room to make sure you can get to everything there is to look at. If a clue ever gets lost in an edit or a translation, a test fails.
+
+**Nothing may go on being said after it has stopped being true.** Everybody's lines depend on what has happened, so a line can be right in chapter one
+and wrong in chapter four without anybody having touched it. A test guards the ones that have turned up so far.
 
 ## How story and rules work together
 

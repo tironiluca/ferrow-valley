@@ -36,7 +36,7 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 - **Twenty challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
-- **A story with an ending.** Six chapters, three seasons, and a last battle without an enemy.
+- **A story with an ending.** Six chapters, four seasons, and a last battle without an enemy.
 - **Two views.** Switch between top-down and isometric whenever you like.
 
 All six chapters are playable, from the first letter to the last. It is also a learning project, so the

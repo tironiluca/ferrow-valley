@@ -29,7 +29,7 @@ export const later = {
   },
   chapterFive: {
     title: 'Chapter five: First Snow',
-    lines: ['In which nobody gives the Hero anything to do, and the Hero starts.', 'Early winter. With the first snow, every creature was to be back in its place. It was written.', 'It was only written.'],
+    lines: ['In which nobody gives the Hero anything to do, and the Hero starts.', 'Early winter. With the first snow, every creature was to be back in its place. It was written.', 'The Temple rang its bell for it all night. It was only written.'],
     button: 'Go on',
   },
   chapterFiveEnd: {
@@ -39,7 +39,7 @@ export const later = {
   },
   chapterSix: {
     title: 'Chapter six: The Count',
-    lines: ['Deep winter. The Ferrow Dam.', 'Everybody is here. Nobody was told to come.', 'It’s very quiet, for so many.'],
+    lines: ['Deep winter. The Ferrow Dam.', 'Everybody is here. Nobody was ordered to come.', 'It’s very quiet, for so many.'],
     button: 'Go on',
   },
   chapterSixEnd: {
@@ -79,17 +79,20 @@ export const later = {
 
   autumn: {
     flooded: ['(The river has come over the bank, and the reeds are up to their necks in it. The mill isn’t turning.)'],
-    notice: ['THE RIVER IS WROTH, AND THE MILL SHALL REST. THUS IT IS WRITTEN. A. FERROW', '(The ink is fresh. The water is up to the axle. For once, it’s quite a good prophecy.)'],
+    notice: ['THE RIVER IS WROTH, AND THE MILL SHALL REST. THUS IT IS WRITTEN. A. FERROW', '(The water is up to the axle. For once, it’s quite a good prophecy.)'],
     odda: ['Two people and a padlock, that’s what the Temple sent. They say the water’s too high for the wheel.', 'They’re right, too. That’s the annoying part. There’s bread for three days. After that there’s soup.'],
     pim: ['The river’s over the flood stone! Nothing rhymes with that.', 'I’ve stopped at verse two. Verse three is where it all turns out well, and I don’t know how that goes.'],
-    bram: ['You’re back! Do you know what they voted for? No? Take your time.', 'I say good morning to that gate every day. It always used to open by itself. A very polite gate.'],
+    bram: ['You’re back! You still owe me what they voted for. Take your time.', 'I say good morning to that gate every day. It always used to open by itself. A very polite gate.'],
     corner: ['(One corner of the rug is folded back. It wasn’t you.)'],
     rug: ['(Cold air is coming up from under the ugliest rug in the valley.)', '(Lancelynx has stopped walking. It’s looking at you, and not at the rug.)'],
     draught: 'There’s something underneath.',
     look: { label: 'Look', detail: 'You’ve walked over it since the first day', lines: ['(A trapdoor. It isn’t locked. It never was.)'] },
     leave: { label: 'It’s only a rug', detail: 'It has always been only a rug', lines: ['(You fold the corner down. It folds itself back again.)'] },
     openStairs: ['(Eleven steps, going down. There is a light at the bottom.)'],
+    /** The rug, once you know why it was so clean. */
+    rugMoved: ['(The ugly rug, folded back from the stairs. There’s no dust under it, either.)'],
     emptyTable: ['(Two cups, both washed. The lamp is gone.)'],
+    noOil: ['(The shelf where the oil was. There are eleven round marks on it, side by side.)'],
   },
 
   cellar: {
@@ -160,11 +163,14 @@ export const later = {
     bram: ['It’s open. It stays open. There’s nobody to shut it.', 'You’re one short. Aren’t you?', '(You nod. He takes off his helmet, and after a while he puts it on again.)'],
     nell: ['You look cold. Take a candle. Go on, I’ve got plenty again.', 'There was a whole box of them on my step this morning. No note. Only tracks in the snow, very small ones.'],
     tobin: ['I’ve told them that they may come inside. They looked at the pact.', 'It doesn’t say anything about coming inside. I wrote it. I should know.'],
-    adela: ['The first snow, and not one of them is in its place.', '(She isn’t angry. She keeps looking up the hill.)', 'So much for what is written.'],
+    adela: ['The first snow. I rang all night, and not one creature came down.', '(She isn’t angry. She keeps looking up the hill.)', 'So much for what is written.'],
     oldWeirling: ['(The old Weirling has one ear against the mill. It nods at you, the way one craftsman nods at another.)'],
     gateLifter: ['(The Portcupine is standing in front of the gate now, and not behind it. It says something. You’re fairly sure that it’s good morning.)'],
     singer: ['(The Thatchling is writing. It holds the crayon in both paws, and its tongue is sticking out.)'],
     emptyMeadow: ['(The High Meadow is empty. The bread is still warm. All the tracks lead to the gate by the river.)'],
+    /** Doors, on the one evening when there is really nobody behind them. */
+    townDoor: ['Nobody answers. This time, not even a curtain moves.'],
+    smallDoor: ['A round door, exactly as high as a Thatchling. It isn’t locked, and there’s nobody in.'],
     emptyFalls: ['(There’s nobody on the stairs. On the first ledge there’s a note: GONE UP TO LOOK AT IT.)'],
   },
 
@@ -176,6 +182,7 @@ export const later = {
         'I can’t read them to you. But I know whose doorstep each of them was left on. I wrote that down. It seemed important.',
         '(He takes down five. He doesn’t have to look for them.)',
         'Odda. Bram. The child with the songs. Young Rook. And this one is for Adela Ferrow. It’s the oldest I have. Leave it until last.',
+        'Rook’s is the newest. I found it on his doorstep this autumn, and sealed it like all the others. The hand did it by itself.',
         'There are two seals in the box on your desk. I always reached for the wrong one.',
       ],
       later: ['There are hundreds more. But you have to begin with one. I never did.'],
@@ -252,7 +259,7 @@ export const later = {
       later: ['We’re working on verse three. My friend here keeps drawing a dragon in the margin.', 'I’ve explained that there isn’t one. Now it’s drawing one that’s sad about that.'],
     },
     tobin: {
-      brings: ['A plea? To me? From whom? Mine are all standing right here.'],
+      brings: ['A plea? To me? From whom? Mine are all standing where they were told to.'],
       acts: ['(It picks up a sheet of paper, holds it upside down, and nods, very seriously.)', '(Then it looks at you over the top of it. It has no idea what it says.)'],
       wrong: [
         { label: 'It’s doing an impression of you', lines: ['(It thinks about that. It isn’t what it meant, but it doesn’t say no.)'] },
@@ -263,7 +270,7 @@ export const later = {
       after: [
         '(Tobin asks if he may see it. Then he asks if he may see it again.)',
         'I said, sign here. I said, it’s for ever. Nobody asked what it said, so I thought that they knew.',
-        '(He takes eight pacts out of his coat. He goes along the line, and gives every one of them back.)',
+        '(He calls in the ones from the temple as well. Then he takes eight pacts out of his coat, and gives every one of them back.)',
         'Here. That’s yours. You don’t have to stand anywhere. You can go. I would.',
         '(He turns round, so that it’s easier for them, and sits down in the snow.)',
         '(Paws, running, the way you run when school is over. The Wickit is the first. Then two more.)',
@@ -271,7 +278,7 @@ export const later = {
         '(Number four takes the number off its chest. It has been level eleven for as long as anybody can remember.)',
       ],
       grown: ['(Tobin turns round. He looks up. Then he looks up a bit more.)', 'Hello. I’m Tobin. I don’t think that I ever said.'],
-      later: ['They’ve come inside, all five of them. I’ve only got one chair.', 'We take turns.'],
+      later: ['They come inside now, all five of them, whenever they feel like it. I’ve only got one chair.', 'We take turns.'],
     },
     adela: {
       others: ['One of those is for me. I can see it from here. It doesn’t fit into your bag.', 'Do the others first. I’ve waited this long.'],
@@ -329,7 +336,7 @@ export const later = {
       sootkitHome: ['(The Sootkit is standing a little way off. When it sees you, it comes a little nearer.)'],
       oracle: ['I did have a vision of this. I thought it was the soup.'],
       sphinx: ['So that’s It. I’ve got four hundred pages to correct.'],
-      norn: ['I said two weeks. It’s been a hundred years. From now on I’m going to ask first.'],
+      norn: ['We said two weeks. It’s been a hundred years. From now on I’m going to ask first.'],
       labyrinth: ['I’d drawn all the arrows pointing down. It turns out that you can also walk them the other way.'],
       loki: ['There’s no trick to it. I looked. It’s simply standing there, and nobody has ever paid it.'],
       cyclops: ['I’ve opened the other eye. That wall isn’t straight. That wall was never straight.'],
@@ -454,7 +461,7 @@ export const later = {
   },
 
   ending: {
-    never: ['(In one year you’ve made dozens of vows. In ink, hand on heart.)', '(You never made one to Lancelynx. It was simply there when you came, and you never wondered about it.)'],
+    never: ['(Since last summer you’ve made dozens of vows. In ink, hand on heart.)', '(You never made one to Lancelynx. It was simply there when you came, and you never wondered about it.)'],
     hands: 'It’s sitting on your desk. It’s watching your hands.',
     ask: { label: 'Ask', detail: 'You know how by now' },
     asked: ['(You ask what it would like.)', '(Nobody has ever asked it that. You can tell by how long it takes.)', '(Then it climbs down to the second drawer, and takes out a sheet of paper.)'],
@@ -463,7 +470,7 @@ export const later = {
     chosen: [
       '(It’s the call. The real one, stamped one letter at a time, all slightly crooked. In the corner, where the seal should be, there’s a paw.)',
       '(The Guild never sent for you. Odda told you so on the first day. She didn’t know they’d asked for a hero.)',
-      '(Somebody had carried hundreds of pleas up those stairs, and nothing had ever come of it. So it wrote one of its own, to somebody who might do better.)',
+      '(Somebody had carried hundreds of pleas to this desk, and nothing had ever come of it. So it wrote one of its own, to somebody who might do better.)',
       '(Every epic has a Chosen One. This one was chosen by a cat.)',
       '(That’s why it was still here, that morning. It was waiting for you.)',
       '(You were asked first. And you said yes, and never wondered who was asking.)',
@@ -542,6 +549,8 @@ export const later = {
       pandora: ['We still open it every evening. There’s soup in it.'],
       atlas: ['It gets a sheet from me now, once a year, with a hand on it. It can’t read it, either. But it knows whose it is.'],
     },
+    floodStone: ['A flood stone. The river is back under the lowest line.', '(Somebody has carved a new line, above all the others. There’s no year next to it. There’s a hoof.)'],
+    laboursSign: ['THE TEN LABOURS. BEGUN A HUNDRED YEARS AGO, TO MEND IT. Under that, in fresh paint: MENDED.', '(There are two arrows now. The small one points up.)'],
     call: ['The call. It’s only a copy. The smudge in the corner is gone: somebody has put a paw there, clearly, and on purpose.'],
     shelves: ['Ballads, one for every hero this Guild has had. The last one doesn’t stop halfway through any more.', '(The new ending is written in green crayon.)'],
     pleas: ['Pleas, all in one pile. Gutters and paw prints. There’s only one seal left in the box.'],

@@ -103,7 +103,9 @@ export function dareOf(id: ChallengerId): Dare {
 }
 /** What somebody says when you have won. Two of them hand you something with paw prints on it, and somebody has to deal with that. */
 export function concede(id: ChallengerId, s: StoryState): readonly string[] {
-  const { beaten } = dareOf(id);
+  const { beaten: said } = dareOf(id);
+  // By spring he has unpacked, and the rest of this is no longer true.
+  const beaten = id === 'corvin' && s.flags.damMended ? said.slice(0, 1) : said;
   if (catIsHere(s)) return beaten;
   const { oracleSlip, atlasSlip } = t().later.withoutCat;
   const instead = id === 'oracle' ? oracleSlip : id === 'atlas' ? atlasSlip(s.party[0]!.species) : undefined;
@@ -114,9 +116,10 @@ const sizeOf = (id: ChallengerId, { party }: StoryState): string => t().story.du
 /** `today`: what they have to say at the moment, if the story has given them something better. */
 function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Talk {
   const { hello, dare, later } = dareOf(id);
-  const { yes, no, again } = t().story.duel;
+  const { yes, no, again, late } = t().story.duel;
   const fight = { ...yes, detail: sizeOf(id, s), then: 'duel' as const };
-  if (!s.flags[won(id)]) return { lines: isKeeper(id) && today ? today : hello, choice: { prompt: dare, options: [fight, no] }, onlyOnce: true };
+  // Nobody introduces themselves in spring, after a whole night on the same wall.
+  if (!s.flags[won(id)]) return { lines: today ?? hello, choice: { prompt: today && !isKeeper(id) ? late : dare, options: [fight, no] }, onlyOnce: true };
   // "No" comes first here, so nobody ends up in a fight by pressing Space once too often.
   return { lines: today ?? later, choice: { prompt: again.prompt, options: [no, { ...fight, label: again.label }] } };
 }
@@ -128,7 +131,7 @@ type Regular = Exclude<NpcId, 'ballotross' | 'oxbough' | 'lancelynx'>;
 const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   odda: (s) => {
     const says = t().story.odda;
-    if (s.flags.millRunning) return { lines: says.breakfast };
+    if (s.flags.millRunning) return { lines: s.flags.gateOpen ? says.later : says.breakfast };
     if (s.flags.metOdda && hasWeirling(s)) return { lines: says.millTurns, sets: 'millRunning' };
     // Call, refusal, mentor. Refusing is allowed, and the answer to it is a clue.
     return {
@@ -174,7 +177,8 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
       sets: 'metJosper',
       lines: says.hello,
       choice: { prompt: says.drawer, options: [says.itDoes, says.howDoYouKnow] },
-      after: says.goodbye,
+      // Some people walk past the only light in town and pick a fight first.
+      after: s.flags.metTobin ? says.goodbye.map((line, i) => (i === 1 ? says.knowsRook : line)) : says.goodbye,
     };
   },
   tobin: (s) => {
@@ -188,7 +192,7 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   },
   boundThatchling: ({ flags }) => ({ lines: flags.tobinAnswered ? t().later.dam.crowd.boundThatchling : t().story.pacts.thatchling }),
   boundWeirling: ({ flags }) => ({ lines: flags.tobinAnswered ? t().later.dam.crowd.boundWeirling : t().story.pacts.weirling }),
-  boundWickit: () => ({ lines: t().story.pacts.wickit }),
+  boundWickit: (s) => ({ lines: townIsLit(s) ? t().story.pacts.wickitLit : t().story.pacts.wickit }),
   /**
    * The one creature you can lose by assuming, whether you assume it wants to stay or assume it wants to go.
    * The first option does nothing, so nobody loses it by pressing Space once too often.
@@ -346,7 +350,7 @@ function inSpring(npc: NpcId, s: StoryState): Talk | undefined {
   if (npc === 'lancelynx') return { lines: ending.never, choice: { prompt: ending.hands, options: [{ ...ending.ask, lines: ending.asked, then: 'catWakes' }] }, knows: true };
   if (npc === 'smith') return { lines: springtime.smith, sets: 'metSmith', then: 'shop' };
   if (isKeeper(npc)) return daring(npc, s, springtime.keepers[npc]);
-  if (npc === 'wilmot' || npc === 'ottoline' || npc === 'corvin' || npc === 'tollwether') return s.flags[won(npc)] ? daring(npc, s, springtime[npc]) : undefined;
+  if (npc === 'wilmot' || npc === 'ottoline' || npc === 'corvin' || npc === 'tollwether') return daring(npc, s, springtime[npc]);
   return npc in springtime ? { lines: springtime[npc as 'odda'] } : undefined;
 }
 

@@ -512,9 +512,9 @@ export const it: Messages = {
     where: {
       meadow: 'Villaggio, erba alta',
       reeds: 'Villaggio, canneto',
-      grass: 'Terre comuni, erba alta',
-      wheat: 'Terre comuni, grano',
-      pond: 'Terre comuni, stagno',
+      grass: 'Terre Comuni, erba alta',
+      wheat: 'Terre Comuni, grano',
+      pond: 'Terre Comuni, stagno',
       camp: 'Strada a nord, vicino al bollitore',
       dark: 'Strada a nord, al buio',
       thicket: 'Poco più in là, erba alta',
@@ -895,16 +895,17 @@ export const it: Messages = {
         barrel: ['Un barile bucato, sotto una goccia. È quasi pieno da cento anni.'],
         bench: ['Un’incudine, con un martello appeso sopra a un crine di cavallo. Un’etichetta dice: DAMOCLE.', '(Una volta sull’incudine c’era qualcosa. Adesso è molto piatto.)'],
         hut: ['La capanna di Atlante. Ha una porta, una finestra, e cento anni di vapore.'],
+        hutAired: ['La capanna di Atlante. Ha una porta, e una finestra. La finestra è aperta.'],
       },
     },
 
     smith: {
       hello: [
         'Occhio alle scintille. Occhio all’incudine. Occhio a me.',
-        'E così l’eroe nuovo sei tu. La chiamata diceva «gradita spada propria». Lo so. Sono io che la gradivo.',
+        'E così l’eroe nuovo sei tu. La chiamata diceva «gradita spada propria». L’avrei gradita anch’io. Ne ho una sola.',
         '(Guarda il punto in cui dovrebbe esserci una spada. Poi ne stacca una dall’insegna della bottega.)',
         'In prestito. Non taglia, ed è meglio per tutti. A combattere ci pensa la tua squadra. Tu indichi. Se vedono dove, picchiano più forte.',
-        'Monete non ne voglio. Il mio mantice se n’è andato con gli altri, e da nove giorni nessuno aggiusta niente. Questa valle perde chiodi dappertutto.',
+        'Monete non ne voglio. Il mio mantice se n’è andato con gli altri, e da allora nessuno aggiusta niente. Questa valle perde chiodi dappertutto.',
         'Quindi portami chiodi. Dopo ogni zuffa ne resta qualcuno nell’erba. Io ti sistemo la roba, un pezzo alla volta.',
         '(Hai ottenuto una spada, in prestito. Su un lato c’è scritto APERTO LA MATTINA.)',
       ],
@@ -913,6 +914,7 @@ export const it: Messages = {
 
     odda: {
       breakfast: ['Lo senti? È il rumore della colazione.', 'Porta a Bram la sua pagnotta. È su al cancello nord, ad avere fame addosso alla gente.'],
+      later: ['Lo senti? È il rumore della colazione.', 'Bram la sua pagnotta l’ha avuta. Dice buongiorno a quel cancello prima che a me.'],
       millTurns: [
         'È un Weirling, quello? Ed è venuto con le sue zampe?',
         'Solo di mattina, dice. Mi pare giusto. Avrei detto di sì anche nove giorni fa, se qualcuno me l’avesse chiesto.',
@@ -955,25 +957,26 @@ export const it: Messages = {
       rumour: [
         'Ho visto un uccello. Enorme. Bianco. Aveva una scatola con una fessura sopra.',
         'Esce solo nell’erba alta, e non spesso. Cantare come una sirena aiuta. Anche conoscere le vecchie saghe.',
-        'E se attraversi le Terre comuni verso ovest, finché la mappa finisce, ce ne sono altre. Mamma lo chiama Poco più in là.',
+        'E se attraversi le Terre Comuni verso ovest, finché la mappa finisce, ce ne sono altre. Mamma lo chiama Poco più in là.',
         'Mamma dice che me lo sono inventato. Io invento solo nelle ballate.',
       ],
-      thatchling: ['Hai un Thatchling! Vale una strofa intera.', 'Nella mia ballata combatti sempre al tramonto. Erano le dieci del mattino, ma non c’era la rima.', 'I Weirling non li sopportano. Il muschio se li beve.'],
+      thatchling: ['Hai un Thatchling! Questo finisce dritto nella ballata.', 'Nella mia ballata combatti sempre al tramonto. Erano le dieci del mattino, ma non c’era la rima.', 'I Weirling non li sopportano. Il muschio se li beve.'],
       song: [
-        'Sto scrivendo la tua ballata. Non hai ancora fatto niente, quindi parla soprattutto degli elementi.',
+        'Sto scrivendo la tua ballata. Non hai ancora fatto niente, quindi per ora è quella vecchia, sugli elementi. Ha due strofe.',
         'La brace brucia il muschio! Il muschio beve la marea! La marea spegne la brace!',
         'In realtà gli elementi sono dieci. La tabella completa è nel tuo menu. Non fa rima.',
         'Il tuo scudiero è di brace. Quindi non portarlo da solo al canneto. Questa è la seconda strofa.',
-        'I Thatchling sono di muschio. Dormono nell’erba alta, proprio qui.',
-        'E nelle Terre comuni, dietro la Gilda, ce n’è un sacco di altri. Ho una strofa per ognuno.',
+        'I Thatchling sono di muschio. Dormono nell’erba alta, proprio qui. Hanno dormito per tutte e due le strofe.',
+        'E nelle Terre Comuni, dietro la Gilda, ce n’è un sacco di altri. Ho una rima per quasi tutti.',
       ],
     },
 
     bram: {
-      open: ['Il miglior pane degli ultimi nove giorni.', 'La strada è tua. Se scopri per cosa hanno votato, torna a dirmelo.'],
+      open: ['La strada è tua. Se scopri per cosa hanno votato, torna a dirmelo.'],
       bread: [
         'Alto là! Chi va... è pane? È pane caldo?',
         'Lo sai che oltre quel cancello smette di essere un problema nostro e comincia a essere tuo?',
+        'Il miglior pane degli ultimi nove giorni. Anche l’unico.',
         'Va bene. Io non ti ho mai visto. Il cancello era aperto quando sono arrivato.',
       ],
       tookCart: ['Non eri sul carro di mezzogiorno?'],
@@ -1018,6 +1021,7 @@ export const it: Messages = {
         'Tu cerchi il giovane Rook, giù in piazza. Ne ha riportate nove, ognuna legata da un patto. Nelle saghe non finisce mai bene.',
         'Se resti senza carta, prendi la mia. Un giuramento vuole carta buona. E torna quando hai freddo.',
       ],
+      knowsRook: 'Il giovane Rook l’hai già conosciuto, allora. Le sue creature le ha legate tutte con un patto. Nelle saghe non finisce mai bene.',
       later: ['Ancora freddo? Siediti. Alla stufa piace la compagnia.', '(Guarda oltre te, verso la finestra. Non c’è nessuno. C’è una coda.)'],
       order: ['Così l’ha data a te da portare. Con tanto di sigillo.', 'In quella scatola ci sono due sigilli. Quello è il sigillo IMPRESA.', '(Non ti dice cosa c’è scritto sull’altro.)'],
     },
@@ -1027,6 +1031,7 @@ export const it: Messages = {
         'Ah, il nuovo eroe. Tobin Rook, Argonauta di seconda classe. Puoi deporre le armi. È risolto.',
         'Nove creature, nove patti, sigillati per l’eternità. Guarda. Impronta di zampa, in basso a destra.',
         '(Noti che il patto è sottosopra.)',
+        'Quattro fanno la guardia qui, e cinque al tempio. Non l’ha mai assalito nessuno.',
         'Quel Thatchling è al livello undici ed è ancora piccolo. Di solito crescono. Ho chiesto all’oracolo. Ha detto: «Mah.»',
       ],
       again: ['Di nuovo qui. L’oracolo l’aveva detto. Lo dice a tutti.'],
@@ -1046,6 +1051,7 @@ export const it: Messages = {
       thatchling: ['(Il Thatchling guarda dritto davanti a sé. Ha un numero appuntato addosso: 4.)'],
       weirling: ['(Il Weirling sta in una pozzanghera, e solo nella pozzanghera. Sarà nel patto.)'],
       wickit: ['(Il Wickit potrebbe accendere tutti i lampioni della piazza. Nessuno gliel’ha detto.)'],
+      wickitLit: ['(Il Wickit guarda i lampioni. Li ha accesi qualcun altro. A quanto pare, gli sarebbe piaciuto.)'],
       sootkit: ['(Il Sootkit guarda Tobin prima di guardare te. Il suo numero è il 9.)'],
       waiting: ['(Il Sootkit ha in mano le due metà del suo patto. Non se ne va. Ma non viene nemmeno.)'],
       itIsWaiting: 'Ti guarda, e aspetta.',
@@ -1118,6 +1124,7 @@ export const it: Messages = {
     duel: {
       yes: { label: 'Duello', detail: (creatures, level) => (creatures === 1 ? `Una creatura, livello ${level}` : `${creatures} creature, fino al livello ${level}`), lines: [] },
       no: { label: 'Non ora', detail: 'Non scappa nessuno', lines: [] },
+      late: 'Quel duello, alla fine, non l’avete mai fatto.',
       again: { prompt: 'Un’altra volta? In palio non c’è più niente, a parte l’allenamento.', label: 'Ancora' },
       prize: (parts) => `In premio: ${parts}.`,
       points: (n) => points(n, ' abilità'),
@@ -1128,7 +1135,7 @@ export const it: Messages = {
     chosenOnes: {
       wilmot: {
         hello: [
-          'È questa la fila? Per fare l’eroe. C’era scritto “destino immediato”, e io mi sono messo subito in cammino. Solo che è lontanissimo.',
+          'È questa la fila? Per fare l’eroe. C’era scritto «destino immediato», e io mi sono messo subito in cammino. Solo che è lontanissimo.',
           '(Spieghi che il destino ha già scelto. Cerchi di avere l’aria di una delle sue idee migliori.)',
         ],
         dare: 'Ah. Però ho camminato undici giorni. Potremmo almeno batterci.',
@@ -1141,7 +1148,7 @@ export const it: Messages = {
       },
       ottoline: {
         hello: [
-          'Ottoline Thwack. C’era scritto “gradita spada propria”, quindi la mia l’ho portata. La tua dov’è?',
+          'Ottoline Thwack. C’era scritto «gradita spada propria», quindi la mia l’ho portata. La tua dov’è?',
           '(Ti guardi la mano vuota, e poi, con grande interesse, le montagne.)',
           'Aspetto solo che faccia giorno. Di solito quanto ci mette, da queste parti?',
         ],
@@ -1163,7 +1170,7 @@ export const it: Messages = {
     tollwether: {
       hello: [
         '(Un vecchio montone, con una campana al collo. In piazza si sono fermati tutti.)',
-        '(Fai un discorso. Dentro c’è due volte la parola “destino”. Qualcuno tossisce, per gentilezza.)',
+        '(Fai un discorso. Dentro c’è due volte la parola «destino». Qualcuno tossisce, per gentilezza.)',
         '(Il Tollwether prende una lavagna e scrive a lungo, fino al bordo.)',
         '(Lancelynx legge ad alta voce: aspettiamo una risposta.)',
       ],
@@ -1263,8 +1270,8 @@ export const it: Messages = {
         },
         sphinx: {
           hello: [
-            'Io sono la Sfinge. Quattrocento enigmi, e il primo è solo un appunto: “Finché non la ripariamo”. Nessuno ha scritto che cosa.',
-            'Così ho aggiunto la soluzione. “La: vedi La.”',
+            'Io sono la Sfinge. Quattrocento enigmi, e il primo è solo un appunto: «Finché non la ripariamo». Nessuno ha scritto che cosa.',
+            'Così ho aggiunto la soluzione. «La: vedi La.»',
           ],
           dare: 'Che cosa ha due gambe al mattino, due a mezzogiorno, e la sera è lungo disteso per terra? Scopriamolo.',
           beaten: [
@@ -1321,7 +1328,7 @@ export const it: Messages = {
           hello: [
             'Dunque sei tu. Ti ho sentito scendere. C’è voluto un po’.',
             'Di sopra questa balza la chiamano Atlante. Credono che siamo noi a reggere tutto. Non siamo noi. È qualcun altro.',
-            '(Una volta l’anno arriva un segno: un foglio solo, con l’impronta di uno zoccolo larga quanto il tuo elmo. Ce n’è uno scaffale intero, ed è sempre lo stesso zoccolo.)',
+            '(Una volta l’anno, con l’acqua, viene giù un segno: un foglio solo, con l’impronta di uno zoccolo larga come un tavolo. Ce n’è uno scaffale intero, ed è sempre lo stesso zoccolo.)',
           ],
           dare: 'Quaggiù non è mai arrivato nessuno con nove allori. Vorrei vedere come hai fatto.',
           beaten: [
@@ -1408,10 +1415,10 @@ export const it: Messages = {
     steles: {
       knot: ['(Una vecchia stele. Chi l’ha scolpita era molto sicuro di sé.)', 'C’era un nodo che nessuno sapeva sciogliere. Arrivò un re, lo guardò, e lo tagliò a metà. La chiamarono saggezza.', 'I rovi sono solo nodi con delle opinioni. Chiedi a una creatura di brace o di ferro. Chiedi, non ordinare. Il re quella parte l’ha saltata.'],
       boulder: ['(Una vecchia stele. Pende un po’, come se qualcuno l’avesse spinta.)', 'Sisifo spinse un masso su per una collina, per sempre. Nessuno gli chiese mai di spingerlo dove serviva.', 'Chiedi a una creatura di pietra o di muschio. Quello che cade in acqua resta lì, e ci si può camminare sopra.', '(In piccolo: se resti senza strada, vai via e torna. Il masso avrà fatto lo stesso.)'],
-      ferry: ['(Una vecchia stele, tutta sulle barche. L’acqua più vicina è a un’ora da qui. Chi l’ha ordinata non ne ha mai parlato.)', 'Caronte porta tutti dall’altra parte. Una moneta, niente bagagli, niente ritorno.', 'Chiedi a una creatura di marea o d’intruglio. La tua moneta non la vuole, e puoi anche tornare.'],
+      ferry: ['(Una vecchia stele, tutta sulle barche. L’acqua più profonda della città è una pozzanghera, ed è occupata. Nessuno ricorda chi abbia ordinato la stele.)', 'Caronte porta tutti dall’altra parte. Una moneta, niente bagagli, niente ritorno.', 'Chiedi a una creatura di marea o d’intruglio. La tua moneta non la vuole, e puoi anche tornare.'],
       leap: ['(Una vecchia stele, un po’ bruciacchiata in cima.)', 'Tutti sanno com’è sceso Icaro. Nessuno parla mai di quanti vuoti aveva saltato fino a quel momento.', 'Chiedi a una creatura di bufera o neutra. Un passo di niente va bene. Due sono un’altra storia, ed è sempre quella.', 'Certe pietre reggono per sempre, altre una volta sola. Quelle con le crepe almeno sono sincere.'],
     },
-    again: { knot: '(Quella del nodo. Il re non ha ancora chiesto.)', boulder: '(Quella del masso. Pende un po’ più di prima.)', ferry: '(Quella della barca. L’acqua non è ancora arrivata.)', leap: '(Quella di Icaro. Guardi in su, non si sa mai.)' },
+    again: { knot: '(Quella del nodo. Il re non ha ancora chiesto.)', boulder: '(Quella del masso. Pende un po’ più di prima.)', ferry: '(Quella della barca. La pozzanghera non è diventata più profonda.)', leap: '(Quella di Icaro. Guardi in su, non si sa mai.)' },
     learned: (id) => `(Adesso sai come si chiede: ${wonders[id]}.)`,
     ready: (id) => `(${capital(the(id))} leggeva da sopra la tua spalla. Quando vuoi, si comincia.)`,
 
@@ -1425,7 +1432,7 @@ export const it: Messages = {
       rope: '(Una corda davanti alle scale, e un biglietto: TORNO DOPO LA FINE DEL MONDO.)',
       stele: '(Una vecchia stele.)',
     },
-    wayOut: '(Se hai finito le idee: “Prodigi”, nel menu, ti riporta al punto di partenza, e i massi al loro posto.)',
+    wayOut: '(Se hai finito le idee: «Prodigi», nel menu, ti riporta al punto di partenza, e i massi al loro posto.)',
     notYet: (where) => `(C’è un modo di chiedere aiuto a una creatura, per questo. ${where})`,
     where: {
       knot: 'Ne parla una vecchia stele al villaggio, sull’altra riva del fiume.',

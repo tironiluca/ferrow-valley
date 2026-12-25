@@ -82,7 +82,7 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 
 | System | How it works | Why it is there |
 | --- | --- | --- |
-| Places that change | A map can have later versions, and the flags decide which one you are in. Three seasons, a trapdoor, a flood, a mended wall | You come home, and home has noticed |
+| Places that change | A map can have later versions, and the flags decide which one you are in. Four seasons, a trapdoor, a flood, a mended wall | You come home, and home has noticed |
 | Losing your starter | It leaves, and its place stays crossed out. Everything it has learned is kept, and it counts towards your progress | It only hurts if nobody can fill the gap |
 | No arrow | For a while the line at the bottom only says that nobody tells you what to do any more | The first thing you do without being told |
 | Reading | A creature acts out a plea, and you say what it means. Three readings, and you can try as often as you like | An exam in the thing you have been practising since the first meadow |

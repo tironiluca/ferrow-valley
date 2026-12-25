@@ -11,7 +11,7 @@ import { ARRIVALS, arrivalsAt } from '../src/data/arrivals.ts';
 import { CHALLENGER_IDS, won } from '../src/data/challengers.ts';
 import { SPECIES } from '../src/data/creatures.ts';
 import { examine } from '../src/data/finds.ts';
-import { editionOf, exitAt, isWalkable, lampsOf, MAPS, tileAt, tilesOf, wayTo, type MapId } from '../src/data/map.ts';
+import { editionOf, exitAt, isWalkable, lampId, lampsOf, MAPS, tileAt, tilesOf, wayTo, type MapId } from '../src/data/map.ts';
 import { ADDRESSEES, FLAGS, isAddressee, objective, PLEAS, unanswered, type Addressee, type Flag } from '../src/data/story.ts';
 import { concede, pleaTo, talkTo, type Outcome, type Reader, type Talk } from '../src/data/talks.ts';
 import { nearestCell, NPC_IDS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
@@ -301,6 +301,70 @@ describe('things that happen because you went somewhere', () => {
 
   it('never tell you two chapters at once', () => {
     for (const flag of MAIN_STORY) for (const map of EVERY_MAP) expect(arrivalsAt(map, by(flag)).filter(({ card }) => card).length, `${map} after ${flag}`).toBeLessThan(2);
+  });
+});
+
+/** A line can be right in chapter one and wrong in chapter four, without anybody having touched it. */
+describe.each(EVERY_LANGUAGE)('what people say stops when it stops being true, in "%s"', (language) => {
+  const before = (flag: Flag, ...more: Flag[]) => by(MAIN_STORY[MAIN_STORY.indexOf(flag) - 1]!, ...more);
+  const said = (npc: NpcId, s: Session) => [...talkTo(npc, s).lines, ...(talkTo(npc, s).after ?? [])].join(' ');
+  const found = (map: MapId, tile: string, s: Session): string => {
+    const y = tilesOf(map, s.flags).findIndex((row) => row.includes(tile));
+    return examine(map, { x: tilesOf(map, s.flags)[y]!.indexOf(tile), y }, s)!.lines.join(' ');
+  };
+
+  it('about errands you have already run', () => {
+    setLanguage(language);
+    const { odda, josper, pacts } = t().story;
+    expect(said('odda', by('millRunning'))).toBe(odda.breakfast.join(' '));
+    expect(said('odda', by('gateOpen'))).toBe(odda.later.join(' '));
+    // You can meet Tobin first. Nobody sends you to somebody you have just come from.
+    const early = by('inTallow');
+    expect(said('josper', early)).toContain(josper.goodbye[1]);
+    early.flags.metTobin = true;
+    expect(said('josper', early)).not.toContain(josper.goodbye[1]);
+    expect(said('josper', early)).toContain(josper.knowsRook);
+    const lit = by('metTobin');
+    expect(said('boundWickit', lit)).toBe(pacts.wickit.join(' '));
+    lit.lamps = lampsOf('tallow').map((cell) => lampId('tallow', cell));
+    expect(said('boundWickit', lit)).toBe(pacts.wickitLit.join(' '));
+  });
+
+  it('about things that are somewhere else by now', () => {
+    setLanguage(language);
+    const { examine: first, labours } = t().story;
+    const { autumn, winter, springtime } = t().later;
+    // One lamp, eleven bottles, and an old man who has taken all of it down the stairs with him.
+    expect(found('jospers', 'S', before('homeAgain'))).toBe(first.oil.join(' '));
+    expect(found('jospers', 'S', by('homeAgain'))).toBe(autumn.noOil.join(' '));
+    expect(found('guild', 'R', by('cellarOpen'))).toBe(autumn.rugMoved.join(' '));
+    expect(found('waterfall', 'N', by('laboursSeen'))).toBe(first.labours.hut.join(' '));
+    expect(found('waterfall', 'N', by('laboursSeen', 'beatAtlas'))).toBe(first.labours.hutAired.join(' '));
+    for (const [map, tile, line] of [['tallow', 'N', winter.townDoor], ['highMeadow', 'Z', winter.smallDoor]] as const) {
+      expect(found(map, tile, before('adelaAnswered'))).not.toBe(line.join(' '));
+      expect(found(map, tile, by('damSeen'))).toBe(line.join(' '));
+      expect(found(map, tile, by('damMended'))).not.toBe(line.join(' '));
+    }
+    expect(found('road', 'q', by('damMended'))).toBe(springtime.floodStone.join(' '));
+    expect(found('waterfall', 'i', by('damMended'))).toBe(springtime.laboursSign.join(' '));
+    expect(labours.keepers.atlas.hello.join(' ')).toMatch({ en: /as wide as a table/, it: /larga come un tavolo/ }[language]);
+    expect(t().later.pleas.adela.brings.join(' ')).toMatch({ en: /as wide as a table/, it: /larga come un tavolo/ }[language]);
+  });
+
+  it('about who you are, once you have spent a night on the same wall', () => {
+    setLanguage(language);
+    const { chosenOnes, duel } = t().story;
+    for (const id of ['wilmot', 'ottoline', 'corvin'] as const) {
+      const spring = by('letterOpened');
+      expect(said(id, by('metTobin'))).toBe(chosenOnes[id].hello.join(' '));
+      expect(said(id, spring)).toBe(t().later.springtime[id].join(' '));
+      expect(talkTo(id, spring).choice?.prompt).toBe(duel.late);
+      expect(talkTo(id, spring).choice?.options[0]?.then).toBe('duel');
+      spring.flags[won(id)] = true;
+      expect(talkTo(id, spring).choice?.prompt).toBe(duel.again.prompt);
+    }
+    expect(concede('corvin', by('metTobin'))).toHaveLength(chosenOnes.corvin.beaten.length);
+    expect(concede('corvin', by('letterOpened'))).toEqual(chosenOnes.corvin.beaten.slice(0, 1));
   });
 });
 

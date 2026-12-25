@@ -34,6 +34,17 @@ function always(map: MapId, tile: Tile): readonly string[] | undefined {
   return here[map]?.[tile] ?? found[tile];
 }
 
+/** What has changed since. This is asked first, so that nothing goes on saying what stopped being true two chapters ago. */
+function since(map: MapId, tile: Tile, { flags }: StoryState): readonly string[] | undefined {
+  const { autumn, winter, springtime } = t().later;
+  if (map === 'jospers' && tile === 'S' && flags.homeAgain) return autumn.noOil;
+  if (map === 'waterfall' && tile === 'N' && flags.beatAtlas) return t().story.examine.labours.hutAired;
+  if (flags.damMended) return tile === 'q' ? springtime.floodStone : map === 'waterfall' && tile === 'i' ? springtime.laboursSign : undefined;
+  // Everybody is up at the dam, and that includes whoever is usually behind the curtain.
+  if (flags.adelaAnswered) return tile === 'N' && map === 'tallow' ? winter.townDoor : tile === 'Z' ? winter.smallDoor : undefined;
+  return undefined;
+}
+
 /** The how-manieth of its kind, from the stairs to the lamp. That is the order in which you walk past them. */
 function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number {
   const all = tilesOf(map, flags).flatMap((row, y) => [...row].flatMap((at, x) => (at === tile ? [{ x, y }] : [])));
@@ -48,7 +59,7 @@ export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined
   // Somebody else's table, somebody else's desk. They all let you write on them.
   if (map === 'jospers' && tile === 'u') return { lines: homeAgain ? t().later.autumn.emptyTable : always(map, tile)!, then: 'vows' };
   if (map === 'highMeadow' && tile === 'G' && !adelaAnswered) return { lines: t().later.pleas.sealedGate };
-  const lines = always(map, tile);
+  const lines = since(map, tile, s) ?? always(map, tile);
   return lines && withoutCat({ lines, ...(tile === 'D' && { then: 'vows' as const }) }, s);
 }
 
@@ -57,6 +68,7 @@ function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined 
   if ('KR'.includes(tile) && flags.homeAgain && !flags.cellarOpen) {
     return { lines: autumn.rug, choice: { prompt: autumn.draught, options: [{ ...autumn.look, sets: 'cellarOpen', after: autumn.openStairs }, autumn.leave] } };
   }
+  if (tile === 'R' && flags.cellarOpen) return { lines: autumn.rugMoved };
   if (tile === 'D' && flags.pleasTaken && !flags.sealed) return { lines: pleas.seal, sets: 'sealed' };
   if (!flags.damMended) return undefined;
   if (tile !== 'D') {
