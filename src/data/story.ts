@@ -1,8 +1,9 @@
+import { MAX_LEVEL } from '../core/formulas.ts';
 import { glowOf } from '../core/team.ts';
 import type { Creature, SpeciesId } from '../core/types.ts';
 import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
-import { CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
+import { challenger, CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
 import { rootOf } from './creatures.ts';
 import type { MapId } from './map.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
@@ -18,7 +19,7 @@ export const FLAGS = [
   // Chapter one
   'introSeen', 'steppedOut', 'tookCart', 'metOdda', 'millRunning', 'gateOpen', 'chapterDone', 'boostExplained', 'statsExplained', 'lancelynxRefused',
   // Not on the way to anything
-  'furtherSeen', 'metSmith',
+  'furtherSeen', 'metSmith', 'knowsKnot', 'knowsBoulder', 'knowsFerry', 'knowsLeap',
   // Chapter two
   'roadSeen', 'savingExplained', 'lampExplained', 'inTallow', 'metJosper', 'metTobin',
   'sootkitAsked', 'sootkitLeft', 'lampsThanked', 'orderRead', 'chapterTwoDone',
@@ -50,6 +51,21 @@ export const has = (s: StoryState, species: SpeciesId): boolean => [...s.party, 
 export const hasWeirling = (s: StoryState): boolean => has(s, 'weirling');
 /** How many laurels you have. They come in order, or not at all. */
 export const laurels = ({ flags }: Pick<StoryState, 'flags'>): number => KEEPERS.filter((id) => flags[won(id)]).length;
+
+/** How strong they get out there, by how far you are. The first line is the first day. */
+const WILDER: readonly (readonly [level: number, since?: Flag])[] = [
+  [8], [10, 'millRunning'], [12, 'chapterDone'], [14, 'beatTobin'], [16, 'highSeen'], [19, 'beatTollwether'], [22, 'catLeft'], [26, 'damMended'],
+];
+/**
+ * They follow the story, and after that the laurels: always up to the level of the next keeper, never past it. This is the brake.
+ * Without it you could reach level 50 on the first evening, next to the first field, and from then on nothing in the valley was a fight.
+ */
+export function wildLimit(s: Pick<StoryState, 'flags'>): number {
+  const { flags } = s;
+  const next = KEEPERS[laurels(s)];
+  const labours = !next ? MAX_LEVEL : laurels(s) > 0 ? Math.max(...challenger(next).team.map(({ level }) => level)) : 0;
+  return Math.max(labours, ...WILDER.filter(([, since]) => !since || flags[since]).map(([level]) => level));
+}
 
 /** Five pleas that were waiting in the cellar, and the flag for each answer. Hers comes last. */
 export const PLEAS = { odda: 'oddaAnswered', pim: 'pimAnswered', bram: 'bramAnswered', tobin: 'tobinAnswered', adela: 'adelaAnswered' } as const satisfies Partial<Record<PersonNpc, Flag>>;

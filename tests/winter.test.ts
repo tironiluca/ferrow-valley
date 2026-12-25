@@ -14,9 +14,10 @@ import { examine } from '../src/data/finds.ts';
 import { editionOf, exitAt, isWalkable, lampsOf, MAPS, tileAt, tilesOf, wayTo, type MapId } from '../src/data/map.ts';
 import { ADDRESSEES, FLAGS, isAddressee, objective, PLEAS, unanswered, type Addressee, type Flag } from '../src/data/story.ts';
 import { concede, pleaTo, talkTo, type Outcome, type Reader, type Talk } from '../src/data/talks.ts';
-import { nearestCell, NPC_IDS, standsOn, whereIs, type NpcId } from '../src/data/whereabouts.ts';
+import { nearestCell, NPC_IDS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
+import { onFoot, openedBy } from './explore.ts';
 
 /** Chapters four to six, and the ending. */
 
@@ -31,6 +32,7 @@ const by = (flag: Flag, ...more: Flag[]): Session => {
   const session = newSession();
   for (const raised of [...MAIN_STORY.slice(0, MAIN_STORY.indexOf(flag) + 1), 'beatTobin', 'beatTollwether', ...more] as Flag[]) session.flags[raised] = true;
   session.flags.sootkitAsked = false;
+  session.opened = openedBy(session.flags);
   session.party = (['thatchling', 'weirling', 'wickit'] as const).map((id) => createCreature(id, 20));
   if (!session.flags.catLeft) session.party.unshift(createCreature('lancelynx', 22));
   else if (!session.flags.letterOpened) session.away = createCreature('lancelynx', 22);
@@ -38,11 +40,7 @@ const by = (flag: Flag, ...more: Flag[]): Session => {
 };
 
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
-/** Asks where everybody is once per map, because it gets asked a few thousand times per walk. */
-const isOpen = (s: Session, map: MapId) => {
-  const here = NPC_IDS.map((id) => whereIs(id, s)).filter((npc) => npc?.map === map);
-  return (cell: Cell): boolean => isWalkable(map, cell, s.flags) && !here.some((npc) => standsOn(npc!, map, cell));
-};
+const isOpen = onFoot;
 
 /** Plays the game without the pictures: walks where you can walk, and does what talks and arrivals lead to. */
 class Walker {
@@ -182,7 +180,9 @@ describe('the way through chapters four to six', () => {
       Object.assign(session, { map: 'guild', cell: { x: 4, y: 5 } });
       const walker = new Walker(session);
       const reach = walker.reach();
-      for (const map of EVERY_MAP) if (map !== 'dam' && map !== 'cellar') expect(reach.has(map), `${map} after ${flag}`).toBe(true);
+      // Nobody asks anybody for a lift in here, so the first time across the High Meadow is missing.
+      const dry = EVERY_MAP.filter((map) => map !== 'dam' && map !== 'cellar' && (map !== 'waterfall' || session.flags.laboursSeen));
+      for (const map of dry) expect(reach.has(map), `${map} after ${flag}`).toBe(true);
       expect(reach.has('cellar'), flag).toBe(session.flags.cellarOpen);
       expect(reach.has('dam'), flag).toBe(session.flags.adelaAnswered);
       for (const id of NPC_IDS) {
@@ -191,7 +191,8 @@ describe('the way through chapters four to six', () => {
         const cells = Array.from({ length: npc.size?.[0] ?? 1 }, (_, dx) => ({ x: npc.cell.x + dx, y: npc.cell.y + (npc.size?.[1] ?? 1) - 1 }));
         const touched = cells.some((cell) => DIRECTIONS.some((dir) => { const { x, y } = neighbour(cell, dir); return reach.get(npc.map)!.has(`${x},${y}`); }));
         // The keepers stand in each other's way on purpose, until you win.
-        if (npc.map !== 'waterfall') expect(touched, `${id} in ${npc.map} after ${flag}`).toBe(true);
+        const isAcross = npc.map === 'highMeadow' && npc.cell.x > 20 && !session.flags.laboursSeen;
+        if (npc.map !== 'waterfall' && !isAcross) expect(touched, `${id} in ${npc.map} after ${flag}`).toBe(true);
       }
     }
   });
@@ -465,7 +466,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 10, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 11, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

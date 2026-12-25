@@ -1,0 +1,111 @@
+import { freshBoard, type Board, type Field, type Ground, type Thing } from '../core/field.ts';
+import type { Cell } from '../core/world.ts';
+import { KEEPERS, won } from './challengers.ts';
+import { exitAt, isWalkable, landingOf, LEDGE, ledgeAt, MAPS, placeId, postOf, tileAt, type Flags, type MapId, type Place } from './map.ts';
+import { laurels, type Flag, type StoryState } from './story.ts';
+import { TREASURES } from './treasures.ts';
+import { TRIALS } from './trials.ts';
+import { canDo, type WonderId } from './wonders.ts';
+
+/*
+ * Everything that is in your way on purpose. The maps say what the ground is like, and this says what is lying on it.
+ *
+ * A lock is only interesting if you see it before you have the key. So the thorns in the Commons are there from the first day, and the
+ * stele that is about thorns is on the far bank, where nobody has sent you.
+ */
+
+export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake';
+export interface Obstacle extends Place {
+  kind: ObstacleKind;
+  /** For steles. */
+  teaches?: WonderId;
+  /** It is gone once this has happened. */
+  until?: Flag;
+}
+
+const on = (map: MapId, kind: ObstacleKind, ...cells: readonly (readonly [x: number, y: number])[]): Obstacle[] => cells.map(([x, y]) => ({ map, kind, cell: { x, y } }));
+const stele = (map: MapId, x: number, y: number, teaches: WonderId): Obstacle => ({ map, kind: 'stele', cell: { x, y }, teaches });
+
+const LETTERS: Record<string, ObstacleKind> = { 1: 'stone', 2: 'sinking', 3: 'fake', '@': 'boulder', '#': 'thorns' };
+const FALLS = TRIALS.flatMap((rows, ledge) => rows.flatMap((row, y) => [...row].flatMap((letter, x): Obstacle[] => {
+  const kind = LETTERS[letter];
+  return kind ? [{ map: 'waterfall', kind, cell: { x, y: ledge * LEDGE + 1 + y }, until: won(KEEPERS[ledge]!) }] : [];
+})));
+
+export const OBSTACLES: readonly Obstacle[] = [
+  // A hedge between the Commons and everything the map doesn't show, and one around the corner from the smithy, for practice.
+  stele('village', 21, 3, 'knot'),
+  ...on('commons', 'thorns', [2, 7], [2, 8], [2, 9], [2, 10]),
+  ...on('village', 'thorns', [5, 18], [6, 18]),
+  // Half of the bridge is in the river. What you could fill the hole with is lying next to it, and next to it isn't good enough.
+  stele('road', 13, 22, 'boulder'),
+  ...on('road', 'boulder', [15, 13]),
+  // The nearest water is an hour from here. Somebody ordered the wrong stele, and nobody has wanted to be the one to say so.
+  stele('tallow', 13, 8, 'ferry'),
+  stele('waterfall', 5, 1, 'leap'),
+  ...FALLS,
+];
+
+/** Holes that stay filled: the one in the bridge, and the one next to it, which the solver found before we did. Everywhere else, the boulders roll back as soon as you turn around: he never got it to stay either. */
+const FOR_GOOD: readonly string[] = ['road:13,12', 'road:12,13'];
+export const staysFilled = (map: MapId, cell: Cell): boolean => FOR_GOOD.includes(placeId(map, cell));
+
+export interface Trail extends Pick<StoryState, 'flags' | 'party'> {
+  map: MapId;
+  /** Thorns you have cut and holes you have filled for good, by placeId(). */
+  opened: readonly string[];
+  board: Board;
+}
+
+/** Whatever is still there. Boulders are listed where they started. */
+export const obstaclesOn = (map: MapId, { flags, opened }: Pick<Trail, 'flags' | 'opened'>): Obstacle[] =>
+  OBSTACLES.filter((one) => one.map === map && !(one.until && flags[one.until]) && !opened.includes(placeId(map, one.cell)));
+
+const key = ({ x, y }: Cell): string => `${x},${y}`;
+
+/** Where the boulders are now, and where each of them started. */
+export function bouldersOn({ map, board, ...s }: Trail): { home: string; cell: Cell }[] {
+  return obstaclesOn(map, s)
+    .filter(({ kind }) => kind === 'boulder')
+    .map(({ cell }) => ({ home: key(cell), cell: board.moved[key(cell)] ?? cell }))
+    .filter(({ cell }) => !board.filled.includes(key(cell)));
+}
+export const isFilled = ({ map, board, opened }: Trail, cell: Cell): boolean => board.filled.includes(key(cell)) || (staysFilled(map, cell) && opened.includes(placeId(map, cell)));
+
+/** On the one evening when all the keepers are somewhere else, there is a rope across the stairs that somebody should be standing on. */
+export function ropeOn(map: MapId, flags: Flags): Cell | undefined {
+  const next = KEEPERS[laurels({ flags })];
+  return map === 'waterfall' && next && flags.adelaAnswered && !flags.damMended ? postOf(next).cell : undefined;
+}
+
+/** The map you are on, the way the rules want to see it. */
+export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => true): Field {
+  const { map, flags, board } = trail;
+  const things = new Map<string, Thing>();
+  const stones = new Map<string, Ground>();
+  for (const { kind, cell } of obstaclesOn(map, trail)) {
+    if (kind === 'thorns' || kind === 'stele') things.set(key(cell), kind);
+    else if (kind === 'sinking') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'water' : 'sinking');
+    else if (kind === 'stone' || kind === 'fake') stones.set(key(cell), kind);
+  }
+  for (const { cell } of bouldersOn(trail)) things.set(key(cell), 'boulder');
+  const rope = ropeOn(map, flags);
+  if (rope) things.set(key(rope), 'rope');
+  return {
+    ground: (cell) => (isFilled(trail, cell) ? 'land' : stones.get(key(cell)) ?? (isWalkable(map, cell, flags) ? 'land' : tileAt(map, cell, flags) === '~' ? 'water' : 'none')),
+    thing: (cell) => things.get(key(cell)),
+    isFree,
+    isLevel: (cell) => !exitAt(map, cell, flags) && tileAt(map, cell, flags) !== 't' && !KEEPERS.some((id) => map === 'waterfall' && key(postOf(id).cell) === key(cell))
+      && !TREASURES.some((treasure) => treasure.map === map && key(treasure.cell) === key(cell)),
+    rapids: !!MAPS[map].rapids,
+    can: (wonder) => canDo(wonder, trail),
+  };
+}
+
+/** Where you came in. If you fall into the water, or have had enough, this is where you try again. */
+export function entryAt(map: MapId, cell: Cell, last: Cell): Cell {
+  if (map !== 'waterfall') return last;
+  const landing = landingOf(ledgeAt(cell));
+  return key(landing) === key(cell) ? landing : last;
+}
+export { freshBoard };

@@ -1,4 +1,4 @@
-import { damage, effectiveness, gainXp, hitChance, LUCKY, luckyChance, nailsFor, recruitChance, rollLuck, statsOf, SWAYED, typicalDamage, xpReward } from './formulas.ts';
+import { attention, damage, effectiveness, gainXp, hitChance, LUCKY, luckyChance, nailsFor, recruitChance, rollLuck, statsOf, SWAYED, typicalDamage, xpReward } from './formulas.ts';
 import { moveOf, movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
@@ -488,7 +488,8 @@ function grantXp(state: BattleState, events: BattleEvent[], rng: Rng): void {
   const full = Math.round(xpReward(state.wild) * state.modifiers.xpRate);
   state.party = state.party.map((member, index) => {
     if (member.hp <= 0) return member;
-    const amount = index === state.active ? full : Math.floor(full * state.modifiers.benchShare);
+    const share = index === state.active ? 1 : state.modifiers.benchShare;
+    const amount = Math.max(1, Math.round(full * share * attention(member.level, state.wild.level)));
     const { creature, levels, leaps, learned } = gainXp(member, amount, rng);
     events.push({ type: 'xp', index, amount, levels, before: statsOf(member), leaps, creature: { ...creature }, learned: learned.map((id) => moveOf(id, creature.species)) });
     return creature;

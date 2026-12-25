@@ -1,4 +1,5 @@
 import { blend, grain, hash, hills, int, palette, shaded, times, tone } from './colour.ts';
+import { OBSTACLE_MODELS } from './obstacles.ts';
 import { T, type Face, type Model } from './voxels.ts';
 
 /*
@@ -820,7 +821,7 @@ export const BUILDINGS = {
   burrow0: burrow('#e0b45a', PETALS), burrow1: burrow('#c98a4a', PETALS), burrow2: burrow('#a3b45e', PETALS),
   hut, mill, warm, hall, forge, pyramid,
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
-  crate, signpost, noticeBoard, chest,
+  crate, signpost, noticeBoard, chest, ...OBSTACLE_MODELS,
   wall: wallWith(), vault, dam: damWall(false), damMended: damWall(true), corner, call, hook, gate, table, stove, ballads, jars, pleas, drawing, empty, bench, desk, anvil,
 } satisfies Record<string, Model>;
 export type Building = keyof typeof BUILDINGS;

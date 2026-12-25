@@ -166,10 +166,19 @@ export function recruitChance(
   return Math.min(0.95, base * m.offerRate * (1 + GLORY_PERSUASION * glory));
 }
 
-/** The first levels come quickly and later ones take longer, but rewards grow too, so it never becomes a wall: from one good fight for a level to three. */
-export const xpToNext = (level: number): number => Math.round(level * (10 + Math.max(0, level - 12) * 0.14));
+/** What a fair fight is worth. Both sides of the curve are written in these, so the curve can be read in fights and not in points. */
+const LESSON = 8;
+/** Fair fights for one level: two at the start, four at 25, six at 50, eight at the end. The first versions had one, always, and that was no curve at all. */
+export const fightsFor = (level: number): number => 0.8 * Math.sqrt(level);
+export const xpToNext = (level: number): number => Math.round(LESSON * level * fightsFor(level));
 /** Somebody stronger than usual teaches you more than usual. */
-export const xpReward = (wild: Creature): number => Math.round(wild.level * 8 * powerOf(wild));
+export const xpReward = (wild: Creature): number => Math.round(LESSON * wild.level * powerOf(wild));
+/**
+ * How much of that sticks. From somebody your own size, all of it. From somebody ten levels below you, hardly anything, so an easy
+ * place stops being worth your time long before it stops being easy, and nobody has to put up a sign. It works both ways: whoever
+ * is behind catches up.
+ */
+export const attention = (learner: number, teacher: number): number => Math.min(1.5, ((2 * teacher + 10) / (teacher + learner + 10)) ** 3.5);
 /** What is left in the grass afterwards. A cup of tea costs about one fight. */
 export const nailsFor = (wild: Creature): number => 2 + Math.ceil(wild.level / 2);
 

@@ -1,0 +1,129 @@
+import { after, freshBoard, stepOf, type Board, type Field } from '../src/core/field.ts';
+import { createCreature } from '../src/core/formulas.ts';
+import { DIRECTIONS, neighbour, type Cell, type Direction } from '../src/core/world.ts';
+import type { SpeciesId } from '../src/core/types.ts';
+import { exitAt, placeId, START, type Flags, type MapId } from '../src/data/map.ts';
+import { bouldersOn, fieldOf, OBSTACLES, staysFilled, type Trail } from '../src/data/obstacles.ts';
+import { NPC_IDS, standsOn, whereIs } from '../src/data/whereabouts.ts';
+import { TAUGHT, WONDERS } from '../src/data/wonders.ts';
+import type { Session } from '../src/state.ts';
+
+/*
+ * A player who never gets bored. The tests send it through the maps to find out whether you can get anywhere, and whether you can get
+ * back. It uses the rules of the game and not a copy of them, so it can do exactly what you can do.
+ */
+
+export const key = ({ x, y }: Cell): string => `${x},${y}`;
+
+/** Locks that have to be open by now, because you are already behind them. */
+export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];
+export const EVERY_LOCK = [...OBSTACLES.filter(({ kind }) => kind === 'thorns').map(({ map, cell }) => placeId(map, cell)), 'road:13,12', 'road:15,13'];
+/** One for each wonder, and nobody who has doubts. */
+export const HANDY: readonly SpeciesId[] = ['wickit', 'potmole', 'dripphin', 'tickadee'];
+export function teach(session: Session): Session {
+  for (const id of TAUGHT) session.flags[WONDERS[id].flag!] = true;
+  session.party = HANDY.map((id) => createCreature(id, 20));
+  return session;
+}
+
+/** The map with everybody on it. Asks where they are only once. */
+export function crowded(s: Pick<Session, 'flags'> & Partial<Session>, map: MapId): Field {
+  const here = NPC_IDS.map((id) => whereIs(id, s)).filter((npc) => npc?.map === map);
+  const trail: Trail = { map, flags: s.flags, party: s.party ?? [], opened: s.opened ?? openedBy(s.flags), board: s.board ?? freshBoard() };
+  return fieldOf(trail, (cell) => !here.some((npc) => standsOn(npc!, map, cell)));
+}
+/** On your own two feet, without asking anybody for anything. */
+export function onFoot(s: Pick<Session, 'flags'> & Partial<Session>, map: MapId): (cell: Cell) => boolean {
+  const field = crowded(s, map);
+  return (cell) => field.ground(cell) === 'land' && !field.thing(cell) && field.isFree(cell);
+}
+
+/** Everywhere you can get to, through every door. Boulders stay where they are: moving them is what solve() is for. */
+export function flood(s: Session, start: { map: MapId; cell: Cell } = START): Map<MapId, Set<string>> {
+  const found = new Map<MapId, Set<string>>();
+  const fields = new Map<MapId, Field>();
+  const queue = [{ map: start.map as MapId, cell: start.cell as Cell }];
+  for (let next = queue.pop(); next; next = queue.pop()) {
+    const { map, cell } = next;
+    const known = found.get(map) ?? found.set(map, new Set()).get(map)!;
+    if (known.has(key(cell))) continue;
+    known.add(key(cell));
+    const field = fields.get(map) ?? fields.set(map, crowded(s, map)).get(map)!;
+    for (const direction of DIRECTIONS) {
+      const exit = exitAt(map, neighbour(cell, direction), s.flags);
+      const step = stepOf(field, cell, direction);
+      if (exit) queue.push({ map: exit.to, cell: exit.arrive });
+      else if ((step.kind === 'walk' || step.kind === 'leap' || step.kind === 'ride') && field.ground(step.to) !== 'fake') queue.push({ map, cell: step.to });
+    }
+  }
+  return found;
+}
+
+export interface Solution {
+  /** One letter per step: capitals push, "!" is a leap, "#" cuts, "~" rides. */
+  path: string;
+  moves: readonly Direction[];
+  /** The puzzle as you leave it. */
+  board: Board;
+  opened: readonly string[];
+  states: number;
+  /** How much of everything you could do leads nowhere. */
+  lost: number;
+}
+
+/** Tries everything. `within` keeps it from wandering off. */
+export function solve(trail: Trail, from: Cell, isGoal: (cell: Cell) => boolean, within: (cell: Cell) => boolean = () => true, limit = 40_000): Solution | undefined {
+  interface Node { cell: Cell; board: Board; opened: readonly string[]; path: string; moves: readonly Direction[] }
+  const nameOf = ({ cell, board, opened }: Node) =>
+    [key(cell), Object.entries(board.moved).map(([home, at]) => `${home}>${key(at)}`).sort(), [...board.filled].sort(), [...board.sunk].sort(), opened.length].join('|');
+  const nodes: Node[] = [{ cell: from, board: trail.board, opened: trail.opened, path: '', moves: [] }];
+  const seen = new Map([[nameOf(nodes[0]!), 0]]);
+  const before: number[][] = [[]];
+  const goals: number[] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i]!;
+    if (isGoal(node.cell)) {
+      goals.push(i);
+      continue;
+    }
+    if (nodes.length > limit) throw new Error(`More than ${limit} states`);
+    const now = { ...trail, board: node.board, opened: node.opened };
+    const field = fieldOf(now, within);
+    for (const direction of DIRECTIONS) {
+      const step = stepOf(field, node.cell, direction);
+      if (step.kind === 'blocked' || (step.kind !== 'cut' && field.ground(step.to) === 'fake')) continue;
+      const letter = direction[0]!;
+      const moves = [...node.moves, direction];
+      let next: Node;
+      if (step.kind === 'cut') next = { ...node, opened: [...node.opened, placeId(trail.map, step.at)], path: `${node.path}#`, moves };
+      else {
+        const home = step.kind === 'push' ? bouldersOn(now).find(({ cell }) => key(cell) === key(step.to))!.home : undefined;
+        const forGood = step.kind === 'push' && step.splash && staysFilled(trail.map, step.lands);
+        next = {
+          cell: step.to,
+          board: after(node.board, field, node.cell, step, home),
+          opened: forGood ? [...node.opened, placeId(trail.map, step.lands), `${trail.map}:${home}`] : node.opened,
+          moves,
+          path: node.path + { push: letter.toUpperCase(), leap: `${letter}!`, ride: '~', walk: letter }[step.kind],
+        };
+      }
+      const name = nameOf(next);
+      const known = seen.get(name);
+      if (known !== undefined) before[known]!.push(i);
+      else {
+        seen.set(name, nodes.length);
+        before.push([i]);
+        nodes.push(next);
+      }
+    }
+  }
+  if (goals.length === 0) return undefined;
+  const good = new Set(goals);
+  const queue = [...goals];
+  for (let i = queue.pop(); i !== undefined; i = queue.pop()) for (const j of before[i]!) if (!good.has(j)) {
+    good.add(j);
+    queue.push(j);
+  }
+  const { path, moves, board, opened } = nodes[goals[0]!]!;
+  return { path, moves, board, opened, states: nodes.length, lost: 1 - good.size / nodes.length };
+}

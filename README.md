@@ -29,8 +29,10 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
   with a ballot box.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
-- **Look behind things.** Sixteen kinds of items, from a flask of tea to a second-hand thunderbolt, and forty places in the valley where somebody has left one. Your cat
+- **Look behind things.** Sixteen kinds of items, from a flask of tea to a second-hand thunderbolt, and forty-six places in the valley where somebody has left one. Your cat
   can smell the buried ones.
+- **Ask for a wonder.** Thorns, boulders, rivers and gaps are in your way, and none of them is a problem for the right creature. Learn how to ask from four old stones, then try the
+  ten puzzles on the way down the waterfall. You can always start one over.
 - **Twenty challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
@@ -45,6 +47,7 @@ design decisions are written down as [lessons](#learn-from-it).
 | Action | Keys | Touch |
 | --- | --- | --- |
 | Walk | Arrows or WASD | Tap where you want to go |
+| Leap, push, cut, ride | Walk into it | Tap it |
 | Talk, look | Space, Enter or E | Tap the person or thing, or yourself for what you stand on |
 | Boost in battle | B | Boost button |
 | Change the kind of vow | V | Vow button, while making a vow |
@@ -94,6 +97,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 6: rivals, stairs and faces](docs/lessons/06-rivals-and-stairs.md): opponents who think, honest progress bars, and eyebrows (some chapter three spoilers)
 - [Lesson 7: endings, and rules that break](docs/lessons/07-endings.md): taking something away, silence, a battle without an enemy (**spoilers**, ending included)
 - [Lesson 8: things worth finding](docs/lessons/08-things-worth-finding.md): items that are answers, corners that are questions, and a wheel that was wrong from every side
+- [Lesson 9: slower, and over the wall](docs/lessons/09-slower-and-over-the-wall.md): runaway numbers, keys with a face, and a player who never gets bored
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 

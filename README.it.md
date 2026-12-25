@@ -23,8 +23,10 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
   leggendario con un'urna elettorale.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
-- **Guarda dietro le cose.** Sedici tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e quaranta posti nella valle in cui qualcuno ne ha
+- **Guarda dietro le cose.** Sedici tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e quarantasei posti nella valle in cui qualcuno ne ha
   lasciato uno. Quelli sepolti li fiuta il tuo gatto.
+- **Chiedi un prodigio.** Rovi, massi, fiumi e vuoti ti sbarrano la strada, e per la creatura giusta nessuno è un problema. Impara a chiedere da quattro
+  vecchie steli, poi prova i dieci enigmi lungo la cascata. Puoi sempre ricominciarne uno da capo.
 - **Venti sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
@@ -38,6 +40,7 @@ I sei capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 | Azione | Tasti | Tocco |
 | --- | --- | --- |
 | Camminare | Frecce o WASD | Tocca il punto in cui vuoi andare |
+| Saltare, spingere, tagliare, farsi portare | Camminaci contro | Toccalo |
 | Parlare, guardare | Spazio, Invio o E | Tocca la persona o la cosa, oppure te per quello su cui stai |
 | Potenziare in battaglia | B | Pulsante Potenzia |
 | Cambiare tipo di giuramento | V | Pulsante del giuramento, mentre giuri |

@@ -1,4 +1,6 @@
 import type { ElementId, SpeciesId, VowKind } from '../core/types.ts';
+import type { WonderId } from '../data/wonders.ts';
+import { MAX_LEVEL } from '../core/formulas.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
@@ -19,6 +21,11 @@ const the = (id: SpeciesId): string => (startsWithVowel(id) ? `l’${name(id)}` 
 const a = (id: SpeciesId): string => `${isShe(id) ? 'una' : needsLo(id) ? 'uno' : 'un'} ${name(id)}`;
 const capital = (text: string): string => text[0]!.toUpperCase() + text.slice(1);
 const points = (n: number, kind = ''): string => `${n} punt${n === 1 ? 'o' : 'i'}${kind}`;
+
+const wonders: Messages['wonders']['names'] = { light: 'Fuoco di Prometeo', knot: 'Nodo Gordiano', boulder: 'Masso di Sisifo', ferry: 'Barca di Caronte', leap: 'Balzo di Icaro', doubt: 'Dubbio di Cassandra' };
+const wonderers: Record<WonderId, string> = {
+  light: 'una creatura che fa luce', knot: 'una creatura di brace o di ferro', boulder: 'una creatura di pietra o di muschio', ferry: 'una creatura di marea o d’intruglio', leap: 'una creatura di bufera o neutra', doubt: 'una creatura di sapere o d’ombra',
+};
 
 const vows: Messages['vows'] = { plain: 'Giuramento semplice', solemn: 'Giuramento solenne', gold: 'Giuramento bordato d’oro' };
 const manyVows = (n: number, kind: VowKind): string => {
@@ -293,18 +300,18 @@ export const it: Messages = {
 
   skills: {
     softShoes: { name: 'Ciabatte di Ermes', detail: byRank('30% di incontri in meno', 'Metà degli incontri', '70% di incontri in meno') },
-    loudWhistle: { name: 'Canto di Sirena', detail: byRank('50% di incontri in più', 'Il doppio degli incontri', 'Il triplo degli incontri') },
-    packedLunch: { name: 'Ambrosia al Sacco', detail: byRank('Dopo ogni battaglia recuperi il 10% dei PS', 'Dopo ogni battaglia recuperi il 20% dei PS', 'Dopo ogni battaglia recuperi il 35% dei PS') },
-    deepPockets: { name: 'Cornucopia Tascabile', detail: byRank('Il 35% delle vittorie ti lascia un oggetto', 'Il 50% delle vittorie ti lascia un oggetto', 'Il 70% delle vittorie ti lascia un oggetto') },
-    nightSchool: { name: 'Scuola di Chirone', detail: byRank('20% di ESP in più', '40% di ESP in più', '60% di ESP in più') },
-    goodExample: { name: 'Coro Greco', detail: byRank('Chi sta a guardare riceve il 65% dell’ESP', 'Chi sta a guardare riceve l’80% dell’ESP', 'Chi sta a guardare riceve tutta l’ESP') },
-    steadyHand: { name: 'Mira di Ulisse', detail: byRank('Un colpo su tre tira due volte, tiene il migliore', 'Due colpi su tre tirano due volte, tengono il migliore', 'Ogni colpo tira due volte, tiene il migliore') },
-    luckyCape: { name: 'Mantello di Fortuna', detail: byRank('5% di colpi fortunati in più', '10% di colpi fortunati in più', '16% di colpi fortunati in più') },
-    stiffUpperLip: { name: 'Un Tuffo nello Stige', detail: byRank('15% di probabilità di resistere con 1 PS', '30% di probabilità di resistere con 1 PS', '45% di probabilità di resistere con 1 PS') },
+    loudWhistle: { name: 'Canto di Sirena', detail: byRank('30% di incontri in più', '60% di incontri in più', 'Il doppio degli incontri') },
+    packedLunch: { name: 'Ambrosia al Sacco', detail: byRank('Dopo ogni battaglia recuperi l’8% dei PS', 'Dopo ogni battaglia recuperi il 15% dei PS', 'Dopo ogni battaglia recuperi il 25% dei PS') },
+    deepPockets: { name: 'Cornucopia Tascabile', detail: byRank('Il 33% delle vittorie ti lascia un oggetto', 'Il 41% delle vittorie ti lascia un oggetto', 'Il 50% delle vittorie ti lascia un oggetto') },
+    nightSchool: { name: 'Scuola di Chirone', detail: byRank('8% di ESP in più', '16% di ESP in più', '25% di ESP in più') },
+    goodExample: { name: 'Coro Greco', detail: byRank('Chi sta a guardare riceve il 60% dell’ESP', 'Chi sta a guardare riceve il 70% dell’ESP', 'Chi sta a guardare riceve l’80% dell’ESP') },
+    steadyHand: { name: 'Mira di Ulisse', detail: byRank('Un colpo su quattro tira due volte, tiene il migliore', 'Un colpo su due tira due volte, tiene il migliore', 'Tre colpi su quattro tirano due volte, tengono il migliore') },
+    luckyCape: { name: 'Mantello di Fortuna', detail: byRank('4% di colpi fortunati in più', '8% di colpi fortunati in più', '12% di colpi fortunati in più') },
+    stiffUpperLip: { name: 'Un Tuffo nello Stige', detail: byRank('10% di probabilità di resistere con 1 PS', '20% di probabilità di resistere con 1 PS', '30% di probabilità di resistere con 1 PS') },
     earlyBird: { name: 'Aurora dalle Dita di Rosa', detail: byRank('Inizi con 1 punto gloria in più') },
-    silverTongue: { name: 'Voce di Orfeo', detail: byRank('Giuramenti più convincenti del 15%', 'Giuramenti più convincenti del 30%', 'Giuramenti più convincenti del 45%') },
+    silverTongue: { name: 'Voce di Orfeo', detail: byRank('Giuramenti più convincenti del 10%', 'Giuramenti più convincenti del 20%', 'Giuramenti più convincenti del 30%') },
     smallTalk: { name: 'Scuse di Loki', detail: byRank('Un giuramento sbagliato funziona il 40% meglio', 'Un giuramento sbagliato funziona l’80% meglio', 'Un giuramento sbagliato funziona più del doppio') },
-    finePrint: { name: 'Filo di Arianna', detail: byRank('25% di probabilità di riavere un giuramento rifiutato', '45% di probabilità di riavere un giuramento rifiutato', '65% di probabilità di riavere un giuramento rifiutato') },
+    finePrint: { name: 'Filo di Arianna', detail: byRank('20% di probabilità di riavere un giuramento rifiutato', '35% di probabilità di riavere un giuramento rifiutato', '50% di probabilità di riavere un giuramento rifiutato') },
     oldStories: { name: 'Vecchie Saghe', detail: byRank('Leggenda due volte più probabile', 'Leggenda tre volte più probabile', 'Leggenda quattro volte più probabile') },
   },
 
@@ -457,6 +464,8 @@ export const it: Messages = {
     nails: (n, metSmith) => `Chiodi: ${n}${metSmith || n === 0 ? '' : '. A qualcuno serviranno'}.`,
     skills: 'Abilità',
     skillsDetail: (toSpend) => (toSpend > 0 ? `${points(toSpend)} da usare (K)` : 'Cambiare è gratis (K)'),
+    wonders: 'Prodigi',
+    wondersDetail: (known, all) => `${known} su ${all} imparati`,
     noHandbook: 'Ti serve il Manuale',
     book: 'Albo d’onore',
     bookDetail: (met, all) => `${met} su ${all} nell’albo`,
@@ -471,6 +480,7 @@ export const it: Messages = {
 
   progress: {
     title: (percent) => `La tua leggenda fin qui: ${percent}%.`,
+    wild: (level) => (level < MAX_LEVEL ? `Le creature selvatiche crescono fino al livello ${level}. Ogni capitolo e ogni alloro le rende più audaci.` : 'Ormai le creature selvatiche crescono quanto vogliono.'),
     ledges: 'Le Fatiche: dieci balze, dieci allori',
     unknown: 'Da qualche parte sulle colline c’è una cosa con dieci gradini. Non l’hai ancora trovata.',
     states: { won: 'Vinta', next: 'Adesso', later: 'Più giù' },
@@ -574,6 +584,7 @@ export const it: Messages = {
 
   skillBook: {
     title: (free, used, slots) => `${points(free, ' abilità')} da usare. Posti occupati: ${used} su ${slots}.`,
+    nextPoint: (wins) => `Il prossimo punto arriva dopo ${wins === 1 ? 'un’altra vittoria' : `altre ${wins} vittorie`}. Amicizie nuove, duelli e capitoli pagano subito.`,
     inUse: 'in uso',
     price: (cost) => points(cost),
     highest: 'Grado massimo',
@@ -1382,6 +1393,73 @@ export const it: Messages = {
       ],
       button: 'Torna al prato',
     },
+  },
+
+  wonders: {
+    names: wonders,
+    does: {
+      light: 'Illumina la strada nel buio pesto',
+      knot: 'Toglie di mezzo i rovi',
+      boulder: 'Spinge i massi, anche dentro l’acqua',
+      ferry: 'Ti porta sull’acqua tranquilla',
+      leap: 'Ti fa saltare un vuoto, largo un passo',
+      doubt: 'Sa quali pietre non ci sono',
+    },
+    steles: {
+      knot: ['(Una vecchia stele. Chi l’ha scolpita era molto sicuro di sé.)', 'C’era un nodo che nessuno sapeva sciogliere. Arrivò un re, lo guardò, e lo tagliò a metà. La chiamarono saggezza.', 'I rovi sono solo nodi con delle opinioni. Chiedi a una creatura di brace o di ferro. Chiedi, non ordinare. Il re quella parte l’ha saltata.'],
+      boulder: ['(Una vecchia stele. Pende un po’, come se qualcuno l’avesse spinta.)', 'Sisifo spinse un masso su per una collina, per sempre. Nessuno gli chiese mai di spingerlo dove serviva.', 'Chiedi a una creatura di pietra o di muschio. Quello che cade in acqua resta lì, e ci si può camminare sopra.', '(In piccolo: se resti senza strada, vai via e torna. Il masso avrà fatto lo stesso.)'],
+      ferry: ['(Una vecchia stele, tutta sulle barche. L’acqua più vicina è a un’ora da qui. Chi l’ha ordinata non ne ha mai parlato.)', 'Caronte porta tutti dall’altra parte. Una moneta, niente bagagli, niente ritorno.', 'Chiedi a una creatura di marea o d’intruglio. La tua moneta non la vuole, e puoi anche tornare.'],
+      leap: ['(Una vecchia stele, un po’ bruciacchiata in cima.)', 'Tutti sanno com’è sceso Icaro. Nessuno parla mai di quanti vuoti aveva saltato fino a quel momento.', 'Chiedi a una creatura di bufera o neutra. Un passo di niente va bene. Due sono un’altra storia, ed è sempre quella.', 'Certe pietre reggono per sempre, altre una volta sola. Quelle con le crepe almeno sono sincere.'],
+    },
+    again: { knot: '(Quella del nodo. Il re non ha ancora chiesto.)', boulder: '(Quella del masso. Pende un po’ più di prima.)', ferry: '(Quella della barca. L’acqua non è ancora arrivata.)', leap: '(Quella di Icaro. Guardi in su, non si sa mai.)' },
+    learned: (id) => `(Adesso sai come si chiede: ${wonders[id]}.)`,
+    ready: (id) => `(${capital(the(id))} leggeva da sopra la tua spalla. Quando vuoi, si comincia.)`,
+
+    inTheWay: {
+      thorns: '(Rovi. Crescono qui da quando non passa più nessuno.)',
+      boulder: '(Un masso. Ti ci appoggi, eroicamente. Il masso si appoggia a te.)',
+      water: '(Acqua. L’Eroe potrebbe nuotare. Prima però cerchi qualcuno a cui chiedere.)',
+      rapids: '(Qui l’acqua ha una gran fretta. Nessuno può portarti dall’altra parte.)',
+      stuck: '(Da quella parte non va oltre.)',
+      fake: '(Guardi di nuovo quella pietra, stavolta per bene. Non c’è nessuna pietra.)',
+      rope: '(Una corda davanti alle scale, e un biglietto: TORNO DOPO LA FINE DEL MONDO.)',
+      stele: '(Una vecchia stele.)',
+    },
+    wayOut: '(Se hai finito le idee: “Prodigi”, nel menu, ti riporta al punto di partenza, e i massi al loro posto.)',
+    notYet: (where) => `(C’è un modo di chiedere aiuto a una creatura, per questo. ${where})`,
+    where: {
+      knot: 'Ne parla una vecchia stele al villaggio, sull’altra riva del fiume.',
+      boulder: 'Ne parla una vecchia stele accanto al bollitore, sulla strada del nord.',
+      ferry: 'Ne parla una vecchia stele a Tallow, sulla piazza.',
+      leap: 'Ne parla una vecchia stele in cima alla cascata, accanto al bollitore.',
+    },
+    nobody: (id) => `(Sai come si chiede. Adesso ti serve ${wonderers[id]}.)`,
+    atHome: (id) => `(${capital(the(id))} saprebbe farlo, ma è alla Gilda. Puoi fare cambio dal menu della squadra.)`,
+
+    first: {
+      knot: (id) => `(Chiedi. ${capital(the(id))} guarda i rovi per un momento. Poi i rovi non ci sono più.)`,
+      boulder: (id) => `(Chiedi. ${capital(the(id))} si mette dietro il masso con te, e il masso si muove. Tu hai fatto soprattutto la posa.)`,
+      ferry: (id) => `(Chiedi. ${capital(the(id))} entra in acqua e aspetta. Sali in groppa come gli Eroi delle statue. Più o meno.)`,
+      leap: (id) => `(Chiedi. ${capital(the(id))} prende la rincorsa, e tu ti tieni a quello che trovi.)`,
+    },
+    gap: '(Il pezzo in mezzo del ponte è finito nel fiume. Qualcosa di tondo e pesante ci starebbe a pennello.)',
+    splash: '(Adesso il masso è nel fiume, e ci si può camminare sopra. Sembra sollevato.)',
+    shoulders: '(Lancelynx è sulle tue spalle. Ha l’aria di chi ha avuto l’idea.)',
+    fell: ['(Metti il piede su una pietra. Non c’è nessuna pietra.)', '(Il fiume ti riporta al punto di partenza. Una creatura di sapere o d’ombra te l’avrebbe detto. Nessuno gliel’ha chiesto.)'],
+    adrift: '(Guardi giù. Sotto di te non c’è più nessuno. Il fiume ti riporta al punto di partenza.)',
+    bridge: '(Dietro di te qualcuno sta rimettendo a posto il ponte. Non era rotto. Era una prova.)',
+    wet: '(Un’altra pietra che non c’era. Il fiume comincia a riconoscerti.)',
+
+    title: (known, all) => `Quello che le creature sanno fare per strada, se qualcuno glielo chiede come si deve. Sai chiedere ${known} prodigi su ${all}.`,
+    needs: (id) => `Ti serve ${wonderers[id]}`,
+    here: (id) => `C’è ${the(id)}`,
+    waiting: (id) => `${capital(the(id))} è alla Gilda`,
+    untaught: {
+      light: '(Questo non te lo deve insegnare nessuno. Sii gentile con chi fa luce.)',
+      doubt: '(Questo non te lo deve insegnare nessuno. Se una creatura di sapere o d’ombra si ferma, fermati anche tu.)',
+    },
+    startOver: 'Riprova dall’inizio',
+    startOverDetail: 'Anche massi e pietre tornano a posto',
   },
 
   later,

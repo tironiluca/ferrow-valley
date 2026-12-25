@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canDo, startBattle, step } from '../src/core/battle.ts';
 import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
-import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, untrained } from '../src/core/formulas.ts';
+import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, untrained, xpToNext } from '../src/core/formulas.ts';
 import { moveOf, movesOf } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
@@ -167,7 +167,7 @@ describe('vows', () => {
 
 describe('growing up', () => {
   it('raises every stat with every level, and one of them takes a leap that nobody chose', () => {
-    const { creature, leaps } = gainXp(cat(), 50, seededRng(1));
+    const { creature, leaps } = gainXp(cat(), xpToNext(5), seededRng(1));
     expect(leaps).toHaveLength(1);
     const [leap] = leaps;
     const plain = statsOf({ ...creature, training: untrained() });
@@ -204,7 +204,7 @@ describe('growing up', () => {
   });
 
   it('replaces the starter move instead of adding another button', () => {
-    const grown = gainXp(cat(8), 90, seededRng(1)).creature;
+    const grown = gainXp(cat(8), xpToNext(8), seededRng(1)).creature;
     expect(grown).toMatchObject({ level: 9, offered: [] });
     expect(grown.moves).toEqual(['grandFinale', ...cat(8).moves.slice(1)]);
   });
@@ -247,7 +247,7 @@ describe('signature moves', () => {
   const at = (species: Parameters<typeof createCreature>[0], level: number) => createCreature(species, level);
 
   it('unlock by level and are announced once', () => {
-    const almost = { ...cat(5), xp: 49 };
+    const almost = { ...cat(5), xp: xpToNext(5) - 1 };
     const { events } = step(startBattle([almost], { ...at('thatchling', 3), hp: 1 }), { type: 'move', index: 0 }, always);
     expect(events.find((e) => e.type === 'xp')).toMatchObject({ levels: 1, learned: [MOVES.heroicPose] });
   });
@@ -292,7 +292,7 @@ describe('formulas', () => {
 
   it('levels up through several levels at once and never loses HP', () => {
     const hurt = { ...cat(), hp: 10 };
-    const { creature, levels } = gainXp(hurt, 50 + 60, seededRng(1));
+    const { creature, levels } = gainXp(hurt, xpToNext(5) + xpToNext(6), seededRng(1));
     expect(levels).toBe(2);
     expect(creature.level).toBe(7);
     expect(creature.hp).toBe(10 + statsOf(creature).hp - statsOf(hurt).hp);

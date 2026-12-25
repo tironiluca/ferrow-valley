@@ -20,28 +20,29 @@ export const SLOTS = 5;
 /** One value per rank. Rank 0 never gets here. */
 const at = (rank: number, ...values: number[]): number => values[rank - 1]!;
 
-const CHEAP = [1, 2, 4];
-const FAIR = [2, 3, 5];
-const DEAR = [3, 5, 7];
+// The first rank is for trying things out. The last one is for people who have made up their minds.
+const CHEAP = [1, 3, 6];
+const FAIR = [2, 4, 8];
+const DEAR = [3, 6, 10];
 
 export const SKILLS = {
   // On the road.
   softShoes: { prices: CHEAP, apply: (m, r) => ({ encounterRate: m.encounterRate * at(r, 0.7, 0.5, 0.3) }) },
-  loudWhistle: { prices: CHEAP, apply: (m, r) => ({ encounterRate: m.encounterRate * at(r, 1.5, 2, 3) }) },
-  packedLunch: { prices: CHEAP, apply: (m, r) => ({ rest: m.rest + at(r, 0.1, 0.2, 0.35) }) },
-  deepPockets: { prices: CHEAP, apply: (m, r) => ({ findRate: m.findRate + at(r, 0.1, 0.25, 0.45) }) },
-  nightSchool: { prices: FAIR, apply: (m, r) => ({ xpRate: m.xpRate * at(r, 1.2, 1.4, 1.6) }) },
-  goodExample: { prices: CHEAP, apply: (m, r) => ({ benchShare: m.benchShare + at(r, 0.15, 0.3, 0.5) }) },
+  loudWhistle: { prices: CHEAP, apply: (m, r) => ({ encounterRate: m.encounterRate * at(r, 1.3, 1.6, 2) }) },
+  packedLunch: { prices: CHEAP, apply: (m, r) => ({ rest: m.rest + at(r, 0.08, 0.15, 0.25) }) },
+  deepPockets: { prices: CHEAP, apply: (m, r) => ({ findRate: m.findRate + at(r, 0.08, 0.16, 0.25) }) },
+  nightSchool: { prices: FAIR, apply: (m, r) => ({ xpRate: m.xpRate * at(r, 1.08, 1.16, 1.25) }) },
+  goodExample: { prices: CHEAP, apply: (m, r) => ({ benchShare: m.benchShare + at(r, 0.1, 0.2, 0.3) }) },
   // In a fight.
-  steadyHand: { prices: DEAR, apply: (m, r) => ({ extraDice: m.extraDice + at(r, 0.35, 0.7, 1) }) },
-  luckyCape: { prices: FAIR, apply: (m, r) => ({ luckyBonus: m.luckyBonus + at(r, 0.05, 0.1, 0.16) }) },
-  stiffUpperLip: { prices: FAIR, apply: (m, r) => ({ grit: m.grit + at(r, 0.15, 0.3, 0.45) }) },
+  steadyHand: { prices: DEAR, apply: (m, r) => ({ extraDice: m.extraDice + at(r, 0.25, 0.5, 0.75) }) },
+  luckyCape: { prices: FAIR, apply: (m, r) => ({ luckyBonus: m.luckyBonus + at(r, 0.04, 0.08, 0.12) }) },
+  stiffUpperLip: { prices: FAIR, apply: (m, r) => ({ grit: m.grit + at(r, 0.1, 0.2, 0.3) }) },
   // One rank, one glory. With two you could open every battle with a hit worth three, and that was the whole fight.
-  earlyBird: { prices: [4], apply: (m) => ({ startingGlory: m.startingGlory + 1 }) },
+  earlyBird: { prices: [5], apply: (m) => ({ startingGlory: m.startingGlory + 1 }) },
   // When you talk.
-  silverTongue: { prices: FAIR, apply: (m, r) => ({ offerRate: m.offerRate * at(r, 1.15, 1.3, 1.45) }) },
-  smallTalk: { prices: CHEAP, apply: (m, r) => ({ wrongOffer: m.wrongOffer * at(r, 1.4, 1.8, 2.3) }) },
-  finePrint: { prices: FAIR, apply: (m, r) => ({ vowSaved: m.vowSaved + at(r, 0.25, 0.45, 0.65) }) },
+  silverTongue: { prices: FAIR, apply: (m, r) => ({ offerRate: m.offerRate * at(r, 1.1, 1.2, 1.3) }) },
+  smallTalk: { prices: CHEAP, apply: (m, r) => ({ wrongOffer: m.wrongOffer * at(r, 1.4, 1.8, 2.2) }) },
+  finePrint: { prices: FAIR, apply: (m, r) => ({ vowSaved: m.vowSaved + at(r, 0.2, 0.35, 0.5) }) },
   oldStories: { prices: DEAR, apply: (m, r) => ({ legendaryRate: m.legendaryRate * at(r, 2, 3, 4) }) },
 } satisfies Record<string, Skill>;
 
@@ -56,6 +57,8 @@ export interface SkillBook {
   points: number;
   ranks: Ranks;
   equipped: SkillId[];
+  /** Won since the last point that came from winning. */
+  wins: number;
 }
 
 export const rankOf = (book: Pick<SkillBook, 'ranks'>, id: SkillId): number => book.ranks[id] ?? 0;
@@ -74,10 +77,22 @@ export function improve(book: SkillBook, id: SkillId): SkillBook {
   if (!canImprove(book, id)) return book;
   const first = rankOf(book, id) === 0;
   return {
+    ...book,
     points: book.points - priceOf(book, id)!,
     ranks: { ...book.ranks, [id]: rankOf(book, id) + 1 },
     equipped: first && book.equipped.length < SLOTS ? [...book.equipped, id] : book.equipped,
   };
+}
+
+/** One victory is a victory. Six are a reputation. */
+export const WINS_PER_POINT = 6;
+/**
+ * Points are for new things: somebody you have never had in the Guild, a duel, a chapter. Doing the same thing again pays as well, but
+ * slowly. When every fight paid a point, the best way to become a better Hero was to stand in the same field for an hour.
+ */
+export function afterFight(book: SkillBook, firstOfTheirKind: boolean): SkillBook {
+  const wins = book.wins + 1;
+  return { ...book, wins: wins % WINS_PER_POINT, points: book.points + Math.floor(wins / WINS_PER_POINT) + (firstOfTheirKind ? 1 : 0) };
 }
 
 export const canToggle = (book: SkillBook, id: SkillId): boolean => book.equipped.includes(id) || (rankOf(book, id) > 0 && book.equipped.length < SLOTS);

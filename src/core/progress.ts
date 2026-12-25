@@ -1,4 +1,4 @@
-import { challenger, CHALLENGER_IDS, KEEPERS, won, type KeeperId } from '../data/challengers.ts';
+import { CHALLENGER_IDS, KEEPERS, won, type KeeperId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { lampsOf, MAPS, type MapId } from '../data/map.ts';
 import { maxRank, rankOf, SKILL_IDS, SLOTS } from '../data/skills.ts';
@@ -6,7 +6,7 @@ import { GEAR_IDS, improvements } from '../data/smithy.ts';
 import type { Flag } from '../data/story.ts';
 import type { Session } from '../state.ts';
 import { MAX_LEVEL } from './formulas.ts';
-import { PARTY_LIMIT } from './team.ts';
+import { levelOf, PARTY_LIMIT } from './team.ts';
 
 /*
  * How far you are. A game that can tell you this has decided what counts, and that is a design decision like any other:
@@ -88,7 +88,7 @@ export function progressOf({ flags, party, lodge, away, met, lamps, gear, skills
   const ledges = KEEPERS.map((keeper, i): Ledge => ({
     keeper,
     state: i < laurels ? 'won' : i === laurels ? 'next' : 'later',
-    level: Math.max(...challenger(keeper).team.map(({ level }) => level)),
+    level: levelOf(keeper, party),
   }));
   return { steps, ledges, percent: from };
 }

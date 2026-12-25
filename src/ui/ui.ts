@@ -277,6 +277,16 @@ export class Ui {
     this.goal.hidden = !visible;
   }
 
+  private covered = { top: 0, bottom: 0 };
+  /** How much of the page is behind buttons, top and bottom. The map has to know: you can't tap what you can't see. */
+  covers(): { top: number; bottom: number } {
+    if (this.hud.hidden) return { top: 0, bottom: 0 };
+    // The goal steps aside whenever somebody talks. The map shouldn't jump each time.
+    const goal = this.goal.getBoundingClientRect();
+    this.covered = { top: this.hud.getBoundingClientRect().bottom, bottom: goal.height ? innerHeight - goal.top : this.covered.bottom };
+    return this.covered;
+  }
+
   /** Dialogue: one line at a time, typed out. The first press finishes the line, the next one moves on. */
   /** True while somebody is in the middle of a sentence. */
   speaking = false;
@@ -540,7 +550,7 @@ export class Ui {
    * Two waterfalls. The first is the one in the game: ten steps, each further down than the last. The second is the chart that is named
    * after them: every bar starts where the one above it stopped, so the end of the last one is how far you are.
    */
-  progress({ steps, ledges, percent }: Progress, laboursSeen: boolean): Promise<void> {
+  progress({ steps, ledges, percent }: Progress, laboursSeen: boolean, wild: number): Promise<void> {
     return new Promise((resolve) => {
       const text = t().progress;
       const panel = el('div', 'panel menu wide progress');
@@ -599,7 +609,7 @@ export class Ui {
       legend.append(el('i', 'got'), el('small', '', text.earned), el('i', 'left'), el('small', '', text.left));
       chart.append(scale);
 
-      panel.append(el('p', '', text.title(percent)), el('h2', '', text.chart), legend, chart, picked);
+      panel.append(el('p', '', `${text.title(percent)}\n${text.wild(wild)}`), el('h2', '', text.chart), legend, chart, picked);
       panel.append(...(laboursSeen ? [el('h2', '', text.ledges), stairs] : [el('p', 'picked', text.unknown)]), choices);
       this.root.append(panel);
       close.focus({ preventScroll: true });

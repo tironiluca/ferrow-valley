@@ -1,20 +1,23 @@
 import { itemPicture, personFace, portrait, stamp } from '../art/textures.ts';
 import { bestOf, changeOf, createCreature, evolve, MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import { evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
+import { isUntouched } from '../core/field.ts';
 import type { Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
 import { progressOf } from '../core/progress.ts';
 import { helps, treat } from '../core/satchel.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
 import { ELEMENTS, ITEMS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
+import { same } from '../core/world.ts';
 import { BEATS, SPECIES } from '../data/creatures.ts';
 import { isForOne, ITEM_EFFECTS, onTheRoad } from '../data/items.ts';
 import { hauntsOf, LEGENDARY, MAPS } from '../data/map.ts';
-import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, type SkillId } from '../data/skills.ts';
+import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, WINS_PER_POINT, type SkillId } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
-import { laurels } from '../data/story.ts';
+import { laurels, wildLimit } from '../data/story.ts';
 import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
+import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
 import { meet, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
@@ -26,6 +29,8 @@ export interface MenuHost {
   refresh(): void;
   showEvolution(from: SpeciesId, into: SpeciesId): Promise<void>;
   restart(): Promise<void>;
+  /** Back to where you came in, and everything you have pushed around as well. */
+  startOver(): Promise<void>;
   /** Back to the last kettle, through the air. */
   flyHome(): Promise<void>;
 }
@@ -72,6 +77,7 @@ export class Menus {
           disabled: !this.hasHandbook,
           value: 'skills' as const,
         },
+        { label: text.wonders, detail: text.wondersDetail(WONDER_IDS.filter((id) => knows(id, this.session)).length, WONDER_IDS.length), value: 'wonders' as const },
         { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
         { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), value: 'progress' as const },
         { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
@@ -84,8 +90,11 @@ export class Menus {
         if (await this.openSatchel()) return;
       }
       else if (choice === 'skills') await this.openSkills();
+      else if (choice === 'wonders') {
+        if (await this.openWonders()) return;
+      }
       else if (choice === 'book') await this.openBook();
-      else if (choice === 'progress') await this.ui.progress(progressOf(this.session), this.session.flags.laboursSeen);
+      else if (choice === 'progress') await this.ui.progress(progressOf(this.session), this.session.flags.laboursSeen, wildLimit(this.session));
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'language') await this.openLanguages();
       else if (choice === 'restart') return this.host.restart();
@@ -181,6 +190,45 @@ export class Menus {
     const options = ids.map((id) => ({ label: LANGUAGES[id], active: id === language(), value: id }));
     saveLanguage(await this.ui.choose(t().menu.language, options, { focus: ids.indexOf(language()) }));
     this.host.refresh();
+  }
+
+  /** What creatures can do on the road, who of yours could, and a way out for whoever has pushed the wrong boulder. True if you took it. */
+  private async openWonders(): Promise<boolean> {
+    const text = t().wonders;
+    for (;;) {
+      const { session } = this;
+      const { party, lodge, map, cell, entry, board } = session;
+      const status = (id: WonderId): string => {
+        if (!knows(id, session)) return text.where[id as TaughtId];
+        const [here] = helpersFor(id, party);
+        const [there] = helpersFor(id, lodge);
+        return here ? text.here(here.species) : there ? text.waiting(there.species) : text.needs(id);
+      };
+      const canRetreat = !MAPS[map].indoor && !(same(cell, entry) && isUntouched(board));
+      const choice = await this.ui.choose<WonderId | 'startOver' | undefined>(text.title(WONDER_IDS.filter((id) => knows(id, session)).length, WONDER_IDS.length), [
+        // First, because whoever is looking for it has been looking for something for a while already.
+        ...(canRetreat ? [{ label: text.startOver, detail: text.startOverDetail, slim: true, value: 'startOver' as const }] : []),
+        ...WONDER_IDS.map((id) => {
+          const [who] = helpersFor(id, [...party, ...lodge]);
+          return {
+            label: text.names[id],
+            detail: `${text.does[id]}. ${status(id)}.`.replace('..', '.'),
+            active: canDo(id, session),
+            // An empty place at the table says more than no table.
+            picture: () => (who ? stamp(who.species) : document.createElement('canvas')),
+            value: id,
+          };
+        }),
+        { label: t().common.back, back: true, value: undefined },
+      ], { shelf: true, focus: canRetreat ? 1 : 0 });
+      if (!choice) return false;
+      if (choice === 'startOver') {
+        await this.host.startOver();
+        return true;
+      }
+      const taught = TAUGHT.find((id) => id === choice);
+      await this.ui.say('', !taught ? [text.untaught[choice as keyof typeof text.untaught]] : knows(taught, session) ? text.steles[taught] : [text.notYet(text.where[taught])]);
+    }
   }
 
   private openChart(): Promise<void> {
@@ -555,7 +603,7 @@ export class Menus {
       const book = this.session.skills;
       const text = t().skillBook;
       const chosen = await this.ui.choose<SkillId | undefined>(
-        text.title(book.points, book.equipped.length, SLOTS),
+        `${text.title(book.points, book.equipped.length, SLOTS)}\n${text.nextPoint(WINS_PER_POINT - book.wins)}`,
         [
           ...SKILL_IDS.map((id) => {
             const [rank, price, inUse] = [rankOf(book, id), priceOf(book, id), book.equipped.includes(id)];

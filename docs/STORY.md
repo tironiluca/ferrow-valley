@@ -93,6 +93,10 @@ one of them. At the very top stands the **Ferrow Dam**, which people think of as
 People and creatures have worked side by side here for about a hundred years. It began as a friendship and slowly turned
 into a habit. Nobody was cruel. They just stopped looking.
 
+**The steles.** Here and there stands an old stone about somebody famous who did things by himself: cut a knot, pushed a rock, charged for a ferry,
+fell out of the sky. Each one ends with the same advice, which is to ask a creature instead. Somebody in this valley knew that already, a hundred
+years ago, and nobody has read the stones since.
+
 **Creatures do not talk.** They show, and people have to pay attention. They can write, in paw prints, and only other
 creatures can read it. Lancelynx has lived among people long enough to pass the meaning on to you. That arrangement works
 perfectly, right up to the moment you wonder whether your squire is telling you everything.
@@ -229,7 +233,8 @@ and it is only half of it.
 **The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Lancelynx
 won't either. A Wickit in your party lights a small circle around you, and you cross from lamp post to lamp post. Every lamp
 you light stays lit. By the bridge stands a flood stone, with a line for every high water in a hundred years. The river
-is over all of them.
+is over all of them, and has taken the middle of the bridge with it. There is a boulder close by, and next to the kettle an old stele
+about a man who spent for ever pushing one, without anybody telling him where it was needed.
 
 **Tallow.** A whole town built for making light, and every window is dark except one. "A hero? That's nice. What I ordered was
 lamp oil." Nell sells candles, and ran out on the
@@ -320,8 +325,8 @@ another pile.
 
 *Next to the High Meadow, as soon as you have the bell. Not on the way to anything: chapter four doesn't wait for it.*
 
-The river comes down in ten steps, and on every step somebody is waiting for a hero. "They look past you, in case one is coming." Each
-keeper wants to see the laurel of the one before, and then a duel. The first is level 15 and the last is level 96, so this is also the
+The river comes down in ten steps, and on every step somebody is waiting for a hero. "They look past you, in case one is coming." The
+bridges are up, so you have to find another way across, and nobody finds one alone. Each keeper wants to see the laurel of the one before, and then a duel. The first is level 15 and the last is level 96, so this is also the
 long road for players who want one. (Hercules had ten labours too, to begin with. Two didn't count, which is how he got to twelve.)
 
 It is the funniest place in the valley, and it is the whole valley in one picture: **everybody passes it down, and nobody goes back up to

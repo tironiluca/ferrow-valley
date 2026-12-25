@@ -1,9 +1,10 @@
 import { isLit, type Light } from '../core/light.ts';
 import type { SpeciesId } from '../core/types.ts';
-import { KEEPERS, type KeeperId } from './challengers.ts';
+import { KEEPERS, won, type KeeperId } from './challengers.ts';
 import { rootOf } from './creatures.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
+import { groundOf, TRIALS } from './trials.ts';
 
 /*
  * One character per tile. Edit a map and the game changes.
@@ -18,6 +19,7 @@ import type { Flag } from './story.ts';
  *   f smithy, F its fire          l anvil     B barrel     X crate
  *   z creature house, Z its door  L lantern   % cliff      | falling water   t stairs
  *   + the dam    ! a notice   & the noon cart
+ *   What is in your way on purpose is not in here, see obstacles.ts. Water without a bridge is.
  *
  * Indoors
  *   W wall      A wall with the call     _ floor     R rug       x doormat
@@ -30,6 +32,9 @@ import type { Flag } from './story.ts';
 /** The same place with a few tiles changed. Whatever isn't listed stays exactly where it was. */
 const change = (rows: readonly string[], ...changes: readonly (readonly [x: number, y: number, tile: string])[]): readonly string[] =>
   rows.map((row, y) => changes.reduce((now, [x, at, tile]) => (at === y ? now.slice(0, x) + tile + now.slice(x + tile.length) : now), row));
+
+/** Every ledge of the waterfall is this many rows: three to stand on and two to fall down. */
+export const LEDGE = 5;
 
 const VILLAGE = [
   'TTTTTTTTTTT::TTTTT~~TTTT',
@@ -49,8 +54,8 @@ const VILLAGE = [
   'TT..T....,.:......~~rrrT',
   'T...,......:..fff.~~.rrT',
   'T..........:.XfFfB~~..TT',
-  'TT...,.....:::::.l~~.TTT',
-  'TT..T....*..,.....~~TTTT',
+  'TT...,.....:::::.l~~TTTT',
+  'TT..T....*..,.....~~..TT',
   'TTTTT..T..,..T..TT~~TTTT',
   'TTTTTTTTTTTTTTTTTT~~TTTT',
 ] as const;
@@ -124,13 +129,13 @@ const ROAD = [
   '^^T..T^^^.:::::.T^~~^^',
   '^T....TT..:*...T^~~^^^',
   '^T.,......:..^^^^~~^^^',
-  '^TT..::::::..^^^^~~^^^',
+  '^TT..::::::..^^^^~~..^',
   '^T..*:...T^^^^^^~~^^^^',
   '^T...:..TT^^^^^~~^^^^^',
   '^TT..:.TT^^^^^~~^^^^^^',
   '^^T..:..T^^..~~..^^^^^',
   '^^T..:....*.~~....T^^^',
-  '^^TT.:::::::==:::..T^^',
+  '^^TT.:::::::=~:::..T^^',
   '^^^T.....q.~~...:..T^^',
   '^^^TT.....~~....:...T^',
   '^^^^TT..~~..T...:...T^',
@@ -180,7 +185,7 @@ const COMMONS = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTT',
   'TTTTT~~~~TTTTT..,..oooTTTT',
   'TTTr~~~~~~rTT....oooooooTT',
-  'TTrr~~~~~~rr....ooooooooTT',
+  'TTrr~~~.~~rr....ooooooooTT',
   'Trrr~~~~~~rr,...ooooooooTT',
   'TTrrr~~~~rrr.....oooooo..T',
   'TT.rrrrrrrr..,....oooo...T',
@@ -203,7 +208,7 @@ const FURTHER = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
   'TTTTTT~~~~~TTTTTTT.....TTTTT',
   'TTTT~~~~~~~~rTT..aaaaa..TTTT',
-  'TTT~~~~~~~~~rr...abbba...oTT',
+  'TTT~~~~.~~~~rr...abbba...oTT',
   'TTr~~~~~~~~rrr...abPba..oooT',
   'TTrr~~~~~~rrr....abbba.ooooT',
   'TTrrrr~~rrrr.....aasaa.ooooT',
@@ -285,7 +290,7 @@ const WATERFALL = [
   '%%%%%%%||||%%%t%%%',
   '%%%%%%%||||%%%t%%%',
   // The Cyclops
-  '^XX..k.~~~~...:..^',
+  '^XX.k..~~~~...:..^',
   '^X.::::====::::..^',
   '^..:...~~~~..B.XX^',
   '%%%t%%%||||%%%%%%%',
@@ -319,6 +324,13 @@ const WATERFALL = [
   '^^^TTTT~~~~TTTT^^^',
   '^^^^^^^~~~~^^^^^^^',
 ] as const;
+
+/** One laurel, one bridge. The rest you have to cross the way everybody did before there were bridges. */
+const fallsAfter = (laurels: number): readonly string[] =>
+  TRIALS.slice(laurels).reduce<readonly string[]>((rows, trial, i) => change(rows, ...trial.map((row, y) => [0, (laurels + i) * LEDGE + 1 + y, groundOf(row)] as const)), WATERFALL);
+
+/** The autumn took the bridge, and the volunteers are waiting for somebody to volunteer. */
+const HIGH_WATER = change(HIGH_MEADOW, [19, 8, '~~']);
 
 /** Where the river starts, or stops, depending on whom you ask. Everybody in the valley has a place to stand here, and only one of them has ever used it. */
 const DAM = [
@@ -381,12 +393,14 @@ export interface GameMap {
   paved?: boolean;
   /** Lancelynx stays outside. It has its reasons. */
   catWaits?: boolean;
-  /** Whoever lives here grows along with your team, up to this level. Everywhere else, a second visit is a walk in the park. */
+  /** Whoever lives here grows along with your team, up to this level and never past wildLimit(). Everywhere else, a second visit is a walk in the park. */
   keepsUp?: number;
   /** No list of names and no line that tells you what to do. Some rooms you walk through without any help. */
   silent?: boolean;
   /** Stone walls and flagstones, and no window anywhere. */
   vault?: boolean;
+  /** The water is falling, or about to. Nobody carries you across that. */
+  rapids?: boolean;
 }
 
 /** One year, told by the ground. It is always the story that turns the page, and never the clock. */
@@ -504,7 +518,8 @@ export const MAPS: Record<MapId, GameMap> = {
     exits: [{ at: { x: 3, y: 5 }, to: 'tallow', arrive: { x: 19, y: 8 }, facing: 'down' }],
   },
   highMeadow: {
-    tiles: HIGH_MEADOW,
+    tiles: HIGH_WATER,
+    later: [{ since: 'laboursSeen', tiles: HIGH_MEADOW }],
     indoor: false,
     autumn: true,
     gate: 'adelaAnswered',
@@ -515,8 +530,10 @@ export const MAPS: Record<MapId, GameMap> = {
     ],
   },
   waterfall: {
-    tiles: WATERFALL,
+    tiles: fallsAfter(0),
+    later: KEEPERS.map((id, i) => ({ since: won(id), tiles: fallsAfter(i + 1) })),
     indoor: false,
+    rapids: true,
     exits: [{ at: { x: 0, y: 2 }, to: 'highMeadow', arrive: { x: 26, y: 8 }, facing: 'left', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } }],
   },
   dam: {
@@ -590,10 +607,10 @@ export interface EncounterRow {
 /** Turns up in any tall grass, but only once the story has mentioned the vote. `talent`: see rollGifts(). Nobody becomes a legend by being average. */
 export const LEGENDARY = { species: 'ballotross', level: 8, talent: 8 } as const;
 
-/** Every ledge of the waterfall is this many rows: three to stand on and two to fall down. */
-const LEDGE = 5;
 /** On which ledge you are standing, counted from 0. */
 export const ledgeAt = ({ y }: Cell): number => Math.min(KEEPERS.length - 1, Math.max(0, Math.floor((y - 1) / LEDGE)));
+/** Where the stairs from the ledge above end. */
+export const landingOf = (ledge: number): Cell => (ledge === 0 ? { x: 1, y: 2 } : { x: ledge % 2 ? 14 : 3, y: ledge * LEDGE + 1 });
 /** Where the keeper of a ledge stands: on the one step that everybody has to take. At the bottom that is a doorstep. */
 export function postOf(keeper: KeeperId): { cell: Cell; aside: Cell } {
   const ledge = KEEPERS.indexOf(keeper);
@@ -607,8 +624,9 @@ export function postOf(keeper: KeeperId): { cell: Cell; aside: Cell } {
 const KETTLE_LIGHT = 5.2;
 const LAMP_LIGHT = 3.5;
 
-/** Lamps are remembered in the save by this name. */
-export const lampId = (map: MapId, { x, y }: Cell): string => `${map}:${x},${y}`;
+/** Lamps, treasures and thorns are remembered in the save by this name. */
+export const placeId = (map: MapId, { x, y }: Cell): string => `${map}:${x},${y}`;
+export const lampId = placeId;
 
 /** Lamps and kettles stay where they are, whatever happens. A test makes sure of that. */
 export const lampsOf = (map: MapId): Cell[] =>

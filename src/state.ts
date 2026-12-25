@@ -1,4 +1,5 @@
 import { createCreature, practise, untrained } from './core/formulas.ts';
+import { freshBoard, type Board } from './core/field.ts';
 import { firstMoves } from './core/moves.ts';
 import { evenGifts, type Grade } from './core/gifts.ts';
 import type { View } from './core/projection.ts';
@@ -14,7 +15,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 10;
+  version: 11;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -47,6 +48,12 @@ export interface Session {
   found: string[];
   /** How many more steps nobody notices you. */
   unseen: number;
+  /** Thorns you have cut and holes you have filled for good, see placeId(). */
+  opened: string[];
+  /** What you have pushed around on this map. It rolls back when you leave. */
+  board: Board;
+  /** Where you came in. This is where you end up if you fall into the water. */
+  entry: Cell;
 }
 
 /** Lucky and quick, and no talent for flattery. It adds up to exactly average, which nobody has told it. */
@@ -56,9 +63,17 @@ const KEY = 'ferrow-valley.save';
 /** Not part of the save: a new game shouldn't change your language. */
 const LANGUAGE_KEY = 'ferrow-valley.language';
 
+/** Somewhere else. Whatever you have been pushing around rolls back as soon as you aren't looking. */
+export function goTo(session: Session, map: MapId, cell: Cell): void {
+  session.map = map;
+  session.cell = { ...cell };
+  session.entry = { ...cell };
+  session.board = freshBoard();
+}
+
 export function newSession(): Session {
   return {
-    version: 10,
+    version: 11,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -76,10 +91,13 @@ export function newSession(): Session {
     lamps: [],
     view: 'topdown',
     stepsSinceBattle: 0,
-    skills: { points: 1, ranks: {}, equipped: [] },
+    skills: { points: 1, ranks: {}, equipped: [], wins: 0 },
     missedLegendary: 0,
     found: [],
     unseen: 0,
+    opened: [],
+    board: freshBoard(),
+    entry: { ...START.cell },
   };
 }
 
@@ -212,6 +230,29 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   9: (save) => {
     const newer = ['nectar', 'stew', 'feather', 'porridge', 'aegis', 'net', 'bolt', 'apple', 'fig', 'spark', 'cap', 'sandal'];
     return { ...save, version: 10, items: { ...save.items, ...Object.fromEntries(newer.map((id) => [id, 0])) }, found: [], unseen: 0 };
+  },
+  // Until version 10 every way was open. Whoever has already been behind a lock finds it open, and nobody wakes up inside of a boulder,
+  // or on the wrong side of a hedge. Levels stay as they are, however quickly somebody got them. That was our mistake and not theirs.
+  10: (save) => {
+    const { map, cell, flags } = save as { map: string; cell: Cell; flags: Record<string, boolean> };
+    const nowBlocked: Record<string, Cell> = {
+      'village:21,3': { x: 21, y: 4 }, 'village:20,17': { x: 20, y: 16 }, 'village:5,18': { x: 6, y: 17 }, 'village:6,18': { x: 6, y: 17 }, 'village:5,19': { x: 6, y: 17 }, 'village:6,19': { x: 6, y: 17 },
+      'road:13,22': { x: 13, y: 21 }, 'road:15,13': { x: 15, y: 14 }, 'road:13,12': { x: 14, y: 12 }, 'tallow:13,8': { x: 13, y: 9 },
+    };
+    // One gap in it is open for whoever has been to the other side.
+    const inTheHedge = map === 'commons' && (flags.furtherSeen ? cell.x === 2 && cell.y !== 8 : cell.x <= 2);
+    const overTheRiver = map === 'highMeadow' && cell.x >= 19 && !flags.laboursSeen;
+    const now = map === 'waterfall' ? { x: 1, y: 2 } : inTheHedge ? { x: 3, y: 8 } : overTheRiver ? { x: 10, y: 10 } : nowBlocked[`${map}:${cell.x},${cell.y}`] ?? cell;
+    return {
+      ...save,
+      version: 11,
+      cell: now,
+      entry: now,
+      opened: [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])],
+      board: { moved: {}, filled: [], sunk: [] },
+      skills: { ...save.skills, wins: 0 },
+      flags: { ...flags, knowsKnot: false, knowsBoulder: false, knowsFerry: false, knowsLeap: false },
+    };
   },
 };
 

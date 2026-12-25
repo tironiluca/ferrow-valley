@@ -7,17 +7,17 @@ import { movesOf, repertoire } from '../src/core/moves.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { helps, treat } from '../src/core/satchel.ts';
 import { ITEMS, type Creature, type Gifts, type ItemId, type SpeciesId } from '../src/core/types.ts';
-import { neighbour, type Cell, type Direction } from '../src/core/world.ts';
+import { neighbour, type Cell } from '../src/core/world.ts';
 import { CHALLENGER_IDS, CHALLENGERS, won } from '../src/data/challengers.ts';
 import { SPECIES } from '../src/data/creatures.ts';
 import { FINDS, inFight, isForOne, isOncePerFoe, ITEM_EFFECTS, nothing, onTheRoad } from '../src/data/items.ts';
-import { exitAt, isWalkable, LEGENDARY, MAPS, START, type MapId } from '../src/data/map.ts';
+import { LEGENDARY, MAPS, START, type MapId } from '../src/data/map.ts';
 import { priceOfItem, refusal, stockOf } from '../src/data/smithy.ts';
 import { FLAGS, type Flag } from '../src/data/story.ts';
 import { glitters, TREASURES, treasureAt, treasureId, treasuresOn } from '../src/data/treasures.ts';
-import { NPC_IDS, standsOn, whereIs } from '../src/data/whereabouts.ts';
 import { migrate, newSession } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
+import { EVERY_LOCK, flood, key, onFoot, teach } from './explore.ts';
 
 afterEach(() => setLanguage('en'));
 
@@ -217,21 +217,10 @@ const at = (count: number) => {
   if (flags.homeAgain) flags.beatTollwether = true;
   if (flags.laboursSeen) for (const id of CHALLENGER_IDS) flags[won(id)] = true;
   flags.sootkitAsked = false;
-  const people = NPC_IDS.map((id) => whereIs(id, session)).filter((npc) => npc !== undefined);
-  const open = (map: MapId, cell: { x: number; y: number }) => isWalkable(map, cell, flags) && !people.some((npc) => npc.map === map && standsOn(npc, map, cell));
-  const reach = new Set<string>();
-  const queue: { map: MapId; cell: Cell }[] = [{ map: 'guild', cell: START.cell }];
-  for (let next = queue.pop(); next; next = queue.pop()) {
-    if (reach.has(treasureId(next))) continue;
-    reach.add(treasureId(next));
-    for (const direction of ['up', 'down', 'left', 'right'] as Direction[]) {
-      const to = neighbour(next.cell, direction);
-      const exit = exitAt(next.map, to, flags);
-      if (exit) queue.push({ map: exit.to, cell: exit.arrive });
-      else if (open(next.map, to)) queue.push({ map: next.map, cell: to });
-    }
-  }
-  return { session, flags, open, reach };
+  // By now you have read what there is to read, and cut what was in your way.
+  teach(session).opened = [...EVERY_LOCK];
+  const open = (map: MapId, cell: Cell) => onFoot(session, map)(cell);
+  return { session, flags, open };
 };
 
 describe('what is lying around in the valley', () => {
@@ -243,8 +232,8 @@ describe('what is lying around in the valley', () => {
         expect(open(treasure.map, treasure.cell), `${treasureId(treasure)} after ${MAIN_STORY[count - 1]}`).toBe(true);
       }
     }
-    const { reach } = at(MAIN_STORY.length);
-    for (const treasure of TREASURES) expect(reach.has(treasureId(treasure)), treasureId(treasure)).toBe(true);
+    const reach = flood(at(MAIN_STORY.length).session);
+    for (const { map, cell } of TREASURES) expect(reach.get(map)?.has(key(cell)), treasureId({ map, cell })).toBe(true);
   });
 
   it('is each somewhere else, and never on a doorstep', () => {
@@ -292,7 +281,7 @@ describe('an old save', () => {
     const { found: _found, unseen: _unseen, ...rest } = newSession();
     const old = JSON.parse(JSON.stringify({ ...rest, version: 9, items: { tea: 4, salts: 2, biscuit: 0, trumpet: 7 } }));
     const now = migrate(old)!;
-    expect(now).toMatchObject({ version: 10, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
+    expect(now).toMatchObject({ version: 11, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
     expect(Object.keys(now.items).sort()).toEqual([...ITEMS].sort());
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());
   });

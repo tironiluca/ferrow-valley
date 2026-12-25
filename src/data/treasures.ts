@@ -8,7 +8,8 @@ import type { Flag } from './story.ts';
  * find is a key. They are in corners, because "is there anything in that corner?" is the cheapest question a map can ask, and it
  * only stays a question if the answer is sometimes yes.
  *
- * Some you can see from far away, and you wonder how to get there. The others are buried, and it takes a nose to find them. There is
+ * Some you can see from far away, and you wonder how to get there. Six of those take a wonder, and the one on the island in the Commons
+ * has been there since the first day. The others are buried, and it takes a nose to find them. There is
  * one nose in your party. For a few chapters there isn't, and that is the only place in the rules where you can feel it is gone.
  *
  * `since` puts something new on a map you already know. There is no point in walking home if home is the same as before.
@@ -34,6 +35,10 @@ export const TREASURES: readonly Treasure[] = [
   at('village', 2, 16, { items: { feather: 1 }, since: 'catLeft' }),
   at('village', 7, 14, { items: { fig: 1 }, buried: true, since: 'damMended' }),
 
+  at('village', 5, 19, { items: { nectar: 1 }, nails: 6 }),
+  at('village', 21, 18, { items: { spark: 1 } }),
+
+  at('commons', 7, 3, { items: { fig: 1 } }),
   at('commons', 14, 1, { items: { salts: 1 } }),
   at('commons', 1, 9, { items: { porridge: 1 }, buried: true }),
   at('commons', 22, 13, { items: { aegis: 1 }, nails: 6 }),
@@ -45,7 +50,10 @@ export const TREASURES: readonly Treasure[] = [
   at('road', 4, 10, { items: { spark: 1 }, buried: true }),
   at('road', 2, 4, { items: { nectar: 1 } }),
   at('road', 15, 21, { vows: { gold: 1 }, buried: true }),
+  at('road', 20, 6, { items: { apple: 1 } }),
+  at('road', 7, 17, { items: { bolt: 2 }, nails: 15 }),
 
+  at('further', 7, 3, { items: { feather: 1 }, nails: 15 }),
   at('further', 25, 9, { items: { aegis: 2 } }),
   at('further', 2, 9, { items: { nectar: 1, sandal: 1 } }),
   // For the fairest. Nobody has ever agreed on who that is, so somebody buried it.

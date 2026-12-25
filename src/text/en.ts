@@ -1,10 +1,12 @@
 import { type Effect, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats, type TrainedStat, type VowKind, type Want, type Way } from '../core/types.ts';
 import type { Haunt } from '../data/map.ts';
+import { MAX_LEVEL } from '../core/formulas.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Grade } from '../core/gifts.ts';
 import type { StepId } from '../core/progress.ts';
 import type { Sort } from '../core/team.ts';
 import type { SkillId } from '../data/skills.ts';
+import type { TaughtId, WonderId } from '../data/wonders.ts';
 import type { GearId } from '../data/smithy.ts';
 import { later } from './later.en.ts';
 
@@ -34,6 +36,12 @@ const effect = (effect: Effect): string => {
     sway: 'helps the next vow',
     drain: 'half comes back as HP',
   }[effect.kind];
+};
+
+const wonders: Record<WonderId, string> = { light: 'Fire of Prometheus', knot: 'Gordian Knot', boulder: 'Rock of Sisyphus', ferry: 'Charon’s Ferry', leap: 'Leap of Icarus', doubt: 'Cassandra’s Doubt' };
+/** Two kinds of creature for everything, except for light: you either glow or you don't. */
+const wonderers: Record<WonderId, string> = {
+  light: 'somebody who glows', knot: 'somebody of ember or iron', boulder: 'somebody of stone or moss', ferry: 'somebody of tide or brew', leap: 'somebody of gale or plain', doubt: 'somebody of lore or dusk',
 };
 
 const vows: Record<VowKind, string> = { plain: 'Plain vow', solemn: 'Solemn vow', gold: 'Gold-edged vow' };
@@ -252,18 +260,18 @@ const gearRank = (...values: string[]) => (rank: number): string => values[rank]
 
 const skills: Record<SkillId, { name: string; detail: (rank: number) => string }> = {
   softShoes: { name: 'Hermes’ Slippers', detail: byRank('30% fewer encounters', 'Half as many encounters', '70% fewer encounters') },
-  loudWhistle: { name: 'Siren Song', detail: byRank('50% more encounters', 'Twice as many encounters', 'Three times as many encounters') },
-  packedLunch: { name: 'Packed Ambrosia', detail: byRank('10% HP back after a battle', '20% HP back after a battle', '35% HP back after a battle') },
-  deepPockets: { name: 'Horn of Plenty', detail: byRank('35% of wins leave you an item', '50% of wins leave you an item', '70% of wins leave you an item') },
-  nightSchool: { name: 'Chiron’s Night School', detail: byRank('20% more XP', '40% more XP', '60% more XP') },
-  goodExample: { name: 'Greek Chorus', detail: byRank('Those who watch earn 65% of the XP', 'Those who watch earn 80% of the XP', 'Those who watch earn all of the XP') },
-  steadyHand: { name: 'Aim of Odysseus', detail: byRank('One hit in three rolls twice, keeps the best', 'Two hits in three roll twice, keep the best', 'Every hit rolls twice, keeps the best') },
-  luckyCape: { name: 'Fortuna’s Cape', detail: byRank('5% more lucky hits', '10% more lucky hits', '16% more lucky hits') },
-  stiffUpperLip: { name: 'A Dip in the Styx', detail: byRank('15% chance to hold on with 1 HP', '30% chance to hold on with 1 HP', '45% chance to hold on with 1 HP') },
+  loudWhistle: { name: 'Siren Song', detail: byRank('30% more encounters', '60% more encounters', 'Twice as many encounters') },
+  packedLunch: { name: 'Packed Ambrosia', detail: byRank('8% HP back after a battle', '15% HP back after a battle', '25% HP back after a battle') },
+  deepPockets: { name: 'Horn of Plenty', detail: byRank('33% of wins leave you an item', '41% of wins leave you an item', '50% of wins leave you an item') },
+  nightSchool: { name: 'Chiron’s Night School', detail: byRank('8% more XP', '16% more XP', '25% more XP') },
+  goodExample: { name: 'Greek Chorus', detail: byRank('Those who watch earn 60% of the XP', 'Those who watch earn 70% of the XP', 'Those who watch earn 80% of the XP') },
+  steadyHand: { name: 'Aim of Odysseus', detail: byRank('One hit in four rolls twice, keeps the best', 'Every second hit rolls twice, keeps the best', 'Three hits in four roll twice, keep the best') },
+  luckyCape: { name: 'Fortuna’s Cape', detail: byRank('4% more lucky hits', '8% more lucky hits', '12% more lucky hits') },
+  stiffUpperLip: { name: 'A Dip in the Styx', detail: byRank('10% chance to hold on with 1 HP', '20% chance to hold on with 1 HP', '30% chance to hold on with 1 HP') },
   earlyBird: { name: 'Rosy-Fingered Dawn', detail: byRank('Start battles with 1 more glory') },
-  silverTongue: { name: 'Voice of Orpheus', detail: byRank('Vows are 15% more convincing', 'Vows are 30% more convincing', 'Vows are 45% more convincing') },
+  silverTongue: { name: 'Voice of Orpheus', detail: byRank('Vows are 10% more convincing', 'Vows are 20% more convincing', 'Vows are 30% more convincing') },
   smallTalk: { name: 'Loki’s Excuses', detail: byRank('Wrong vows go down 40% better', 'Wrong vows go down 80% better', 'Wrong vows go down more than twice as well') },
-  finePrint: { name: 'Ariadne’s Thread', detail: byRank('25% chance to get a refused vow back', '45% chance to get a refused vow back', '65% chance to get a refused vow back') },
+  finePrint: { name: 'Ariadne’s Thread', detail: byRank('20% chance to get a refused vow back', '35% chance to get a refused vow back', '50% chance to get a refused vow back') },
   oldStories: { name: 'Old Sagas', detail: byRank('The legend is twice as likely', 'The legend is three times as likely', 'The legend is four times as likely') },
 };
 
@@ -459,6 +467,8 @@ export const en = {
     nails: (n: number, metSmith: boolean) => `Nails: ${n}${metSmith || n === 0 ? '' : '. Somebody must want these'}.`,
     skills: 'Skills',
     skillsDetail: (toSpend: number) => (toSpend > 0 ? `${toSpend} to spend (K)` : 'Swap for free (K)'),
+    wonders: 'Wonders',
+    wondersDetail: (known: number, all: number) => `${known} of ${all} learned`,
     noHandbook: 'You need the Handbook',
     book: 'Roll of Honour',
     bookDetail: (met: number, all: number) => `${met} of ${all} met`,
@@ -473,6 +483,7 @@ export const en = {
 
   progress: {
     title: (percent: number) => `Your legend so far: ${percent}%.`,
+    wild: (level: number) => (level < MAX_LEVEL ? `Creatures in the wild grow up to level ${level}. Every chapter and every laurel makes them bolder.` : 'Creatures in the wild grow as far as they like now.'),
     ledges: 'The Labours: ten ledges, ten laurels',
     unknown: 'Somewhere up in the hills is a thing with ten steps. You haven’t found it yet.',
     states: { won: 'Won', next: 'Next', later: 'Later' },
@@ -580,6 +591,7 @@ export const en = {
 
   skillBook: {
     title: (free: number, used: number, slots: number) => `${points(free, 'skill ')} to spend. ${used} of ${slots} slots in use.`,
+    nextPoint: (wins: number) => `The next point comes after ${wins === 1 ? 'one more victory' : `${wins} more victories`}. New friends, duels and chapters pay at once.`,
     /** Next to the name in the list. */
     inUse: 'in use',
     price: (cost: number) => points(cost),
@@ -1427,6 +1439,83 @@ export const en = {
       ],
       button: 'Back to the meadow',
     },
+  },
+
+  /*
+   * What creatures do on the road if somebody asks them, and the old steles that say so. The steles tell the famous version of each
+   * story, and then the one that is of any use.
+   */
+  wonders: {
+    names: wonders,
+    does: {
+      light: 'Lights the way where it’s pitch dark',
+      knot: 'Clears thorns out of the way',
+      boulder: 'Pushes boulders, even into the water',
+      ferry: 'Carries you across quiet water',
+      leap: 'Takes you over a gap, one step wide',
+      doubt: 'Knows which stones aren’t there',
+    } satisfies Record<WonderId, string>,
+    steles: {
+      knot: ['(An old stele. Whoever carved it was very sure of himself.)', 'There was a knot that nobody could untie. A king came, looked at it, and cut it in half. They called that wisdom.', 'Thorns are only knots with opinions. Ask somebody of ember or iron. Ask, and don’t order. The king skipped that part.'],
+      boulder: ['(An old stele. It leans a little, as if somebody had been pushing it.)', 'Sisyphus pushed a boulder up a hill for ever. Nobody ever asked him to push it somewhere useful.', 'Ask somebody of stone or moss. What falls into the water stays there, and you can walk on it.', '(In smaller letters: if you get stuck, go away and come back. The boulder will have done the same.)'],
+      ferry: ['(An old stele, all about boats. The nearest water is an hour from here. Whoever ordered it has never mentioned it.)', 'Charon takes everybody across. One coin, no luggage, no way back.', 'Ask somebody of tide or brew. They don’t want your coin, and you may come back.'],
+      leap: ['(An old stele, a bit singed at the top.)', 'Everybody knows how Icarus came down. Nobody mentions all the gaps he had cleared by then.', 'Ask somebody of gale or plain. One step of nothing is fine. Two is a different story, and it’s the same one.', 'Some stones hold for ever, and some hold once. The ones with cracks are at least honest about it.'],
+    } satisfies Record<TaughtId, readonly string[]>,
+    /** The same stele, the second time. */
+    again: { knot: '(The one about the knot. The king still hasn’t asked.)', boulder: '(The one about the boulder. It leans a little more than before.)', ferry: '(The one about the ferry. There is still no water.)', leap: '(The one about Icarus. You look up, just in case.)' } satisfies Record<TaughtId, string>,
+    learned: (id: WonderId) => `(You know now how to ask for this: ${wonders[id]}.)`,
+    ready: (id: SpeciesId) => `(${name(id)} has been reading over your shoulder, and is ready when you are.)`,
+
+    /** You look at something that is in your way. */
+    inTheWay: {
+      thorns: '(Thorns. They have been growing here for as long as nobody has come by.)',
+      boulder: '(A boulder. You lean on it, heroically. It leans back.)',
+      water: '(Water. A Hero could swim. You look around for somebody to ask first.)',
+      rapids: '(The water is in a great hurry here. Nobody can carry you across that.)',
+      stuck: '(It won’t go any further that way.)',
+      fake: '(You look at that stone again, properly this time. There is no stone.)',
+      rope: '(A rope across the stairs, and a note: BACK AFTER THE END OF THE WORLD.)',
+      stele: '(An old stele.)',
+    },
+    wayOut: '(If you have run out of ideas: “Wonders” in the menu takes you back to where you came in, and the boulders to where they were.)',
+    notYet: (where: string) => `(There is a way to ask a creature for help with this. ${where})`,
+    where: {
+      knot: 'There is an old stele about it on the far bank of the river, in the village.',
+      boulder: 'There is an old stele about it next to the kettle on the north road.',
+      ferry: 'There is an old stele about it in Tallow, on the square.',
+      leap: 'There is an old stele about it at the top of the waterfall, next to the kettle.',
+    } satisfies Record<TaughtId, string>,
+    nobody: (id: WonderId) => `(You know how to ask. Now you need ${wonderers[id]}.)`,
+    atHome: (id: SpeciesId) => `(${name(id)} could do it, but is at the Guild. You can swap in the team menu.)`,
+
+    /** The first time you see somebody do it. After that, they just do it. */
+    first: {
+      knot: (id: SpeciesId) => `(You ask. ${name(id)} looks at the thorns for a moment. Then there are no thorns.)`,
+      boulder: (id: SpeciesId) => `(You ask. ${name(id)} gets behind the boulder with you, and it moves. You did most of the posing.)`,
+      ferry: (id: SpeciesId) => `(You ask. ${name(id)} wades in and waits. You climb on, the way Heroes climb on horses in statues. More or less.)`,
+      leap: (id: SpeciesId) => `(You ask. ${name(id)} takes a run, and you hold on to whatever there is to hold on to.)`,
+    } satisfies Record<TaughtId, (id: SpeciesId) => string>,
+    gap: '(The middle of the bridge is in the river. Something round and heavy would fit right in there.)',
+    splash: '(The boulder lies in the river now, and you can walk on it. It looks relieved.)',
+    shoulders: '(Lancelynx is sitting on your shoulders. It looks as if that had been its own idea.)',
+    fell: ['(You step on a stone. There is no stone.)', '(The river takes you back to where you came in. Somebody of lore or dusk would have told you. Nobody asked.)'],
+    adrift: '(You look down. There is nobody under you any more. The river takes you back to where you came in.)',
+    /** A keeper has lost. */
+    bridge: '(Behind you, somebody is putting the bridge back. It was never broken. It was a trial.)',
+    wet: '(Another stone that wasn’t there. The river is beginning to know you.)',
+
+    /** The page in the menu. */
+    title: (known: number, all: number) => `What creatures can do on the road, if somebody asks them properly. You know ${known} of ${all} ways to ask.`,
+    needs: (id: WonderId) => `You need ${wonderers[id]}`,
+    here: (id: SpeciesId) => `${name(id)} is with you`,
+    waiting: (id: SpeciesId) => `${name(id)} is at the Guild`,
+    /** For the two that aren't on any stele. */
+    untaught: {
+      light: '(Nobody has to teach you this one. Be nice to somebody who glows.)',
+      doubt: '(Nobody has to teach you this one. When somebody of lore or dusk stops walking, so should you.)',
+    } satisfies Record<Exclude<WonderId, TaughtId>, string>,
+    startOver: 'Try again from the start',
+    startOverDetail: 'Boulders and stones go back as well',
   },
 
   later,

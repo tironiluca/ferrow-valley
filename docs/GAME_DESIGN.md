@@ -34,6 +34,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Three vows | A hot meal, proper rest or good company: one is right, and behaviour gives it away | Turns catching from a dice roll into a decision |
 | Paper to vow on | Every vow uses one up. Solemn is worth 1.5 plain ones, gold-edged 2.5. Wins and your desk give more | "Now, or wear it down first?" |
 | Levels and leaps | XP for the whole party, half on the bench. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
+| Four brakes | A level takes more fights the higher you are, from two at the start to eight. You learn little from somebody far below you. Wild creatures only get stronger when the story moves on. Challengers who are behind catch up most of the way | It should take an adventure to get to 100, not an evening next to a field |
 | Evolution | Families of three: somebody small, somebody grown, somebody to look up to. They ask you first, and you can say "not yet" | A reward you can see from a distance |
 | Gifts and grades | Every stat is born between 80% and 120% of normal. The average is a grade from F to S+, and a secret until somebody joins you. The aura gives you a hint | Two of a kind are never the same |
 | Moves | Something new to learn all the way to level 85, five ready at a time, swapped for free in the menu | A limit creates the decision |
@@ -41,10 +42,11 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Languages | English and Italian. Jokes are adapted, clues are protected by tests | A story has to work in your own language |
 | Roll of Honour | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Glory (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or vow | Now or later? |
-| Hero skills | Fourteen, in ranks. Learn with points, use 5 at a time, swap for free | Prepare for what you plan to do |
+| Hero skills | Fourteen, in ranks. Points come from new things: somebody new in the Guild, a duel, a chapter, and every sixth victory. Use 5 at a time, swap for free | Prepare for what you plan to do |
 | The smith | Nails from every battle buy better gear and things for your satchel. New things turn up on her shelf as the story goes on | Every fight pays, even a boring one |
 | The satchel | Sixteen kinds of things, for a fight, for the road, or both. Every one answers a different question, and the strong ones have a catch: they work once on everybody, stop when you switch, or are very rare | "Which one is best?" has no answer until you look at the fight |
-| Treasures | Forty, on every map with a corner. Some lie around, twelve are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
+| Treasures | Forty-six, on every map with a corner. Some lie around, twelve are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
+| Wonders | Six things that creatures can do on the road. Four of them you learn from old stones: cut thorns (ember, iron), push boulders (stone, moss), carry you over quiet water (tide, brew), leap over a gap (gale, plain). Two need no lesson: light, and knowing which stones aren't there (lore, dusk). They don't take up a move, and one helper in the party is enough | A key that is somebody you like |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
 
@@ -58,6 +60,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Dig In, Up the Flue | One softens the next hit to a quarter, the other always goes first | Two answers to that warning |
 | Pacts | Tobin's four step up one after the other. First move only, no glory, no vows | The rules show what the story doesn't say |
 | A question that counts | The Sootkit joins only if you ask what it would like. Two other answers lose it | Pillar 1, as an exam |
+| The broken bridge | The middle of it is in the river, and there is a boulder next to it. Once it is mended, it stays mended | The first wonder you need, with everything in sight |
 | Rest places | If you lose, you wake up at the last kettle or stove | Losing costs a short walk, never a chapter |
 
 Creatures under a pact are past the level where they would evolve, and haven't. That is on purpose: they grow when they feel at home.
@@ -70,7 +73,7 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 | Rivals | They look for the best move, save up glory and spend it. Tobin's four never do | A better opponent isn't only a bigger number |
 | The one that stands alone | The Tollwether has nearly three times the usual HP, and fights all six of you | The numbers say who is in the wrong |
 | No tall grass | Up on the meadow, nobody is there to be found. They come to you | The rule you know, turned round |
-| The Ten Labours | Ten ledges down a waterfall, level 15 to 96. Each keeper wants to see the laurel of the one before | A long road that you can see to the end of |
+| The Ten Labours | Ten ledges down a waterfall, level 15 to 96. Each keeper wants to see the laurel of the one before, and there is a puzzle between you and them: stones that hold once, boulders, stones that aren't there. You can start over whenever you like, and after the duel the bridge is back | A long road that you can see to the end of |
 | Progress | A waterfall chart: every bar starts where the one above it stopped. Pick a bar to see what is in it | "How far am I?" always has an answer |
 
 ## New in chapters four to six
@@ -104,7 +107,7 @@ whether asking creatures to join you is fun.
 - **View.** Both work. Recommendation: top-down. In isometric, buildings hide things, every building needs two
   painted walls, ready-made art is harder to find, and arrow keys point diagonally.
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
-- **Path actions.** Octopath also gives every character a way to deal with townspeople. Here each creature could have
-  one. Wickit lights dark places and Lancelynx has a nose for buried things, and both worked. Who is next?
+- **Path actions.** Octopath also gives every character a way to deal with townspeople. The wonders are half of that: creatures help with
+  places now. What could they do for people?
 - **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
-  The bottom half is for people who like stairs. It would be nicer if there were something else to do on the way there.
+  The bottom half has the best puzzles and the fewest reasons to be there. It would be nicer if somebody in the story needed something from down there.

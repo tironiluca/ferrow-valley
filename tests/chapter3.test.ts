@@ -5,20 +5,21 @@ import { CHAPTERS, progressOf, WORTH } from '../src/core/progress.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { simulateTeams, type Player } from '../src/core/simulate.ts';
 import { canLeave, isBelow, PARTY_LIMIT, teamOf } from '../src/core/team.ts';
-import { findPath, type Cell } from '../src/core/world.ts';
+import { findPath } from '../src/core/world.ts';
 import type { Creature, Gifts, SpeciesId } from '../src/core/types.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type ChallengerId } from '../src/data/challengers.ts';
 import { SPECIES } from '../src/data/creatures.ts';
-import { isWalkable, lampId, lampsOf, LEGENDARY, ledgeAt, MAPS, type Flags, type MapId } from '../src/data/map.ts';
+import { lampId, landingOf, lampsOf, LEGENDARY, ledgeAt, MAPS, type Flags, type MapId } from '../src/data/map.ts';
 import { maxRank, SKILL_IDS, SLOTS } from '../src/data/skills.ts';
 import { GEAR_IDS, improvements } from '../src/data/smithy.ts';
 import { FLAGS, objective, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
-import { NPC_IDS, NPCS, standsOn, whereIs, type NpcId } from '../src/data/whereabouts.ts';
+import { NPC_IDS, NPCS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
+import { onFoot } from './explore.ts';
 
 /** Chapter three, the Waterfall, and everything that came with them. */
 
@@ -86,34 +87,32 @@ describe('challengers', () => {
 });
 
 describe('the High Meadow and the Waterfall', () => {
-  const at = (map: MapId, flags: readonly Flag[] = []) => (c: Cell) => {
-    const state = after(...flags);
-    const taken = NPC_IDS.map((id) => whereIs(id, state)).some((npc) => npc && standsOn(npc, map, c));
-    return isWalkable(map, c, state.flags) && !taken;
-  };
+  /** Without any help. The river on the High Meadow has a bridge again as soon as you have been to the other side. */
+  const at = (map: MapId, flags: readonly Flag[] = []) => onFoot(after(...flags), map);
   const arrive = (from: MapId, to: MapId) => MAPS[from].exits.find((exit) => exit.to === to)!.arrive;
 
   it('let you walk up to everybody, and home again', () => {
     const square = arrive('tallow', 'highMeadow');
     for (const id of NPC_IDS) {
-      if (NPCS[id].map === 'highMeadow') expect(findPath(square, NPCS[id].cell, at('highMeadow', ['sootkitLeft'])), id).toBeDefined();
+      if (NPCS[id].map === 'highMeadow') expect(findPath(square, NPCS[id].cell, at('highMeadow', ['sootkitLeft', 'laboursSeen'])), id).toBeDefined();
     }
     // The last gate waits for the last answer.
-    for (const exit of MAPS.highMeadow.exits) expect(!!findPath(square, exit.at, at('highMeadow', ['sootkitLeft'])), exit.to).toBe(exit.to !== 'dam');
+    for (const exit of MAPS.highMeadow.exits) expect(!!findPath(square, exit.at, at('highMeadow', ['sootkitLeft', 'laboursSeen'])), exit.to).toBe(exit.to !== 'dam');
     expect(findPath(square, MAPS.highMeadow.exits.find((exit) => exit.to === 'dam')!.at, at('highMeadow', everyFlagBefore('damSeen')))).toBeDefined();
-    for (const lamp of lampsOf('highMeadow')) expect(findPath(square, lamp, at('highMeadow'))).toBeDefined();
+    for (const lamp of lampsOf('highMeadow')) expect(findPath(square, lamp, at('highMeadow', ['laboursSeen']))).toBeDefined();
   });
 
   it('put a keeper on every staircase, who only moves for a laurel', () => {
     const start = arrive('highMeadow', 'waterfall');
     KEEPERS.forEach((id, i) => {
       const before = KEEPERS.slice(0, i).map(won);
-      // You can get to the next one, to nobody after that, and always back out.
+      // You can get as far as their ledge, to nobody after that, and always back out. What is on the ledge is in wonders.test.ts.
       expect(ledgeAt(NPCS[id].cell), id).toBe(i);
-      expect(findPath(start, NPCS[id].cell, at('waterfall', before)), id).toBeDefined();
+      expect(findPath(start, landingOf(i), at('waterfall', before)), id).toBeDefined();
+      expect(findPath(start, NPCS[id].cell, at('waterfall', before)), id).toBeUndefined();
       const next = KEEPERS[i + 1];
       if (next) expect(findPath(start, NPCS[next].cell, at('waterfall', before)), next).toBeUndefined();
-      expect(findPath(whereIs(id, after(...before))!.cell, MAPS.waterfall.exits[0]!.at, at('waterfall', before)), `${id} and back`).toBeDefined();
+      expect(findPath(landingOf(i), MAPS.waterfall.exits[0]!.at, at('waterfall', before)), `${id} and back`).toBeDefined();
     });
     const all = KEEPERS.map(won);
     for (const id of KEEPERS) expect(findPath(start, whereIs(id, after(...all))!.cell, at('waterfall', all)), id).toBeDefined();
@@ -175,7 +174,7 @@ describe('progress', () => {
       party: everybody.slice(0, PARTY_LIMIT).map((id) => createCreature(id, MAX_LEVEL)),
       lamps: (Object.keys(MAPS) as MapId[]).flatMap((map) => lampsOf(map).map((cell) => lampId(map, cell))),
       gear: Object.fromEntries(GEAR_IDS.map((id) => [id, improvements(id)])),
-      skills: { points: 0, equipped: [], ranks: Object.fromEntries(SKILL_IDS.slice(0, SLOTS).map((id) => [id, maxRank(id)])) },
+      skills: { points: 0, equipped: [], wins: 0, ranks: Object.fromEntries(SKILL_IDS.slice(0, SLOTS).map((id) => [id, maxRank(id)])) },
     });
     const { steps, ledges, percent } = progressOf(session);
     expect(percent).toBe(100);

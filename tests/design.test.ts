@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
 import { legendaryChance, rollWild } from '../src/core/encounter.ts';
-import { createCreature, evolve, gainXp, leapsAt, MAX_LEVEL, MOST_TRAINING, nailsFor, practise, seasoned, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
+import { attention, createCreature, evolve, gainXp, leapsAt, MAX_LEVEL, MOST_TRAINING, nailsFor, practise, seasoned, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
 import { canForget, decline, MOVE_SLOTS, movesOf, remember, repertoire } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { BEATS, DESK_VOWS, MOVES, rootOf, SCHOOLS, SPECIES, stageOf } from '../src/data/creatures.ts';
@@ -12,19 +12,20 @@ import { findPath, followStep, neighbour, same, type Cell } from '../src/core/wo
 import { PROJECTIONS } from '../src/core/projection.ts';
 import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { seededRng } from '../src/core/rng.ts';
-import { canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
+import { afterFight, canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, WINS_PER_POINT, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
 import { buy, forge, GEAR_IDS, improvements, priceOfItem, priceOfGear, refusal, wearing, type Till } from '../src/data/smithy.ts';
 import { BATTLERS } from '../src/art/battlers.ts';
 import { auraOf, render } from '../src/art/sculpt.ts';
 import { evenGifts, gradeOf, GRADES, LEAST, MOST, powerOf, rollGifts, type Grade } from '../src/core/gifts.ts';
-import { CHALLENGERS } from '../src/data/challengers.ts';
+import { CHALLENGERS, KEEPERS, won } from '../src/data/challengers.ts';
 import { examine } from '../src/data/finds.ts';
-import { objective, type Flag } from '../src/data/story.ts';
+import { FLAGS, objective, wildLimit, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
-import { NPC_IDS, NPCS, standsOn, whereIs } from '../src/data/whereabouts.ts';
+import { NPCS, whereIs } from '../src/data/whereabouts.ts';
 import { migrate, newSession } from '../src/state.ts';
-import { canLeave, glowOf, PARTY_LIMIT, sorted } from '../src/core/team.ts';
+import { canLeave, glowOf, levelOf, PARTY_LIMIT, sorted, teamOf } from '../src/core/team.ts';
 import { ELEMENTS, TRAINED_STATS, type Gifts, type MoveId, type SpeciesId } from '../src/core/types.ts';
+import { EVERY_LOCK, flood, key, onFoot, teach } from './explore.ts';
 
 /*
  * These tests pin down design intent, not code. If one fails after you edited the data,
@@ -209,8 +210,8 @@ describe('growth', () => {
   });
 
   it('gives you the first evolution within chapter one, without grinding', () => {
-    expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5)).toBeLessThanOrEqual(5);
-    expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5, true)).toBeLessThanOrEqual(10);
+    expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5)).toBeLessThanOrEqual(6);
+    expect(battlesToReach(4, SPECIES.thatchling.evolution!.level, 5, true)).toBeLessThanOrEqual(12);
   });
 
   it('has something new to teach all the way up, and never leaves anybody without an attack', () => {
@@ -259,8 +260,8 @@ describe('growth', () => {
 
   it('goes on to level 100, and gets longer without ever becoming a wall', () => {
     const fights = (level: number) => Math.ceil(xpToNext(level) / xpReward(createCreature('gableback', level)));
-    expect(fights(5)).toBe(2);
-    for (let level = 1; level < MAX_LEVEL; level++) expect(fights(level), String(level)).toBeLessThanOrEqual(3);
+    expect([5, 25, 50, 99].map(fights)).toEqual([2, 4, 6, 8]);
+    for (let level = 2; level < MAX_LEVEL; level++) expect(fights(level), String(level)).toBeGreaterThanOrEqual(fights(level - 1));
     for (const species of ['mansaurd', 'beamoth', 'fenriver'] as const) {
       const { turns } = simulate({ species, level: MAX_LEVEL }, { species, level: MAX_LEVEL }, undefined, 200);
       expect(turns, species).toBeGreaterThan(2);
@@ -419,7 +420,7 @@ describe('skills', () => {
   });
 
   it('are bought rank by rank, used in a few slots, and swapped for free', () => {
-    let book: SkillBook = { points: 999, ranks: {}, equipped: [] };
+    let book: SkillBook = { points: 999, ranks: {}, equipped: [], wins: 0 };
     for (const id of SKILL_IDS) while (priceOf(book, id)) book = improve(book, id);
     expect(book.ranks).toEqual(full);
     expect(book.equipped).toEqual(SKILL_IDS.slice(0, SLOTS));
@@ -432,10 +433,77 @@ describe('skills', () => {
   });
 
   it('cannot be bought on credit, or used before they are learned', () => {
-    const poor: SkillBook = { points: 0, ranks: {}, equipped: [] };
+    const poor: SkillBook = { points: 0, ranks: {}, equipped: [], wins: 0 };
     expect(canImprove(poor, 'softShoes')).toBe(false);
     expect(improve(poor, 'softShoes')).toBe(poor);
     expect(toggle(poor, 'softShoes')).toBe(poor);
+  });
+});
+
+describe('the brakes', () => {
+  /** Everybody is busy with the same field for an hour. A fight takes about forty seconds, with the walking and the boxes. */
+  const anHourIn = (flags: readonly Flag[], minutes: number, ranks: Ranks = {}) => {
+    const session = newSession();
+    for (const flag of flags) session.flags[flag] = true;
+    const rows = habitatAt('further', FURTHER_GRASS, [], session.flags)!.rows;
+    const upTo = Math.min(MAPS.further.keepsUp!, wildLimit(session));
+    const [rng, m] = [seededRng(7), using(ranks)];
+    let party = (['lancelynx', 'wickit', 'weirling'] as const).map((species) => createCreature(species, 5));
+    for (let i = 0; i < minutes * 1.5; i++) {
+      const best = Math.max(...party.map((c) => c.level));
+      const { species, level } = rollWild(rows, undefined, m, rng, { best, upTo });
+      party = party.map((c, k) => gainXp(c, xpReward(createCreature(species, level)) * m.xpRate * (k === i % 3 ? 1 : m.benchShare) * attention(c.level, level), rng).creature);
+    }
+    return Math.max(...party.map((c) => c.level));
+  };
+
+  it('keep the first evening the first evening, whatever you buy', () => {
+    // It used to be level 49 after half an hour. Somebody measured that by playing, which is the only way to find out what a curve feels like.
+    expect(anHourIn([], 30)).toBeLessThan(18);
+    expect(anHourIn([], 30, { nightSchool: 3, goodExample: 3, loudWhistle: 3 })).toBeLessThan(20);
+    expect(anHourIn([], 30)).toBeGreaterThan(10);
+  });
+
+  it('are let go by the story, a chapter and a laurel at a time', () => {
+    const { flags } = newSession();
+    let last = wildLimit({ flags });
+    for (const flag of [...FLAGS.filter((one) => !KEEPERS.map(won).some((laurel) => laurel === one)), ...KEEPERS.map(won)]) {
+      flags[flag] = true;
+      expect(wildLimit({ flags }), flag).toBeGreaterThanOrEqual(last);
+      last = wildLimit({ flags });
+    }
+    expect(last).toBe(MAX_LEVEL);
+    expect(anHourIn(['beatOracle', 'beatSphinx', 'beatNorn'], 90)).toBeGreaterThan(anHourIn([], 90) + 5);
+  });
+
+  it('make you look up: somebody bigger teaches more, somebody smaller next to nothing', () => {
+    expect(attention(20, 20)).toBe(1);
+    expect(attention(20, 10)).toBeLessThan(0.45);
+    expect(attention(10, 20)).toBe(1.5);
+  });
+
+  it('pay for what is new, and only now and then for what isn’t', () => {
+    let book = newSession().skills;
+    const before = book.points;
+    for (let i = 0; i < WINS_PER_POINT * 2; i++) book = afterFight(book, false);
+    expect(book).toMatchObject({ points: before + 2, wins: 0 });
+    expect(afterFight(book, true)).toMatchObject({ points: before + 3, wins: 1 });
+  });
+
+  it('are on both sides: whoever waits for you trains as well, but you stay ahead', () => {
+    const party = (level: number) => [createCreature('lancelynx', level)];
+    expect(teamOf('oracle', party(18))).toEqual(teamOf('oracle'));
+    for (const id of ['wilmot', 'oracle', 'cyclops'] as const) {
+      for (const best of [30, 55, 90]) {
+        const level = levelOf(id, party(best));
+        expect(level).toBeGreaterThanOrEqual(levelOf(id, []));
+        if (best > levelOf(id, []) + 6) expect(level).toBeLessThan(best - 3);
+        expect(Math.max(...teamOf(id, party(best)).map((c) => c.level))).toBe(level);
+      }
+    }
+    expect(teamOf('wilmot', party(60)).map((c) => stageOf(c.species))).toEqual([2, 2]);
+    // Some people are who they are.
+    expect(teamOf('tobin', party(60)).at(-1)!.species).toBe('sootkit');
   });
 });
 
@@ -503,7 +571,10 @@ describe('map', () => {
     for (const [id, map] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
       const from = Object.values(MAPS).flatMap((m) => m.exits).find((exit) => exit.to === id)!.arrive;
       const cells = map.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
-      const reached = cells.filter((c) => isWalkable(id, c, flags) && (same(c, from) || findPath(from, c, (to) => isWalkable(id, to, flags))));
+      const guest = teach(newSession());
+      for (const keeper of KEEPERS) guest.flags[won(keeper)] = true;
+      const known = flood({ ...guest, flags: { ...guest.flags, gateOpen: true, orderRead: true }, opened: EVERY_LOCK }, { map: id, cell: from }).get(id)!;
+      const reached = cells.filter((c) => isWalkable(id, c, flags) && known.has(key(c)));
       const beside = new Set(reached.flatMap((c) => [c, ...(['up', 'down', 'left', 'right'] as const).map((dir) => neighbour(c, dir))]).map((c) => tileAt(id, c, flags)));
       for (const c of cells) if (examine(id, c, { ...newSession(), flags })) expect([...beside], `${tileAt(id, c, flags)} in ${id}`).toContain(tileAt(id, c, flags));
     }
@@ -558,11 +629,8 @@ describe('clues in chapter one', () => {
 });
 
 describe('chapter two', () => {
-  const at = (map: MapId, flags: Partial<Record<Flag, boolean>> = {}) => (c: Cell) => {
-    const all = withFlags(flags);
-    const taken = NPC_IDS.map((id) => whereIs(id, { flags: all })).some((npc) => npc && standsOn(npc, map, c));
-    return isWalkable(map, c, all) && !taken;
-  };
+  /** Once the bridge is mended. How to do that is in wonders.test.ts. */
+  const at = (map: MapId, flags: Partial<Record<Flag, boolean>> = {}) => onFoot({ flags: withFlags(flags), opened: EVERY_LOCK }, map);
   const walk = (from: Cell, to: Cell, open: (c: Cell) => boolean): Cell[] => {
     let cell = from;
     return (findPath(from, to, open) ?? []).map((dir) => (cell = neighbour(cell, dir)));
@@ -704,7 +772,7 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 10, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
+    expect(next).toMatchObject({ version: 11, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
     expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
@@ -735,14 +803,14 @@ describe('saves', () => {
     expect(Object.values(next.party[0]!.training).reduce((a, b) => a + b, 0)).toBe(4);
     expect(next.party[0]).not.toHaveProperty('points');
     expect(Object.keys(next.party[0]!.training).sort()).toEqual([...TRAINED_STATS].sort());
-    expect(next.skills).toEqual({ points: 8, ranks: { steadyHand: 3, softShoes: 2, earlyBird: 1 }, equipped: ['steadyHand'] });
+    expect(next.skills).toEqual({ points: 8, ranks: { steadyHand: 3, softShoes: 2, earlyBird: 1 }, equipped: ['steadyHand'], wins: 0 });
     expect(next.items.tea).toBe(KETTLE_TEA);
     expect(next.flags.statsExplained).toBe(false);
   });
 
   it('turns a courier into a hero, with everything they were carrying', () => {
     const next = migrate(courierSave())!;
-    expect(next).toMatchObject({ version: 10, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next).toMatchObject({ version: 11, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
     expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
     expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
     expect(next.flags.lancelynxRefused).toBe(true);
@@ -769,7 +837,7 @@ describe('saves', () => {
       expect(Object.values(creature.gifts).every((gift) => gift >= 100 && gift <= 110)).toBe(true);
     });
     expect(migrate(save)).toEqual(next);
-    expect(next).toMatchObject({ version: 10, nails: 20, gear: {} });
+    expect(next).toMatchObject({ version: 11, nails: 20, gear: {} });
     expect(next.flags.metSmith).toBe(false);
   });
 

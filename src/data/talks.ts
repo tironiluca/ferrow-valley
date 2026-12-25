@@ -1,3 +1,4 @@
+import { levelOf } from '../core/team.ts';
 import type { SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
 import { challenger, KEEPERS, won, type ChallengerId } from './challengers.ts';
@@ -109,15 +110,12 @@ export function concede(id: ChallengerId, s: StoryState): readonly string[] {
   return beaten.flatMap((line) => (!line.includes('Lancelynx') ? [line] : instead ? [instead] : []));
 }
 /** What you are letting yourself in for. You always get told, because losing is only a lesson if you could have known. */
-function sizeOf(id: ChallengerId): string {
-  const { team } = challenger(id);
-  return t().story.duel.yes.detail(team.length, Math.max(...team.map(({ level }) => level)));
-}
+const sizeOf = (id: ChallengerId, { party }: StoryState): string => t().story.duel.yes.detail(challenger(id).team.length, levelOf(id, party));
 /** `today`: what they have to say at the moment, if the story has given them something better. */
 function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Talk {
   const { hello, dare, later } = dareOf(id);
   const { yes, no, again } = t().story.duel;
-  const fight = { ...yes, detail: sizeOf(id), then: 'duel' as const };
+  const fight = { ...yes, detail: sizeOf(id, s), then: 'duel' as const };
   if (!s.flags[won(id)]) return { lines: isKeeper(id) && today ? today : hello, choice: { prompt: dare, options: [fight, no] }, onlyOnce: true };
   // "No" comes first here, so nobody ends up in a fight by pressing Space once too often.
   return { lines: today ?? later, choice: { prompt: again.prompt, options: [no, { ...fight, label: again.label }] } };
@@ -228,7 +226,7 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
       return { lines: says.hello, choice: { prompt: says.slate, options: [says.whatAnswer, says.missed] }, after: says.sizesUp, sets: 'metTollwether', then: 'more' };
     }
     const prophecy = { ...says.prophecy, sets: 'prophecyTold' as const, then: 'more' as const };
-    return { lines: says.again, choice: { prompt: says.waits, options: [{ ...says.spar, detail: sizeOf('tollwether'), then: 'duel' }, ...(s.flags.prophecyTold ? [] : [prophecy]), says.notNow] } };
+    return { lines: says.again, choice: { prompt: says.waits, options: [{ ...says.spar, detail: sizeOf('tollwether', s), then: 'duel' }, ...(s.flags.prophecyTold ? [] : [prophecy]), says.notNow] } };
   },
   roofer: () => ({ lines: t().story.upHere.roofer }),
   lighter: () => ({ lines: t().story.upHere.lighter }),

@@ -12,7 +12,7 @@ import { SAFE_SPOT, START } from '../data/map.ts';
 import { ADDRESSEES, isAddressee, PLEAS, THANKS, unanswered, type Flag } from '../data/story.ts';
 import { pleaTo, type Outcome, type Talk } from '../data/talks.ts';
 import { NPCS, type NpcId } from '../data/whereabouts.ts';
-import { meet, see, type Session } from '../state.ts';
+import { goTo, meet, see, type Session } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 import { calm } from './screen.ts';
@@ -161,8 +161,7 @@ export class SetPieces {
     this.stage.raise('damMended');
     this.stage.healParty();
     // Where it all started. This time you know why the drawer is open.
-    session.map = START.map;
-    session.cell = { ...START.cell };
+    goTo(session, START.map, START.cell);
     session.rest = { map: 'village', cell: { ...SAFE_SPOT } };
     await this.ui.card(spring.title, spring.lines, spring.button);
     this.stage.buildWorld();

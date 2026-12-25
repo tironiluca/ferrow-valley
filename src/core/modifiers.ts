@@ -8,7 +8,7 @@ export interface Modifiers {
   encounterRate: number;
   /** Multiplies the chance that it is the legendary. */
   legendaryRate: number;
-  /** Extra damage dice for your side, and you keep the best one. 0.35 means: about every third time. */
+  /** Extra damage dice for your side, and you keep the best one. 0.25 means: about every fourth time. */
   extraDice: number;
   /** Added to your chance of a lucky hit. */
   luckyBonus: number;
