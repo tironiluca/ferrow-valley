@@ -1,4 +1,4 @@
-import type { Scenery } from '../data/map.ts';
+import type { Sky } from '../data/map.ts';
 import { hash, hills } from './colour.ts';
 import { step } from './sculpt.ts';
 
@@ -32,7 +32,7 @@ const shades = (...hexes: string[]) => hexes.map(rgb);
 const weather = (sky: string[], cloud: [string, string], ridges: string[], grass: [string, string, string], sun: string, flowers: string[], ground: string): Weather =>
   ({ sky: shades(...sky), cloud: [rgb(cloud[0]), rgb(cloud[1])], ridges: shades(...ridges), grass: [rgb(grass[0]), rgb(grass[1]), rgb(grass[2])], sun: rgb(sun), flowers: shades(...flowers), ground: rgb(ground) });
 
-const WEATHER: Record<Scenery, Weather> = {
+const WEATHER: Record<Sky, Weather> = {
   meadow: weather(['#3f86c9', '#69abdd', '#a5d3e6', '#f3e6c0', '#ffd9a0'], ['#fffaf0', '#b7b6d6'], ['#a9bfdc', '#8aabc4', '#6d9a94'], ['#9cc95a', '#5c9a58', '#3e7a48'], '#ffe9a8', ['#fff6d8', '#ffd75a', '#f08a8a', '#c9a6f0'], '#c8b06e'),
   gold: weather(['#4a86c0', '#84b5d6', '#c4dbd9', '#ffe2a8', '#ffc27a'], ['#fff5e0', '#c9b0c4'], ['#b9b8d0', '#a6a59c', '#a89a5e'], ['#efcb62', '#c79a42', '#96702f'], '#fff0b4', ['#ffe48a', '#e85a4a', '#fff6d8', '#5a86d0'], '#c79a5a'),
   jungle: weather(['#2f7fae', '#58b0c4', '#a4dcc8', '#fff0b8', '#ffd48a'], ['#fff8e6', '#9fc3c9'], ['#8fc0bd', '#5fa08c', '#3f7f5e'], ['#7fc058', '#3f8a4e', '#245c3c'], '#fff0a4', ['#ff8a5a', '#ffd75a', '#f06aa0', '#8af0d0'], '#b89a5e'),
@@ -41,6 +41,10 @@ const WEATHER: Record<Scenery, Weather> = {
   falls: weather(['#3f8fb8', '#6fbad2', '#a9dcdc', '#e6f3dc', '#ffeec0'], ['#ffffff', '#a4c6d2'], ['#8fb8cc', '#62909a', '#4a6f66'], ['#8fc06a', '#4f8f68', '#2f6656'], '#fff4c4', ['#ffffff', '#8fd8f0', '#ffd75a', '#f0a0c0'], '#a09a86'),
   winter: weather(['#5f7fae', '#8fa9cc', '#c0cde0', '#ecdfe0', '#ffd9bd'], ['#f6f6fb', '#a9b2cc'], ['#b9c5dc', '#a0aec9', '#8793ae'], ['#eef3fa', '#c3d0e6', '#a3b3d0'], '#fff0dc', ['#ffffff', '#dbe6f5', '#c9d6ec', '#fff6e8'], '#b9c4d8'),
   night: weather(['#0c1436', '#1a2a5c', '#30508a', '#5a80aa', '#8fb0bc'], ['#8fa6cc', '#26356a'], ['#2c4470', '#213658', '#192a44'], ['#3a6a66', '#254a50', '#18303c'], '#bfe8e0', ['#8af0d8', '#c8f0ff', '#f0e8a0', '#8ab8ff'], '#6a6a5e'),
+  // Legends bring their own: a sunrise that is meant for somebody else, the light at the bottom of the water, and the last afternoon there is.
+  summit: weather(['#7a4aa8', '#c878b0', '#f4a890', '#ffd890', '#fff0c0'], ['#fff6dc', '#d8a0b8'], ['#c8a0c8', '#a87ca0', '#8a6470'], ['#e8c86a', '#b88a4a', '#80583a'], '#fff2b0', ['#ffffff', '#ffb3c4', '#ffd75a', '#ff8a9a'], '#c8a05a'),
+  abyss: weather(['#020a1c', '#04203a', '#08485e', '#128090', '#5ad8d0'], ['#2a7a8c', '#06283e'], ['#0c4a5a', '#083a4c', '#062a3c'], ['#14808a', '#0a4a5c', '#052a3e'], '#9afff0', ['#7af0ff', '#c8fff4', '#ffe6a0', '#3ab8ff'], '#1c5a64'),
+  eclipse: weather(['#08040f', '#24081e', '#5a1226', '#b8321e', '#ff8a3a'], ['#7a2430', '#1c0a1c'], ['#4a1628', '#341020', '#200a18'], ['#6a2a2c', '#3c1624', '#1c0a18'], '#ffb060', ['#ff6a3a', '#ffd08a', '#c83a3a', '#8a5ac8'], '#4a2c34'),
 };
 
 const between = (a: Rgb, b: Rgb, share: number): Rgb => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share, a[2] + (b[2] - a[2]) * share];
@@ -57,15 +61,16 @@ export interface Painting {
 export const HORIZON = 0.26;
 
 /** The sky, and everything in front of it. They are two pictures, so that clouds can pass behind the mountains. */
-export function paintScene(width: number, height: number, scenery: Scenery): { sky: Painting; land: Painting } {
+export function paintScene(width: number, height: number, scenery: Sky): { sky: Painting; land: Painting } {
   const { sky, ridges, grass, sun, flowers } = WEATHER[scenery];
   const horizon = Math.round(height * HORIZON);
   const above = new Uint8ClampedArray(width * height * 4);
   const pixels = new Uint8ClampedArray(width * height * 4);
-  const night = scenery === 'night';
+  /** No sun, or not the usual one. */
+  const night = scenery === 'night' || scenery === 'abyss' || scenery === 'eclipse';
   /** Everything is measured against this, so a phone and a wide screen show the same valley. */
   const unit = Math.min(width, height * 1.4) / 260;
-  const heart = { x: width * 0.72, y: horizon * (night ? 0.3 : 0.86) };
+  const heart = { x: width * 0.72, y: horizon * (scenery === 'eclipse' ? 0.5 : night ? 0.3 : 0.86) };
   const crest = ridges.map((_, i) => Float32Array.from({ length: width }, (_, x) => {
     const u = x / unit + i * 173;
     const peak = i === 0 ? 40 : i === 1 ? 24 : 12;
@@ -89,8 +94,9 @@ export function paintScene(width: number, height: number, scenery: Scenery): { s
         const far = Math.hypot(x - heart.x, (y - heart.y) * 1.1) / unit;
         if (night) {
           if (hash(x, y, 8) > 0.9972 && y < horizon * 0.8) colour = between(colour, [255, 250, 230], 0.5 + hash(x, y, 9) * 0.5);
-          if (far < 13) colour = between(colour, [240, 246, 236], step(13, 11.6, far) * (0.95 - 0.22 * step(0.52, 0.66, hills(u, v, 5, 12))));
-          colour = between(colour, [190, 220, 240], 0.5 * step(70, 10, far));
+          if (scenery === 'eclipse') colour = eclipsed(colour, far, x - heart.x, y - heart.y);
+          else if (far < 13) colour = between(colour, [240, 246, 236], step(13, 11.6, far) * (0.95 - 0.22 * step(0.52, 0.66, hills(u, v, 5, 12))));
+          colour = between(colour, scenery === 'eclipse' ? sun : [190, 220, 240], (scenery === 'eclipse' ? (far < 15 ? 0 : 0.42) : 0.5) * step(70, 10, far));
         } else colour = between(colour, sun, 0.9 * step(80, 0, far) + (far < 12 ? 0.1 : 0));
         set(above, x, y, colour);
 
@@ -140,8 +146,16 @@ export function paintScene(width: number, height: number, scenery: Scenery): { s
   return { sky: { width, height, pixels: above }, land: { width, height, pixels } };
 }
 
+/** A black sun. What burns around it is wider in some places than in others. */
+function eclipsed(sky: Rgb, far: number, dx: number, dy: number): Rgb {
+  if (far < 14) return [6, 4, 10];
+  const angle = Math.atan2(dy, dx);
+  const reach = 19 + 9 * hills(Math.cos(angle) * 12 + 20, Math.sin(angle) * 12 + 20, 5, 141);
+  return between(sky, far < 15.4 ? [255, 244, 214] : [255, 120, 50], 0.95 * step(reach, 14.6, far));
+}
+
 /** Where somebody has stood before: a worn patch with a ragged edge. */
-export function paintPatch(width: number, height: number, scenery: Scenery): Painting {
+export function paintPatch(width: number, height: number, scenery: Sky): Painting {
   const { ground, grass, sun } = WEATHER[scenery];
   const pixels = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) {
@@ -204,7 +218,7 @@ function sprinkle({ width, height, pixels }: Painting, brow: Float32Array, flowe
 }
 
 /** One of those towers of cloud that only exist in August. `seed` changes its shape. */
-export function paintCloud(seed: number, scenery: Scenery, width: number, height: number): Painting {
+export function paintCloud(seed: number, scenery: Sky, width: number, height: number): Painting {
   const [light, shade] = WEATHER[scenery].cloud;
   const pixels = new Uint8ClampedArray(width * height * 4);
   // A flat bottom, and heaps on top of heaps that get smaller towards the sides.

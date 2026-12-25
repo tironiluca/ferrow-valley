@@ -1,6 +1,7 @@
 import { t } from '../text/index.ts';
+import { BEAST_IDS, heard } from './legends.ts';
 import type { MapId } from './map.ts';
-import type { Flag, StoryState } from './story.ts';
+import { isAwake, type Flag, type StoryState } from './story.ts';
 import type { Card, Outcome } from './talks.ts';
 
 /*
@@ -19,6 +20,9 @@ export interface Arrival {
   sets?: Flag;
   then?: Outcome;
 }
+
+/** Wherever people talk about the weather. */
+const OUTSIDE: readonly MapId[] = ['village', 'commons', 'further', 'road', 'tallow', 'highMeadow', 'dam'];
 
 const hasCat = ({ party }: StoryState) => party.some((c) => c.species === 'lancelynx');
 
@@ -44,6 +48,9 @@ export const ARRIVALS: readonly Arrival[] = [
   { to: ['highMeadow'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyMeadow },
   { to: ['waterfall'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyFalls },
   { to: ['dam'], when: ({ flags }) => !flags.damSeen, card: () => t().later.chapterSix, lines: () => t().later.dam.arrive, sets: 'damSeen' },
+
+  // Word gets around. You hear about a beast when it wakes up, and not when you happen to walk into it.
+  ...BEAST_IDS.map((id): Arrival => ({ to: OUTSIDE, when: (s) => isAwake(id, s) && !s.flags[heard(id)], lines: () => t().legends.beasts[id].heard, sets: heard(id) })),
 ];
 
 /** Everything that is about to happen. Asked once, before the first of them changes the answer for the others. */

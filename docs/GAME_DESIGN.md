@@ -100,6 +100,14 @@ six. It takes seven to ten hours, whoever is there, and the tests make sure that
 Boost and equippable skills are inspired by *Octopath Traveler*. Mechanics like these are free to learn from.
 Names, art, music and text are not, so everything of that kind here has to be our own.
 
+## New after the credits
+
+| System | How it works | Why it is there |
+| --- | --- | --- |
+| Beasts | Three legends with 190 to 200 in total, where nobody else gets past 147. No family, no evolution, three moves each that nobody else has. In spring they stand on the map, after 4, 7 and 10 laurels, at level 45, 75 and 100. They can be won over with a vow like anybody else, only much less easily. They stay until you manage | *Am I ready?* instead of *am I lucky?* |
+| Awe | For every beast in your team, a keeper's team is 10% better at everything. The game says so before the fight | With a single beast, a team eight levels too low used to win five out of six of the last Labours |
+| The crown | Gold and a crown on every card that a legend has, and a title that fills the screen when you meet | You learn one sign, and it is never wrong |
+
 ## Left out on purpose
 
 Status effects, breeding, branching evolution, multiplayer, sound. Each is good. None is needed to find out

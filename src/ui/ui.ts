@@ -31,6 +31,8 @@ export interface Option<T> {
   active?: boolean;
   /** How strong somebody is for their level, as a letter. */
   grade?: Grade;
+  /** It's a legend, and everybody can see that. */
+  crowned?: boolean;
   /** At the end of the line. For lists. */
   aside?: string;
   /** Filled and empty dots: how far you have come with something. */
@@ -88,6 +90,8 @@ export interface BookEntry {
   status: 'unknown' | 'seen' | 'met';
   /** Has no family, so it gets a row of its own. */
   alone?: boolean;
+  /** For a legend: what it is known as. You are allowed to know that it exists. */
+  legend?: string;
 }
 
 /** The page about one creature. */
@@ -97,6 +101,8 @@ export interface Sheet {
   matchups: string;
   picture: HTMLCanvasElement;
   grade: Grade;
+  /** For a legend: how much more it has than everybody else. */
+  legend?: string;
   verdict: string;
   overall: string;
   /** `now` and `normal` go from 0 to 1. `gift` is in percent, above or below normal. */
@@ -202,6 +208,10 @@ function gallery(root: HTMLElement) {
 }
 
 /** A letter that says how strong somebody is for their level. Without a grade, you don't know yet. */
+/** A crown, and what it means. It goes on every card that a legend has, so nobody ever has to wonder. */
+const crest = (): HTMLElement => el('span', 'crest', t().legends.tag);
+const isLegend = (species: SpeciesId): boolean => SPECIES[species].legendary ?? false;
+
 function gradeBadge(grade?: Grade): HTMLElement {
   const badge = el('span', 'grade', grade ?? '?');
   badge.dataset.grade = grade ?? '?';
@@ -328,7 +338,7 @@ export class Ui {
     const text = t().hud;
     this.partyList.replaceChildren(
       ...party.map((creature, index) => {
-        const button = el('button', 'member');
+        const button = el('button', `member${isLegend(creature.species) ? ' crowned' : ''}`);
         button.dataset.index = String(index);
         button.title = index === 0 ? text.leads : text.makeLead;
         const line = el('span', 'line');
@@ -438,6 +448,35 @@ export class Ui {
     });
   }
 
+  /** Nobody gets a card until they have been introduced. */
+  hush(on: boolean): void {
+    this.root.classList.toggle('hushed', on);
+  }
+
+  /** A name that fills the screen, for the few who have one that does. Press anything to get on with it. */
+  async herald(name: string, title: string): Promise<void> {
+    const catcher = el('div', 'catcher herald');
+    const words = el('div', 'words');
+    words.setAttribute('role', 'status');
+    // Long names get smaller letters, so that every one of them gets the whole width.
+    words.style.setProperty('--letters', String(name.length));
+    words.append(crest(), el('h1', '', name), el('p', '', title));
+    catcher.append(words);
+    this.root.append(catcher);
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(() => {
+        this.advance = undefined;
+        resolve();
+      }, 3000);
+      this.waitFor(catcher, () => {
+        clearTimeout(timer);
+        resolve();
+        return true;
+      });
+    });
+    catcher.remove();
+  }
+
   /** Battle text: moves on by itself, or straight away if you press something. */
   /** One line that goes away by itself. With `gains`, it is a new level, and stays long enough to read what that was good for. */
   async announce(message: string, gains?: readonly Gain[]): Promise<void> {
@@ -495,6 +534,8 @@ export class Ui {
         if (option.grade) button.append(gradeBadge(option.grade));
         if (option.aside) button.append(el('span', 'aside', option.aside));
         button.append(roster ? el('b', '', option.label) : option.label);
+        if (option.crowned) button.append(crest());
+        button.classList.toggle('crowned', option.crowned ?? false);
         button.classList.toggle('active', option.active ?? false);
         button.classList.toggle('back', option.back ?? false);
         button.classList.toggle('slim', option.slim ?? false);
@@ -554,6 +595,7 @@ export class Ui {
       const { hp } = statsOf(creature);
       const left = creature.hp / hp;
       const button = el('button', left > 0.5 ? '' : left > 0.25 ? 'mid' : left > 0 ? 'low' : 'out');
+      button.classList.toggle('crowned', isLegend(creature.species));
       button.type = 'button';
       button.style.setProperty('--left', `${Math.ceil(left * 100)}%`);
       button.setAttribute('aria-label', `${t().common.creature(creature.species, creature.level)}, ${t().common.hp(creature.hp, hp)}`);
@@ -627,9 +669,9 @@ export class Ui {
       const pages = el('div', 'pages');
       const pictures = gallery(panel);
       const text = t().book;
-      for (const { name, note, picture, status, alone } of entries) {
-        const page = el('div', `page ${status}${alone ? ' alone' : ''}`);
-        page.append(pictures.frame(picture), el('b', '', status === 'unknown' ? text.unknown : name), el('small', '', note));
+      for (const { name, note, picture, status, alone, legend } of entries) {
+        const page = el('div', `page ${status}${alone ? ' alone' : ''}${legend ? ' crowned' : ''}`);
+        page.append(pictures.frame(picture), ...(legend ? [crest()] : []), el('b', '', status === 'unknown' ? text.unknown : name), ...(legend ? [el('i', '', legend)] : []), el('small', '', note));
         pages.append(page);
       }
       const close = el('button', 'back', t().common.close);
@@ -779,14 +821,14 @@ export class Ui {
   }
 
   /** One creature: its portrait, its grade, and every stat next to what is usual for its kind. */
-  sheet<T = never>({ name, about, matchups, picture, grade, verdict, overall, rows, note, fresh = false }: Sheet, crew?: Crew<T>): Promise<T | undefined> {
+  sheet<T = never>({ name, about, matchups, picture, grade, verdict, overall, rows, note, legend, fresh = false }: Sheet, crew?: Crew<T>): Promise<T | undefined> {
     return new Promise((resolve) => {
-      const panel = el('div', `panel menu sheet${fresh ? ' fresh' : ''}`);
+      const panel = el('div', `panel menu sheet${fresh ? ' fresh' : ''}${legend ? ' crowned' : ''}`);
       const frame = el('div', 'frame');
       frame.dataset.grade = grade;
       frame.append(picture, gradeBadge(grade));
       const words = el('div', 'words');
-      words.append(el('b', '', name), el('p', '', about), el('p', 'matchups', matchups));
+      words.append(...(legend ? [crest()] : []), el('b', '', name), ...(legend ? [el('p', 'power', legend)] : []), el('p', '', about), el('p', 'matchups', matchups));
       const judged = el('div', 'verdict');
       judged.append(el('p', '', verdict), el('p', 'overall', overall));
       const table = el('div', 'stats');
@@ -907,7 +949,9 @@ export class Ui {
     const plate = this.plates[side];
     const head = el('div', 'head');
     head.append(el('b', '', name), el('span', '', t().common.level(creature.level)));
-    plate.replaceChildren(head, hpBar(creature.hp, statsOf(creature).hp), el('small'));
+    const legend = isLegend(creature.species);
+    plate.classList.toggle('crowned', legend);
+    plate.replaceChildren(head, hpBar(creature.hp, statsOf(creature).hp), el('small'), ...(legend ? [crest()] : []));
     if (side === 'ally') plate.append(xpBar(creature));
     // Whoever is still standing in the grass keeps it to themselves. How brightly they burn is all you get.
     plate.append(gradeBadge(side === 'ally' ? gradeOf(creature) : undefined));

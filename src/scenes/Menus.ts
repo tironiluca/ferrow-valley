@@ -10,9 +10,10 @@ import { helps, treat } from '../core/satchel.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
 import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { same } from '../core/world.ts';
-import { BEATS, DESK_VOWS, SPECIES, VOWS } from '../data/creatures.ts';
+import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/creatures.ts';
 import { isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
-import { hauntsOf, LEGENDARY, MAPS } from '../data/map.ts';
+import { AWE, BEAST_IDS, isBeast, type LegendId } from '../data/legends.ts';
+import { hauntsOf, MAPS } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, WINS_PER_POINT, type SkillId } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
 import { laurels, wildLimit } from '../data/story.ts';
@@ -181,6 +182,7 @@ export class Menus {
         detail: now(creature),
         element: SPECIES[creature.species].element,
         grade: gradeOf(creature),
+        crowned: SPECIES[creature.species].legendary,
         hp: { now: creature.hp, max: statsOf(creature).hp },
         picture: () => stamp(creature.species),
         disabled: !helps(item, creature),
@@ -241,6 +243,8 @@ export class Menus {
   openGuide(): Promise<void> {
     const { guide, battle, offers, vows, stats, items, info } = t();
     const { what, how, helps, rest, fight, shine } = guide;
+    const { guide: legend } = t().legends;
+    const beasts = BEAST_IDS.map(totalOf);
     const thing = (id: ItemId) => ({ name: items[id].name, text: `${items[id].detail}.`, picture: () => itemPicture(id) });
     return this.ui.guide(guide.title, [
       {
@@ -268,6 +272,17 @@ export class Menus {
       },
       { title: fight.title, rows: (['attack', 'talk', 'items', 'switch', 'run'] as const).map((id) => ({ name: battle[id], text: fight[id] })) },
       { title: shine.title, about: shine.about, rows: [{ name: info.grade('S'), text: shine.once, grade: 'S' }, { name: info.grade('S+'), text: shine.twice, grade: 'S+' }] },
+      {
+        title: legend.title,
+        about: legend.about(BEAST_IDS.length + 1),
+        rows: [
+          { name: legend.power.name, text: legend.power.text(Math.min(...beasts), Math.max(...beasts), Math.round(mortalBest())) },
+          legend.growing,
+          legend.where,
+          { name: legend.awe.name, text: legend.awe.text(AWE) },
+          legend.losing,
+        ],
+      },
     ]);
   }
 
@@ -291,7 +306,8 @@ export class Menus {
           picture: () => stamp(id),
           status,
           // Everybody else is part of a family of three, and three fit in a row.
-          alone: id === 'lancelynx' || id === LEGENDARY.species,
+          alone: id === 'lancelynx' || !!SPECIES[id].legendary,
+          ...(SPECIES[id].legendary && { legend: t().legends.titles[id as LegendId] }),
         };
       }),
     );
@@ -308,6 +324,7 @@ export class Menus {
         detail: t().elements[SPECIES[creature.species].element],
         element: SPECIES[creature.species].element,
         grade: gradeOf(creature),
+        crowned: SPECIES[creature.species].legendary,
         picture: () => stamp(creature.species),
         hp: { now: creature.hp, max: statsOf(creature).hp },
         value: creature,
@@ -399,6 +416,7 @@ export class Menus {
           detail: c.species === 'lancelynx' ? (this.session.flags.catAsked ? t().later.ending.toDrawer : text.squireStays) : t().common.hp(c.hp, statsOf(c).hp),
           element: SPECIES[c.species].element,
           grade: gradeOf(c),
+          crowned: SPECIES[c.species].legendary,
           // Whoever comes in may be the only one who can stand, and that is fine.
           disabled: !canSendHome(c, [...party, creature], this.session.flags),
           value: c,
@@ -499,6 +517,7 @@ export class Menus {
       matchups: text.matchups(BEATS[SPECIES[species].element], fearsOf(SPECIES[species].element)),
       picture: portrait(species),
       grade,
+      ...(SPECIES[species].legendary && { legend: isBeast(species) ? t().legends.total(totalOf(species), Math.round(mortalBest())) : t().legends.early }),
       verdict: species === 'lancelynx' ? text.squire : text.verdicts[grade],
       overall: text.overall(species, Math.round(powerOf(creature) * 100)),
       rows: (Object.keys(evenGifts()) as (keyof Stats)[]).map((stat) => {

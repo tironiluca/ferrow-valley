@@ -17,7 +17,7 @@ import { crowded, EVERY_LOCK, flood, key, onFoot, openedBy, solve, teach } from 
 
 /** Thorns, boulders, stones and rivers. And whether everybody who goes in can get out again. */
 
-const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag) && !TAUGHT.some((id) => WONDERS[id].flag === flag));
+const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag) && !/^(heard|joined)[A-Z]/.test(flag) && !TAUGHT.some((id) => WONDERS[id].flag === flag));
 
 /** A field out of a drawing: "~" water, "1" stone, "2" sinking, "3" fake, "@" boulder, "#" thorns. */
 function drawn(rows: readonly string[], can: readonly WonderId[], board: Board = freshBoard(), rapids = false): Field {
@@ -371,7 +371,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 12, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 13, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

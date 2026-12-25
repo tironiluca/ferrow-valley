@@ -22,10 +22,14 @@ export type Side = 'ally' | 'wild';
  * calm: just attacks. saving: collects glory like you do, in plain sight, and then uses three at once.
  * pact: somebody else's creatures, one after the other. They do as they are told: always the same move, never a boost.
  * rival: here because they want to be. One after the other too, but they look for the move that hurts, and save up glory for it.
+ * legend: fights like a rival, all by itself, and hasn't promised itself to anybody. This one you can talk to.
  */
-export type FoeStyle = 'calm' | 'saving' | 'pact' | 'rival';
+export type FoeStyle = 'calm' | 'saving' | 'pact' | 'rival' | 'legend';
+/** Knows a good move when it sees one. */
+const thinks = (foe: FoeStyle): boolean => foe === 'rival' || foe === 'legend';
 /** Agreed on beforehand: somebody has brought a team, and nobody is looking for a new one. */
 export const isDuel = ({ foe }: Pick<BattleState, 'foe'>): boolean => foe === 'pact' || foe === 'rival';
+export const savesUp = (foe: FoeStyle): boolean => foe === 'saving' || thinks(foe);
 /** How often a rival finds the best move. Always would be a calculator, and you could plan around it. */
 const RIVAL_WITS = 0.7;
 /**
@@ -130,7 +134,7 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     wild: structuredClone(wild),
     foe: setup.foe ?? 'calm',
     reserve: structuredClone(setup.reserve ?? []),
-    foeGlory: setup.foe === 'saving' || setup.foe === 'rival' ? FOE_HEAD_START : 0,
+    foeGlory: savesUp(setup.foe ?? 'calm') ? FOE_HEAD_START : 0,
     glory: Math.min(MAX_GLORY, modifiers.startingGlory),
     jinxed: { ally: false, wild: false },
     braced: { ally: false, wild: false },
@@ -369,9 +373,9 @@ function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
   }
   // Wild creatures only attack. A wild healer would make fights longer without making them more interesting.
   const attacks = movesOf(state.wild).filter((move) => move.power > 0);
-  const spots = state.foe === 'rival' && rng() < RIVAL_WITS;
+  const spots = thinks(state.foe) && rng() < RIVAL_WITS;
   const move = state.foe === 'pact' ? attacks[0]! : spots ? sharpest(state, attacks) : pick(attacks, rng);
-  if (state.foe === 'calm' || state.foe === 'pact') return act(state, 'wild', move, 0, events, rng);
+  if (!savesUp(state.foe)) return act(state, 'wild', move, 0, events, rng);
 
   const spend = state.foeGlory >= MAX_SPEND ? MAX_SPEND : 0;
   state.foeGlory += spend > 0 ? -spend : 1;

@@ -2,6 +2,7 @@ import { type Effect, type ElementId, type ItemId, type MoveId, type SpeciesId, 
 import type { Haunt } from '../data/map.ts';
 import { MAX_LEVEL } from '../core/formulas.ts';
 import { SPECIES } from '../data/creatures.ts';
+import { BEASTS } from '../data/legends.ts';
 import type { Grade } from '../core/gifts.ts';
 import type { StepId } from '../core/progress.ts';
 import type { Sort } from '../core/team.ts';
@@ -9,6 +10,7 @@ import type { SkillId } from '../data/skills.ts';
 import type { TaughtId, WonderId } from '../data/wonders.ts';
 import type { GearId } from '../data/smithy.ts';
 import { later } from './later.en.ts';
+import { legends } from './legends.en.ts';
 
 /*
  * Every word the player can read, in English. This file also decides which texts exist: the other languages have the type
@@ -251,6 +253,15 @@ const moves: Record<MoveId, string> = {
   soakedThrough: 'Soaked Through',
   puppyEyes: 'Puppy Eyes',
   lookingFabulous: 'Looking Fabulous',
+  letItGo: 'Let It Go',
+  holyPeace: 'Hoard and Peace',
+  innerFire: 'Inner Fire',
+  theDeepEnd: 'The Deep End',
+  candlelitDinner: 'Candlelit Dinner',
+  allHands: 'All Hands on Deck',
+  twilightOfTheOdds: 'Twilight of the Odds',
+  castling: 'Castling',
+  endOfTheWorld: 'The End of the World',
 };
 
 /** One value per rank, so a line never promises something the rules don't do. The numbers themselves are in src/data/skills.ts. */
@@ -398,6 +409,9 @@ const jobs: Record<SpeciesId, string> = {
   stoatosphere: 'There is a small hole in the sky. It says it was like that when it got here.',
   ballotross: 'Keeper of the urn. She counted the votes, and she is not telling.',
   tollwether: 'It woke the valley at six for forty years. Then, one night, it woke it early.',
+  fafnirvana: 'Guarded a hoard for a thousand years, and then let go of it. Now it guards the feeling.',
+  krakendelabra: 'Has laid the table at the bottom of the lagoon every night for nine hundred years. You were the first to sit down.',
+  ragnarook: 'The end of the world. It arrived on time and found it cancelled, so it’s free at the moment.',
 };
 
 /** The three things you can vow, and the behaviour that gives away which one it wants. The detail is on the button, so it says who it is for. */
@@ -531,6 +545,9 @@ export const en = {
       legend: 'Tall grass, for the patient',
       grown: 'Somebody grows into this',
       heights: 'High Meadow, in the square',
+      fafnirvana: `High Meadow, between the houses. In spring, with ${BEASTS.fafnirvana.laurels} laurels`,
+      krakendelabra: `Slightly Further, by the island. In spring, with ${BEASTS.krakendelabra.laurels} laurels`,
+      ragnarook: `The dam, where the Oxbough stood. In spring, with all ${BEASTS.ragnarook.laurels} laurels`,
     } satisfies Record<Haunt, string> as Record<Haunt, string>,
   },
 
@@ -1591,6 +1608,7 @@ export const en = {
   },
 
   later,
+  legends,
 };
 
 export type Messages = typeof en;

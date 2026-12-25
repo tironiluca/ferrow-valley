@@ -2,8 +2,10 @@ import type { ElementId, SpeciesId, VowKind } from '../core/types.ts';
 import type { WonderId } from '../data/wonders.ts';
 import { MAX_LEVEL } from '../core/formulas.ts';
 import { SPECIES } from '../data/creatures.ts';
+import { BEASTS } from '../data/legends.ts';
 import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
+import { legends } from './legends.it.ts';
 
 /*
  * Italiano. I nomi delle creature sono nomi propri e non si traducono; tutto il resto è adattato, non tradotto parola per parola.
@@ -257,6 +259,15 @@ const moves: Messages['moves'] = {
   soakedThrough: 'Fino alle Ossa',
   puppyEyes: 'Occhioni',
   lookingFabulous: 'Che Splendore',
+  letItGo: 'Lascia Andare',
+  holyPeace: 'In Santa Pace',
+  innerFire: 'Fuoco Interiore',
+  theDeepEnd: 'Dove Non Si Tocca',
+  candlelitDinner: 'Cena a Lume di Candela',
+  allHands: 'Otto Colpi di Mano',
+  twilightOfTheOdds: 'Il Crepuscolo dei Dadi',
+  castling: 'Arrocco',
+  endOfTheWorld: 'La Fine del Mondo',
 };
 
 const stats: Messages['stats'] = {
@@ -439,6 +450,9 @@ export const it: Messages = {
     stoatosphere: 'C’è un piccolo buco nel cielo. Dice che c’era già quando è arrivato.',
     ballotross: 'Custode dell’urna. Ha contato i voti, e non dice niente.',
     tollwether: 'Per quarant’anni ha svegliato la valle alle sei. Poi, una notte, l’ha svegliata prima.',
+    fafnirvana: 'Ha fatto la guardia a un tesoro per mille anni, e poi lo ha lasciato andare. Adesso fa la guardia alla sensazione.',
+    krakendelabra: 'Apparecchia in fondo alla laguna, ogni sera, da novecento anni. Prima di te non si era seduto nessuno.',
+    ragnarook: 'La fine del mondo. È arrivato puntuale, ma era annullata, quindi al momento è libero.',
   },
 
   common: {
@@ -528,6 +542,9 @@ export const it: Messages = {
       legend: 'Erba alta, per chi ha pazienza',
       grown: 'Qualcuno, crescendo, diventa così',
       heights: 'Alto Prato, in piazza',
+      fafnirvana: `Alto Prato, tra le due case. In primavera, con ${BEASTS.fafnirvana.laurels} allori`,
+      krakendelabra: `Poco più in là, accanto all’isola. In primavera, con ${BEASTS.krakendelabra.laurels} allori`,
+      ragnarook: `Alla diga, dove stava l’Oxbough. In primavera, con tutti e ${BEASTS.ragnarook.laurels} gli allori`,
     },
   },
 
@@ -1529,4 +1546,5 @@ export const it: Messages = {
   },
 
   later,
+  legends,
 };

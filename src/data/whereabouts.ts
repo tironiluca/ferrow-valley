@@ -1,8 +1,9 @@
 import type { SpeciesId } from '../core/types.ts';
 import type { Cell } from '../core/world.ts';
 import { KEEPERS, won, type KeeperId } from './challengers.ts';
+import { BEASTS, isBeast, type BeastId } from './legends.ts';
 import { postOf, type MapId, type Place } from './map.ts';
-import type { StoryState } from './story.ts';
+import { isAwake, type StoryState } from './story.ts';
 
 /*
  * Who lives in the valley, and where they are today. Nobody has a timetable: where people stand follows from what has happened,
@@ -16,7 +17,8 @@ export type NpcId =
   | Volunteer | 'tollwether' | 'sootkitHome' | 'roofer' | 'lighter'
   /** Those who asked for something, and got an answer. */
   | 'oldWeirling' | 'gateLifter' | 'singer'
-  | 'ballotross' | 'oxbough' | 'lancelynx';
+  | 'ballotross' | 'oxbough' | 'lancelynx'
+  | BeastId;
 
 export interface Npc extends Place {
   /** Creatures don't speak, so they have no name on the box. */
@@ -26,12 +28,13 @@ export interface Npc extends Place {
   looksAway?: boolean;
   /** Where they go once you have beaten them. Until then, they are in the way. */
   aside?: Cell;
-  /** In tiles, from `cell` to the right and down. Only one of them needs more than one. */
+  /** In tiles, from `cell` to the right and down. For those who need more than one. */
   size?: readonly [wide: number, deep: number];
 }
 
 const keeper = (id: KeeperId, name: string): Npc => ({ name, map: 'waterfall', ...postOf(id) });
 const creatureAt = (map: MapId) => (creature: SpeciesId, x: number, y: number): Npc => ({ name: '', map, cell: { x, y }, creature });
+const beastly = (id: BeastId): Npc => ({ name: '', creature: id, map: BEASTS[id].map, cell: BEASTS[id].cell, size: BEASTS[id].size });
 const [inTheVillage, inTallow, upHere, atTheDam] = [creatureAt('village'), creatureAt('tallow'), creatureAt('highMeadow'), creatureAt('dam')];
 
 export const NPCS: Record<NpcId, Npc> = {
@@ -70,6 +73,10 @@ export const NPCS: Record<NpcId, Npc> = {
   oxbough: { name: '', map: 'dam', cell: { x: 9, y: 6 }, size: [5, 2] },
   lancelynx: atTheDam('lancelynx', 10, 8),
 
+  fafnirvana: beastly('fafnirvana'),
+  krakendelabra: beastly('krakendelabra'),
+  ragnarook: beastly('ragnarook'),
+
   // An order with a tradition: whoever joins gets a virtue instead of a name.
   oracle: keeper('oracle', 'Eve'),
   sphinx: keeper('sphinx', 'Prudence'),
@@ -98,6 +105,7 @@ const NEWCOMERS = { oldWeirling: 'oddaAnswered', gateLifter: 'bramAnswered', sin
 /** Where they are now. Undefined if they are nowhere you could go. */
 export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc | undefined {
   const home = NPCS[npc];
+  if (isBeast(npc)) return isAwake(npc, { flags }) ? home : undefined;
   const [atDam, spring] = [flags.adelaAnswered && !flags.damMended, flags.damMended];
   switch (npc) {
     // Everybody stays put, except the one who gets to decide. If you told it to go, you can see where it went.

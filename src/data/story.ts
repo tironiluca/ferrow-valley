@@ -5,6 +5,7 @@ import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
 import { rootOf } from './creatures.ts';
+import { BEAST_IDS, BEASTS, heard, joined, type BeastId } from './legends.ts';
 import type { MapId } from './map.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
 
@@ -35,6 +36,8 @@ export const FLAGS = [
   'catAsked', 'letterOpened',
   // Everybody you have beaten in a duel
   ...CHALLENGER_IDS.map(won),
+  // The beasts
+  ...BEAST_IDS.map(heard), ...BEAST_IDS.map(joined),
 ] as const;
 export type Flag = (typeof FLAGS)[number];
 
@@ -51,6 +54,9 @@ export const has = (s: StoryState, species: SpeciesId): boolean => [...s.party, 
 export const hasWeirling = (s: StoryState): boolean => has(s, 'weirling');
 /** How many laurels you have. They come in order, or not at all. */
 export const laurels = ({ flags }: Pick<StoryState, 'flags'>): number => KEEPERS.filter((id) => flags[won(id)]).length;
+
+/** Out there, and waiting for somebody like you. First the valley has to be all right again: nobody wants to hear about a dragon when the water is coming. */
+export const isAwake = (id: BeastId, s: Pick<StoryState, 'flags'>): boolean => s.flags.damMended && laurels(s) >= BEASTS[id].laurels && !s.flags[joined(id)];
 
 /** How strong they get out there, by how far you are. The first line is the first day. */
 const WILDER: readonly (readonly [level: number, since?: Flag])[] = [
@@ -127,6 +133,8 @@ function lateObjective(s: StoryState): Objective {
     if (!flags.letterOpened) return { text: late.letter, at: DESK };
     const next = KEEPERS.find((id) => !flags[won(id)]);
     if (next) return { text: goals.labours(laurels(s)), npc: next };
+    const beast = BEAST_IDS.find((id) => isAwake(id, s));
+    if (beast) return { text: t().legends.goal(beast), npc: beast };
     return { text: has(s, 'ballotross') ? goals.complete : goals.rumour };
   }
   if (flags.adelaAnswered) {

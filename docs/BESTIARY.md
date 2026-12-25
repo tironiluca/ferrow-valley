@@ -2,7 +2,22 @@
 
 <!-- Made by scripts/bestiary.ts. Don't edit this file: change src/data/creatures.ts and run "npm run bestiary". -->
 
-All 102 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, and who is waiting at the end of chapter three.
+All 105 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
+
+## 👑 Legends
+
+There are 4, and they don’t grow into anything. Three of them are beasts, far above everybody else: the best total without a crown is **146.8**. They don’t hide. They wait in spring, for whoever has enough laurels, and they stay until one of your vows convinces them.
+
+<table><tr><td align="center" width="25%"><img src="images/bestiary/ballotross.webp" width="180" alt="Ballotross"><br><b>👑 Ballotross</b><br><i>She who counted the votes</i><br>Plain, <b>135.5</b></td><td align="center" width="25%"><img src="images/bestiary/fafnirvana.webp" width="180" alt="Fafnirvana"><br><b>👑 Fafnirvana</b><br><i>The dragon that let go</i><br>Iron, <b>190.0</b></td><td align="center" width="25%"><img src="images/bestiary/krakendelabra.webp" width="180" alt="Krakendelabra"><br><b>👑 Krakendelabra</b><br><i>The light at the bottom</i><br>Tide, <b>195.0</b></td><td align="center" width="25%"><img src="images/bestiary/ragnarook.webp" width="180" alt="Ragnarook"><br><b>👑 Ragnarook</b><br><i>The end of the world</i><br>Dusk, <b>200.0</b></td></tr></table>
+
+| Name | Level | Where | Moves that nobody else has |
+| :--- | ---: | :--- | :--- |
+| **Ballotross** | 8 | Tall grass, for the patient | Cast a Vote, Recount, Landslide |
+| **Fafnirvana** | 45 | High Meadow, between the houses. In spring, with 4 laurels | Let It Go, Hoard and Peace, Inner Fire |
+| **Krakendelabra** | 75 | Slightly Further, by the island. In spring, with 7 laurels | The Deep End, Candlelit Dinner, All Hands on Deck |
+| **Ragnarook** | 100 | The dam, where the Oxbough stood. In spring, with all 10 laurels | Twilight of the Odds, Castling, The End of the World |
+
+The Ballotross joins at level 8 and is part of the story, so she is only as strong as somebody who has grown up. Whoever brings a beast to the Labours will find the keepers better prepared.
 
 ## How to read it
 
@@ -12,7 +27,7 @@ All 102 creatures of Ferrow Valley with their base stats, in the order of the Ro
 - **Total** is all eight stats added up. It says how much somebody has, not how well it fits together: elements, moves and speed decide more fights than ten points of total.
 - **Growing up** is worth a lot. The average total is 102.3 for a first stage, 118.4 for a second and 135.7 for a third.
 
-| Stat | What it does | The top three |
+| Stat | What it does | The top three without a crown |
 | :--- | :--- | :--- |
 | **HP** | Stays on its feet for longer | Ursourdough (57.0), Gourmander (53.0), Mulchiraptor (51.0) |
 | **Atk** (Attack) | Attack moves hit harder | Cerburnace (19.0), Swinferno (17.9), Jackalantern (17.5) |
@@ -497,7 +512,7 @@ All 102 creatures of Ferrow Valley with their base stats, in the order of the Ro
 - **Smokestoat:** Master sweep. Every chimney in Tallow draws better when it is in a good mood.
 - **Stoatosphere:** There is a small hole in the sky. It says it was like that when it got here.
 
-### Ballotross
+### 👑 Ballotross
 
 *Plain.* Tall grass, for the patient.
 
@@ -517,109 +532,142 @@ All 102 creatures of Ferrow Valley with their base stats, in the order of the Ro
 
 - **Tollwether:** It woke the valley at six for forty years. Then, one night, it woke it early.
 
+### 👑 Fafnirvana
+
+*Iron.* High Meadow, between the houses. In spring, with 4 laurels.
+
+|  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Grows into |
+| :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| <img src="images/bestiary/fafnirvana.webp" width="72" alt="Fafnirvana"> | **Fafnirvana** | 68.0 | 17.0 | 21.0 | 20.0 | 22.0 | 11.0 | 14.0 | 17.0 | **190.0** | – |
+
+- **Fafnirvana:** Guarded a hoard for a thousand years, and then let go of it. Now it guards the feeling.
+
+### 👑 Krakendelabra
+
+*Tide.* Slightly Further, by the island. In spring, with 7 laurels.
+
+|  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Grows into |
+| :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| <img src="images/bestiary/krakendelabra.webp" width="72" alt="Krakendelabra"> | **Krakendelabra** | 76.0 | 18.0 | 19.0 | 22.0 | 19.0 | 17.0 | 12.0 | 12.0 | **195.0** | – |
+
+- **Krakendelabra:** Has laid the table at the bottom of the lagoon every night for nine hundred years. You were the first to sit down.
+
+### 👑 Ragnarook
+
+*Dusk.* The dam, where the Oxbough stood. In spring, with all 10 laurels.
+
+|  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Grows into |
+| :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| <img src="images/bestiary/ragnarook.webp" width="72" alt="Ragnarook"> | **Ragnarook** | 62.0 | 22.0 | 17.0 | 23.0 | 18.0 | 21.0 | 19.0 | 18.0 | **200.0** | – |
+
+- **Ragnarook:** The end of the world. It arrived on time and found it cancelled, so it’s free at the moment.
+
 ## By total
 
 | # |  | Name | Element | Stage | Total |
 | ---: | :---: | :--- | :--- | ---: | ---: |
-| 1 | <img src="images/bestiary/dreadnoodle.webp" width="36" alt="Dreadnoodle"> | Dreadnoodle | Tide | 3 | **146.8** |
-| 2 | <img src="images/bestiary/crabarossa.webp" width="36" alt="Crabarossa"> | Crabarossa | Tide | 3 | **144.7** |
-| 3 | <img src="images/bestiary/ursourdough.webp" width="36" alt="Ursourdough"> | Ursourdough | Ember | 3 | **144.6** |
-| 4 | <img src="images/bestiary/gourmander.webp" width="36" alt="Gourmander"> | Gourmander | Brew | 3 | **144.2** |
-| 5 | <img src="images/bestiary/waxcalibur.webp" width="36" alt="Waxcalibur"> | Waxcalibur | Ember | 3 | **142.8** |
-| 6 | <img src="images/bestiary/sturgeneral.webp" width="36" alt="Sturgeneral"> | Sturgeneral | Brew | 3 | **142.3** |
-| 7 | <img src="images/bestiary/leviatap.webp" width="36" alt="Leviatap"> | Leviatap | Tide | 3 | **141.5** |
-| 8 | <img src="images/bestiary/moosoleum.webp" width="36" alt="Moosoleum"> | Moosoleum | Dusk | 3 | **138.7** |
-| 9 | <img src="images/bestiary/symphython.webp" width="36" alt="Symphython"> | Symphython | Gale | 3 | **138.3** |
-| 10 | <img src="images/bestiary/fenriver.webp" width="36" alt="Fenriver"> | Fenriver | Tide | 3 | **137.7** |
-| 11 | <img src="images/bestiary/mulchiraptor.webp" width="36" alt="Mulchiraptor"> | Mulchiraptor | Moss | 3 | **137.6** |
-| 12 | <img src="images/bestiary/tempestacle.webp" width="36" alt="Tempestacle"> | Tempestacle | Gale | 3 | **137.6** |
-| 13 | <img src="images/bestiary/peacrackatoa.webp" width="36" alt="Peacrackatoa"> | Peacrackatoa | Ember | 3 | **136.5** |
-| 14 | <img src="images/bestiary/kilnosaur.webp" width="36" alt="Kilnosaur"> | Kilnosaur | Stone | 3 | **136.3** |
-| 15 | <img src="images/bestiary/mansaurd.webp" width="36" alt="Mansaurd"> | Mansaurd | Moss | 3 | **136.1** |
-| 16 | <img src="images/bestiary/scarecrowd.webp" width="36" alt="Scarecrowd"> | Scarecrowd | Dusk | 3 | **136.1** |
-| 17 | <img src="images/bestiary/quetzalcoatlas.webp" width="36" alt="Quetzalcoatlas"> | Quetzalcoatlas | Gale | 3 | **135.6** |
-| 18 | <img src="images/bestiary/beamoth.webp" width="36" alt="Beamoth"> | Beamoth | Ember | 3 | **135.5** |
-| 19 | <img src="images/bestiary/ballotross.webp" width="36" alt="Ballotross"> | Ballotross | Plain | 1 | **135.5** |
-| 20 | <img src="images/bestiary/ibexplosion.webp" width="36" alt="Ibexplosion"> | Ibexplosion | Ember | 3 | **135.4** |
-| 21 | <img src="images/bestiary/balamocha.webp" width="36" alt="Balamocha"> | Balamocha | Brew | 3 | **135.2** |
-| 22 | <img src="images/bestiary/stoatosphere.webp" width="36" alt="Stoatosphere"> | Stoatosphere | Dusk | 3 | **135.1** |
-| 23 | <img src="images/bestiary/moletorway.webp" width="36" alt="Moletorway"> | Moletorway | Stone | 3 | **132.8** |
-| 24 | <img src="images/bestiary/manuskraken.webp" width="36" alt="Manuskraken"> | Manuskraken | Lore | 3 | **132.5** |
-| 25 | <img src="images/bestiary/grandfeather.webp" width="36" alt="Grandfeather"> | Grandfeather | Plain | 3 | **132.0** |
-| 26 | <img src="images/bestiary/tarantuloom.webp" width="36" alt="Tarantuloom"> | Tarantuloom | Lore | 3 | **131.6** |
-| 27 | <img src="images/bestiary/jackalantern.webp" width="36" alt="Jackalantern"> | Jackalantern | Moss | 3 | **130.9** |
-| 28 | <img src="images/bestiary/swinferno.webp" width="36" alt="Swinferno"> | Swinferno | Ember | 3 | **130.7** |
-| 29 | <img src="images/bestiary/treasurrel.webp" width="36" alt="Treasurrel"> | Treasurrel | Plain | 3 | **130.7** |
-| 30 | <img src="images/bestiary/cathedracula.webp" width="36" alt="Cathedracula"> | Cathedracula | Dusk | 3 | **130.4** |
-| 31 | <img src="images/bestiary/tollwether.webp" width="36" alt="Tollwether"> | Tollwether | Moss | 1 | **130.0** |
-| 32 | <img src="images/bestiary/cerburnace.webp" width="36" alt="Cerburnace"> | Cerburnace | Iron | 3 | **129.8** |
-| 33 | <img src="images/bestiary/toadthrone.webp" width="36" alt="Toadthrone"> | Toadthrone | Moss | 3 | **127.7** |
-| 34 | <img src="images/bestiary/barkentine.webp" width="36" alt="Barkentine"> | Barkentine | Tide | 2 | **127.2** |
-| 35 | <img src="images/bestiary/lobstyler.webp" width="36" alt="Lobstyler"> | Lobstyler | Tide | 2 | **126.2** |
-| 36 | <img src="images/bestiary/drawbristle.webp" width="36" alt="Drawbristle"> | Drawbristle | Iron | 3 | **126.1** |
-| 37 | <img src="images/bestiary/axoladle.webp" width="36" alt="Axoladle"> | Axoladle | Brew | 2 | **124.8** |
-| 38 | <img src="images/bestiary/bumblaze.webp" width="36" alt="Bumblaze"> | Bumblaze | Ember | 2 | **124.8** |
-| 39 | <img src="images/bestiary/owlmighty.webp" width="36" alt="Owlmighty"> | Owlmighty | Lore | 3 | **124.6** |
-| 40 | <img src="images/bestiary/bruinoche.webp" width="36" alt="Bruinoche"> | Bruinoche | Ember | 2 | **124.3** |
-| 41 | <img src="images/bestiary/barracurer.webp" width="36" alt="Barracurer"> | Barracurer | Brew | 2 | **123.9** |
-| 42 | <img src="images/bestiary/narwrench.webp" width="36" alt="Narwrench"> | Narwrench | Tide | 2 | **123.3** |
-| 43 | <img src="images/bestiary/oboa.webp" width="36" alt="Oboa"> | Oboa | Gale | 2 | **120.9** |
-| 44 | <img src="images/bestiary/cariburial.webp" width="36" alt="Cariburial"> | Cariburial | Dusk | 2 | **120.7** |
-| 45 | <img src="images/bestiary/weirwolf.webp" width="36" alt="Weirwolf"> | Weirwolf | Tide | 2 | **120.5** |
-| 46 | <img src="images/bestiary/umbrellyfish.webp" width="36" alt="Umbrellyfish"> | Umbrellyfish | Gale | 2 | **120.0** |
-| 47 | <img src="images/bestiary/compostrich.webp" width="36" alt="Compostrich"> | Compostrich | Moss | 2 | **119.6** |
-| 48 | <img src="images/bestiary/quetzalcoat.webp" width="36" alt="Quetzalcoat"> | Quetzalcoat | Gale | 2 | **119.0** |
-| 49 | <img src="images/bestiary/crackaw.webp" width="36" alt="Crackaw"> | Crackaw | Ember | 2 | **118.9** |
-| 50 | <img src="images/bestiary/smokestoat.webp" width="36" alt="Smokestoat"> | Smokestoat | Dusk | 2 | **118.9** |
-| 51 | <img src="images/bestiary/scarecrew.webp" width="36" alt="Scarecrew"> | Scarecrew | Dusk | 2 | **118.7** |
-| 52 | <img src="images/bestiary/gableback.webp" width="36" alt="Gableback"> | Gableback | Moss | 2 | **118.7** |
-| 53 | <img src="images/bestiary/jaguarnache.webp" width="36" alt="Jaguarnache"> | Jaguarnache | Brew | 2 | **118.4** |
-| 54 | <img src="images/bestiary/cabrazier.webp" width="36" alt="Cabrazier"> | Cabrazier | Ember | 2 | **118.3** |
-| 55 | <img src="images/bestiary/lampyre.webp" width="36" alt="Lampyre"> | Lampyre | Ember | 2 | **118.2** |
-| 56 | <img src="images/bestiary/crockodile.webp" width="36" alt="Crockodile"> | Crockodile | Stone | 2 | **117.8** |
-| 57 | <img src="images/bestiary/calamarchive.webp" width="36" alt="Calamarchive"> | Calamarchive | Lore | 2 | **116.1** |
-| 58 | <img src="images/bestiary/arachknit.webp" width="36" alt="Arachknit"> | Arachknit | Lore | 2 | **115.6** |
-| 59 | <img src="images/bestiary/tarmole.webp" width="36" alt="Tarmole"> | Tarmole | Stone | 2 | **115.2** |
-| 60 | <img src="images/bestiary/clockatoo.webp" width="36" alt="Clockatoo"> | Clockatoo | Plain | 2 | **115.2** |
-| 61 | <img src="images/bestiary/hamburner.webp" width="36" alt="Hamburner"> | Hamburner | Ember | 2 | **114.6** |
-| 62 | <img src="images/bestiary/belfright.webp" width="36" alt="Belfright"> | Belfright | Dusk | 2 | **114.5** |
-| 63 | <img src="images/bestiary/squirrency.webp" width="36" alt="Squirrency"> | Squirrency | Plain | 2 | **114.2** |
-| 64 | <img src="images/bestiary/ironmongrel.webp" width="36" alt="Ironmongrel"> | Ironmongrel | Iron | 2 | **114.1** |
-| 65 | <img src="images/bestiary/harevest.webp" width="36" alt="Harevest"> | Harevest | Moss | 2 | **113.5** |
-| 66 | <img src="images/bestiary/croakabinet.webp" width="36" alt="Croakabinet"> | Croakabinet | Moss | 2 | **111.9** |
-| 67 | <img src="images/bestiary/canoodle.webp" width="36" alt="Canoodle"> | Canoodle | Tide | 1 | **109.5** |
-| 68 | <img src="images/bestiary/portcupine.webp" width="36" alt="Portcupine"> | Portcupine | Iron | 2 | **109.3** |
-| 69 | <img src="images/bestiary/beeswhacks.webp" width="36" alt="Beeswhacks"> | Beeswhacks | Ember | 1 | **109.0** |
-| 70 | <img src="images/bestiary/owlmanac.webp" width="36" alt="Owlmanac"> | Owlmanac | Lore | 2 | **108.9** |
-| 71 | <img src="images/bestiary/shrimpoo.webp" width="36" alt="Shrimpoo"> | Shrimpoo | Tide | 1 | **108.0** |
-| 72 | <img src="images/bestiary/lancelynx.webp" width="36" alt="Lancelynx"> | Lancelynx | Ember | 1 | **107.5** |
-| 73 | <img src="images/bestiary/stewt.webp" width="36" alt="Stewt"> | Stewt | Brew | 1 | **107.0** |
-| 74 | <img src="images/bestiary/apothecarp.webp" width="36" alt="Apothecarp"> | Apothecarp | Brew | 1 | **107.0** |
-| 75 | <img src="images/bestiary/dripphin.webp" width="36" alt="Dripphin"> | Dripphin | Tide | 1 | **106.0** |
-| 76 | <img src="images/bestiary/doughmouse.webp" width="36" alt="Doughmouse"> | Doughmouse | Ember | 1 | **105.5** |
-| 77 | <img src="images/bestiary/recordadder.webp" width="36" alt="Recordadder"> | Recordadder | Gale | 1 | **104.5** |
-| 78 | <img src="images/bestiary/weirling.webp" width="36" alt="Weirling"> | Weirling | Tide | 1 | **104.0** |
-| 79 | <img src="images/bestiary/quetzel.webp" width="36" alt="Quetzel"> | Quetzel | Gale | 1 | **104.0** |
-| 80 | <img src="images/bestiary/fawneral.webp" width="36" alt="Fawneral"> | Fawneral | Dusk | 1 | **103.5** |
-| 81 | <img src="images/bestiary/sootkit.webp" width="36" alt="Sootkit"> | Sootkit | Dusk | 1 | **103.5** |
-| 82 | <img src="images/bestiary/wickit.webp" width="36" alt="Wickit"> | Wickit | Ember | 1 | **103.0** |
-| 83 | <img src="images/bestiary/sparrocket.webp" width="36" alt="Sparrocket"> | Sparrocket | Ember | 1 | **103.0** |
-| 84 | <img src="images/bestiary/drizzelly.webp" width="36" alt="Drizzelly"> | Drizzelly | Gale | 1 | **103.0** |
-| 85 | <img src="images/bestiary/peatchick.webp" width="36" alt="Peatchick"> | Peatchick | Moss | 1 | **102.5** |
-| 86 | <img src="images/bestiary/kindlekid.webp" width="36" alt="Kindlekid"> | Kindlekid | Ember | 1 | **102.5** |
-| 87 | <img src="images/bestiary/ocelatte.webp" width="36" alt="Ocelatte"> | Ocelatte | Brew | 1 | **102.5** |
-| 88 | <img src="images/bestiary/thatchling.webp" width="36" alt="Thatchling"> | Thatchling | Moss | 1 | **102.0** |
-| 89 | <img src="images/bestiary/scaredycrow.webp" width="36" alt="Scaredycrow"> | Scaredycrow | Dusk | 1 | **102.0** |
-| 90 | <img src="images/bestiary/claygator.webp" width="36" alt="Claygator"> | Claygator | Stone | 1 | **101.0** |
-| 91 | <img src="images/bestiary/tickadee.webp" width="36" alt="Tickadee"> | Tickadee | Plain | 1 | **100.5** |
-| 92 | <img src="images/bestiary/bobbinsect.webp" width="36" alt="Bobbinsect"> | Bobbinsect | Lore | 1 | **100.5** |
-| 93 | <img src="images/bestiary/squidoodle.webp" width="36" alt="Squidoodle"> | Squidoodle | Lore | 1 | **100.5** |
-| 94 | <img src="images/bestiary/paprigka.webp" width="36" alt="Paprigka"> | Paprigka | Ember | 1 | **99.5** |
-| 95 | <img src="images/bestiary/potmole.webp" width="36" alt="Potmole"> | Potmole | Stone | 1 | **99.5** |
-| 96 | <img src="images/bestiary/dingbat.webp" width="36" alt="Dingbat"> | Dingbat | Dusk | 1 | **99.5** |
-| 97 | <img src="images/bestiary/acorntant.webp" width="36" alt="Acorntant"> | Acorntant | Plain | 1 | **99.5** |
-| 98 | <img src="images/bestiary/tinkerrier.webp" width="36" alt="Tinkerrier"> | Tinkerrier | Iron | 1 | **99.0** |
-| 99 | <img src="images/bestiary/turnibble.webp" width="36" alt="Turnibble"> | Turnibble | Moss | 1 | **98.0** |
-| 100 | <img src="images/bestiary/tadstool.webp" width="36" alt="Tadstool"> | Tadstool | Moss | 1 | **97.0** |
-| 101 | <img src="images/bestiary/owlphabet.webp" width="36" alt="Owlphabet"> | Owlphabet | Lore | 1 | **95.0** |
-| 102 | <img src="images/bestiary/hedgelock.webp" width="36" alt="Hedgelock"> | Hedgelock | Iron | 1 | **94.5** |
+| 1 | <img src="images/bestiary/ragnarook.webp" width="36" alt="Ragnarook"> | 👑 Ragnarook | Dusk | – | **200.0** |
+| 2 | <img src="images/bestiary/krakendelabra.webp" width="36" alt="Krakendelabra"> | 👑 Krakendelabra | Tide | – | **195.0** |
+| 3 | <img src="images/bestiary/fafnirvana.webp" width="36" alt="Fafnirvana"> | 👑 Fafnirvana | Iron | – | **190.0** |
+| 4 | <img src="images/bestiary/dreadnoodle.webp" width="36" alt="Dreadnoodle"> | Dreadnoodle | Tide | 3 | **146.8** |
+| 5 | <img src="images/bestiary/crabarossa.webp" width="36" alt="Crabarossa"> | Crabarossa | Tide | 3 | **144.7** |
+| 6 | <img src="images/bestiary/ursourdough.webp" width="36" alt="Ursourdough"> | Ursourdough | Ember | 3 | **144.6** |
+| 7 | <img src="images/bestiary/gourmander.webp" width="36" alt="Gourmander"> | Gourmander | Brew | 3 | **144.2** |
+| 8 | <img src="images/bestiary/waxcalibur.webp" width="36" alt="Waxcalibur"> | Waxcalibur | Ember | 3 | **142.8** |
+| 9 | <img src="images/bestiary/sturgeneral.webp" width="36" alt="Sturgeneral"> | Sturgeneral | Brew | 3 | **142.3** |
+| 10 | <img src="images/bestiary/leviatap.webp" width="36" alt="Leviatap"> | Leviatap | Tide | 3 | **141.5** |
+| 11 | <img src="images/bestiary/moosoleum.webp" width="36" alt="Moosoleum"> | Moosoleum | Dusk | 3 | **138.7** |
+| 12 | <img src="images/bestiary/symphython.webp" width="36" alt="Symphython"> | Symphython | Gale | 3 | **138.3** |
+| 13 | <img src="images/bestiary/fenriver.webp" width="36" alt="Fenriver"> | Fenriver | Tide | 3 | **137.7** |
+| 14 | <img src="images/bestiary/tempestacle.webp" width="36" alt="Tempestacle"> | Tempestacle | Gale | 3 | **137.6** |
+| 15 | <img src="images/bestiary/mulchiraptor.webp" width="36" alt="Mulchiraptor"> | Mulchiraptor | Moss | 3 | **137.6** |
+| 16 | <img src="images/bestiary/peacrackatoa.webp" width="36" alt="Peacrackatoa"> | Peacrackatoa | Ember | 3 | **136.5** |
+| 17 | <img src="images/bestiary/kilnosaur.webp" width="36" alt="Kilnosaur"> | Kilnosaur | Stone | 3 | **136.3** |
+| 18 | <img src="images/bestiary/scarecrowd.webp" width="36" alt="Scarecrowd"> | Scarecrowd | Dusk | 3 | **136.1** |
+| 19 | <img src="images/bestiary/mansaurd.webp" width="36" alt="Mansaurd"> | Mansaurd | Moss | 3 | **136.1** |
+| 20 | <img src="images/bestiary/quetzalcoatlas.webp" width="36" alt="Quetzalcoatlas"> | Quetzalcoatlas | Gale | 3 | **135.6** |
+| 21 | <img src="images/bestiary/beamoth.webp" width="36" alt="Beamoth"> | Beamoth | Ember | 3 | **135.5** |
+| 22 | <img src="images/bestiary/ballotross.webp" width="36" alt="Ballotross"> | 👑 Ballotross | Plain | – | **135.5** |
+| 23 | <img src="images/bestiary/ibexplosion.webp" width="36" alt="Ibexplosion"> | Ibexplosion | Ember | 3 | **135.4** |
+| 24 | <img src="images/bestiary/balamocha.webp" width="36" alt="Balamocha"> | Balamocha | Brew | 3 | **135.2** |
+| 25 | <img src="images/bestiary/stoatosphere.webp" width="36" alt="Stoatosphere"> | Stoatosphere | Dusk | 3 | **135.1** |
+| 26 | <img src="images/bestiary/moletorway.webp" width="36" alt="Moletorway"> | Moletorway | Stone | 3 | **132.8** |
+| 27 | <img src="images/bestiary/manuskraken.webp" width="36" alt="Manuskraken"> | Manuskraken | Lore | 3 | **132.5** |
+| 28 | <img src="images/bestiary/grandfeather.webp" width="36" alt="Grandfeather"> | Grandfeather | Plain | 3 | **132.0** |
+| 29 | <img src="images/bestiary/tarantuloom.webp" width="36" alt="Tarantuloom"> | Tarantuloom | Lore | 3 | **131.6** |
+| 30 | <img src="images/bestiary/jackalantern.webp" width="36" alt="Jackalantern"> | Jackalantern | Moss | 3 | **130.9** |
+| 31 | <img src="images/bestiary/swinferno.webp" width="36" alt="Swinferno"> | Swinferno | Ember | 3 | **130.7** |
+| 32 | <img src="images/bestiary/treasurrel.webp" width="36" alt="Treasurrel"> | Treasurrel | Plain | 3 | **130.7** |
+| 33 | <img src="images/bestiary/cathedracula.webp" width="36" alt="Cathedracula"> | Cathedracula | Dusk | 3 | **130.4** |
+| 34 | <img src="images/bestiary/tollwether.webp" width="36" alt="Tollwether"> | Tollwether | Moss | 1 | **130.0** |
+| 35 | <img src="images/bestiary/cerburnace.webp" width="36" alt="Cerburnace"> | Cerburnace | Iron | 3 | **129.8** |
+| 36 | <img src="images/bestiary/toadthrone.webp" width="36" alt="Toadthrone"> | Toadthrone | Moss | 3 | **127.7** |
+| 37 | <img src="images/bestiary/barkentine.webp" width="36" alt="Barkentine"> | Barkentine | Tide | 2 | **127.2** |
+| 38 | <img src="images/bestiary/lobstyler.webp" width="36" alt="Lobstyler"> | Lobstyler | Tide | 2 | **126.2** |
+| 39 | <img src="images/bestiary/drawbristle.webp" width="36" alt="Drawbristle"> | Drawbristle | Iron | 3 | **126.1** |
+| 40 | <img src="images/bestiary/bumblaze.webp" width="36" alt="Bumblaze"> | Bumblaze | Ember | 2 | **124.8** |
+| 41 | <img src="images/bestiary/axoladle.webp" width="36" alt="Axoladle"> | Axoladle | Brew | 2 | **124.8** |
+| 42 | <img src="images/bestiary/owlmighty.webp" width="36" alt="Owlmighty"> | Owlmighty | Lore | 3 | **124.6** |
+| 43 | <img src="images/bestiary/bruinoche.webp" width="36" alt="Bruinoche"> | Bruinoche | Ember | 2 | **124.3** |
+| 44 | <img src="images/bestiary/barracurer.webp" width="36" alt="Barracurer"> | Barracurer | Brew | 2 | **123.9** |
+| 45 | <img src="images/bestiary/narwrench.webp" width="36" alt="Narwrench"> | Narwrench | Tide | 2 | **123.3** |
+| 46 | <img src="images/bestiary/oboa.webp" width="36" alt="Oboa"> | Oboa | Gale | 2 | **120.9** |
+| 47 | <img src="images/bestiary/cariburial.webp" width="36" alt="Cariburial"> | Cariburial | Dusk | 2 | **120.7** |
+| 48 | <img src="images/bestiary/weirwolf.webp" width="36" alt="Weirwolf"> | Weirwolf | Tide | 2 | **120.5** |
+| 49 | <img src="images/bestiary/umbrellyfish.webp" width="36" alt="Umbrellyfish"> | Umbrellyfish | Gale | 2 | **120.0** |
+| 50 | <img src="images/bestiary/compostrich.webp" width="36" alt="Compostrich"> | Compostrich | Moss | 2 | **119.6** |
+| 51 | <img src="images/bestiary/quetzalcoat.webp" width="36" alt="Quetzalcoat"> | Quetzalcoat | Gale | 2 | **119.0** |
+| 52 | <img src="images/bestiary/crackaw.webp" width="36" alt="Crackaw"> | Crackaw | Ember | 2 | **118.9** |
+| 53 | <img src="images/bestiary/smokestoat.webp" width="36" alt="Smokestoat"> | Smokestoat | Dusk | 2 | **118.9** |
+| 54 | <img src="images/bestiary/gableback.webp" width="36" alt="Gableback"> | Gableback | Moss | 2 | **118.7** |
+| 55 | <img src="images/bestiary/scarecrew.webp" width="36" alt="Scarecrew"> | Scarecrew | Dusk | 2 | **118.7** |
+| 56 | <img src="images/bestiary/jaguarnache.webp" width="36" alt="Jaguarnache"> | Jaguarnache | Brew | 2 | **118.4** |
+| 57 | <img src="images/bestiary/cabrazier.webp" width="36" alt="Cabrazier"> | Cabrazier | Ember | 2 | **118.3** |
+| 58 | <img src="images/bestiary/lampyre.webp" width="36" alt="Lampyre"> | Lampyre | Ember | 2 | **118.2** |
+| 59 | <img src="images/bestiary/crockodile.webp" width="36" alt="Crockodile"> | Crockodile | Stone | 2 | **117.8** |
+| 60 | <img src="images/bestiary/calamarchive.webp" width="36" alt="Calamarchive"> | Calamarchive | Lore | 2 | **116.1** |
+| 61 | <img src="images/bestiary/arachknit.webp" width="36" alt="Arachknit"> | Arachknit | Lore | 2 | **115.6** |
+| 62 | <img src="images/bestiary/clockatoo.webp" width="36" alt="Clockatoo"> | Clockatoo | Plain | 2 | **115.2** |
+| 63 | <img src="images/bestiary/tarmole.webp" width="36" alt="Tarmole"> | Tarmole | Stone | 2 | **115.2** |
+| 64 | <img src="images/bestiary/hamburner.webp" width="36" alt="Hamburner"> | Hamburner | Ember | 2 | **114.6** |
+| 65 | <img src="images/bestiary/belfright.webp" width="36" alt="Belfright"> | Belfright | Dusk | 2 | **114.5** |
+| 66 | <img src="images/bestiary/squirrency.webp" width="36" alt="Squirrency"> | Squirrency | Plain | 2 | **114.2** |
+| 67 | <img src="images/bestiary/ironmongrel.webp" width="36" alt="Ironmongrel"> | Ironmongrel | Iron | 2 | **114.1** |
+| 68 | <img src="images/bestiary/harevest.webp" width="36" alt="Harevest"> | Harevest | Moss | 2 | **113.5** |
+| 69 | <img src="images/bestiary/croakabinet.webp" width="36" alt="Croakabinet"> | Croakabinet | Moss | 2 | **111.9** |
+| 70 | <img src="images/bestiary/canoodle.webp" width="36" alt="Canoodle"> | Canoodle | Tide | 1 | **109.5** |
+| 71 | <img src="images/bestiary/portcupine.webp" width="36" alt="Portcupine"> | Portcupine | Iron | 2 | **109.3** |
+| 72 | <img src="images/bestiary/beeswhacks.webp" width="36" alt="Beeswhacks"> | Beeswhacks | Ember | 1 | **109.0** |
+| 73 | <img src="images/bestiary/owlmanac.webp" width="36" alt="Owlmanac"> | Owlmanac | Lore | 2 | **108.9** |
+| 74 | <img src="images/bestiary/shrimpoo.webp" width="36" alt="Shrimpoo"> | Shrimpoo | Tide | 1 | **108.0** |
+| 75 | <img src="images/bestiary/lancelynx.webp" width="36" alt="Lancelynx"> | Lancelynx | Ember | 1 | **107.5** |
+| 76 | <img src="images/bestiary/stewt.webp" width="36" alt="Stewt"> | Stewt | Brew | 1 | **107.0** |
+| 77 | <img src="images/bestiary/apothecarp.webp" width="36" alt="Apothecarp"> | Apothecarp | Brew | 1 | **107.0** |
+| 78 | <img src="images/bestiary/dripphin.webp" width="36" alt="Dripphin"> | Dripphin | Tide | 1 | **106.0** |
+| 79 | <img src="images/bestiary/doughmouse.webp" width="36" alt="Doughmouse"> | Doughmouse | Ember | 1 | **105.5** |
+| 80 | <img src="images/bestiary/recordadder.webp" width="36" alt="Recordadder"> | Recordadder | Gale | 1 | **104.5** |
+| 81 | <img src="images/bestiary/weirling.webp" width="36" alt="Weirling"> | Weirling | Tide | 1 | **104.0** |
+| 82 | <img src="images/bestiary/quetzel.webp" width="36" alt="Quetzel"> | Quetzel | Gale | 1 | **104.0** |
+| 83 | <img src="images/bestiary/fawneral.webp" width="36" alt="Fawneral"> | Fawneral | Dusk | 1 | **103.5** |
+| 84 | <img src="images/bestiary/sootkit.webp" width="36" alt="Sootkit"> | Sootkit | Dusk | 1 | **103.5** |
+| 85 | <img src="images/bestiary/wickit.webp" width="36" alt="Wickit"> | Wickit | Ember | 1 | **103.0** |
+| 86 | <img src="images/bestiary/sparrocket.webp" width="36" alt="Sparrocket"> | Sparrocket | Ember | 1 | **103.0** |
+| 87 | <img src="images/bestiary/drizzelly.webp" width="36" alt="Drizzelly"> | Drizzelly | Gale | 1 | **103.0** |
+| 88 | <img src="images/bestiary/peatchick.webp" width="36" alt="Peatchick"> | Peatchick | Moss | 1 | **102.5** |
+| 89 | <img src="images/bestiary/kindlekid.webp" width="36" alt="Kindlekid"> | Kindlekid | Ember | 1 | **102.5** |
+| 90 | <img src="images/bestiary/ocelatte.webp" width="36" alt="Ocelatte"> | Ocelatte | Brew | 1 | **102.5** |
+| 91 | <img src="images/bestiary/thatchling.webp" width="36" alt="Thatchling"> | Thatchling | Moss | 1 | **102.0** |
+| 92 | <img src="images/bestiary/scaredycrow.webp" width="36" alt="Scaredycrow"> | Scaredycrow | Dusk | 1 | **102.0** |
+| 93 | <img src="images/bestiary/claygator.webp" width="36" alt="Claygator"> | Claygator | Stone | 1 | **101.0** |
+| 94 | <img src="images/bestiary/tickadee.webp" width="36" alt="Tickadee"> | Tickadee | Plain | 1 | **100.5** |
+| 95 | <img src="images/bestiary/bobbinsect.webp" width="36" alt="Bobbinsect"> | Bobbinsect | Lore | 1 | **100.5** |
+| 96 | <img src="images/bestiary/squidoodle.webp" width="36" alt="Squidoodle"> | Squidoodle | Lore | 1 | **100.5** |
+| 97 | <img src="images/bestiary/paprigka.webp" width="36" alt="Paprigka"> | Paprigka | Ember | 1 | **99.5** |
+| 98 | <img src="images/bestiary/potmole.webp" width="36" alt="Potmole"> | Potmole | Stone | 1 | **99.5** |
+| 99 | <img src="images/bestiary/dingbat.webp" width="36" alt="Dingbat"> | Dingbat | Dusk | 1 | **99.5** |
+| 100 | <img src="images/bestiary/acorntant.webp" width="36" alt="Acorntant"> | Acorntant | Plain | 1 | **99.5** |
+| 101 | <img src="images/bestiary/tinkerrier.webp" width="36" alt="Tinkerrier"> | Tinkerrier | Iron | 1 | **99.0** |
+| 102 | <img src="images/bestiary/turnibble.webp" width="36" alt="Turnibble"> | Turnibble | Moss | 1 | **98.0** |
+| 103 | <img src="images/bestiary/tadstool.webp" width="36" alt="Tadstool"> | Tadstool | Moss | 1 | **97.0** |
+| 104 | <img src="images/bestiary/owlphabet.webp" width="36" alt="Owlphabet"> | Owlphabet | Lore | 1 | **95.0** |
+| 105 | <img src="images/bestiary/hedgelock.webp" width="36" alt="Hedgelock"> | Hedgelock | Iron | 1 | **94.5** |

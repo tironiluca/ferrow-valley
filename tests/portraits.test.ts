@@ -3,6 +3,7 @@ import { BATTLERS } from '../src/art/battlers.ts';
 import { eyesOf, render } from '../src/art/sculpt.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES } from '../src/data/creatures.ts';
+import { BEAST_IDS } from '../src/data/legends.ts';
 import { LEGENDARY } from '../src/data/map.ts';
 
 /* The pictures are arithmetic, so they can be tested like arithmetic. Whether they are any good, only you can say. */
@@ -21,7 +22,7 @@ describe('portraits', () => {
   });
 
   it('can turn around without changing shape', () => {
-    for (const id of ['lancelynx', 'peatchick', 'quetzalcoatlas', LEGENDARY.species] as const) {
+    for (const id of ['lancelynx', 'peatchick', 'quetzalcoatlas', LEGENDARY.species, ...BEAST_IDS] as const) {
       const { size, body } = pictures.get(id)!;
       const other = render(BATTLERS[id], true).body;
       const different = body.filter((filled, at) => filled !== other[Math.floor(at / size) * size + size - 1 - (at % size)]).length;

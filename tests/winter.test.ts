@@ -19,13 +19,13 @@ import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
 import { onFoot, openedBy } from './explore.ts';
 
-/** Chapters four to six, and the ending. */
+/** Chapters four to six, and the ending. The beasts come after that, and are in legends.test.ts. */
 
 afterEach(() => setLanguage('en'));
 
 const EVERY_LANGUAGE = Object.keys(LANGUAGES) as Language[];
 const EVERY_MAP = Object.keys(MAPS) as MapId[];
-const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag));
+const MAIN_STORY = FLAGS.filter((flag) => !CHALLENGER_IDS.some((id) => won(id) === flag) && !/^(heard|joined)[A-Z]/.test(flag));
 
 /** Everything that has happened by then, if you never did anything that wasn't asked of you. */
 const by = (flag: Flag, ...more: Flag[]): Session => {
@@ -530,7 +530,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 12, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 13, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

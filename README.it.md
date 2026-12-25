@@ -19,8 +19,9 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
 - **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
   che cambiano le probabilità.
-- **Fai crescere la squadra.** Centodue creature di dieci elementi, famiglie di tre, livelli fino a 100, duecento mosse e un uccello
-  leggendario con un'urna elettorale.
+- **Fai crescere la squadra.** Centocinque creature di dieci elementi, famiglie di tre, livelli fino a 100 e duecento mosse.
+- **Affronta una leggenda.** Un drago che ha lasciato andare il suo tesoro, un kraken che ha apparecchiato la tavola, e la fine del mondo, che era puntuale. Tre bestie molto al di
+  sopra di tutti gli altri, e un uccello con un'urna elettorale. Portano la corona, così nessuno potrà dire che non era stato avvisato.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
 - **Guarda dietro le cose.** Sedici tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e quarantasei posti nella valle in cui qualcuno ne ha

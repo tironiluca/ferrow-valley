@@ -22,6 +22,8 @@
     conic-gradient(from -42deg at 50% 100%, #2f5f9e 84deg, transparent 0) 20px 0 / 40px 12px repeat-x;
   --star: polygon(50% 2%, 64% 33%, 98% 37%, 73% 60%, 80% 95%, 50% 78%, 20% 95%, 27% 60%, 2% 37%, 36% 33%);
   --crystal: polygon(50% 0, 100% 34%, 78% 100%, 22% 100%, 0 34%);
+  --crown: polygon(0 16%, 25% 52%, 50% 0, 75% 52%, 100% 16%, 90% 100%, 10% 100%);
+  --royal: linear-gradient(135deg, #fff6cf, #ffd35c 38%, #e08a1e 62%, #ffe9a0);
 }
 
 * { box-sizing: border-box; }
@@ -51,6 +53,32 @@ button { border: 0; font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 
 .panel, .plate, .member, .tools button, .goal { background: var(--window); box-shadow: var(--rim); border-radius: var(--round); text-shadow: 0 1px 2px #0a1030; }
+
+/* Legends. The same crown and the same gold on every card they have, so that it only has to be explained once. */
+.crest { display: flex; align-items: center; gap: 7px; width: max-content; color: #ffe08a; font-size: calc(var(--text) * 0.72); font-weight: 800; letter-spacing: 0.13em; line-height: 1.25; text-transform: uppercase; }
+.crest::before { content: ''; width: 1.35em; height: 1em; background: var(--royal); clip-path: var(--crown); }
+/* On a battle card it sits on the frame. There is no line to spare inside, and nobody reads that far down anyway. */
+.plate .crest { position: absolute; top: -13px; right: 12px; gap: 5px; padding: 2px 10px 2px 8px; border-radius: 99px; background: var(--royal); box-shadow: 0 0 0 2px #4a2a0c, 0 2px 8px #0009; color: #3a1d05; font-size: 13px; letter-spacing: 0.09em; text-shadow: none; }
+.plate .crest::before { background: #5a2c08; }
+.hushed .plate { opacity: 0; }
+.plate { transition: opacity 0.25s; }
+:is(.plate, .member, .sheet).crowned { background: linear-gradient(168deg, #6b4a1cf7, #3a2350f7 40%, #1a1440fa); }
+:is(.plate, .sheet).crowned { box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 0 4px #7a4a10b3, inset 0 0 18px #ffcf5a40, 0 0 20px #ffcf5a80; }
+.member.crowned { box-shadow: inset 0 0 0 2px #ffe08a, 0 0 10px #ffcf5a80; }
+
+/* Under the shape it belongs to, so that you see both. The lines belong to the words and not to the screen: that way they never meet. */
+.herald { display: grid; place-items: center; padding-top: 50vh; overflow: hidden; animation: dusk 0.35s ease-out; }
+.herald .words { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; width: 100%; min-height: min(190px, 40vh); padding: 6px 0 10px; background: #05030ce6; box-shadow: 0 0 40px 34px #05030ce6; text-align: center; }
+.herald .words::before, .herald .words::after { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #ffd35c 20% 80%, transparent); animation: unroll 0.7s ease-out; }
+.herald .words::before { top: 0; }
+.herald .words::after { bottom: 0; }
+.herald .words > * { animation: approach 3s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+.herald .crest { font-size: calc(var(--text) * 0.95); letter-spacing: 0.34em; }
+.herald h1 { margin: 0; padding: 0 4vw; background: linear-gradient(#fffbe6, #ffd35c 52%, #d9781c); background-clip: text; color: transparent; font-size: min(104px, 16vh, calc(150vw / var(--letters))); font-weight: 800; letter-spacing: 0.02em; line-height: 1.15; filter: drop-shadow(0 0 18px #ff9a3c99); }
+.herald p { margin: 0; color: #fff3d0; font-size: calc(var(--text) * 1.1); font-style: italic; text-shadow: 0 1px 4px #000; }
+@keyframes dusk { from { opacity: 0; } }
+@keyframes unroll { from { scale: 0 1; } }
+@keyframes approach { 0% { scale: 1.25; opacity: 0; } 14% { opacity: 1; } 100% { scale: 1; } }
 
 .hud {
   position: absolute;
@@ -133,6 +161,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .crew .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
 .crew .out .frame { filter: grayscale(1) brightness(0.6); }
 .crew [aria-current] { box-shadow: 0 0 0 3px var(--gold), 0 0 16px #ffd35cb3; }
+.crew .crowned { position: relative; box-shadow: 0 0 0 2px #ffd35c, 0 0 12px #ffcf5a99; }
+.crew .crowned .frame { background: radial-gradient(circle at 50% 35%, #ffe08a, #7a3f1c 80%); }
+.crew .crowned::after { content: ''; position: absolute; left: 50%; top: -9px; width: 20px; height: 13px; translate: -50% 0; background: var(--royal); clip-path: var(--crown); }
 /* They are the same six, so once is enough. */
 #ui:has(> .crew) .hud { visibility: hidden; }
 .panel.slid { animation: slid 0.18s ease-out; }
@@ -168,6 +199,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 /* Except next to five moves, where there is exactly one place left. */
 .choices.rows .back:nth-child(6) { grid-column: auto; min-height: 52px; }
 .choices .slim { grid-column: 1 / -1; }
+.choices .crowned { background: linear-gradient(168deg, #a8762f8c, #4a2c6480); box-shadow: inset 0 0 0 2px #ffe08a, 0 0 12px #ffcf5a59; }
+.choices.roster .crowned .frame { background: radial-gradient(closest-side, #ffd35c80, transparent); }
 .choices small { display: block; white-space: pre-line; margin-top: 1px; color: var(--faint); font-size: var(--note); }
 
 /* An element is a crystal in its own colour. The word is always there too. */
@@ -256,6 +289,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .page.unknown canvas, .page.seen canvas { filter: brightness(0) drop-shadow(0 0 3px #b9ccff99); }
 .page.unknown canvas { opacity: 0.55; }
 
+/* You may know that they exist. That is what makes them legends. */
+.page.crowned { background: linear-gradient(168deg, #a8762f80, #3a2350cc); box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 26px #ffcf5a40; }
+.page.crowned .frame { height: 210px; }
+.page.crowned .crest { margin: 0 auto 2px; }
+.page.crowned b { font-size: calc(var(--text) * 1.25); }
+.page.crowned i { display: block; margin: 1px 0 4px; color: #ffe9b0; }
+.page.crowned:is(.unknown, .seen) { background: linear-gradient(168deg, #4a35208c, #0a1130b3); }
+.page.crowned:is(.unknown, .seen) canvas { filter: brightness(0) drop-shadow(0 0 5px #ffd35cb3); opacity: 0.8; }
+
 /* How it works: names on the left, and what they do on the right. */
 .guide { margin-bottom: 12px; }
 .guide h2 { margin: 16px 0 4px; color: var(--gold); font-size: calc(var(--text) * 1.05); }
@@ -333,6 +375,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .sheet .frame .grade { position: absolute; top: 8px; left: 8px; width: 48px; height: 48px; font-size: 30px; }
 .sheet .words b { font-size: calc(var(--text) * 1.2); }
 .sheet p { margin: 4px 0 0; }
+.sheet .power { color: #ffe08a; font-weight: 700; }
+.sheet.crowned .frame { background: radial-gradient(closest-side, #ffd35cb3, #7a3f1c73 70%, #0a113080); box-shadow: inset 0 0 0 2px #ffe08a; }
+.sheet.crowned .choices { background: #1d1642; box-shadow: 0 -8px 10px #1d1642; }
+.sheet.crowned .back { background: #2c2058; }
 .sheet .matchups { color: var(--faint); font-size: var(--note); }
 .sheet .overall { font-weight: 700; }
 /* The grade comes down like a stamp. */
@@ -521,5 +567,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .plate.ally { right: 3%; bottom: max(205px, calc(var(--menu, 0px) + 20px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel .next, .panel .bust, .panel.slid, .sheet.fresh .frame .grade { animation: none; }
+  .panel .next, .panel .bust, .panel.slid, .sheet.fresh .frame .grade, .herald, .herald .words::before, .herald .words::after, .herald .words > * { animation: none; }
+}
+
+/* The smallest phones there are. The crown makes room for the grade. */
+@media (max-width: 340px) {
+  .plate .crest { right: 6px; padding: 2px 8px 2px 6px; font-size: 11px; letter-spacing: 0.05em; }
 }

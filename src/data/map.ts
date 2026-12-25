@@ -2,6 +2,7 @@ import { isLit, type Light } from '../core/light.ts';
 import type { SpeciesId } from '../core/types.ts';
 import { KEEPERS, won, type KeeperId } from './challengers.ts';
 import { rootOf } from './creatures.ts';
+import { isBeast, type BeastId } from './legends.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
 import { groundOf, TRIALS } from './trials.ts';
@@ -414,6 +415,9 @@ export function seasonOf(map: MapId, flags: Flags): Season {
 
 /** What is behind a fight. */
 export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights' | 'falls' | 'winter';
+/** The skies that a legend brings along. No place in the valley looks like this. */
+export type Omen = 'summit' | 'abyss' | 'eclipse';
+export type Sky = Scenery | Omen;
 export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
   if (map === 'road') return 'night';
   const season = seasonOf(map, flags);
@@ -604,8 +608,9 @@ export interface EncounterRow {
   weight: number;
 }
 
-/** Turns up in any tall grass, but only once the story has mentioned the vote. `talent`: see rollGifts(). Nobody becomes a legend by being average. */
-export const LEGENDARY = { species: 'ballotross', level: 8, talent: 8 } as const;
+/** Turns up in any tall grass, but only once the story has mentioned the vote. The other legends are in legends.ts. For the talent, see rollGifts(): nobody becomes a legend by being average. */
+export const LEGENDARY = { species: 'ballotross', level: 8 } as const;
+export const LEGENDARY_TALENT = 8;
 
 /** On which ledge you are standing, counted from 0. */
 export const ledgeAt = ({ y }: Cell): number => Math.min(KEEPERS.length - 1, Math.max(0, Math.floor((y - 1) / LEDGE)));
@@ -649,7 +654,7 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 // ---------------------------------------------------------------- who lives where
 
 /** Names for the places where somebody lives, and for the other ways to meet somebody. The Roll of Honour uses them as hints. */
-export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights';
+export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | BeastId;
 
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
@@ -716,6 +721,7 @@ const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> 
 /** Where to look for somebody: all the places they live, or the other way you get to know them. */
 export function hauntsOf(species: SpeciesId): Haunt[] {
   if (species === LEGENDARY.species) return ['legend'];
+  if (isBeast(species)) return [species];
   if (species === 'tollwether') return ['heights'];
   const habitats = Object.values(HABITATS).flatMap((map) => Object.values(map));
   const found = habitats.filter(({ rows }) => rows.some((r) => r.species === species)).map(({ haunt }) => haunt);

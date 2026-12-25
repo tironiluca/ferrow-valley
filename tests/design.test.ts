@@ -10,7 +10,7 @@ import { KETTLE_TEA, nothing } from '../src/data/items.ts';
 import { battlesToReach, encountersUntilLegendary, simulate, simulateTeams, trainingWorth } from '../src/core/simulate.ts';
 import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
-import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
+import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { afterFight, canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, WINS_PER_POINT, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
 import { buy, forge, GEAR_IDS, improvements, priceOfItem, priceOfGear, refusal, wearing, type Till } from '../src/data/smithy.ts';
@@ -18,6 +18,7 @@ import { BATTLERS } from '../src/art/battlers.ts';
 import { auraOf, render } from '../src/art/sculpt.ts';
 import { evenGifts, gradeOf, GRADES, LEAST, MOST, powerOf, rollGifts, type Grade } from '../src/core/gifts.ts';
 import { CHALLENGERS, KEEPERS, won } from '../src/data/challengers.ts';
+import { BEAST_IDS } from '../src/data/legends.ts';
 import { examine } from '../src/data/finds.ts';
 import { FLAGS, objective, wildLimit, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
@@ -112,7 +113,7 @@ describe('gifts', () => {
   });
 
   it('leave legends with nothing below a B', () => {
-    expect(rolled(1000, LEGENDARY.talent).every((c) => ['B', 'A', 'S', 'S+'].includes(gradeOf(c)))).toBe(true);
+    expect(rolled(1000, LEGENDARY_TALENT).every((c) => ['B', 'A', 'S', 'S+'].includes(gradeOf(c)))).toBe(true);
   });
 
   it('do not make the first meadow unfair, whoever comes out of it', () => {
@@ -194,9 +195,9 @@ describe('growth', () => {
     expect(simulate({ species: 'weirwolf', level: 8 }, { species: 'lampyre', level: 8 }).winRate).toBeGreaterThan(0.85);
   });
 
-  it('gives everybody a family of three, except the squire who won’t, the legend who needn’t, and an old ram', () => {
+  it('gives everybody a family of three, except the squire who won’t, the legends who needn’t, and an old ram', () => {
     expect(ALL.length).toBeGreaterThan(90);
-    for (const root of new Set(ALL.map(rootOf))) expect(ALL.filter((id) => rootOf(id) === root).map(stageOf), root).toEqual(['lancelynx', LEGENDARY.species, 'tollwether'].includes(root) ? [0] : [0, 1, 2]);
+    for (const root of new Set(ALL.map(rootOf))) expect(ALL.filter((id) => rootOf(id) === root).map(stageOf), root).toEqual(['lancelynx', 'tollwether'].includes(root) || SPECIES[root].legendary ? [0] : [0, 1, 2]);
     for (const id of ALL) {
       const next = SPECIES[id].evolution;
       if (next?.into && SPECIES[next.into].evolution) expect(SPECIES[next.into].evolution!.level, id).toBeGreaterThan(next.level + 2);
@@ -206,7 +207,7 @@ describe('growth', () => {
   it('lets you find every family somewhere, or meet it in the story', () => {
     const wild = new Set(FOUND.map((row) => rootOf(row.species)));
     const missing = [...new Set(ALL.map(rootOf))].filter((id) => !wild.has(id));
-    expect(missing.sort()).toEqual([LEGENDARY.species, 'lancelynx', 'sootkit', 'tollwether'].sort());
+    expect(missing.sort()).toEqual([LEGENDARY.species, ...BEAST_IDS, 'lancelynx', 'sootkit', 'tollwether'].sort());
   });
 
   it('gives you the first evolution within chapter one, without grinding', () => {
@@ -772,7 +773,7 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 12, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
+    expect(next).toMatchObject({ version: 13, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
     expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
@@ -810,7 +811,7 @@ describe('saves', () => {
 
   it('turns a courier into a hero, with everything they were carrying', () => {
     const next = migrate(courierSave())!;
-    expect(next).toMatchObject({ version: 12, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next).toMatchObject({ version: 13, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
     expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
     expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
     expect(next.flags.lancelynxRefused).toBe(true);
@@ -837,13 +838,13 @@ describe('saves', () => {
       expect(Object.values(creature.gifts).every((gift) => gift >= 100 && gift <= 110)).toBe(true);
     });
     expect(migrate(save)).toEqual(next);
-    expect(next).toMatchObject({ version: 12, nails: 20, gear: {} });
+    expect(next).toMatchObject({ version: 13, nails: 20, gear: {} });
     expect(next.flags.metSmith).toBe(false);
   });
 
   it('explains vows to everybody once, however far they are', () => {
     const { vowsExplained: _, ...flags } = newSession().flags;
-    expect(migrate({ ...newSession(), version: 11, flags })).toMatchObject({ version: 12, flags: { ...flags, vowsExplained: false } });
+    expect(migrate({ ...newSession(), version: 11, flags })).toMatchObject({ version: 13, flags: { ...flags, vowsExplained: false } });
   });
 
   it('starts over instead of crashing on nonsense', () => {

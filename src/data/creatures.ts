@@ -1,4 +1,5 @@
 import type { Effect, ElementId, Move, MoveId, Species, SpeciesId, Stats, VowKind, Way } from '../core/types.ts';
+import { beast, type BeastId } from './legends.ts';
 
 /*
  * This file is the "database" of the game. Everything here is meant to be edited.
@@ -136,6 +137,17 @@ const ROWS: Record<MoveId, Row> = {
   soakedThrough: move('gale', 'spirit', 60, 1, { kind: 'pierce' }),
   puppyEyes: move('plain', 'spirit', 0, 1, { kind: 'sway' }),
   lookingFabulous: move('plain', 'spirit', 0, 1, { kind: 'sway' }),
+
+  // What legends do. The first is their trade, and it is better than anything a school has to offer. The last is what the stories are about.
+  letItGo: move('iron', 'spirit', 112, 0.95),
+  holyPeace: move('iron', 'spirit', 0, 1, { kind: 'heal', ratio: 0.5 }),
+  innerFire: move('ember', 'spirit', 104, 1),
+  theDeepEnd: move('tide', 'spirit', 112, 0.95),
+  candlelitDinner: move('ember', 'spirit', 84, 1, { kind: 'drain' }),
+  allHands: move('tide', 'body', 104, 1, { kind: 'lucky' }),
+  twilightOfTheOdds: move('dusk', 'spirit', 112, 0.95, { kind: 'lucky' }),
+  castling: move('stone', 'body', 84, 1, { kind: 'first' }),
+  endOfTheWorld: move('dusk', 'spirit', 165, 0.85),
 };
 
 const named = <T extends object>(rows: T) => Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { id, ...row }]));
@@ -238,6 +250,12 @@ function family<A extends SpeciesId, B extends SpeciesId, C extends SpeciesId>(
   return Object.fromEntries(entries) as Record<A | B | C, Species>;
 }
 
+/** Their trade, their trick, and one last thing that they only do from the level at which you meet them. In between they went to school like everybody else. */
+function legend(id: BeastId, element: ElementId, base: Stats, trade: MoveId, trick: MoveId, last: MoveId): Species {
+  const moves = [{ id: trade, level: 1 }, { id: 'nudge' as const, level: 1 }, { id: trick, level: 1 }, ...curriculum(element), { id: last, level: beast(id).level }];
+  return { name: proper(id), element, stats: base, moves: moves.sort((a, b) => a.level - b.level), recruitRate: 0.25, legendary: true };
+}
+
 /** The order here is the order in the Roll of Honour: the squire, then roughly where you meet them, then the one you don't. */
 export const SPECIES: Record<SpeciesId, Species> = {
   lancelynx: {
@@ -329,7 +347,17 @@ export const SPECIES: Record<SpeciesId, Species> = {
     ],
     recruitRate: 0.3,
   },
+
+  // Grown up, a family has about 136 in total, and 147 at the very best. These have 190, 195 and 200, and no family.
+  fafnirvana: legend('fafnirvana', 'iron', stats(68, 17, 21, 20, 22, 11, 14, 17), 'letItGo', 'holyPeace', 'innerFire'),
+  krakendelabra: legend('krakendelabra', 'tide', stats(76, 18, 19, 22, 19, 17, 12, 12), 'theDeepEnd', 'candlelitDinner', 'allHands'),
+  ragnarook: legend('ragnarook', 'dusk', stats(62, 22, 17, 23, 18, 21, 19, 18), 'twilightOfTheOdds', 'castling', 'endOfTheWorld'),
 };
+
+/** Everything added up. It says how much somebody has, and not how good they are at using it. */
+export const totalOf = (species: SpeciesId): number => Object.values(SPECIES[species].stats).reduce((sum, stat) => sum + stat, 0);
+/** The most that anybody gets to without being a legend. */
+export const mortalBest = (): number => Math.max(...(Object.keys(SPECIES) as SpeciesId[]).filter((id) => !SPECIES[id].legendary).map(totalOf));
 
 export const STRONG = 1.6;
 export const WEAK = 0.6;

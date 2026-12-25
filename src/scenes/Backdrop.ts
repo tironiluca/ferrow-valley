@@ -2,11 +2,11 @@ import Phaser from 'phaser';
 import { hash } from '../art/colour.ts';
 import { HORIZON } from '../art/skies.ts';
 import { scenery, texture } from '../art/textures.ts';
-import type { Scenery } from '../data/map.ts';
+import type { Sky } from '../data/map.ts';
 import { calm, pageSize } from './screen.ts';
 
 /** What the wind carries: in which colours, and whether it falls or floats. */
-export const DRIFT: Record<Scenery, { colours: readonly number[]; glows?: true }> = {
+export const DRIFT: Record<Sky, { colours: readonly number[]; glows?: true }> = {
   meadow: { colours: [0xffffff, 0xffd9e6, 0xfff0c0] },
   gold: { colours: [0xffe9a0, 0xf5cf6a, 0xffffff] },
   jungle: { colours: [0xc8f07a, 0xffd36a, 0xff9ab0] },
@@ -15,6 +15,9 @@ export const DRIFT: Record<Scenery, { colours: readonly number[]; glows?: true }
   falls: { colours: [0xffffff, 0xd8f6ff, 0xb8e8f4] },
   winter: { colours: [0xffffff, 0xf2f6ff, 0xe4ecfa] },
   night: { colours: [0x9af5d8, 0xe8ffa8, 0xaee6ff], glows: true },
+  summit: { colours: [0xffd34a, 0xfff2b8, 0xffb3c4], glows: true },
+  abyss: { colours: [0x7af0ff, 0xc8fff4, 0x3ab8ff], glows: true },
+  eclipse: { colours: [0xff6a2a, 0xffc060, 0xff3a1a], glows: true },
 };
 const PETALS = 22;
 const GUSTS = 4;
@@ -22,7 +25,7 @@ const GUSTS = 4;
 /** Sky, clouds, mountains and meadow, and the wind that goes through all of it. Everything moves by the clock, so nothing has to be remembered. */
 export class Backdrop {
   private readonly scene: Phaser.Scene;
-  private readonly place: Scenery;
+  private readonly place: Sky;
   private readonly sky: Phaser.GameObjects.Image;
   private readonly land: Phaser.GameObjects.Image;
   private readonly clouds: Phaser.GameObjects.Image[];
@@ -30,7 +33,7 @@ export class Backdrop {
   private readonly petals: Phaser.GameObjects.Image[];
   readonly patches: Record<'wild' | 'ally', Phaser.GameObjects.Image>;
 
-  constructor(scene: Phaser.Scene, place: Scenery) {
+  constructor(scene: Phaser.Scene, place: Sky) {
     this.scene = scene;
     this.place = place;
     const image = (depth: number) => scene.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(depth);

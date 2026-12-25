@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHIMNEYS, WHEEL_FRAMES, type Building } from '../art/buildings.ts';
+import { BATTLERS } from '../art/battlers.ts';
 import type { Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
@@ -15,7 +16,7 @@ import type { Light } from '../core/light.ts';
 import type { Modifiers } from '../core/modifiers.ts';
 import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
-import { glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
+import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
 import { after, freshBoard, stepOf, type Field, type Step } from '../core/field.ts';
 import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
@@ -24,9 +25,10 @@ import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, typ
 import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
 import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
+import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
-  catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
-  type Exit, type MapId, type Tile,
+  catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
+  type Exit, type MapId, type Sky, type Tile,
 } from '../data/map.ts';
 import { bouldersOn, entryAt, fieldOf, obstaclesOn, staysFilled, type Obstacle } from '../data/obstacles.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
@@ -73,6 +75,8 @@ const FINE = 1 / ART;
 /** Ten tiles of ox, and where its feet are on its own picture. */
 const OXBOUGH_SCALE = 0.24;
 const OXBOUGH_FEET = 0.95;
+/** Bigger than anybody else on the map, and drawn on a bigger sheet to begin with. */
+const BEAST_SCALE = PAINTED.scale * 1.35;
 
 export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, DamStage {
   session: Session;
@@ -114,6 +118,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private busy = false;
   /** Whom you are fighting a duel with. */
   private rival: ChallengerId | undefined;
+  /** The legend you are facing. */
+  private beast: BeastId | undefined;
   /** Introductions you have already sat through. Not saved: after a night's sleep they are funny again. */
   private readonly heard = new Set<unknown>();
   /** The one night that isn't on any map. */
@@ -466,7 +472,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const best = Math.max(...[...this.session.party, ...this.session.lodge].map((c) => c.level));
     const { species, level } = rollWild(habitat.rows, hunt, modifiers, Math.random, keepsUp ? { best, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
     if (hunting) this.session.missedLegendary = species === LEGENDARY.species ? 0 : this.session.missedLegendary + 1;
-    const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY.talent : undefined);
+    const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY_TALENT : undefined);
     void this.startBattle(seasoned(createCreature(species, level, pick(WANTS, Math.random), gifts), Math.random), { foe: habitat.saving ? 'saving' : 'calm' });
   }
 
@@ -737,6 +743,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.talkingTo = undefined;
     if (then === 'more') await this.talk(npc);
     if (then === 'duel' && isChallenger(npc)) await this.duel(npc);
+    if (then === 'beast' && isBeast(npc)) await this.faceBeast(npc);
   }
 
   /** Everything anybody has to say goes through here, and so does everything you find. Returns what is left to do. */
@@ -771,6 +778,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private async perform(then: Outcome, npc?: NpcId): Promise<Outcome | undefined> {
     switch (then) {
       case 'more':
+      case 'beast':
       case 'duel': return then;
       case 'sootkitJoins': await this.join(createCreature(SOOTKIT.species, SOOTKIT.level, 'company', SOOTKIT.gifts)); break;
       case 'shop': await this.menus.openShop(); break;
@@ -799,13 +807,23 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     return creature ? creatureFace(creature) : personFace(npc as PersonNpc);
   }
 
-  private duel(rival: ChallengerId): Promise<void> {
+  private async duel(rival: ChallengerId): Promise<void> {
     this.rival = rival;
     const { party, flags } = this.session;
+    // Said out loud. Rules that change behind your back are the worst kind.
+    const awe = aweOf(rival, party);
+    if (awe) await this.ui.say('', [t().legends.awe(awe * AWE)]);
     const [first, ...reserve] = teamOf(rival, party);
     const { modifiers } = this;
     const lesson = flags[won(rival)] ? 1 : FIRST_DUEL;
     return this.startBattle(first!, { foe: challenger(rival).foe, reserve, modifiers: { ...modifiers, xpRate: modifiers.xpRate * lesson } });
+  }
+
+  /** It comes alone, and under its own sky. Whoever wins, it will be there again, until it is with you. */
+  private faceBeast(id: BeastId): Promise<void> {
+    this.beast = id;
+    const gifts = rollGifts(Math.random, LEGENDARY_TALENT);
+    return this.startBattle(seasoned(createCreature(id, beast(id).level, pick(WANTS, Math.random), gifts), Math.random), { foe: 'legend' }, beast(id).sky);
   }
 
   /** The first win is paid, and changes something in the world. After that it is practice. */
@@ -984,7 +1002,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   // ---------------------------------------------------------------- battles
 
-  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve' | 'modifiers'>>): Promise<void> {
+  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve' | 'modifiers'>>, sky?: Sky): Promise<void> {
     this.busy = true;
     this.route = [];
     this.marker.setVisible(true).setPosition(this.player.x, this.player.y - 21).setDepth(this.player.depth + 1);
@@ -1005,7 +1023,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       party,
       wild,
       setup,
-      scenery: sceneryAt(map, this.session.cell, flags),
+      sky: sky ?? sceneryAt(map, this.session.cell, flags),
       lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained, stats: !flags.statsExplained, vows: !flags.vowsExplained },
       onLesson: (lesson) => (flags[`${lesson}Explained`] = true),
     };
@@ -1023,14 +1041,16 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.session.nails += result.nails;
     const sentHome = result.party.slice(places);
     this.session.lodge.push(...sentHome);
-    const { rival } = this;
-    this.rival = undefined;
+    const { rival, beast: legend } = this;
+    this.rival = this.beast = undefined;
     // A duel has its own prize. Practice pays in experience, or the quickest way to learn anything would be to beat Wilmot forty times.
     if (!rival && (result.phase === 'won' || result.phase === 'recruited')) {
       const isNew = result.phase === 'recruited' && !this.session.met.includes(result.wild.species);
       this.session.skills = afterFight(this.session.skills, isNew);
     }
     if (result.phase === 'recruited') meet(this.session, result.wild.species);
+    if (result.phase === 'recruited' && legend) this.raise(joined(legend));
+    this.redraw();
     this.session.stepsSinceBattle = 0;
     this.ui.showHud(true);
     this.refresh();
@@ -1042,14 +1062,16 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       const { indoor: indoors } = MAPS[this.session.map];
       return this.pause(() => this.ui.say('', indoors ? t().world.wakeUpAtStove : t().world.wakeUp));
     }
-    const joined = result.phase === 'recruited' ? result.party.at(-1) : undefined;
+    const joinedUs = result.phase === 'recruited' ? result.party.at(-1) : undefined;
     return this.pause(async () => {
       if (rival && result.phase === 'won') await this.winDuel(rival);
-      if (result.phase === 'recruited' && result.wild.species === LEGENDARY.species) await this.ui.say('', t().story.legendaryJoined);
-      if (joined) await this.reveal(joined);
-      const left = joined && (await this.menus.offerGoodbye(joined));
+      if (legend && result.phase === 'won') await this.ui.say('', t().legends.beasts[legend].stays);
+      if (legend && joinedUs) await this.ui.say('', t().legends.beasts[legend].joined);
+      if (joinedUs?.species === LEGENDARY.species) await this.ui.say('', t().story.legendaryJoined);
+      if (joinedUs) await this.reveal(joinedUs);
+      const left = joinedUs && (await this.menus.offerGoodbye(joinedUs));
       for (const one of sentHome) {
-        if (!left || one !== joined) await this.ui.say('', [t().team.sentHome(one.species)]);
+        if (!left || one !== joinedUs) await this.ui.say('', [t().team.sentHome(one.species)]);
       }
       await this.menus.checkMoves();
       await this.menus.checkGrowth();
@@ -1260,6 +1282,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   private buildNpc(id: NpcId, { creature, looksAway, cell, size }: Npc): Phaser.GameObjects.Sprite {
     if (id === 'oxbough') return this.buildOxbough(cell, size!);
+    if (isBeast(id)) return this.buildBeast(id, cell, size!);
     const { x, y } = this.projection.toScreen(cell);
     // Only one of them would sit on a desk.
     const up = this.tile(cell) === 'D' ? 11 : 0;
@@ -1276,6 +1299,27 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const sprite = this.track(this.add.sprite(x, y + 6, look.oxbough(this, asleep))).setOrigin(0.5, OXBOUGH_FEET).setScale(OXBOUGH_SCALE).setDepth(y);
     this.track(this.add.image(x, y + 1, texture.bigShadow).setDisplaySize(wide * TILE * 1.15, deep * TILE).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.45));
     this.tweens.add({ targets: sprite, scaleY: 0.985 * OXBOUGH_SCALE, duration: 2800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    return sprite;
+  }
+
+  /** You see the light first. It breathes slowly, and so does everything around it. */
+  private buildBeast(id: BeastId, { x: left, y: top }: Cell, [wide, deep]: readonly [number, number]): Phaser.GameObjects.Sprite {
+    const { x, y } = this.projection.toScreen({ x: left + (wide - 1) / 2, y: top + deep - 1 });
+    const { aura } = BATTLERS[id];
+    const tint = parseInt(aura.slice(1), 16);
+    const light = (size: number, alpha: number, up: number) =>
+      this.track(this.add.image(x, y - up, texture.glow).setDisplaySize(size, size).setTint(tint).setAlpha(alpha).setBlendMode(Phaser.BlendModes.ADD).setDepth(y - 0.4));
+    const glows = [light(TILE * 9, 0.55, TILE * 1.2), light(TILE * 5, 0.7, TILE * 1.4)];
+    this.track(this.add.image(x, y + 3, texture.bigShadow).setDisplaySize(wide * TILE * 1.5, TILE * 1.1).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.5));
+    const sprite = this.track(this.buildCreature(id, x, y + 5)).setScale(BEAST_SCALE).setDepth(y);
+    if (calm()) return sprite;
+    this.tweens.add({ targets: sprite, scaleY: 0.975 * BEAST_SCALE, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: glows, alpha: 0.28, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    // Sparks, each on its own way up. They start all over the place, so it never looks like a fountain.
+    for (let i = 0; i < 9; i++) {
+      const spark = this.track(this.add.image(x + (hash(i, 1, 151) - 0.5) * wide * TILE * 1.6, y, texture.star).setScale(0.3 + hash(i, 2, 151) * 0.3).setTint(tint).setDepth(y + 1).setAlpha(0));
+      this.tweens.add({ targets: spark, y: y - TILE * (3 + hash(i, 3, 151) * 2), alpha: { from: 1, to: 0 }, angle: 180, duration: 2200 + hash(i, 4, 151) * 1400, delay: hash(i, 5, 151) * 2600, repeat: -1 });
+    }
     return sprite;
   }
 

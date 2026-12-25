@@ -1,10 +1,11 @@
-import { challenger, type ChallengerId } from '../data/challengers.ts';
+import { challenger, KEEPERS, type ChallengerId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
+import { AWE, isBeast } from '../data/legends.ts';
 import type { Flags } from '../data/map.ts';
 import { createCreature, MAX_LEVEL, seasoned } from './formulas.ts';
-import { gradeOf, GRADES, type Grade } from './gifts.ts';
+import { evenGifts, gradeOf, GRADES, type Grade } from './gifts.ts';
 import { seededRng } from './rng.ts';
-import { ELEMENTS, type Creature, type SpeciesId } from './types.ts';
+import { ELEMENTS, type Creature, type Gifts, type SpeciesId } from './types.ts';
 
 export const PARTY_LIMIT = 6;
 /** One place stays empty from the day Lancelynx leaves until somebody has asked it what it wants. You can see it, and you can't fill it. */
@@ -43,13 +44,19 @@ const grownAt = (species: SpeciesId, level: number): SpeciesId => {
   const { evolution } = SPECIES[species];
   return evolution?.into && level >= evolution.level ? grownAt(evolution.into, level) : species;
 };
+/** How many legends a keeper has to look at before the first move. */
+export const aweOf = (rival: ChallengerId, party: readonly Creature[]): number =>
+  (KEEPERS as readonly ChallengerId[]).includes(rival) ? party.filter(({ species }) => isBeast(species)).length : 0;
+const braced = (gifts: Gifts, awe: number): Gifts => Object.fromEntries(Object.entries(gifts).map(([stat, gift]) => [stat, gift + awe * AWE])) as Gifts;
+
 /** Whoever a challenger brings. They grew up at random like everybody else, but it is the same people every time: a second try is worth something. */
 export function teamOf(rival: ChallengerId, party: readonly Creature[] = []): Creature[] {
   const more = levelOf(rival, party) - topOf(rival);
+  const awe = aweOf(rival, party);
   return challenger(rival).team.map(({ species, level, gifts }, i) => {
     // Whoever has a story of their own stays who they are.
     const who = more > 0 && !gifts ? grownAt(species, level + more) : species;
-    return seasoned(createCreature(who, level + more, 'company', gifts), seededRng(i + 1));
+    return seasoned(createCreature(who, level + more, 'company', awe ? braced(gifts ?? evenGifts(), awe) : gifts), seededRng(i + 1));
   });
 }
 

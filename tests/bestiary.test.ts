@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { bestiary, totalOf } from '../scripts/bestiary.ts';
+import { bestiary } from '../scripts/bestiary.ts';
 import type { SpeciesId } from '../src/core/types.ts';
-import { SPECIES } from '../src/data/creatures.ts';
+import { SPECIES, totalOf } from '../src/data/creatures.ts';
 
 const ALL = Object.keys(SPECIES) as SpeciesId[];
 const file = (path: string) => new URL(`../docs/${path}`, import.meta.url);

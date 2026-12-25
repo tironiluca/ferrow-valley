@@ -147,7 +147,7 @@ did not walk out. "It has not explained itself." It takes six chapters to do so.
 bigger when they feel at home. Lancelynx begins to, and stops itself.
 
 **The Ballotross** *(plain, keeper of the ballot box).* A huge white bird who counted the votes. She is fair, silent, and
-slightly terrifying.
+slightly terrifying. She was the first legend. The other three come [after the credits](#after-the-credits-three-beasts).
 
 **The Tollwether** *(moss, bell-ringer).* An old ram with a bell round its neck. For forty years that bell started every
 working day in the valley. It called the vote.
@@ -542,6 +542,18 @@ mornings it says no.
 
 ---
 
+## After the credits: three beasts
+
+A ballad needs a dragon, and for six chapters there isn't one. In spring, when nobody needs saving any more, three legends turn up for a story that is already over. None of them is angry, and none of them is
+evil. Each has been waiting for much longer than the Hero has.
+
+- **Fafnirvana**, the dragon that let go, sits on a lotus on the High Meadow. It guarded a hoard for a thousand years and then gave it away. One coin is left, and you get it. *(Fafnir and nirvana.)*
+- **Krakendelabra**, the light at the bottom, has laid the table in the lagoon every night for nine hundred years. You are the first guest. *(Kraken and candelabra.)*
+- **Ragnarook**, the end of the world, stands where the Oxbough stood. It came for the night on which the dam should have broken. It was on time. The world wasn't, because of what you did in chapter six, so now it has an
+  apocalypse and nobody to give it to. It comes along: that way you'll be the first to know. *(Ragnarök, and a rook, which is a bird and a tower.)*
+
+They wake one after the other, after four, seven and ten laurels. The mock-epic voice is back for them, and the joke is on the Hero, as always: the ballad already has you defeating the dragon, and it was finished this morning.
+
 ## Secrets: where they are planted, where they pay off
 
 A twist is only fair if the player could have seen it coming.
@@ -615,6 +627,6 @@ The strongest moments are the ones where a rule the player already knows suddenl
 
 ## Still to decide
 
-- **How long is the game?** Six chapters are a complete arc. After the credits there are laurels, a hundred and two creatures, and a very long
-  flight of stairs.
+- **How long is the game?** Six chapters are a complete arc. After the credits there are laurels, a hundred and five creatures, three
+  legends, and a very long flight of stairs.
 - **Names.** Tollwether, Oxbough and all the people are working names. Search for each one before any commercial release.

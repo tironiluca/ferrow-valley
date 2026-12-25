@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
+import { BATTLERS } from '../art/battlers.ts';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
-import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
+import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, savesUp, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
 import { appeal, effectiveness, respect, softSpot, statsOf } from '../core/formulas.ts';
 import { evenGifts, gradeOf, type Grade } from '../core/gifts.ts';
 import { movesOf } from '../core/moves.ts';
@@ -10,8 +11,9 @@ import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type Stat
 import { VOWS, SPECIES } from '../data/creatures.ts';
 import { inFight, isForOne, ITEM_EFFECTS } from '../data/items.ts';
 import { t } from '../text/index.ts';
-import type { Scenery } from '../data/map.ts';
+import type { Sky } from '../data/map.ts';
 import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
+import { isBeast, type LegendId } from '../data/legends.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
 import { Backdrop } from './Backdrop.ts';
 import { calm, pageSize, usePageSize } from './screen.ts';
@@ -22,7 +24,7 @@ export interface BattleData {
   party: Creature[];
   wild: Creature;
   setup: BattleSetup;
-  scenery: Scenery;
+  sky: Sky;
   lessons: Record<Lesson, boolean>;
   onLesson: (lesson: Lesson) => void;
 }
@@ -91,7 +93,7 @@ export class BattleScene extends Phaser.Scene {
     this.tell = this.newTell();
 
     usePageSize(this);
-    this.backdrop = new Backdrop(this, data.scenery);
+    this.backdrop = new Backdrop(this, data.sky);
     this.strikes = new Strikes(this);
     const shadow = () => this.add.image(0, 0, texture.bigShadow).setTint(0x142038);
     this.shadows = { wild: shadow(), ally: shadow() };
@@ -163,6 +165,29 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: spark, y: `-=${displayHeight * (0.3 + Math.random() * 0.3)}`, x: `+=${(Math.random() - 0.5) * 20}`, alpha: 0, duration: 900, onComplete: () => spark.destroy() });
   }
 
+  /** Nobody else gets an entrance: a shape against the light, a pair of eyes, a name, and only then the whole of it. */
+  private async enter(species: LegendId): Promise<void> {
+    const { wild } = this.sprites;
+    this.ui.hush(true);
+    wild.setTint(0x05030c);
+    // Against the light, or you wouldn't see a black shape in front of a black sun.
+    const light = this.add.image(wild.x, wild.y - wild.displayHeight * 0.5, texture.glow).setDisplaySize(wild.displayWidth * 2, wild.displayWidth * 2);
+    light.setTint(parseInt(BATTLERS[species].aura.slice(1), 16)).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+    this.children.moveBelow(light, wild);
+    await this.tween({ targets: light, alpha: 1, duration: 420 });
+    if (!calm()) this.cameras.main.shake(900, 0.004);
+    await this.closeUp('wild');
+    await this.ui.herald(SPECIES[species].name, t().legends.titles[species]);
+    if (!calm()) this.cameras.main.shake(420, 0.008);
+    if (!calm()) this.cameras.main.flash(380, 255, 240, 200);
+    wild.clearTint();
+    this.ui.hush(false);
+    this.tweens.add({ targets: light, alpha: 0, duration: 1200, onComplete: () => light.destroy() });
+    void this.magic((s) => s.gleam(this.spot('wild')));
+    void this.magic((s) => s.charge(this.spot('wild'), SPECIES[species].element, 3));
+    await this.wait(500);
+  }
+
   /**
    * The best can't hide it: once for an S, twice for an S+. Two flashes a second and never more than two of them, because a picture
    * that flickers can make somebody ill. Whoever has asked for less movement gets a slow glow. It is news, so they get it as well.
@@ -197,10 +222,10 @@ export class BattleScene extends Phaser.Scene {
   private async run(): Promise<void> {
     const { species } = this.state.wild;
     if (BLINKS[this.grades.wild]) await this.wait(FADE_IN);
+    if (SPECIES[species].legendary) await this.enter(species as LegendId);
     await this.blink();
     if (SPECIES[species].legendary) {
-      this.cameras.main.shake(500, 0.004);
-      for (const line of t().battle.legendary) await this.ui.announce(line);
+      for (const line of isBeast(species) ? t().legends.beasts[species].arrives : t().battle.legendary) await this.ui.announce(line);
     } else if (isDuel(this.state)) {
       await this.ui.announce(this.comesForward(species));
     } else {
@@ -217,7 +242,7 @@ export class BattleScene extends Phaser.Scene {
       this.ui.showGlory(state.glory);
       // Teach a mechanic when it first becomes useful, not in a wall of text at the start.
       if (state.phase === 'choose' && state.glory >= 2) await this.teach('boost', t().battle.boostLesson);
-      if (state.phase === 'choose' && (state.foe === 'saving' || state.foe === 'rival')) await this.teach('saving', t().battle.savingLesson);
+      if (state.phase === 'choose' && savesUp(state.foe)) await this.teach('saving', t().battle.savingLesson);
     }
     if (this.state.phase === 'lost') await this.ui.announce(t().battle.lost);
     this.ui.hideBattle();
@@ -315,7 +340,7 @@ export class BattleScene extends Phaser.Scene {
     const text = t().battle;
     const taken = state.foe === 'pact' ? text.underPact : state.foe === 'rival' ? text.spokenFor : undefined;
     const canTalk = this.vowKinds().length > 0 && !taken;
-    const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
+    const mood = state.swayed === Infinity || respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
     const carried = this.carried.reduce((sum, item) => sum + state.items[item], 0);
     const topic = (value: Topic & Icon, label: string, detail: string, disabled = false): Option<Topic> => ({ label, detail, disabled, icon: value, value });
     return [
@@ -679,21 +704,29 @@ export class BattleScene extends Phaser.Scene {
     const top = narrow ? this.ui.cardsEnd + 6 : 0;
     // Five moves are the tallest menu there is. Everybody makes room for it, as long as nobody has to get smaller to do so.
     // The team above the main menu always gets its place.
-    const room = Math.max(335, Math.min(400, height - top - (width / 240) * 100));
+    const high = { ally: heightOf(this.sprites.ally), wild: heightOf(this.sprites.wild) };
+    const tallest = Math.max(100, high.ally, high.wild);
+    // A giant stands right above the menu, so there it counts how many lines the menu has.
+    const least = tallest > USUAL ? Math.max(335, Math.min(360, height * 0.54)) : 335;
+    const room = Math.max(least, Math.min(400, height - top - (width / 240) * tallest));
     const stage = height - (narrow ? room : flat ? 205 : 285);
     // Portraits are paintings, so any size will do. This is how many pixels one unit of the drawing gets. Two big ones share the width,
     // because a clock in front of a snake is a picture of neither.
     const broad = { ally: this.sprites.ally.width / DETAIL - 2 * PAD, wild: this.sprites.wild.width / DETAIL - 2 * PAD };
     const share = (width - 12) / (broad.ally + broad.wild);
     const unit = narrow ? Math.max(1, Math.min(3.4, (stage - top) / 100, width / 240, share)) : Math.max(1.4, Math.min(5, stage / 142, width / 215, share));
-    const size = unit / DETAIL;
+    /** Legends are bigger than the screen was made for. They get what there is, and everybody else stays as big as always. */
+    const units = (side: Side): number => (high[side] <= USUAL ? unit : Math.min(unit, Math.max(0.75, (stage * 0.96 - top) / high[side])));
+    const [allyUnit, wildUnit] = [units('ally'), units('wild')];
     // On a wide screen the two stand closer together, because their cards are next to them and not above and below.
     const wide = !narrow;
     /** Nobody stands with an ear outside the picture. A bird with a wide tail moves over, a tall rabbit moves down. */
     const fit = (side: Side, x: number, y: number) => {
       const { displayOriginY, width: picture } = this.sprites[side];
+      const own = units(side);
+      const size = own / DETAIL;
       const half = Math.min(width / 2, (picture / 2 - PAD * DETAIL) * size + 4);
-      const feet = Math.min(stage * 0.96, Math.max(top + (stage - top) * y, top + displayOriginY * size - (narrow ? PAD * unit : 0)));
+      const feet = Math.min(stage * 0.96, Math.max(top + (stage - top) * y, top + displayOriginY * size - (narrow || high[side] > USUAL ? PAD * own : 0)));
       return { x: Math.max(half, Math.min(width - half, width * x)), y: feet };
     };
     const spots = {
@@ -701,7 +734,7 @@ export class BattleScene extends Phaser.Scene {
       ally: { ...fit('ally', wide ? 0.36 : 0.26, 0), y: stage * 0.97 },
     };
     // Whoever is in front of somebody else takes a step to the side, and then the other one does.
-    const [allyHalf, wildHalf] = [(broad.ally / 2) * unit, (broad.wild / 2) * unit];
+    const [allyHalf, wildHalf] = [(broad.ally / 2) * allyUnit, (broad.wild / 2) * wildUnit];
     const over = spots.ally.x + allyHalf - (spots.wild.x - wildHalf);
     if (over > 0) {
       const aside = Math.max(0, Math.min(over / 2, spots.ally.x - allyHalf - 4));
@@ -711,13 +744,18 @@ export class BattleScene extends Phaser.Scene {
     this.backdrop.layout();
     for (const side of SIDES) {
       const { x, y } = spots[side];
-      const sprite = this.sprites[side].setPosition(x, y).setScale(size).setAlpha(1).setAngle(0);
-      const across = sprite.displayWidth - 2 * PAD * unit;
-      this.shadows[side].setPosition(x, y).setDisplaySize(across * 0.92, unit * 15).setAlpha(0.55);
-      this.backdrop.patches[side].setPosition(x, y).setDisplaySize(across * 1.7, unit * 34);
+      const own = units(side);
+      const sprite = this.sprites[side].setPosition(x, y).setScale(own / DETAIL).setAlpha(1).setAngle(0);
+      const across = sprite.displayWidth - 2 * PAD * own;
+      this.shadows[side].setPosition(x, y).setDisplaySize(across * 0.92, own * 15).setAlpha(0.55);
+      this.backdrop.patches[side].setPosition(x, y).setDisplaySize(across * 1.7, own * 34);
     }
   }
 }
+
+/** From the feet to the highest ear, in units of the drawing. Up to `USUAL`, nobody has ever needed a layout of their own. */
+const heightOf = ({ displayOriginY }: Phaser.GameObjects.Image): number => displayOriginY / DETAIL - PAD;
+const USUAL = 135;
 
 /** A phone held sideways. There is a rule in ui.css for the same case. */
 const isFlat = (width: number, height: number): boolean => height <= 500 && width > 560;

@@ -1,8 +1,9 @@
 import { writeFileSync } from 'node:fs';
 import { growth, MAX_LEVEL } from '../src/core/formulas.ts';
 import type { SpeciesId, Stats } from '../src/core/types.ts';
-import { rootOf, SPECIES, stageOf } from '../src/data/creatures.ts';
-import { hauntsOf } from '../src/data/map.ts';
+import { mortalBest, rootOf, SPECIES, stageOf, totalOf } from '../src/data/creatures.ts';
+import { beast, isBeast, type LegendId } from '../src/data/legends.ts';
+import { hauntsOf, LEGENDARY } from '../src/data/map.ts';
 import { en } from '../src/text/en.ts';
 
 /*
@@ -16,8 +17,6 @@ const SHORT: Record<(typeof STATS)[number], string> = { hp: 'HP', attack: 'Atk',
 const ALL = Object.keys(SPECIES) as SpeciesId[];
 
 const number = (n: number): string => n.toFixed(1);
-/** Everything added up. It says how much somebody has, and not how good they are at using it. */
-export const totalOf = (species: SpeciesId): number => STATS.reduce((sum, stat) => sum + SPECIES[species].stats[stat], 0);
 const capital = (text: string): string => `${text[0]!.toUpperCase()}${text.slice(1)}`;
 const element = (species: SpeciesId): string => capital(en.elements[SPECIES[species].element]);
 const picture = (species: SpeciesId, size: number): string => `<img src="images/bestiary/${species}.webp" width="${size}" alt="${SPECIES[species].name}">`;
@@ -33,7 +32,7 @@ function growsInto(species: SpeciesId): string {
 function family(root: SpeciesId): string {
   const members = ALL.filter((id) => rootOf(id) === root);
   return [
-    `### ${members.map((id) => SPECIES[id].name).join(', ')}`,
+    `### ${members.map(crowned).join(', ')}`,
     `*${element(root)}.* ${root === 'lancelynx' ? 'At the Guild, from the first morning' : hauntsOf(root).map((haunt) => en.book.where[haunt]).join('. ')}.`,
     table(
       ['', 'Name', ...STATS.map((stat) => SHORT[stat]), '**Total**', 'Grows into'],
@@ -44,9 +43,25 @@ function family(root: SpeciesId): string {
   ].join('\n\n');
 }
 
-/** The best three in something, for whoever is putting a team together. */
+const LEGENDS = ALL.filter((id): id is LegendId => !!SPECIES[id].legendary);
+const crowned = (id: SpeciesId): string => `${SPECIES[id].legendary ? '👑 ' : ''}${SPECIES[id].name}`;
+
+/** Bigger pictures, a title, and what makes them worth the trouble. */
+function legends(): string {
+  const cards = LEGENDS.map((id) => `<td align="center" width="25%">${picture(id, 180)}<br><b>👑 ${SPECIES[id].name}</b><br><i>${en.legends.titles[id]}</i><br>${element(id)}, <b>${number(totalOf(id))}</b></td>`);
+  const moves = (id: SpeciesId): string => SPECIES[id].moves.filter(({ id: move }) => ALL.every((other) => other === id || !SPECIES[other].moves.some((known) => known.id === move))).map(({ id: move }) => en.moves[move]).join(', ');
+  return [
+    '## 👑 Legends',
+    `There are ${LEGENDS.length}, and they don’t grow into anything. Three of them are beasts, far above everybody else: the best total without a crown is **${number(mortalBest())}**. They don’t hide. They wait in spring, for whoever has enough laurels, and they stay until one of your vows convinces them.`,
+    `<table><tr>${cards.join('')}</tr></table>`,
+    table(['Name', 'Level', 'Where', 'Moves that nobody else has'], [':---', '---:', ':---', ':---'], LEGENDS.map((id) => [`**${SPECIES[id].name}**`, isBeast(id) ? beast(id).level : LEGENDARY.level, hauntsOf(id).map((haunt) => en.book.where[haunt]).join('. '), moves(id)])),
+    'The Ballotross joins at level 8 and is part of the story, so she is only as strong as somebody who has grown up. Whoever brings a beast to the Labours will find the keepers better prepared.',
+  ].join('\n\n');
+}
+
+/** The best three in something, for whoever is putting a team together. Legends would be all three of them, every time. */
 function best(stat: (typeof STATS)[number]): string {
-  return [...ALL].sort((a, b) => SPECIES[b].stats[stat] - SPECIES[a].stats[stat]).slice(0, 3).map((id) => `${SPECIES[id].name} (${number(SPECIES[id].stats[stat])})`).join(', ');
+  return ALL.filter((id) => !SPECIES[id].legendary).sort((a, b) => SPECIES[b].stats[stat] - SPECIES[a].stats[stat]).slice(0, 3).map((id) => `${SPECIES[id].name} (${number(SPECIES[id].stats[stat])})`).join(', ');
 }
 
 export function bestiary(): string {
@@ -59,7 +74,8 @@ export function bestiary(): string {
   return `${[
     '# Bestiary',
     `<!-- Made by scripts/bestiary.ts. Don't edit this file: change src/data/creatures.ts and run "npm run bestiary". -->`,
-    `All ${ALL.length} creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, and who is waiting at the end of chapter three.`,
+    `All ${ALL.length} creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.`,
+    legends(),
     '## How to read it',
     [
       '- **Base stats** are what a perfectly average one has at level 5. The game shows the same numbers on a creature\'s page.',
@@ -68,11 +84,11 @@ export function bestiary(): string {
       '- **Total** is all eight stats added up. It says how much somebody has, not how well it fits together: elements, moves and speed decide more fights than ten points of total.',
       `- **Growing up** is worth a lot. The average total is ${number(averages[0]!)} for a first stage, ${number(averages[1]!)} for a second and ${number(averages[2]!)} for a third.`,
     ].join('\n'),
-    table(['Stat', 'What it does', 'The top three'], [':---', ':---', ':---'], STATS.map((stat) => [stat === 'hp' ? '**HP**' : `**${SHORT[stat]}** (${en.stats[stat].name})`, en.stats[stat].detail, best(stat)])),
+    table(['Stat', 'What it does', 'The top three without a crown'], [':---', ':---', ':---'], STATS.map((stat) => [stat === 'hp' ? '**HP**' : `**${SHORT[stat]}** (${en.stats[stat].name})`, en.stats[stat].detail, best(stat)])),
     '## Everybody',
     ...roots.map(family),
     '## By total',
-    table(['#', '', 'Name', 'Element', 'Stage', 'Total'], ['---:', ':---:', ':---', ':---', '---:', '---:'], ranking.map((id, i) => [i + 1, picture(id, 36), SPECIES[id].name, element(id), stageOf(id) + 1, `**${number(totalOf(id))}**`])),
+    table(['#', '', 'Name', 'Element', 'Stage', 'Total'], ['---:', ':---:', ':---', ':---', '---:', '---:'], ranking.map((id, i) => [i + 1, picture(id, 36), crowned(id), element(id), SPECIES[id].legendary ? '–' : stageOf(id) + 1, `**${number(totalOf(id))}**`])),
   ].join('\n\n')}\n`;
 }
 

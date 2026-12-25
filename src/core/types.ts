@@ -36,7 +36,9 @@ export type SpeciesId =
   | 'squidoodle' | 'calamarchive' | 'manuskraken'
   | 'dripphin' | 'narwrench' | 'leviatap'
   | 'sootkit' | 'smokestoat' | 'stoatosphere'
-  | 'lancelynx' | 'ballotross' | 'tollwether';
+  | 'lancelynx' | 'ballotross' | 'tollwether'
+  // Nobody's family, nobody's trade. See src/data/legends.ts.
+  | 'fafnirvana' | 'krakendelabra' | 'ragnarook';
 
 export type MoveId =
   // For everybody, and for whoever needs an answer to another element.
@@ -92,7 +94,9 @@ export type MoveId =
   | 'heroicPose' | 'patchUp' | 'longShot' | 'floodgate' | 'recount' | 'landslide' | 'digIn' | 'upTheFlue' | 'bellyFlop' | 'puppyEyes'
   | 'earlyAlarm' | 'muckSpreading' | 'secondHelping' | 'canOpener' | 'lockUp' | 'dingDong' | 'waggleDance' | 'houseCall' | 'bigScare'
   | 'glazedOver' | 'rocketStart' | 'upTheNose' | 'signalFire' | 'condolences' | 'tangledUp' | 'fiveADay' | 'measureTwice' | 'doubleShot'
-  | 'lookingFabulous' | 'soakedThrough' | 'inkBlot' | 'waterHammer' | 'redInk' | 'crescendo' | 'compoundInterest' | 'shortCut';
+  | 'lookingFabulous' | 'soakedThrough' | 'inkBlot' | 'waterHammer' | 'redInk' | 'crescendo' | 'compoundInterest' | 'shortCut'
+  // What legends do. Three each, and nobody can teach them.
+  | 'letItGo' | 'holyPeace' | 'innerFire' | 'theDeepEnd' | 'candlelitDinner' | 'allHands' | 'endOfTheWorld' | 'castling' | 'twilightOfTheOdds';
 
 /** What an individual creature wants from you. Recruiting is reading this correctly. */
 export const WANTS = ['meal', 'rest', 'company'] as const;

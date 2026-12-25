@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { Grade } from '../core/gifts.ts';
 import type { View } from '../core/projection.ts';
 import type { ItemId, SpeciesId } from '../core/types.ts';
-import { editionOf, seasonOf, type Flags, type MapId, type Scenery, type Season } from '../data/map.ts';
+import { editionOf, seasonOf, type Flags, type MapId, type Season, type Sky } from '../data/map.ts';
 import { BATTLERS } from './battlers.ts';
 import { BUILDINGS, rockModel, ROCKS, wheel, type Building, type Open } from './buildings.ts';
 import type { Facing, PersonId } from './cast.ts';
@@ -206,7 +206,7 @@ export const aura = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean,
 
 /** Sky, clouds and meadow. `wide` is how many times wider than high the screen is; the picture is stretched the rest of the way. */
 const PAINT = 150_000;
-export function scenery(scene: Phaser.Scene, place: Scenery, wide: number) {
+export function scenery(scene: Phaser.Scene, place: Sky, wide: number) {
   // In steps, or a phone would paint a new valley every time its address bar slides away.
   const ratio = 1.25 ** Math.round(Math.log(wide) / Math.log(1.25));
   const [width, height] = [Math.round(Math.sqrt(PAINT * ratio)), Math.round(Math.sqrt(PAINT / ratio))];

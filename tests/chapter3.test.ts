@@ -8,6 +8,7 @@ import { canLeave, isBelow, PARTY_LIMIT, teamOf } from '../src/core/team.ts';
 import { findPath } from '../src/core/world.ts';
 import type { Creature, Gifts, SpeciesId } from '../src/core/types.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type ChallengerId } from '../src/data/challengers.ts';
+import { BEAST_IDS, joined } from '../src/data/legends.ts';
 import { SPECIES } from '../src/data/creatures.ts';
 import { lampId, landingOf, lampsOf, LEGENDARY, ledgeAt, MAPS, type Flags, type MapId } from '../src/data/map.ts';
 import { maxRank, SKILL_IDS, SLOTS } from '../src/data/skills.ts';
@@ -130,6 +131,8 @@ describe('the High Meadow and the Waterfall', () => {
       expect(objective(session).npc).toBe(id);
       session.flags[won(id)] = true;
     }
+    // After that there is only what stories are about.
+    for (const id of BEAST_IDS) session.flags[joined(id)] = true;
     expect(objective(session).npc).toBeUndefined();
   });
 

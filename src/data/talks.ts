@@ -2,6 +2,7 @@ import { levelOf } from '../core/team.ts';
 import type { SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
 import { challenger, KEEPERS, won, type ChallengerId } from './challengers.ts';
+import { beast, isBeast, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
 import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
@@ -13,7 +14,7 @@ import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabou
 
 /** What happens after the talking. `more`: there is more to say, so the same talk starts again with whatever has changed. */
 export type Outcome =
-  | 'duel' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
+  | 'duel' | 'beast' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
   /** Somebody in your party reads a plea to you, in the only way it can. */
   | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins';
 
@@ -127,7 +128,7 @@ function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Tal
 // ---------------------------------------------------------------- everybody, on an ordinary day
 
 /** Not in here: whoever only turns up at the end. */
-type Regular = Exclude<NpcId, 'ballotross' | 'oxbough' | 'lancelynx'>;
+type Regular = Exclude<NpcId, 'ballotross' | 'oxbough' | 'lancelynx' | BeastId>;
 const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   odda: (s) => {
     const says = t().story.odda;
@@ -354,7 +355,14 @@ function inSpring(npc: NpcId, s: StoryState): Talk | undefined {
   return npc in springtime ? { lines: springtime[npc as 'odda'] } : undefined;
 }
 
+/** It doesn't talk, and it doesn't chase you either. You get told how strong it is, and then it is your idea. */
+function beforeA(id: BeastId): Talk {
+  const { beasts, prompt, yes, no } = t().legends;
+  return { lines: beasts[id].hello, choice: { prompt, options: [{ ...yes, detail: yes.detail(beast(id).level), then: 'beast' }, no] }, onlyOnce: true };
+}
+
 export function talkTo(npc: NpcId, s: StoryState): Talk {
+  if (isBeast(npc)) return beforeA(npc);
   const talk = whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s));
   return withoutCat(talk, s);
 }

@@ -32,9 +32,9 @@ export function statsOf(creature: Creature): Stats {
   return { ...(Object.fromEntries(trained) as Record<TrainedStat, number>), hp: Math.round(born('hp')) };
 }
 
-/** The most anybody could have of one stat at this level, before training. It is where the bars on the info page end. */
+/** The most anybody could have of one stat at this level, before training. It is where the bars on the info page end. Legends don't count: they go past it. */
 export const bestOf = (stat: keyof Stats, level: number): number =>
-  Math.max(...Object.values(SPECIES).map(({ stats }) => stats[stat])) * growth(level) * (MOST / 100);
+  Math.max(...Object.values(SPECIES).filter(({ legendary }) => !legendary).map(({ stats }) => stats[stat])) * growth(level) * (MOST / 100);
 
 export const untrained = (): Training => Object.fromEntries(TRAINED_STATS.map((stat) => [stat, 0])) as Training;
 
