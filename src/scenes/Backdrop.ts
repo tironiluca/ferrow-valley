@@ -11,6 +11,8 @@ export const DRIFT: Record<Scenery, { colours: readonly number[]; glows?: true }
   gold: { colours: [0xffe9a0, 0xf5cf6a, 0xffffff] },
   jungle: { colours: [0xc8f07a, 0xffd36a, 0xff9ab0] },
   town: { colours: [0xffb060, 0xffd9a0, 0xe88a5a] },
+  heights: { colours: [0xffb868, 0xf08a5a, 0xfff0c8, 0xe0609a] },
+  falls: { colours: [0xffffff, 0xd8f6ff, 0xb8e8f4] },
   night: { colours: [0x9af5d8, 0xe8ffa8, 0xaee6ff], glows: true },
 };
 const PETALS = 22;

@@ -12,6 +12,7 @@ import type { Land, Material } from './terrain.ts';
 
 const GROUND: Partial<Record<Tile, Material>> = {
   ':': 'path', G: 'path', '=': 'bridge', '~': 'water', w: 'water', o: 'tall', r: 'reeds', c: 'wheat', y: 'wheat', R: 'rug', x: 'mat', '^': 'rock',
+  '%': 'cliff', '|': 'falls', t: 'steps',
   A: 'wallTop', C: 'wallTop', W: 'wallTop', V: 'wallTop',
 };
 const SIDES: readonly Direction[] = ['up', 'down', 'left', 'right'];
@@ -30,18 +31,18 @@ export function landOf(map: MapId, view: View): Land {
       if (tile === ':' && paved) return 'cobbles';
       return GROUND[tile] ?? (indoor ? 'floor' : autumn ? 'dry' : 'grass');
     },
-    tall: (cell) => ('hdmMnNjJHIfFabPs'.includes(at(cell)) ? 26 : 'BXSDue'.includes(at(cell)) ? 9 : 0),
+    tall: (cell) => ('hdmMnNjJHIfFabPszZ'.includes(at(cell)) ? 26 : 'BXSDue'.includes(at(cell)) ? 9 : 0),
     trees,
     flowers: (cell) => at(cell) === ',',
   };
 }
 
 /** Letters that make up one building together. */
-const GROUPS: readonly (readonly [tiles: string, name: Building | 'town'])[] = [
-  ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'],
+const GROUPS: readonly (readonly [tiles: string, name: Building | 'town' | 'burrow'])[] = [
+  ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'], ['zZ', 'burrow'],
 ];
-const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'advert', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil' };
-const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', i: 'sign', y: 'pole', q: 'floodStone', B: 'barrel', X: 'crate' };
+const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil' };
+const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', i: 'sign', y: 'pole', q: 'floodStone', B: 'barrel', X: 'crate', L: 'lantern' };
 export const propAt = (tile: Tile): Prop | undefined => PROP[tile];
 export const tuftAt = (tile: Tile): Tuft | undefined => (tile === 'o' ? 'tall' : tile === 'r' ? 'reeds' : tile === 'c' ? 'wheat' : undefined);
 
@@ -56,6 +57,7 @@ export function buildingAt(map: MapId, cell: Cell, view: View): Building | undef
   if (group) {
     const [tiles, name] = group;
     if (tile === ' ' || tiles.includes(at('left')) || tiles.includes(at('up'))) return undefined;
+    if (name === 'burrow') return `burrow${(cell.x + cell.y) % 3}` as Building;
     return name === 'town' ? (`town${(cell.x + cell.y * 2) % 4}` as Building) : name;
   }
   if (isFlatWall(view, tile, cell) || (tile === 'V' && view === 'iso')) return undefined;

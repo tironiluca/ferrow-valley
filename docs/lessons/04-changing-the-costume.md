@@ -25,13 +25,13 @@ promise you will have to keep.
 The danger of a funny costume is that it is only a costume. Three questions helped to choose this one:
 
 - **Does it fit the point of the story?** This story is about asking. A hero is somebody people ask for help, so it fits twice.
-- **Does it sharpen what is already there?** The old cellar held letters stamped UNREADABLE. The new one holds pleas stamped
+- **Does it sharpen what is already there?** The old cellar held letters stamped UNREADABLE. The new one holds pleas sealed
   NOT A QUEST. The first is a problem with handwriting. The second is a decision, and somebody made it.
-- **Can the joke turn serious?** "Every plea about gutters is stamped QUEST" is a joke in chapter one. It stops being one when you
-  find the other stamp.
+- **Can the joke turn serious?** "Every plea about gutters is sealed QUEST" is a joke in chapter one. It stops being one when you
+  find the other seal.
 
-The last one also gave us something new to plant: the stamp on the pile of pleas, the stamp on the Decree, and Josper's
-"there are two stamps in that box". Three small jokes, each a step closer to the cellar.
+The last one also gave us something new to plant: the seal on the pile of pleas, the seal on the prophecy, and Josper's
+"there are two seals in that box". Three small jokes, each a step closer to the cellar.
 
 ## 3. Who is the joke on?
 
@@ -49,7 +49,22 @@ Renaming the code took minutes. These took thought:
 - **Other people's saves.** Somebody out there has a cat called Parcelot. Version 5 of the save renames it, and a test makes sure
   that nothing it was carrying gets lost.
 
-## 5. Look again at what you think you know
+## 5. The last bit of office
+
+One round wasn't enough. Heroes were still signing contracts, filling in forms and waiting for a registrar, because satire of offices is easy to
+write. Then a player asked for myths instead, and the third question from above turned out to be the right one again: *can the joke turn serious?*
+
+- **A contract became a pact, and a decree became a prophecy.** That is more than a bigger word. You can argue with a decree. "It is written"
+  is a way of not asking anybody, and not asking is what this whole story is about.
+- **Ten departments became ten labours.** Everybody knows what Atlas does, so nobody has to explain why his ledge is at the bottom. A myth is
+  a story the player brings along for free.
+- **Some words stayed.** The ballot is a real vote, and the bell rang at six in the morning. If you turn those into legends too, the creatures lose
+  the only ordinary thing they ever asked for.
+
+What didn't change: every id in the code that was already in somebody's save. Names are for players, and ids are for saves. Keep them apart, and you
+can rename the whole world twice.
+
+## 6. Look again at what you think you know
 
 New art means looking at every room again, and that turned up two old bugs:
 

@@ -104,7 +104,7 @@ export function battlesToReach(from: number, to: number, wildLevel: number, benc
   let creature = createCreature('thatchling', from);
   const reward = xpReward(createCreature('thatchling', wildLevel));
   let battles = 0;
-  for (; creature.level < to; battles++) creature = gainXp(creature, bench ? Math.floor(reward / 2) : reward).creature;
+  for (; creature.level < to; battles++) creature = gainXp(creature, bench ? Math.floor(reward / 2) : reward, () => 0.5).creature;
   return battles;
 }
 

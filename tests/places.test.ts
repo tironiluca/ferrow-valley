@@ -5,8 +5,8 @@ import { isWalkable, MAPS, tileAt, type MapId } from '../src/data/map.ts';
 
 const EVERY_MAP = Object.keys(MAPS) as MapId[];
 const VIEWS: readonly View[] = ['topdown', 'iso'];
-/** Drawn by hand in OverworldScene.ts or by the ground itself: trees, rocks, lamps, the mill wheel, water, walls that lie flat, and nothing at all. */
-const ELSEWHERE = 'T^*w~WVx ';
+/** Drawn by hand in OverworldScene.ts or by the ground itself: trees, rocks, lamps, the mill wheel, water, cliffs, walls that lie flat, and nothing at all. */
+const ELSEWHERE = 'T^*w~WVx%| ';
 
 describe('places', () => {
   it('show you everything that is in your way', () => {

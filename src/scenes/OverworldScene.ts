@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { CHIMNEYS, type Building } from '../art/buildings.ts';
-import type { Facing, PersonId } from '../art/cast.ts';
+import type { Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
-import { building, forestFloor, ground, look, registerTextures, rock, texture } from '../art/textures.ts';
+import { building, creatureFace, feetOf, forestFloor, ground, look, PAINTED, personFace, registerTextures, rock, texture, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
@@ -14,18 +14,20 @@ import { rollGifts } from '../core/gifts.ts';
 import type { Modifiers } from '../core/modifiers.ts';
 import { PROJECTIONS, TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
-import { glowOf, PARTY_LIMIT } from '../core/team.ts';
-import { type Creature, type VowKind, type SpeciesId, type Want } from '../core/types.ts';
+import { glowOf, PARTY_LIMIT, teamOf } from '../core/team.ts';
+import type { Creature, ItemId, SpeciesId, VowKind, Want } from '../core/types.ts';
 import { directionTo, findPath, followStep, neighbour, same, type Cell, type Direction } from '../core/world.ts';
 import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
 import { KETTLE_TEA } from '../data/items.ts';
-import { catCell, exitAt, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, sceneryAt, START, tileAt, type Exit, type Tile } from '../data/map.ts';
+import { catCell, exitAt, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, lightsOn, MAPS, sceneryAt, START, tileAt, type Exit, type MapId, type Tile } from '../data/map.ts';
 import { modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
-import { examine, isAround, NPCS, objective, SOOTKIT, talkTo, TOBINS_TEAM, type NpcId, type PersonNpc } from '../data/story.ts';
+import { dareOf, examine, isAround, NPCS, objective, speaker, talkTo, whereIs, type NpcId, type PersonNpc } from '../data/story.ts';
+import { challenger, isChallenger, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
 import { meet, newSession, saveSession, see, type Session } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
+import { Cat, Person } from './Actors.ts';
 import { Ambience } from './Ambience.ts';
 import type { BattleData } from './BattleScene.ts';
 import { Darkness } from './Darkness.ts';
@@ -37,8 +39,6 @@ const STEP_MS = 170;
 /** Recruiting pays more than winning, because that is the behaviour this game is about. */
 const SKILL_POINTS: Partial<Record<BattleState['phase'], number>> = { won: 1, recruited: 2 };
 const WANTS: readonly Want[] = ['meal', 'rest', 'company'];
-/** Enough for beating Tobin to feel like an event. */
-const DUEL_POINTS = 3;
 const GROUND_DEPTH = -10_000;
 /** The "!" is a message to the player, so nothing covers it, not even the night. */
 const MARKER_DEPTH = 2_000_000;
@@ -57,14 +57,17 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   /** Blades of grass by cell, so they can move when you walk into them. */
   private tufts = new Map<string, Phaser.GameObjects.Image[]>();
   private people = new Map<NpcId, Phaser.GameObjects.Sprite>();
+  /** Those of them who are people, and look up when you come close. */
+  private folk = new Map<PersonNpc, Person>();
+  private talkingTo: NpcId | undefined;
   private wheel: Phaser.GameObjects.Image | undefined;
   private marker!: Phaser.GameObjects.Image;
   private player!: Phaser.GameObjects.Container;
-  private body!: Phaser.GameObjects.Sprite;
+  private hero!: Person;
   private darkness!: Darkness;
   private ambience!: Ambience;
   /** Lancelynx follows you. Not saved: after loading, it simply starts next to you. */
-  private cat!: { sprite: Phaser.GameObjects.Container; image: Phaser.GameObjects.Image; cell: Cell; moving: boolean };
+  private cat!: { sprite: Phaser.GameObjects.Container; actor: Cat; cell: Cell; moving: boolean };
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
 
   private facing: Direction = 'down';
@@ -76,6 +79,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   private buffered: (() => void) | undefined;
   /** True while a dialogue or battle has control. */
   private busy = false;
+  /** Whom you are fighting a duel with. */
+  private rival: ChallengerId | undefined;
+  /** Introductions you have already sat through. Not saved: after a night's sleep they are funny again. */
+  private readonly heard = new Set<NpcId>();
+  /** Falling water. The pictures stand still, and what is on them runs down. */
+  private falls: Phaser.GameObjects.TileSprite[] = [];
 
   constructor(session: Session, ui: Ui) {
     super('overworld');
@@ -117,11 +126,21 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
 
   override update(now: number): void {
     this.ambience.move(now);
-    if (this.wheel && this.session.flags.millRunning) this.wheel.angle += 0.8;
+    if (this.wheel && (this.session.flags.millRunning || this.session.map === 'highMeadow')) this.wheel.angle += 0.8;
+    for (const fall of this.falls) fall.tilePositionY = -now * 0.1;
+    this.hero.live(now);
+    this.cat.actor.live(now, this.cat.moving);
+    for (const [id, person] of this.folk) person.live(now, id === this.talkingTo && this.ui.speaking);
+    // Once you are there, the arrow is only in the way of a face.
+    this.marker.setAlpha(this.isClose(this.marker) ? 0 : 1);
     this.drawDarkness();
     if (this.busy) return;
     if (!this.moving) this.nextStep();
     this.moveCat();
+  }
+
+  private isClose({ x, y }: { x: number; y: number }): boolean {
+    return Math.hypot(this.player.x - x, this.player.y - (y + 22)) < TILE * 1.6;
   }
 
   private whenFree(action: () => void): void {
@@ -142,7 +161,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   }
 
   private isOpen = (cell: Cell): boolean =>
-    isWalkable(this.session.map, cell, this.isGateOpen) && ![...this.people.keys()].some((id) => same(NPCS[id].cell, cell));
+    isWalkable(this.session.map, cell, this.isGateOpen) && !this.whoIsAt(cell);
+
+  private whoIsAt(cell: Cell): NpcId | undefined {
+    return [...this.people.keys()].find((id) => same(whereIs(id, this.session), cell));
+  }
 
   private get isGateOpen(): boolean {
     const { gate } = MAPS[this.session.map];
@@ -186,7 +209,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     this.foot = -this.foot;
     this.face(this.facing, this.foot);
     this.time.delayedCall(STEP_MS * 0.6, () => this.face(this.facing));
-    this.tweens.add({ targets: this.body, y: '-=2', duration: STEP_MS / 2, yoyo: true, ease: 'Sine.out' });
+    this.tweens.add({ targets: this.hero.sprite, y: '-=2', duration: STEP_MS / 2, yoyo: true, ease: 'Sine.out' });
     this.rustle(target);
     this.tweens.add({
       targets: this.player,
@@ -206,10 +229,22 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     });
   }
 
+  /** Somebody walks past, and you look up. It is the smallest thing one person can do for another. */
+  private notice(): void {
+    for (const [id, person] of this.folk) {
+      if (NPCS[id].looksAway) continue;
+      const at = whereIs(id, this.session);
+      const [dx, dy] = [this.session.cell.x - at.x, this.session.cell.y - at.y];
+      const near = Math.abs(dx) + Math.abs(dy) <= 4;
+      const { facing, flip } = this.seen(!near ? 'down' : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : 'down');
+      person.turn(facing, flip);
+    }
+  }
+
   private arrive(cell: Cell): void {
+    this.notice();
     this.session.stepsSinceBattle += 1;
     saveSession(this.session);
-    if (this.session.map === 'tallow' && cell.y === 0) return void this.endChapterTwo();
     const habitat = habitatAt(this.session.map, cell, this.session.lamps);
     const { modifiers } = this;
     if (!habitat || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
@@ -238,8 +273,13 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
         await this.ui.card(story.chapterEnd.title, story.chapterEnd.lines, story.chapterEnd.button);
         flags.chapterDone = true;
       }
+      if (exit.to === 'highMeadow' && !flags.chapterTwoDone) {
+        await this.ui.card(story.chapterTwoEnd.title, story.chapterTwoEnd.lines, story.chapterTwoEnd.button);
+        flags.chapterTwoDone = true;
+      }
       this.cameras.main.fadeOut(160, 35, 38, 58);
       await this.wait(180);
+      if (exit.to === 'highMeadow' && !flags.highSeen) await this.ui.card(story.chapterThree.title, story.chapterThree.lines, story.chapterThree.button);
       if (exit.to === 'road' && !flags.roadSeen) {
         await this.ui.card(story.chapterTwo.title, story.chapterTwo.lines, story.chapterTwo.button);
         flags.roadSeen = true;
@@ -262,6 +302,16 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
         await this.ui.say('', world.further);
       }
       if (exit.to === 'jospers' && !flags.metJosper) await this.ui.say('', world.catWaits);
+      if (exit.to === 'highMeadow' && !flags.highSeen) {
+        flags.highSeen = true;
+        await this.wait(500);
+        await this.ui.say('', story.highMeadow);
+      }
+      if (exit.to === 'waterfall' && !flags.laboursSeen) {
+        flags.laboursSeen = true;
+        await this.wait(500);
+        await this.ui.say('', story.labours.arrive);
+      }
     });
   }
 
@@ -275,9 +325,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     cat.moving = true;
     cat.cell = neighbour(cat.cell, direction);
     const iso = this.session.view === 'iso';
-    if (iso || direction === 'left' || direction === 'right') cat.image.setFlipX(direction === 'left' || (iso && direction === 'down'));
+    if (iso || direction === 'left' || direction === 'right') cat.actor.image.setFlipX(direction === 'left' || (iso && direction === 'down'));
     const { x, y } = this.projection.toScreen(cat.cell);
-    this.tweens.add({ targets: cat.image, y: '-=2', duration: STEP_MS / 2, yoyo: true });
+    this.tweens.add({ targets: cat.actor.image, y: '-=1.4', duration: STEP_MS / 2, yoyo: true });
     this.tweens.add({
       targets: cat.sprite,
       x,
@@ -291,7 +341,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   private face(direction: Direction, stride = 0): void {
     this.facing = direction;
     const { facing, flip } = this.seen(direction);
-    this.body.setTexture(look.person(this, 'player', facing, stride)).setFlipX(flip);
+    this.hero.turn(facing, flip, stride);
   }
 
   /** In iso, "down" and "right" both come towards the camera, one to each side. */
@@ -304,8 +354,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     if (this.busy) return;
     const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     // People are taller than their tile, so check the sprites before the ground.
-    const person = [...this.people].find(([, sprite]) => sprite.getBounds().contains(point.x, point.y));
-    const goal = person ? NPCS[person[0]].cell : this.projection.toGrid(point);
+    const person = [...this.people].find(([, sprite]) => Math.abs(point.x - sprite.x) < TILE * 0.55 && point.y < sprite.y && point.y > sprite.y - TILE * 1.4);
+    const goal = person ? whereIs(person[0], this.session) : this.projection.toGrid(point);
     if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact());
     this.route = findPath(this.session.cell, goal, this.isOpen) ?? [];
   }
@@ -314,13 +364,13 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
 
   private async interact(): Promise<void> {
     const cell = neighbour(this.session.cell, this.facing);
-    const npc = [...this.people.keys()].find((id) => same(NPCS[id].cell, cell));
+    const npc = this.whoIsAt(cell);
     if (npc) return this.talk(npc);
     // What you face comes first, then what you stand on.
     const { map } = this.session;
     const tile = this.tile(cell);
     const found = examine(map, tile) ?? examine(map, this.tile(this.session.cell));
-    if (found) return this.pause(() => this.ui.say('', [...found, ...('Du'.includes(tile) ? this.writeVows() : [])]));
+    if (found) return this.pause(() => this.ui.say('', [...found, ...(tile === 'D' || (tile === 'u' && map === 'jospers') ? this.writeVows() : [])]));
     if (tile === '*') return this.pause(() => this.ui.say('', this.useLamp(cell)));
     if (!'ke'.includes(tile)) return;
     this.healParty();
@@ -354,28 +404,32 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   }
 
   private async talk(npc: NpcId): Promise<void> {
-    const back = directionTo(NPCS[npc].cell, this.session.cell);
-    const { name, creature, looksAway } = NPCS[npc];
+    const back = directionTo(whereIs(npc, this.session), this.session.cell);
+    const { creature, looksAway } = NPCS[npc];
+    const name = speaker(npc);
     const sprite = this.people.get(npc);
     // They turn to you. Unless you are behind them on the screen: then they talk to the player instead.
     const { facing, flip } = this.seen(back ?? 'down');
     if (creature) sprite?.setFlipX(back === 'left');
-    else sprite?.setTexture(look.person(this, npc as PersonNpc, facing === 'up' ? 'down' : facing)).setFlipX(facing === 'side' && flip);
-    const { lines, choice, after, sets, ...talk } = talkTo(npc, this.session);
+    else this.folk.get(npc as PersonNpc)?.turn(facing === 'up' ? 'down' : facing, flip);
+    const face = this.faceOf(npc);
+    this.talkingTo = npc;
+    const { lines, choice, after, sets, onlyOnce, ...talk } = talkTo(npc, this.session);
     let { then } = talk;
     await this.pause(async () => {
-      await this.ui.say(name, lines);
+      await this.ui.say(name, onlyOnce && this.heard.has(npc) ? [] : lines, face);
+      if (onlyOnce) this.heard.add(npc);
       if (choice) {
         const picked = await this.ui.choose(choice.prompt, choice.options.map((option) => ({ ...option, value: option })));
         if (picked.sets) this.session.flags[picked.sets] = true;
-        await this.ui.say(name, picked.lines);
+        await this.ui.say(name, picked.lines, face);
         then = picked.then ?? then;
         if (picked.sets === 'sootkitLeft') this.buildWorld(this.cat.cell);
       }
-      if (after) await this.ui.say(name, after);
+      if (after) await this.ui.say(name, after, face);
       if (then === 'sootkitJoins') await this.join(createCreature(SOOTKIT.species, SOOTKIT.level, 'company', SOOTKIT.gifts));
       if (then === 'shop') await this.menus.openShop();
-      if (looksAway && this.people.get(npc) === sprite) sprite?.setTexture(look.person(this, npc as PersonNpc, 'up'));
+      if (looksAway) this.folk.get(npc as PersonNpc)?.turn('up');
       if (!sets) return;
       this.session.flags[sets] = true;
       if (sets === 'millRunning') {
@@ -385,12 +439,58 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
       if (sets === 'lampsThanked') this.session.vows.gold += 1;
       if (sets === MAPS[this.session.map].gate) this.buildWorld(this.cat.cell);
     });
-    if (then === 'duel') await this.duel();
+    this.talkingTo = undefined;
+    if (then === 'more') await this.talk(npc);
+    if (then === 'duel' && isChallenger(npc)) await this.duel(npc);
   }
 
-  private duel(): Promise<void> {
-    const [first, ...reserve] = TOBINS_TEAM.map(({ species, level, gifts }) => createCreature(species, level, 'company', gifts));
-    return this.startBattle(first!, { foe: 'contract', reserve });
+  private faceOf(npc: NpcId): Face {
+    const { creature } = NPCS[npc];
+    return creature ? creatureFace(creature) : personFace(npc as PersonNpc);
+  }
+
+  private duel(rival: ChallengerId): Promise<void> {
+    this.rival = rival;
+    const [first, ...reserve] = teamOf(rival);
+    return this.startBattle(first!, { foe: challenger(rival).foe, reserve });
+  }
+
+  /** The first win is paid, and changes something in the world. After that it is practice. */
+  private async winDuel(rival: ChallengerId): Promise<void> {
+    const flag = won(rival);
+    const { flags } = this.session;
+    if (flags[flag]) return;
+    this.talkingTo = rival;
+    await this.ui.say(speaker(rival), dareOf(rival).beaten, this.faceOf(rival));
+    this.talkingTo = undefined;
+    flags[flag] = true;
+    const { prize } = challenger(rival);
+    this.collect(prize);
+    if (rival === 'tollwether') meet(this.session, 'tollwether');
+    // Whoever was in the way has a reason to move now, and the cat has seen it coming.
+    this.buildWorld(this.cat.cell);
+    await this.ui.say('', [this.describe(prize)]);
+    if (rival !== 'tollwether') return;
+    const { title, lines, button } = t().story.chapterThreeEnd;
+    await this.ui.card(title, lines, button);
+  }
+
+  private collect({ points, nails, vows = {}, items = {} }: Prize): void {
+    const { session } = this;
+    session.skills.points += points;
+    session.nails += nails;
+    for (const kind of Object.keys(vows) as VowKind[]) session.vows[kind] += vows[kind]!;
+    for (const item of Object.keys(items) as ItemId[]) session.items[item] += items[item]!;
+  }
+  private describe({ points, nails, vows = {}, items = {} }: Prize): string {
+    const { duel } = t().story;
+    const parts = [
+      duel.points(points),
+      ...(nails > 0 ? [duel.nails(nails)] : []),
+      ...(Object.keys(vows) as VowKind[]).map((kind) => duel.vows(vows[kind]!, kind)),
+      ...(Object.keys(items) as ItemId[]).map((item) => `${items[item]} × ${t().items[item].name}`),
+    ];
+    return duel.prize(parts.join(', '));
   }
 
   /** Somebody joins without a battle. */
@@ -413,16 +513,6 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   private async intro(): Promise<void> {
     await this.ui.say('', t().story.intro);
     this.session.flags.introSeen = true;
-  }
-
-  private endChapterTwo(): Promise<void> {
-    return this.pause(async () => {
-      const { title, lines, button } = t().story.chapterTwoEnd;
-      await this.ui.card(title, lines, button);
-      this.session.flags.chapterTwoDone = true;
-      this.session.cell = { x: this.session.cell.x, y: 2 };
-      this.buildWorld();
-    });
   }
 
   /** Runs something that takes control away from the player, then hands it back and saves. */
@@ -542,9 +632,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     const sentHome = result.party.slice(PARTY_LIMIT);
     this.session.lodge.push(...sentHome);
     if (result.phase === 'recruited') meet(this.session, result.wild.species);
-    const duelWon = result.foe === 'contract' && result.phase === 'won';
-    this.session.skills.points += duelWon ? DUEL_POINTS : (SKILL_POINTS[result.phase] ?? 0);
-    if (duelWon) this.session.flags.beatTobin = true;
+    const { rival } = this;
+    this.rival = undefined;
+    // A duel has its own prize. Practice pays in experience, or the quickest way to learn anything would be to beat Wilmot forty times.
+    if (!rival) this.session.skills.points += SKILL_POINTS[result.phase] ?? 0;
     this.session.stepsSinceBattle = 0;
     this.ui.showHud(true);
     this.refresh();
@@ -559,11 +650,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     }
     const joined = result.phase === 'recruited' ? result.party.at(-1) : undefined;
     return this.pause(async () => {
-      if (duelWon) await this.ui.say(NPCS.tobin.name, t().story.tobin.beaten);
+      if (rival && result.phase === 'won') await this.winDuel(rival);
       if (result.phase === 'recruited' && result.wild.species === LEGENDARY.species) await this.ui.say('', t().story.legendaryJoined);
       if (joined) await this.reveal(joined);
-      for (const { species } of sentHome) {
-        await this.ui.say('', [t().team.sentHome(species)]);
+      const left = joined && (await this.menus.offerGoodbye(joined));
+      for (const one of sentHome) {
+        if (!left || one !== joined) await this.ui.say('', [t().team.sentHome(one.species)]);
       }
       await this.menus.checkMoves();
       await this.menus.checkGrowth();
@@ -585,7 +677,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     this.world = [];
     this.tufts.clear();
     this.people.clear();
+    this.folk.clear();
     this.wheel = undefined;
+    this.falls = [];
 
     this.buildGround();
     MAPS[this.session.map].tiles.forEach((row, y) => [...row].forEach((tile, x) => this.buildTile(tile as Tile, { x, y })));
@@ -594,6 +688,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     }
     this.buildPlayer();
     this.buildCat(cat);
+    this.notice();
 
     this.marker = this.track(this.add.image(0, 0, look.prop(this, 'marker')).setOrigin(0.5, 1).setScale(FINE));
     if (!calm()) {
@@ -611,7 +706,30 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     // The picture starts at the outer corner of the first tile, and positions are in the middle of one.
     const left = view === 'iso' ? -plane.height * FINE : -TILE / 2;
     this.track(this.add.image(left, -TILE / 2, key).setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH));
-    if (!calm()) this.glitter(plane);
+    if (calm()) return;
+    this.glitter(plane);
+    this.cascade(map);
+  }
+
+  /** One picture per fall, running down in front of the painted one, and a bit of mist where it lands. */
+  private cascade(map: MapId): void {
+    const at = (x: number, y: number) => tileAt(map, { x, y }) === '|';
+    MAPS[map].tiles.forEach((row, y) => [...row].forEach((_, x) => {
+      if (!at(x, y) || at(x - 1, y) || at(x, y - 1)) return;
+      let [wide, high] = [1, 1];
+      while (at(x + wide, y)) wide++;
+      while (at(x, y + high)) high++;
+      const foot = [0, wide - 1].map((dx) => this.projection.toScreen({ x: x + dx, y: y + high - 0.5 }));
+      const line = new Phaser.Geom.Line(foot[0]!.x, foot[0]!.y, foot[1]!.x, foot[1]!.y);
+      this.track(this.add.particles(0, 0, texture.puff, {
+        frequency: 240, lifespan: 1900, speedY: { min: -11, max: -4 }, speedX: { min: -4, max: 4 }, scale: { start: 0.25, end: 0.9 }, alpha: { start: 0.4, end: 0 }, advance: 1900,
+        emitZone: { type: 'random', source: { getRandomPoint: (point) => line.getRandomPoint(point as Phaser.Math.Vector2) } },
+      }).setDepth(GROUND_DEPTH + 3));
+      if (this.session.view === 'iso') return;
+      const { x: left, y: top } = this.projection.toScreen({ x, y });
+      const fall = this.add.tileSprite(left - TILE / 2, top - TILE / 2 + 2, wide * T, high * T - 12, texture.cascade);
+      this.falls.push(this.track(fall.setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH + 2)));
+    }));
   }
 
   /** Small waves that come and go. The water itself never changes, and nobody has ever complained to it. */
@@ -712,20 +830,29 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
   }
 
   private buildNpc(id: NpcId): Phaser.GameObjects.Sprite {
-    const { cell, creature, looksAway } = NPCS[id];
-    const { x, y } = this.projection.toScreen(cell);
-    const key = creature ? look.creature(this, creature) : look.person(this, id as PersonId, looksAway ? 'up' : 'down');
+    const { creature, looksAway } = NPCS[id];
+    const { x, y } = this.projection.toScreen(whereIs(id, this.session));
     this.track(this.add.image(x, y + 3, texture.shadow).setScale(FINE).setDepth(y - 0.5));
-    const sprite = this.track(this.add.sprite(x, y + 4, key).setOrigin(0.5, 1).setScale(FINE).setDepth(y));
-    this.tweens.add({ targets: sprite, scaleY: 0.96 * FINE, duration: 700, yoyo: true, repeat: -1, delay: Math.abs(x) * 7, ease: 'Sine.inOut' });
+    const sprite = this.track(creature ? this.buildCreature(creature, x, y + 4) : this.buildPerson(id as PersonNpc, x, y + 4, looksAway)).setDepth(y);
+    this.tweens.add({ targets: sprite, scaleY: 0.965 * PAINTED.scale, duration: 700, yoyo: true, repeat: -1, delay: Math.abs(x) * 7, ease: 'Sine.inOut' });
     return sprite;
+  }
+
+  private buildCreature(species: SpeciesId, x: number, y: number): Phaser.GameObjects.Sprite {
+    const key = look.creature(this, species);
+    return this.add.sprite(x, y, key).setOrigin(0.5, feetOf(this, key)).setScale(PAINTED.scale);
+  }
+  private buildPerson(id: PersonNpc, x: number, y: number, looksAway = false): Phaser.GameObjects.Sprite {
+    const person = new Person(this, id, x, y, looksAway ? 'up' : 'down');
+    this.folk.set(id, person);
+    return person.sprite;
   }
 
   /** The container moves over the ground. The body hops inside it, so the shadow stays put. */
   private buildPlayer(): void {
     const { x, y } = this.projection.toScreen(this.session.cell);
-    this.body = this.add.sprite(0, 4, look.person(this, 'player', 'down')).setOrigin(0.5, 1).setScale(FINE);
-    this.player = this.track(this.add.container(x, y, [this.add.image(0, 3, texture.shadow).setScale(FINE), this.body]).setDepth(y));
+    this.hero = new Person(this, 'player', 0, 4);
+    this.player = this.track(this.add.container(x, y, [this.add.image(0, 3, texture.shadow).setScale(FINE), this.hero.sprite]).setDepth(y));
     this.face(this.facing);
   }
 
@@ -733,10 +860,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost {
     const beside = same(start, this.session.cell) ? followStep(start, start, this.isOpen) : undefined;
     const cell = beside ? neighbour(start, beside) : start;
     const { x, y } = this.projection.toScreen(cell);
-    const image = this.add.image(0, 4, look.prop(this, 'cat')).setOrigin(0.5, 1).setScale(FINE);
+    const actor = new Cat(this, 4);
     const shadow = this.add.image(0, 3, texture.shadow).setScale(0.85 * FINE, 0.8 * FINE);
-    const sprite = this.track(this.add.container(x, y, [shadow, image]).setDepth(y - 0.2)).setVisible(!MAPS[this.session.map].catWaits);
-    this.cat = { sprite, image, cell: { ...cell }, moving: false };
+    const sprite = this.track(this.add.container(x, y, [shadow, actor.image]).setDepth(y - 0.2)).setVisible(!MAPS[this.session.map].catWaits);
+    this.cat = { sprite, actor, cell: { ...cell }, moving: false };
   }
 
   private track<T extends Phaser.GameObjects.GameObject>(object: T): T {

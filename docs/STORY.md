@@ -2,14 +2,15 @@
 
 > **Spoilers from the first line.** This is the writer's copy: it gives away every secret, including the ending.
 >
-> **Status:** chapters one and two are in the game. Chapters three to six are a proposal, and nothing in them is built yet.
+> **Status:** chapters one, two and three are in the game. Chapters four to six are a proposal. They will be built together, because
+> Lancelynx walks out in chapter four and only comes back in chapter six. Nobody should have to wait for an update in between.
 
 ## The story in one paragraph
 
 You are the new Hero of a valley that did not know it had ordered one. You answer everybody's call, except the letter in your
 own bag. Every creature here has walked off the job, and you set out to bring them back by asking, one at a time. You learn
 that they had been asking first, for years, in pleas nobody could read, and that those pleas are lying under your own Guild,
-each one stamped NOT A QUEST. The one who knew was your squire, who is a cat. In the end you have to ask the oldest creature in the valley a question where "no" could drown everyone,
+each one sealed NOT A QUEST. The one who knew was your squire, who is a cat. In the end you have to ask the oldest creature in the valley a question where "no" could drown everyone,
 and accept the answer. Then there are two things left: the one creature you never asked anything, and the letter in your bag.
 
 ## What it is about
@@ -20,8 +21,8 @@ Every chapter tests that sentence a little harder:
 
 | Chapter | The question it asks |
 | --- | --- |
-| 1. Immediate Start | Will you ask at all? |
-| 2. The Unlit Road | Is a signature the same as a yes? |
+| 1. Immediate Destiny | Will you ask at all? |
+| 2. The Unlit Road | Is a paw print on a pact the same as a yes? |
 | 3. The High Meadow | What if they are happier without you? |
 | 4. Not a Quest | What if they already asked, and you never heard? |
 | 5. First Snow | Can you say sorry without wanting something back? |
@@ -39,6 +40,16 @@ Alessandro Tassoni for a stolen bucket. Here it is a loaf of bread. Three rules 
 The third rule is the reason for the whole costume. "Who decides what counts as a quest?" is a funny question in chapter one,
 and the worst one in the game in chapter four.
 
+**The myths.** Everybody in the valley talks as if Olympus were just over the hill: pacts, oracles, prophecies, the labours of
+Hercules, the tricks of Loki. The big names are always attached to something small. Three things keep them honest:
+
+- **The myth is never the joke.** The joke is a Hero who measures himself against it. Same rule as above, and it goes double for a
+  myth that people still believe in.
+- **A borrowed name has to earn its place.** Atlas holds up the sky, so his ledge is the lowest. Hope was at the bottom of Pandora's
+  jar, so the keeper of that ledge is called Hope. If a name could be swapped for any other, it is only decoration.
+- **"It is written" is the opposite of a question.** A prophecy, a pact, a labour: grand ways of not asking anybody. That is why the
+  people who are most sure of themselves in this story talk like that.
+
 ## The shape: a hero's journey
 
 The hero's journey is a pattern found in many old stories and plenty of new ones: somebody leaves home, is broken by what
@@ -51,7 +62,7 @@ they find, and comes back able to give something they couldn't give before. Twel
 | 3. Refusal of the call | The noon cart. You may take it | 1 |
 | 4. Meeting the mentor | Odda, and the last hero's handbook | 1 |
 | 5. Crossing the threshold | Bram opens the north gate | 1 |
-| 6. Tests, allies, enemies | The dark road, Josper, Tobin, the Registrar, the High Meadow | 2, 3 |
+| 6. Tests, allies, enemies | The dark road, Josper, Tobin, Adela Ferrow, the High Meadow, the Ten Labours | 2, 3 |
 | 7. Approach to the inmost cave | The road leads back to your own front door | 4 |
 | 8. Ordeal | The cellar. Lancelynx leaves you | 4 |
 | 9. Reward | The pleas, and you can understand creatures by yourself | 4, 5 |
@@ -64,7 +75,7 @@ they find, and comes back able to give something they couldn't give before. Twel
 problem your own problem, seen from the other side. You aren't better than these people. You are one of them.
 
 **Where we bend the pattern.** There is no monster to kill. The shadow in this story isn't a person but a habit: assuming
-the answer instead of asking. The Registrar has it, Josper has it, and so do you. And the "elixir" you bring home isn't a
+the answer instead of asking. Adela Ferrow has it, Josper has it, and so do you. And the "elixir" you bring home isn't a
 treasure. It is one word.
 
 **How to use the pattern.** It is a checklist for finding what is missing, not a recipe. The first draft of this story had
@@ -76,8 +87,8 @@ no refusal and a hero without a flaw. Comparing it with these twelve stages is h
 
 Ferrow Valley is long and narrow, with one river running through it. At the bottom is the **village**: a mill, a gate,
 and the smallest branch of the Heroes' Guild. Halfway up is **Tallow**, a hillside town of lamps and chimneys. Above that is the **High Meadow**,
-where nobody has had a reason to go for years. At the very top stands the **Ferrow Dam**, which people think of as
-scenery.
+where nobody has had a reason to go for years. Next to it, the river comes down the **Waterfall** in ten steps, with somebody on every
+one of them. At the very top stands the **Ferrow Dam**, which people think of as scenery.
 
 People and creatures have worked side by side here for about a hundred years. It began as a friendship and slowly turned
 into a habit. Nobody was cruel. They just stopped looking.
@@ -86,15 +97,15 @@ into a habit. Nobody was cruel. They just stopped looking.
 creatures can read it. Lancelynx has lived among people long enough to pass the meaning on to you. That arrangement works
 perfectly, right up to the moment you wonder whether your squire is telling you everything.
 
-**The Heroes' Guild** has a branch in every valley. Anybody can send it a plea. The Registrar's office reads them first and
-stamps them: QUEST, or NOT A QUEST. A quest needs a dragon, a duchess or a deadline. In practice, it needs a person.
+**The Heroes' Guild** has a branch in every valley. Anybody can send it a plea. The Keeper of the Seals reads them first and
+seals them: QUEST, or NOT A QUEST. A quest needs a dragon, a duchess or a deadline. In practice, it needs a person.
 
 ---
 
 ## The people
 
 **You, the Hero.** New in the valley, in a tin helmet and a cape cut for somebody taller. You have no sword. You came because of
-an advert that said "immediate start", and an immediate start is also a way of leaving somewhere quickly. You have no name in
+a call that said "immediate destiny", and an immediate destiny is also a way of leaving somewhere quickly. You have no name in
 the game. You do have one letter in your bag
 that isn't for the valley: it is for you, you know the handwriting, and you will open it "later".
 *What you want:* a simple job. *What you need:* to answer.
@@ -110,12 +121,19 @@ arrives for him.
 **Josper Quill.** A gentle old man in Tallow who buys too much lamp oil and asks odd questions about your cat.
 He was the hero before you, the second mentor, and a picture of what you become if you keep your letter shut.
 
-**Tobin Rook.** The rival. Knight-Clerk, second class. Quick, polite and proud of his paperwork. His creatures sign contracts.
-He has never noticed that they cannot read them.
+**Tobin Rook.** The rival. Argonaut, second class: he missed the ship. Quick, polite and proud of his pacts, each one sealed for all
+eternity. He has never noticed that his creatures cannot read them.
 
-**Registrar Adela Ferrow.** The shadow. The last of the family that gave the valley its name. She wants every creature back at work
-before winter, by law if necessary. She is not greedy and she is not cruel. She is frightened, she has a good reason,
+**Adela Ferrow, Keeper of the Seals.** The shadow. The last of the family that gave the valley its name. She wants every creature back
+at work before winter, and she calls that a prophecy, because nobody argues with one. She is not greedy and she is not cruel. She is frightened, she has a good reason,
 and she has told nobody what it is.
+
+**The other chosen ones.** Wilmot, Ottoline Thwack and Corvin the Magnificent answered the same call, a little later. They show what
+sort of person does. Wilmot's copy of the call had one more line on it.
+
+**The ten keepers of the Labours.** An order with a tradition: whoever joins gets a virtue instead of a name. Eve the Oracle, Prudence
+the Sphinx, Faith the Norn, Grace of the Labyrinth, Charity of Loki's Trick, Ernest the Cyclops, Unity of the Rainbow Bridge, Patience
+of Achilles' Heel, Hope of Pandora's Box, Constance of the Burden of Atlas. All of them are good at it. None of them knows what it is for.
 
 ## The creatures who matter
 
@@ -123,14 +141,14 @@ and she has told nobody what it is.
 did not walk out. "It has not explained itself." It takes six chapters to do so. Other creatures grow into something
 bigger when they feel at home. Lancelynx begins to, and stops itself.
 
-**The Ballotross** *(plain, returning officer).* A huge white bird who counted the votes. She is fair, silent, and
+**The Ballotross** *(plain, keeper of the ballot box).* A huge white bird who counted the votes. She is fair, silent, and
 slightly terrifying.
 
 **The Tollwether** *(moss, bell-ringer).* An old ram with a bell round its neck. For forty years that bell started every
-working day in the valley. It called the vote. *New.*
+working day in the valley. It called the vote.
 
 **The Oxbough** *(moss, keeper of the dam).* An ox the size of a barn, with branches for horns. It has been holding the
-dam shut for a hundred years, on the strength of one vow made by one person. *New.*
+dam shut for a hundred years, on the strength of one vow made by one person. It is the real Atlas. *Not in the game yet.*
 
 ---
 
@@ -141,14 +159,17 @@ This is the true order of events. The player finds it out backwards.
 1. **A hundred years ago**, the first Ferrow built a dam that was not strong enough. The Oxbough put its shoulder against
    the wall and stayed. The first Ferrow made it a vow: "Only until we mend it." Then the first Ferrow died, and the vow
    was forgotten. The dam was never mended.
+   Not that nobody tried. Ten people were given ten labours, one on each step of the Waterfall: that was the plan to mend it. The plan
+   was handed down the stairs, and then handed down again. A hundred years later all ten are still at it, and the plan is the only thing
+   that anybody has kept in good repair.
 2. **Over many years**, people stopped asking creatures and started expecting them. Creatures began to write to the Heroes'
    Guild about it. Small pleas. *Could I have Sundays. My foot hurts. I made you something. Did you like it?*
-3. **Josper Quill**, the Hero of the day, could not read paw prints. He asked the Registrar's office what to do. The answer was a
-   rubber stamp: **NOT A QUEST**. He was told to burn them. He couldn't, so he hid them in the cellar.
+3. **Josper Quill**, the Hero of the day, could not read paw prints. He asked the Keeper of the Seals what to do. The answer was a
+   seal: **NOT A QUEST**. He was told to burn them. He couldn't, so he hid them in the cellar.
 4. **Lancelynx** had carried every one of those pleas to his desk, because that is what a squire does. It could read them all,
    and it saw where they ended up. It never told the others. They believed that a hero had read their pleas and chosen not to come.
 5. **Two months before the game begins**, Josper hung up his cape, ashamed. The Guild stood empty, except for a cat.
-6. **Someone put up an advert** for a new hero. "Immediate start." Nobody in the valley knows who.
+6. **Someone put out a call** for a new hero. "Immediate destiny." Nobody in the valley knows who.
 7. **Nine days before the game begins**, the Tollwether rang its bell in the middle of the night. Every creature in the
    valley came. There was one question on the ballot: *What do we say to them?* They voted in secret, and
    **every slip had the same word on it: "Please."** It was how every one of their pleas had ended.
@@ -157,15 +178,15 @@ This is the true order of events. The player finds it out backwards.
 
 ---
 
-## Chapter one: Immediate Start
+## Chapter one: Immediate Destiny
 
 *Late summer. The village. Playable now, exactly as described here.*
 
 **Ordinary world.** "Sing, O Muse, of the mighty Hero of Ferrow Valley!" The Muse isn't in today. It is your first morning in the
 Heroes' Guild, valley branch. Dust, brass polish, cat. There is a shelf of ballads, one for every hero this branch has had, and
-the last one stops halfway. There are nine days of pleas in piles, mostly about gutters, every one stamped QUEST. And there is
-an advert on the wall: HERO WANTED. IMMEDIATE START. Own sword preferred. You don't have a sword. Nobody has asked. The straight line from the advert to the door runs over an ugly rug. Everybody
-walks across it. Lancelynx, following you, goes round.
+the last one stops halfway. There are nine days of pleas in piles, mostly about gutters, every one sealed QUEST. And there is
+a call on the wall: HERO WANTED. IMMEDIATE DESTINY. Own sword preferred. You don't have a sword. Nobody has asked. The straight
+line from the call to the door runs over an ugly rug. Everybody walks across it. Lancelynx, following you, goes round.
 
 **The call.** Outside, nothing moves. The mill has stopped and the lamps are out. Odda is standing in front of a wheel
 that doesn't turn.
@@ -224,38 +245,39 @@ A player who looked at the desk on the first morning will feel the floor move a 
 in it. If you ask him how he knows, he pours more tea into a full cup. There is an empty hook on his wall, and
 the wallpaper under it has kept its colour, in the shape of a cape. And when you leave: "It didn't want to come in, I suppose. No. I wouldn't, either."
 
-**Tobin Rook**, Knight-Clerk, second class, is standing in the square with four of his nine creatures. You may stand down: he has
-already "solved" the problem.
+**Tobin Rook**, Argonaut, second class, is standing in the square with four of his nine creatures. You may lay down your arms: he has
+already solved it.
 
-> **Tobin:** They signed. Look. Paw print, bottom right.
-> *(You notice that the contract is upside down.)*
+> **Tobin:** Nine creatures, nine pacts, sealed for all eternity. Look. Paw print, bottom right.
+> *(You notice that the pact is upside down.)*
 
-His Thatchling is level eleven and still small. "They usually grow. I have filled in a form." They do as they are told, and
+His Thatchling is level eleven and still small. "They usually grow. I asked the oracle. It said: Hm." They do as they are told, and
 nothing more. In battle they always use the same move, and they never boost. There is no glory in it, for them or
 for anyone.
 
-**The one who waits.** You beat Tobin. "They did everything I said. Everything!" A **Sootkit** steps out of line, tears its contract
+**The one who waits.** You beat Tobin. "They did everything I said. Everything!" A **Sootkit** steps out of line, tears its pact
 carefully down the middle, looks at you, and waits. It isn't asking to join you. It wants to be asked. This is the first
 creature in the game that the player can lose by assuming, and there are two kind ways of doing it:
 
 | You say | What happens |
 | --- | --- |
-| Welcome to the team! | *Its ears go down. It has heard that before, in a different voice.* It leaves |
+| Welcome to the legend! | *Its ears go down. It has heard that before, in a different voice.* It leaves |
 | You're free. Go home | *Then it does as it's told. It has had practice.* It leaves |
-| What would you like? | A long silence. It gives you one half of the contract, and keeps the other. It stays |
+| What would you like? | A long silence. It gives you one half of the pact, and keeps the other. It stays |
 
-No Sootkit lives anywhere else in the valley.
+No Sootkit lives anywhere else in the valley. One that you lost can be found again in chapter three. It has no number on it any more, and it
+moves over to make room for you. It doesn't get up.
 
-**Registrar Adela Ferrow** stands by the top gate, with her back to you. She reads out her Decree: from the first snow,
-every creature returns to its post. She keeps looking up the hill, towards the dam. "You're the hero. That makes it a quest." She
-has a stamp for that, and she uses it. You put the Decree in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
+**Adela Ferrow** stands by the top gate, with her back to you. She has a prophecy: with the first snow,
+every creature returns to its post. Signed, A. Ferrow. Prophecies don't usually come signed. She keeps looking up the hill, towards the dam. "You're the hero. That makes it a quest." She
+has a seal for that, and she uses it. You put the prophecy in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
 
 > *(For a moment she looks at you, and not at the hill.)*
 > **Adela Ferrow:** No. I don't suppose anybody ever told them what any of it said.
 
 And if you go back to Josper with it:
 
-> **Josper:** There are two stamps in that box. That's the one that says QUEST.
+> **Josper:** There are two seals in that box. That's the one that says QUEST.
 > *(He doesn't tell you what the other one says.)*
 
 **Hook:** above the gate, the mud is full of tracks. They all go up. None of them come back. And you are carrying two papers:
@@ -263,45 +285,76 @@ one they can't read, and one you won't.
 
 ## Chapter three: The High Meadow
 
-*Tests, allies, enemies. Mid autumn. Where everybody went.*
+*Tests, allies, enemies. Mid autumn. Where everybody went. Playable now, exactly as described here.*
 
-You expect a miserable camp. You find the nicest village in the valley. Thatchlings are building roofs. Wickits light
-lamps in patterns, for fun. Someone has made a mill wheel that isn't attached to anything, because they like the sound.
+You have packed a rope, bandages and a speech. You expect a miserable camp, and you find the nicest village in the valley. Thatchlings
+are putting a second roof on a house that already has one. Wickits light lanterns in patterns, for fun. Someone has made a mill wheel
+that isn't attached to anything, because they like the sound. The long table is laid for everybody, and for one more.
 
 They never stopped working. They stopped working *for you*.
 
-You have the Decree in your bag, and it has been stamped QUEST. Nobody up here can read it, so somebody will have
-to tell them what it says. The game never tells you to. It only leaves it in your bag.
+You have the prophecy in your bag, and it is sealed QUEST. Nobody up here can read it, so somebody will have to tell them what it says.
+The game never asks you to. It only leaves a button there. If you press it, nobody shouts: *thank you for telling us.*
 
-Here, the grass has no random battles. Creatures come up to you and decide whether they want to spar. The player, used to
-hunting, is now the one being looked over.
+Here, the grass has no random battles. Creatures come up to you, walk round you once, and decide whether they want a duel. The player,
+used to hunting, is now the one being looked over.
 
-The **Tollwether** agrees to a meeting. It scratches its answer into a slate, and Lancelynx reads it out:
+The **Tollwether** hears you out. It writes its answer on a slate, right up to the edge, and Lancelynx reads it out:
 
-> *(They say: we are waiting for an answer.)*
+> *(Lancelynx reads it out: we are waiting for an answer.)*
 > **You:** An answer to what?
 > *(The Tollwether looks at you. Then, for a long time, it looks at Lancelynx.)*
-> *(Lancelynx says that is all it wrote.)*
+> *(Lancelynx says that's all it wrote.)*
 
-The slate is full from edge to edge. Lancelynx translated five words. An attentive player will see that. An inattentive one
+The slate is full from edge to edge. Lancelynx translated six words. An attentive player will see that. An inattentive one
 will remember it later, and that may be even better.
 
-You spar with the Tollwether, not to win it over but to be taken seriously. It does not join you. It gives you its bell,
-and one line that Lancelynx cannot avoid translating, because the ram points at the badge on your cape: the **Guild**.
+You fight the Tollwether, not to win it over but to be taken seriously. It is alone against all six of you, and that is about fair. It does
+not join you. It has a council at moonrise. It gives you the bell that it has carried for forty years, and one line that Lancelynx cannot
+avoid translating, because the ram has put its hoof on the badge on your cape: the **Guild**.
 
-**Hook:** *we asked first.*
+**Hook:** *we asked first.* But you have been through that whole pile of pleas, and there wasn't one paw print in it. So there must be
+another pile.
+
+### The Ten Labours
+
+*Next to the High Meadow, as soon as you have the bell. Not on the way to anything: chapter four doesn't wait for it.*
+
+The river comes down in ten steps, and on every step somebody is waiting for a hero. "They look past you, in case one is coming." Each
+keeper wants to see the laurel of the one before, and then a duel. The first is level 15 and the last is level 96, so this is also the
+long road for players who want one. (Hercules had ten labours too, to begin with. Two didn't count, which is how he got to twelve.)
+
+It is the funniest place in the valley, and it is the whole valley in one picture: **everybody passes it down, and nobody goes back up to
+ask.** Three of the jokes aren't jokes.
+
+| You hear | And later you know |
+| --- | --- |
+| The Sphinx's first riddle is only a note: "Only until we mend it." Nobody wrote down what "it" is | It is the dam, and the vow to the Oxbough |
+| Constance, at the bottom: "They think we're the ones holding everything up. We aren't. Somebody else is." | The Oxbough is |
+| Once a year she gets a sheet with one hoofprint on it. There is a whole shelf of them, and it is always the same hoof | It has been asking every year. This is where the pleas ended up that were too big for the Guild |
+
+The keepers' own creatures never walked out, and the Sphinx knows why without noticing that it is worth anything: every morning she asks
+them if they'd like to. "Two of them said no today. They're at the pond."
+
+And there is the slip. The Oracle finds it on her tripod: a plea, in paw prints. You carry it down all ten ledges. Lancelynx says that it
+isn't urgent, not any more. At the bottom it reads it out at last:
+
+> *(Could somebody open a window.)*
+> *(You open the window. It takes four seconds.)*
+
+That is chapter five, in one plea.
 
 ## Chapter four: Not a Quest
 
 *The inmost cave and the ordeal. Late autumn. Back where you started.*
 
-The road leads home. The Registrar's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
+The road leads home. Adela Ferrow's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
 been. The Guild has a trapdoor under the rug. You have walked over it since the first minute of the game, and Lancelynx never has.
 
 Lancelynx will not go down. You have seen that before, on a doorstep in Tallow. Josper is at the bottom of these stairs, too.
 
 The cellar is one long room with shelves to the ceiling, and on them are **hundreds of pleas**, all in paw
-prints, each one stamped **NOT A QUEST**. Upstairs, somebody's gutter was a quest. The player walks through them in silence. There is no battle here and no music. Now and then there is a drawing instead
+prints, each one sealed **NOT A QUEST**. Upstairs, somebody's gutter was a quest. The player walks through them in silence. There is no battle here and no music. Now and then there is a drawing instead
 of paw prints, and those anybody can understand: a roof, a sun, two figures, one large and one small.
 
 He came to see them one last time.
@@ -333,7 +386,7 @@ now, they have because they asked for it.
 *The reward and the road back. Early winter. The whole valley.*
 
 At noon, the cart is waiting at the bend again. This time nobody offers it to you, and nobody is sitting in the road. You
-stand there for a moment. Then you go down to the cellar and fetch the first plea. You find the other stamp, and you use it.
+stand there for a moment. Then you go down to the cellar and fetch the first plea. You find the other seal, and you use it.
 
 At last you do your actual job. These are the smallest quests in the history of heroism, and they are years too late. Most of
 them only need one thing: to be read out to the right person.
@@ -347,16 +400,16 @@ You don't need a translator now. Every quest is a small scene. Some are funny, s
 | Odda | her old Weirling | *The wheel squeaks on the left. I can fix it, if you say when. Please.* |
 | Bram | the gate-lifter | *You always say good morning to the gate. I am behind the gate. Please.* |
 | Pim | a Thatchling | *Thank you for the ballad. We sing it too. Is there a third verse? Please.* |
-| Tobin | one of his contracted Thatchlings | *What does this paper say? Please.* |
-| The Registrar | nobody will tell you | It is very old, it is enormous, and it is a single hoof print. |
+| Tobin | one of his Thatchlings | *What does this paper say? Please.* |
+| Adela Ferrow | nobody will tell you | It is very old, it is enormous, and it is a single hoof print. Anyone who has been to the bottom of the Waterfall has seen it before. |
 
 Bram takes his standing up. Then he sits down in the snow and says good morning, to nobody, several times, until
 somebody answers.
 
-Tobin asks to see his twice. He opens his folder and hands every contract back. He expects to be left alone in the snow.
+Tobin asks to see his twice. He unrolls his pacts and hands every one of them back. He expects to be left alone in the snow.
 Five of the eight stay.
 
-No creature you have can make out the Registrar's plea. It is too old. She takes it from your hands and goes pale,
+No creature you have can make out Adela Ferrow's plea. It is too old. She takes it from your hands and goes pale,
 because she does recognise the hoof. She has known for years. She tells you about the dam, and about the one creature
 nobody dares to ask:
 
@@ -370,8 +423,8 @@ She was never fighting the creatures. She was hiding a question.
 
 *The resurrection. Deep winter. The Ferrow Dam.*
 
-Everyone climbs the hill: villagers with pleas in their pockets, creatures from the High Meadow, the Registrar without
-her Decree. The **Ballotross** lands on the wall and sets down her box. This time the people vote, on the same question:
+Everyone climbs the hill: villagers with pleas in their pockets, creatures from the High Meadow, Adela Ferrow without
+her prophecy, and ten keepers who have come up the stairs for the first time in their lives, to ask what it is. The **Ballotross** lands on the wall and sets down her box. This time the people vote, on the same question:
 *What do we say to them?*
 
 The creatures all wrote the same word. The people can't even agree on the size of the paper. *Sorry. Thank you. Come
@@ -391,7 +444,7 @@ already. The only thing left is the question.
 >
 > *No.*
 
-Everything you learned was for getting to yes. It is the first real "no" in the game, and there is no way around it. The Registrar shuts her eyes.
+Everything you learned was for getting to yes. It is the first real "no" in the game, and there is no way around it. Adela Ferrow shuts her eyes.
 
 Nothing breaks. The Oxbough gives a long breath, a hundred years long, and leans in again. Lancelynx, who has come up the
 hill behind everyone, reads out the rest:
@@ -402,7 +455,7 @@ hill behind everyone, reads out the rest:
 
 **The last battle is not against anyone.** The wall has to hold through one night. Every creature you have recruited takes
 a turn. Weirlings turn the water, Thatchlings pack the gaps, Wickits keep the light. Creatures who refused you earlier turn
-up anyway. People work beside them. By morning the dam is mended, a hundred years late.
+up anyway. People work beside them. The ten keepers finally know what "it" is, and they turn out to be very good at it. By morning the dam is mended, a hundred years late.
 
 The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies down in a field.
 
@@ -422,9 +475,8 @@ It is sitting on the desk. The vow menu opens for the last time, and it has only
 
 > `Ask`
 
-Lancelynx goes to the second drawer and takes out a sheet of paper. It is the advert, the original. The words are made with
-the Guild's rubber stamps, all slightly crooked. **HERO WANTED. IMMEDIATE START.** In the corner, where a signature should be, is a paw
-print.
+Lancelynx goes to the second drawer and takes out a sheet of paper. It is the call, the original. The words are stamped one
+letter at a time, all slightly crooked. **HERO WANTED. IMMEDIATE DESTINY.** In the corner, where the seal should be, is a paw print.
 
 The Guild never hired you. Nobody in the valley knew who had. Lancelynx had carried hundreds of pleas it was too ashamed
 to explain, so it wrote one of its own, and addressed it to someone who might do better. Every epic has a chosen one. This one
@@ -434,7 +486,7 @@ It stayed that night because it was waiting for you to arrive.
 
 **You were asked first.** And you said yes, without knowing who was asking.
 
-There is one word at the bottom of the advert. The player has seen it in every handwriting in the valley, and can read it
+There is one word at the bottom of the call. The player has seen it in every handwriting in the valley, and can read it
 by now without any help.
 
 > *Please.*
@@ -443,7 +495,7 @@ Lancelynx begins to glow, as it did once before, when it threw the shadow of som
 nothing is holding it back, because it has nothing left to hide. It looks at the light on its paws, thinks about it, and
 goes out again. It stays a cat. Not because it has to: because somebody asked what it wanted, and this is the answer.
 
-**And then the letter in your bag.** You put it on the desk, next to the advert. The player presses the button to open it, and
+**And then the letter in your bag.** You put it on the desk, next to the call. The player presses the button to open it, and
 only the player can. The game never shows what it says. You see the paper from behind, with the light through it, and the last
 word is one you can read from here.
 
@@ -463,20 +515,21 @@ A twist is only fair if the player could have seen it coming.
 | Secret | Planted | Revealed |
 | --- | --- | --- |
 | The cellar | Ch. 1: the rug without dust. Lancelynx walks around it | Ch. 4 |
-| Somebody decides what counts as a quest | Ch. 1: every plea in the pile is stamped QUEST. Ch. 2: so is the Decree, and there are "two stamps in that box" | Ch. 4, the cellar |
+| Somebody decides what counts as a quest | Ch. 1: every plea in the pile is sealed QUEST. Ch. 2: so is the prophecy, and there are "two seals in that box". Ch. 3: "we asked first", and not one paw print in the pile | Ch. 4, the cellar |
 | Creatures had been writing for years | Ch. 1: "It's all paw prints. I can't read it." | Ch. 4, the cellar |
 | Lancelynx knew | Ch. 1: "It goes very still." Ch. 3: the short translation | Ch. 4, Josper |
 | Josper was the hero | Ch. 1: the drawer, the handbook, the unfinished ballad. Ch. 2: he asks about the drawer, and knows what capes do in doors. The shape of one on his wall | Ch. 4 |
 | Lancelynx and Josper share something | Ch. 2: it won't go into his house, and "I wouldn't, either" | Ch. 4 |
 | Josper has been trying to learn to read | Ch. 2: eleven bottles of oil a month, for one lamp | Ch. 4 |
-| The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone | Ch. 5, the Registrar |
-| Why the Registrar will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
-| Lancelynx wrote the advert | Ch. 1: crooked stamps, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road | The ending |
+| The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone. Ch. 3: "Only until we mend it", and ten people who have forgotten what "it" is | Ch. 5, Adela Ferrow |
+| Who is holding everything up | "Even Atlas gets Sundays off", on the button for a vow of rest. Ch. 3: Constance's "Somebody else is", and a shelf full of the same hoofprint | Ch. 6 |
+| Why Adela Ferrow will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
+| Lancelynx put out the call | Ch. 1: crooked letters, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road. Wilmot's copy says NO CAT REQUIRED, underlined | The ending |
 | Why Lancelynx won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
 | You never asked Lancelynx | It is beside you from the first second | The ending |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
-**All of the clues for chapters one and two are in the game.** They live in `src/text` (what things say, in every language) and
+**All of the clues for chapters one to three are in the game.** They live in `src/text` (what things say, in every language) and
 `src/data/map.ts` (where they are). The rug is a rule, not a text: the cat's path simply excludes it, and a test checks that it always
 will. Another test walks through every room to make sure you can get to everything there is to look at. If a clue ever gets lost in an edit or a translation, a test fails.
 
@@ -494,7 +547,8 @@ The strongest moments are the ones where a rule the player already knows suddenl
 | You talk to a creature, and it joins | The Sootkit goes, unless you ask it |
 | You need Lancelynx to understand creatures | In chapter five, you find that you don't |
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |
-| Creatures save up glory and boost | Contracted creatures never do. Their row of stars is there, and it stays empty |
+| Creatures save up glory and boost | Creatures under a pact never do. Their row of stars is there, and it stays empty |
+| You use your best six against whoever you meet | The Tollwether stands there alone. You are the one who brought a crowd |
 | The final battle is against the strongest enemy | There is no enemy, and everyone you were kind to turns up |
 
 ## Writing rules
@@ -511,5 +565,5 @@ The strongest moments are the ones where a rule the player already knows suddenl
 - **Can the player fail with Lancelynx?** In this version it always comes back in the end. It would be braver if it could
   say no for good, and sadder.
 - **Who wrote your letter?** The game should probably never say. Each player will have somebody in mind.
-- **How long is the game?** Six chapters is a complete arc. Chapters two and three could be merged for a shorter version.
-- **Names.** Tollwether, Oxbough and all the people are working names. Search for each one before any public release.
+- **How long is the game?** Six chapters is a complete arc. At the moment it is three, and a very long flight of stairs.
+- **Names.** Tollwether, Oxbough and all the people are working names. Search for each one before any commercial release.

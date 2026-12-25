@@ -34,11 +34,14 @@ Three decisions make this fun and not cruel:
 - **The grade is a secret until somebody joins you.** Before that, the plate says *?*. If you could read it in the grass, you
   would walk away from most of the valley, and this is a game about asking people anyway.
 - **You can guess.** Everybody has a glow in battle, and a better grade burns brighter. Pillar 2: watch, then decide.
-- **A bad grade is a nuisance, not a sentence.** An F starts about a tenth below normal. Three levels and some training make up for it.
+- **A bad grade is a nuisance, not a sentence.** An F starts about a tenth below normal. Three levels make up for most of it.
 
 This is also why **you may have as many of a kind as you like**. There used to be a rule against it. It protected you from boredom when
 all Thatchlings were equal. Once they weren't, the same rule only stood between the player and a better Thatchling, so it went.
 Rules have a job. When the job is gone, let the rule go too.
+
+And once you can have many, you need a way to have fewer. On the Guild page you say which grade you are looking for. Anybody below it can be let
+go, one at a time or all at once, and nobody is ever gone without a question first.
 
 ## 3. A circle is easy, a net is work
 

@@ -1,5 +1,7 @@
 import { ELEMENT_COLOURS } from '../art/colour.ts';
+import { catFace, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
+import type { Progress } from '../core/progress.ts';
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import type { View } from '../core/projection.ts';
 import type { Creature, ElementId, VowKind, SpeciesId } from '../core/types.ts';
@@ -85,10 +87,20 @@ export interface Sheet {
   verdict: string;
   overall: string;
   /** `now` and `normal` go from 0 to 1. `gift` is in percent, above or below normal. */
-  rows: readonly { name: string; value: string; gift: number; now: number; normal: number }[];
+  rows: readonly { name: string; value: string; gift: number; now: number; normal: number; about: string }[];
+  /** Makes room for a row's `about` as soon as you point at one. */
   note: string;
   /** They have only just joined, so the grade is news. */
   fresh?: boolean;
+}
+
+/** One stat after a new level. */
+export interface Gain {
+  name: string;
+  value: string;
+  plus: string;
+  /** It got more than its share. */
+  leap: boolean;
 }
 
 /** One line in the table of elements. */
@@ -108,6 +120,8 @@ export interface MenuLook {
   columns?: number;
   /** One line per option, over the whole width. */
   list?: boolean;
+  /** Only on a phone: a row for each, for options that have a lot to say. */
+  rows?: boolean;
   /** Cards with a portrait on them. */
   roster?: boolean;
 }
@@ -267,7 +281,10 @@ export class Ui {
   }
 
   /** Dialogue: one line at a time, typed out. The first press finishes the line, the next one moves on. */
-  async say(speaker: string, lines: readonly string[]): Promise<void> {
+  /** True while somebody is in the middle of a sentence. */
+  speaking = false;
+
+  async say(speaker: string, lines: readonly string[], face?: Face): Promise<void> {
     const catcher = el('div', 'catcher');
     const panel = el('div', 'panel');
     const text = el('p');
@@ -279,11 +296,42 @@ export class Ui {
     this.root.append(catcher);
     for (const line of lines) {
       // Brackets are the narrator, so nobody's name belongs on the box.
-      who.hidden = !speaker || line.startsWith('(');
+      const told = line.startsWith('(');
+      who.hidden = !speaker || told;
+      // When the cat has an opinion, you get to see who is having it. Creatures don't speak, so they stay in the picture.
+      const shown = line.startsWith('(Lancelynx') ? catFace() : told && face?.talking ? undefined : face;
+      panel.querySelector('.bust')?.remove();
+      panel.classList.toggle('faced', !!shown);
+      const stop = shown && this.showFace(panel, shown, () => this.speaking);
+      this.speaking = !told;
       await this.type(text, line, catcher);
+      this.speaking = false;
+      stop?.();
     }
     catcher.remove();
     this.goal.hidden = this.hud.hidden;
+  }
+
+  /** Three pictures on top of each other, and a clock that decides which one you see. */
+  private showFace(panel: HTMLElement, { quiet, talking, blink }: Face, speaking: () => boolean): () => void {
+    const frame = el('div', 'bust');
+    const canvas = el('canvas');
+    [canvas.width, canvas.height] = [quiet.width, quiet.height];
+    const ctx = canvas.getContext('2d')!;
+    const show = (picture: HTMLCanvasElement) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(picture, 0, 0);
+    };
+    show(quiet);
+    frame.append(canvas);
+    panel.prepend(frame);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+    let tick = 0;
+    const timer = setInterval(() => {
+      tick += 1;
+      show((speaking() && tick % 2 && talking) || (tick % 32 === 0 && blink) || quiet);
+    }, 110);
+    return () => clearInterval(timer);
   }
 
   private type(target: HTMLElement, line: string, catcher: HTMLElement): Promise<void> {
@@ -292,13 +340,16 @@ export class Ui {
       const timer = setInterval(() => {
         shown += 1;
         target.textContent = line.slice(0, shown);
-        if (shown >= line.length) clearInterval(timer);
+        if (shown < line.length) return;
+        clearInterval(timer);
+        this.speaking = false;
       }, 18);
       this.waitFor(catcher, () => {
         clearInterval(timer);
         if (shown < line.length) {
           shown = line.length;
           target.textContent = line;
+          this.speaking = false;
           return false;
         }
         resolve();
@@ -308,19 +359,29 @@ export class Ui {
   }
 
   /** Battle text: moves on by itself, or straight away if you press something. */
-  async announce(message: string): Promise<void> {
+  /** One line that goes away by itself. With `gains`, it is a new level, and stays long enough to read what that was good for. */
+  async announce(message: string, gains?: readonly Gain[]): Promise<void> {
     const catcher = el('div', 'catcher');
     const panel = el('div', 'panel');
     const text = el('p', '', message);
     text.setAttribute('aria-live', 'polite');
     panel.append(text);
+    if (gains) {
+      const table = el('div', 'gains');
+      for (const { name, value, plus, leap } of gains) {
+        const line = el('div', leap ? 'leap' : '');
+        line.append(el('span', '', name), el('b', '', value), el('small', '', plus));
+        table.append(line);
+      }
+      panel.append(table);
+    }
     catcher.append(panel);
     this.root.append(catcher);
     await new Promise<void>((resolve) => {
       const timer = setTimeout(() => {
         this.advance = undefined;
         resolve();
-      }, 650 + message.length * 22);
+      }, 650 + message.length * 22 + (gains ? 1500 : 0));
       this.waitFor(catcher, () => {
         clearTimeout(timer);
         resolve();
@@ -331,10 +392,10 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false, roster = false }: MenuLook = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false, rows = false, roster = false }: MenuLook = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu${roster ? ' wide' : ''}`);
-      const grid = el('div', `choices${list ? ' list' : roster ? ' roster' : ''}`);
+      const grid = el('div', `choices${list ? ' list' : roster ? ' roster' : rows ? ' rows' : ''}`);
       const pictures = gallery(panel);
       grid.style.setProperty('--columns', String(columns));
       grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
@@ -478,6 +539,76 @@ export class Ui {
     });
   }
 
+  /**
+   * Two waterfalls. The first is the one in the game: ten steps, each further down than the last. The second is the chart that is named
+   * after them: every bar starts where the one above it stopped, so the end of the last one is how far you are.
+   */
+  progress({ steps, ledges, percent }: Progress, laboursSeen: boolean): Promise<void> {
+    return new Promise((resolve) => {
+      const text = t().progress;
+      const panel = el('div', 'panel menu wide progress');
+      const close = el('button', 'back', t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+
+      const stairs = el('ol', 'ledges');
+      ledges.forEach(({ keeper, state, level }, i) => {
+        const ledge = el('li', state);
+        const trial = t().story.labours.trials[keeper];
+        ledge.style.setProperty('--down', String(i));
+        const about = el('small');
+        about.append(el('span', '', `${text.states[state]}, `), t().common.level(level));
+        ledge.append(el('b', '', trial.charAt(0).toUpperCase() + trial.slice(1)), about);
+        stairs.append(ledge);
+      });
+
+      const picked = el('p', 'picked', text.how);
+      const chart = el('div', 'waterfall');
+      const row = (name: string, from: number, points: number, worth: number, about: string) => {
+        const line = el('button', worth === 100 ? 'step total' : 'step');
+        line.type = 'button';
+        const track = el('i', 'track');
+        const bar = (kind: string, start: number, wide: number) => {
+          const piece = el('i', kind);
+          piece.style.left = `${start}%`;
+          piece.style.width = `${wide}%`;
+          return piece;
+        };
+        // What is left goes where it would go. You can see the next bar waiting for it.
+        if (worth > points) track.append(bar('left', from + points, worth - points));
+        if (points > 0) track.append(bar('got', from, points));
+        track.append(bar('end', from + points, 0));
+        line.append(el('span', '', name), track, el('b', '', worth === 100 ? `${points}%` : `+${points}`));
+        line.setAttribute('aria-label', about);
+        const tell = () => {
+          picked.textContent = about;
+        };
+        for (const event of ['pointerenter', 'focus', 'click']) line.addEventListener(event, tell);
+        chart.append(line);
+      };
+      for (const { id, from, points, worth, done, of } of steps) row(text.steps[id], from, points, worth, text.points(text.steps[id], text.counts[id](done, of), points, worth));
+      row(text.total, 0, percent, 100, text.title(percent));
+      const scale = el('div', 'scale');
+      for (const at of [0, 25, 50, 75, 100]) {
+        const mark = el('small', '', String(at));
+        mark.style.left = `${at}%`;
+        scale.append(mark);
+      }
+      const legend = el('div', 'legend');
+      legend.append(el('i', 'got'), el('small', '', text.earned), el('i', 'left'), el('small', '', text.left));
+      chart.append(scale);
+
+      panel.append(el('p', '', text.title(percent)), el('h2', '', text.chart), legend, chart, picked);
+      panel.append(...(laboursSeen ? [el('h2', '', text.ledges), stairs] : [el('p', 'picked', text.unknown)]), choices);
+      this.root.append(panel);
+      close.focus({ preventScroll: true });
+    });
+  }
+
   /** One creature: its portrait, its grade, and every stat next to what is usual for its kind. */
   sheet({ name, about, matchups, picture, grade, verdict, overall, rows, note, fresh = false }: Sheet): Promise<void> {
     return new Promise((resolve) => {
@@ -490,7 +621,12 @@ export class Ui {
       const judged = el('div', 'verdict');
       judged.append(el('p', '', verdict), el('p', 'overall', overall));
       const table = el('div', 'stats');
+      const more = el('small', 'note', note);
       for (const row of rows) {
+        const line = el('button', 'stat');
+        line.type = 'button';
+        line.setAttribute('aria-label', `${row.name} ${row.value}. ${row.about}`);
+        for (const event of ['pointerenter', 'focus', 'click']) line.addEventListener(event, () => (more.textContent = row.about));
         const bar = el('div', 'bar');
         const fill = el('i');
         const usual = el('u');
@@ -498,16 +634,17 @@ export class Ui {
         usual.style.left = `${row.normal * 100}%`;
         bar.append(fill, usual);
         const gift = el('span', row.gift > 0 ? 'more' : row.gift < 0 ? 'less' : '', `${row.gift > 0 ? '+' : row.gift < 0 ? '−' : '±'}${Math.abs(row.gift)}%`);
-        table.append(el('span', '', row.name), bar, el('b', '', row.value), gift);
+        line.append(el('span', '', row.name), bar, el('b', '', row.value), gift);
+        table.append(line);
       }
       const close = el('button', 'back', fresh ? t().common.done : t().common.back);
       const choices = el('div', 'choices');
-      choices.append(close);
+      choices.append(more, close);
       close.addEventListener('click', () => {
         panel.remove();
         resolve();
       });
-      panel.append(frame, words, judged, table, el('small', 'note', note), choices);
+      panel.append(frame, words, judged, table, choices);
       this.root.append(panel);
       close.focus({ preventScroll: true });
     });
@@ -530,7 +667,9 @@ export class Ui {
   showPlate(side: Side, creature: Creature): void {
     const { name } = SPECIES[creature.species];
     const plate = this.plates[side];
-    plate.replaceChildren(el('b', '', name), el('span', '', t().common.level(creature.level)), hpBar(creature.hp, statsOf(creature).hp), el('small'));
+    const head = el('div', 'head');
+    head.append(el('b', '', name), el('span', '', t().common.level(creature.level)));
+    plate.replaceChildren(head, hpBar(creature.hp, statsOf(creature).hp), el('small'));
     if (side === 'ally') plate.append(xpBar(creature));
     // Whoever is still standing in the grass keeps it to themselves. How brightly they burn is all you get.
     plate.append(gradeBadge(side === 'ally' ? gradeOf(creature) : undefined));
@@ -581,6 +720,11 @@ export class Ui {
   hideBattle(): void {
     this.plates.ally.hidden = true;
     this.plates.wild.hidden = true;
+  }
+
+  /** On a narrow screen both cards hang at the top, next to each other. This is where they end, and where the fight may begin. */
+  get cardsEnd(): number {
+    return Math.max(...Object.values(this.plates).map((plate) => plate.offsetTop + plate.offsetHeight));
   }
 
   private waitFor(target: HTMLElement, onPress: () => boolean): void {

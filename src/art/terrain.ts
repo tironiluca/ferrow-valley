@@ -15,7 +15,7 @@ import { T } from './voxels.ts';
 
 export type Material =
   | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone'
-  | 'floor' | 'rug' | 'mat' | 'wallTop' | 'nothing';
+  | 'floor' | 'rug' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'nothing';
 
 /** What the painter needs to know about a map. The scene fills this in, so nothing here has to know what a hut is. */
 export interface Land {
@@ -49,6 +49,8 @@ const PATH = palette('#c9a772', '#d4b37e', '#dfc08b', '#e8cc99');
 const WATER = palette('#2b6f97', '#33809f', '#3f93b0', '#55aac0', '#74c2cc');
 const ROCK = palette('#4b4652', '#57525e', '#635e6a');
 const LIMESTONE = palette('#b8a987', '#c4b592', '#cfc19d', '#dbcfae');
+const CLIFF = palette('#4f4a57', '#655d67', '#7d737a', '#968a8b', '#b0a39c');
+const FALLING = palette('#5fb0c8', '#86cbd8', '#b4e2e6', '#dff5f1', '#ffffff');
 const PLANKS = palette('#a06f4c', '#ab7953', '#b5835b', '#be8d64');
 const INKY = int('#4b3226');
 const BLOSSOMS = [palette('#fdf9f0', '#f7cf5e'), palette('#f7cf5e', '#c98a2c'), palette('#f2a0a0', '#fdf9f0'), palette('#b9a5ee', '#fdf9f0')];
@@ -159,6 +161,36 @@ const SHADERS: Record<Exclude<Material, 'nothing' | 'rug'>, Shader> = {
   water,
   rock: (x, y) => pickTone(ROCK, hills(x, y, 12, 18) * 0.8 + grain(x, y) * 0.2),
   stone: (x, y) => (x % 32 === 0 || y % 32 === 0 ? int('#93866a') : pickTone(LIMESTONE, hills(x, y, 14, 19) * 0.7 + grain(x, y) * 0.3)),
+  /** Seen from the front, which is how you draw a drop when everything else is seen from above. */
+  cliff: (x, y, _, land) => {
+    const { from, high } = faceAt(x, y, land);
+    // A ragged edge of grass that hangs over.
+    const fringe = 3 + hills(x, 1, 6, 111) * 9;
+    if (from < fringe) return pickTone(GRASS, 0.55 - (from / fringe) * 0.5 + (grain(x, y) - 0.5) * 0.3);
+    if (from < fringe + 3) return int('#3a3542');
+    const crack = Math.abs(hills(x * 1.7, y * 0.5, 17, 112) - 0.5) < 0.022;
+    if (crack) return int('#3f3a47');
+    const layer = hills(x * 0.35, y, 8, 113) * 0.55 + hills(x, y * 0.4, 13, 114) * 0.45;
+    const light = pickTone(CLIFF, 0.98 - (from / high) * 0.55 + (layer - 0.5) * 0.95 + (grain(x, y) - 0.5) * 0.12);
+    if (hills(x, y, 11, 115) > 0.74) return times(int('#7d9450'), 1.05 - (from / high) * 0.4 + (grain(x, y) - 0.5) * 0.2);
+    return from > high - 7 ? times(light, 0.62 + (high - from) * 0.04) : light;
+  },
+  falls: (x, y, _, land) => {
+    const { from, high } = faceAt(x, y, land);
+    if (from < 5) return pickTone(FALLING, 0.35 + from * 0.1);
+    const foam = high - from;
+    if (foam < 9 + hills(x, y, 6, 121) * 14) return pickTone(FALLING, 0.72 + hills(x, y, 5, 122) * 0.5);
+    const strand = hills(x * 2.2, y * 0.16, 9, 123) * 0.7 + hills(x * 5, y * 0.3, 9, 124) * 0.3;
+    return pickTone(FALLING, strand * 1.15 - 0.12);
+  },
+  /** Cut into the rock, all of them the same height. Somebody was very sure about this part. */
+  steps: (x, y, _, land) => {
+    const u = x % T;
+    const rise = y % 8;
+    if (u < 3 || u > T - 4) return times(SHADERS.cliff(x, y, 9, land), 0.8);
+    const tread = pickTone(LIMESTONE, 0.3 + hills(x, y, 9, 125) * 0.6 + (grain(x, y) - 0.5) * 0.2);
+    return rise === 0 ? times(tread, 1.12) : rise > 5 ? times(tread, rise === 7 ? 0.5 : 0.66) : u < 6 ? times(tread, 0.82) : tread;
+  },
   bridge: (x, y) => {
     const [plank, across, along] = [Math.floor(x / 8), x % 8, y % T];
     if (along < 4 || along > T - 5) return int(along === 0 || along === T - 1 ? '#4b3226' : along < 2 || along === T - 4 ? '#a9764f' : '#7a5238');
@@ -188,6 +220,16 @@ const SHADERS: Record<Exclude<Material, 'nothing' | 'rug'>, Shader> = {
 };
 const NOWHERE: Land = { size: { x: 0, y: 0 }, material: () => 'nothing', tall: () => 0, trees: [], flowers: () => false };
 
+/** How far down a rock face this is, and how high the face is altogether. */
+function faceAt(x: number, y: number, land: Land): { from: number; high: number } {
+  const cell = { x: Math.floor(x / T), y: Math.floor(y / T) };
+  const isFace = (row: number) => row >= 0 && row < land.size.y && ['cliff', 'falls', 'steps'].includes(land.material({ x: cell.x, y: row }));
+  let [top, bottom] = [cell.y, cell.y];
+  while (isFace(top - 1)) top--;
+  while (isFace(bottom + 1)) bottom++;
+  return { from: y - top * T, high: (bottom + 1 - top) * T };
+}
+
 /** One rug, however many tiles it covers. */
 function rug(u: number, v: number, width: number, height: number): number {
   const [left, top, right, bottom] = [u, v, width - 1 - u, height - 1 - v];
@@ -209,7 +251,10 @@ function rug(u: number, v: number, width: number, height: number): number {
 // ---------------------------------------------------------------- putting it together
 
 /** Things people built keep their straight edges. Only nature wobbles. */
-const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['bridge', 'floor', 'rug', 'mat', 'wallTop', 'stone', 'nothing']);
+const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['cliff', 'falls', 'steps', 'bridge', 'floor', 'rug', 'mat', 'wallTop', 'stone', 'nothing']);
+
+/** Water doesn't have a shore where it goes under a bridge or over an edge. */
+const WET: ReadonlySet<Material> = new Set<Material>(['water', 'bridge', 'falls']);
 
 /** Distance to the nearest pixel that is not `inside`, good enough for eyes: two passes over the picture. */
 function distances(width: number, height: number, inside: (at: number) => boolean): Float32Array {
@@ -264,8 +309,8 @@ export function paintLand(land: Land, view: View): Plane {
     }
   }
 
-  const wet = distances(width, height, (at) => what[at] === 'water' || what[at] === 'bridge');
-  const trodden = distances(width, height, (at) => what[at] === 'path' || what[at] === 'cobbles' || what[at] === 'floor' || what[at] === 'rug' || what[at] === 'mat');
+  const wet = distances(width, height, (at) => WET.has(what[at]!));
+  const trodden = distances(width, height, (at) => what[at] === 'path' || what[at] === 'steps' || what[at] === 'cobbles' || what[at] === 'floor' || what[at] === 'rug' || what[at] === 'mat');
   const shadow = shadows(land, view, width, height);
   const carpet = boxOf(cells, 'rug');
   // The far banks are the ones you can see: from above that is north, in isometric it is north and west.
@@ -283,7 +328,7 @@ export function paintLand(land: Land, view: View): Plane {
       }
       let colour: number | undefined;
       if (material === 'water') {
-        const dry = (dx: number, dy: number) => x - dx >= 0 && y - dy >= 0 && what[at - dx - dy * width] !== 'water' && what[at - dx - dy * width] !== 'bridge';
+        const dry = (dx: number, dy: number) => x - dx >= 0 && y - dy >= 0 && !WET.has(what[at - dx - dy * width]!);
         const bank = dry(0, north) ? north : dry(west, 0) ? west : 0;
         if (bank > 0) {
           // The bank itself: a strip of earth with roots in it.

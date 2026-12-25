@@ -21,7 +21,7 @@ export const GESTURES = {
   rain: ['hayFever', 'lightDrizzle', 'downpour', 'soakedThrough', 'muckSpreading', 'heapOfTrouble', 'sparkler', 'grandFinale', 'spellingTest', 'finalExam', 'wellActually', 'secretRecipe', 'deathByChocolate', 'restInPieces', 'biblicalBarbecue', 'lateBloomer', 'weatherWarning', 'rockBottom'],
   wave: ['highWater', 'floodgate', 'chanceOfFlood', 'windOfChange', 'hedgeYourBets', 'burningBridges', 'glazedOver', 'strongStuff'],
   /** Sound, or something else you can't hold on to. */
-  rings: ['clang', 'deadRinger', 'eveningService', 'dingDong', 'shrillNote', 'slowMovement', 'fullOrchestra', 'crescendo', 'plainSpeaking', 'backInMyDay', 'waggleDance', 'signalFire', 'condolences', 'darkThoughts', 'heavyMetal'],
+  rings: ['wakeUpCall', 'clang', 'deadRinger', 'eveningService', 'dingDong', 'shrillNote', 'slowMovement', 'fullOrchestra', 'crescendo', 'plainSpeaking', 'backInMyDay', 'waggleDance', 'signalFire', 'condolences', 'darkThoughts', 'heavyMetal'],
   whirl: ['perfectStorm', 'stormInATeacup', 'holeInTheSky', 'smokeScreen', 'badDream', 'bumpInTheNight', 'rotAndRuin', 'tangledUp', 'fabricOfReality', 'natureCalls', 'forceMajeure', 'plotTwist'],
   /** Out of the ground, with a circle around it. For whoever has waited all fight to do this. */
   burst: ['daybreak', 'theBigBang', 'blowYourTop', 'spontaneousCombustion', 'curtainCall', 'averageApocalypse', 'deepRoots', 'theWholeWorld', 'pothole', 'kilnTime', 'geologicalGrudge', 'underSiege', 'meltdown', 'sixFeetUnder', 'lightsOut', 'morningAfter', 'risingDamp'],

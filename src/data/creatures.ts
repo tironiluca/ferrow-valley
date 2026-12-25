@@ -91,11 +91,12 @@ const ROWS: Record<MoveId, Row> = {
   ...trade('lore', 'spirit', 'poisonPen', 'overdueNotice', 'throwTheBook'),
   ...trade('tide', 'body', 'smallLeak', 'wrenchLoose', 'mainsPressure'),
   ...trade('dusk', 'body', 'brushOff', 'cleanSweep', 'holeInTheSky'),
-  // The two who have no family.
+  // The three who have no family.
   burningZeal: move('ember', 'spirit', 70, 0.95),
   grandFinale: move('ember', 'spirit', 84, 0.95),
   curtainCall: move('ember', 'spirit', 96, 0.95),
   castVote: move('plain', 'spirit', 80, 0.95),
+  wakeUpCall: move('moss', 'spirit', 80, 0.95),
 
   // Signature moves. Each one is a different way of handling luck.
   heroicPose: move('plain', 'spirit', 0, 1, { kind: 'glory', amount: 3 }),
@@ -313,6 +314,20 @@ export const SPECIES: Record<SpeciesId, Species> = {
     ],
     recruitRate: 0.6,
     legendary: true,
+  },
+
+  // Forty years of ringing the same bell at six in the morning. It doesn't join anybody: it has a council.
+  tollwether: {
+    name: 'Tollwether', element: 'moss',
+    stats: stats(48, 12, 14, 12, 14, 7, 10, 13),
+    moves: [
+      { id: 'wakeUpCall', level: 1 },
+      { id: 'dingDong', level: 1 },
+      { id: 'firstStone', level: 8 },
+      { id: 'draught', level: ANSWER_LEVEL },
+      ...curriculum('moss'),
+    ],
+    recruitRate: 0.3,
   },
 };
 

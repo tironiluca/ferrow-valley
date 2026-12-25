@@ -11,13 +11,13 @@ import { pickWeighted, type Rng } from './rng.ts';
  */
 export const growth = (level: number): number => 0.85 + level * 0.03;
 
-/** One training point is worth a bit more than a level, but only in one stat. After twelve there is nothing left to teach. */
+/** One leap is worth a bit more than a level, but only in one stat. After twelve, that stat has come as far as it goes. */
 export const TRAINING = 0.04;
 export const MOST_TRAINING = 12;
 export const MAX_LEVEL = 100;
 
-/** All the points somebody has earned by a level: one each at first, and later one for every third. It is enough for three stats and a bit, never for all. */
-export const pointsAt = (level: number): number => Math.min(level, 20) - 1 + Math.max(0, Math.floor(level / 3) - 6);
+/** How many leaps somebody has taken by a level: one each at first, and later one for every third. It is enough for three stats and a bit, never for all. */
+export const leapsAt = (level: number): number => Math.min(level, 20) - 1 + Math.max(0, Math.floor(level / 3) - 6);
 
 /**
  * HP triples on the way to level 100, but the best moves only get half as strong again. Without this, every fight up there would take
@@ -40,22 +40,32 @@ export const untrained = (): Training => Object.fromEntries(TRAINED_STATS.map((s
 
 /** Without gifts it is exactly what the species says, which is what the tests want. */
 export function createCreature(species: SpeciesId, level: number, want: Want = 'company', gifts: Gifts = evenGifts()): Creature {
-  const creature: Creature = { species, level, xp: 0, want, gifts: { ...gifts }, moves: firstMoves(species, level), offered: [], hp: 0, points: 0, training: untrained() };
+  const creature: Creature = { species, level, xp: 0, want, gifts: { ...gifts }, moves: firstMoves(species, level), offered: [], hp: 0, training: untrained() };
   return { ...creature, hp: statsOf(creature).hp };
 }
 
-/** Out there they practise too. Not as cleverly as you, but from level 13 on you can tell. */
-const PRACTICE = 0.6;
-export function seasoned(creature: Creature, rng: Rng): Creature {
-  const points = Math.round(Math.max(0, pointsAt(creature.level) - pointsAt(12)) * PRACTICE);
+/**
+ * Which stat takes the leap is up to the dice, not up to you. They are loaded towards what the species is good at, or an owl would
+ * end up as a wrestler. It is still a roll, so no two that grow up next to each other turn out the same.
+ */
+export function practise(creature: Creature, times: number, rng: Rng): { creature: Creature; leaps: TrainedStat[] } {
   const { stats } = SPECIES[creature.species];
   const training = { ...creature.training };
-  const table = TRAINED_STATS.map((stat) => ({ stat, weight: stats[stat] ** 2 }));
-  for (let i = 0; i < points; i++) {
+  const leaps: TrainedStat[] = [];
+  for (let i = 0; i < times; i++) {
+    const table = TRAINED_STATS.filter((stat) => training[stat] < MOST_TRAINING).map((stat) => ({ stat, weight: stats[stat] ** 2 }));
+    if (table.length === 0) break;
     const { stat } = pickWeighted(table, rng);
-    if (training[stat] < MOST_TRAINING) training[stat] += 1;
+    training[stat] += 1;
+    leaps.push(stat);
   }
-  return { ...creature, training };
+  return { creature: { ...creature, training }, leaps };
+}
+
+/** Out there they grow as well. But nobody is cheering, so it takes them until level 13 before you can tell. */
+const ALONE = 0.6;
+export function seasoned(creature: Creature, rng: Rng): Creature {
+  return practise(creature, Math.round(Math.max(0, leapsAt(creature.level) - leapsAt(12)) * ALONE), rng).creature;
 }
 
 export function effectiveness(attack: ElementId, target: ElementId): number {
@@ -163,16 +173,19 @@ export const xpReward = (wild: Creature): number => Math.round(wild.level * 8 * 
 /** What is left in the grass afterwards. A cup of tea costs about one fight. */
 export const nailsFor = (wild: Creature): number => 2 + Math.ceil(wild.level / 2);
 
-/** Returns a levelled copy, how many levels were gained, and which moves came with them. New HP is added, never lost. */
-export function gainXp(creature: Creature, amount: number): { creature: Creature; levels: number; learned: MoveId[] } {
+/** Returns a levelled copy, how many levels were gained, which stats took a leap, and which moves came with them. New HP is added, never lost. */
+export function gainXp(creature: Creature, amount: number, rng: Rng): { creature: Creature; levels: number; leaps: TrainedStat[]; learned: MoveId[] } {
   let next = { ...creature, xp: creature.xp + amount };
+  const leaps: TrainedStat[] = [];
   const learned: MoveId[] = [];
   let levels = 0;
   while (next.level < MAX_LEVEL && next.xp >= xpToNext(next.level)) {
     const before = statsOf(next).hp;
     next.xp -= xpToNext(next.level);
     next.level += 1;
-    next.points += pointsAt(next.level) - pointsAt(next.level - 1);
+    const lucky = practise(next, leapsAt(next.level) - leapsAt(next.level - 1), rng);
+    next = lucky.creature;
+    leaps.push(...lucky.leaps);
     levels += 1;
     if (next.hp > 0) next.hp += statsOf(next).hp - before;
     const lesson = learnAt(next);
@@ -180,19 +193,7 @@ export function gainXp(creature: Creature, amount: number): { creature: Creature
     learned.push(...lesson.learned);
   }
   if (next.level === MAX_LEVEL) next.xp = 0;
-  return { creature: next, levels, learned };
-}
-
-export const canTrain = (creature: Creature, stat: TrainedStat): boolean => creature.points > 0 && creature.training[stat] < MOST_TRAINING;
-export function train(creature: Creature, stat: TrainedStat): Creature {
-  if (!canTrain(creature, stat)) return creature;
-  return { ...creature, points: creature.points - 1, training: { ...creature.training, [stat]: creature.training[stat] + 1 } };
-}
-
-/** All points back, whenever you like. Trying things out is how you learn what they do. */
-export function untrain(creature: Creature): Creature {
-  const spent = Object.values(creature.training).reduce((sum, n) => sum + n, 0);
-  return { ...creature, points: creature.points + spent, training: untrained() };
+  return { creature: next, levels, leaps, learned };
 }
 
 export type Change = { kind: 'evolve'; into: SpeciesId } | { kind: 'refuse' };
@@ -204,7 +205,7 @@ export function changeOf(creature: Creature): Change | undefined {
   return evolution.into ? { kind: 'evolve', into: evolution.into } : { kind: 'refuse' };
 }
 
-/** Same creature, new shape: level, training, moves and wounds all stay. */
+/** Same creature, new shape: level, leaps, moves and wounds all stay. */
 export function evolve(creature: Creature, into: SpeciesId): Creature {
   const next = { ...creature, species: into, ...movesAfterGrowing(creature, into) };
   delete next.waitedAt;

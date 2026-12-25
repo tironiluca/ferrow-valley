@@ -1,7 +1,8 @@
-import { createCreature, untrained } from './core/formulas.ts';
+import { createCreature, practise, untrained } from './core/formulas.ts';
 import { firstMoves } from './core/moves.ts';
-import { evenGifts } from './core/gifts.ts';
+import { evenGifts, type Grade } from './core/gifts.ts';
 import type { View } from './core/projection.ts';
+import { seededRng } from './core/rng.ts';
 import type { Creature, Gifts, ItemId, SpeciesId, Training, VowKind } from './core/types.ts';
 import type { Cell } from './core/world.ts';
 import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
@@ -12,10 +13,12 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 7;
+  version: 8;
   /** Up to PARTY_LIMIT creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
+  /** The lowest grade you want. Below it, the game asks whether somebody should stay. */
+  wanted: Grade;
   vows: Record<VowKind, number>;
   items: Record<ItemId, number>;
   /** What the smith takes. */
@@ -48,9 +51,10 @@ const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
-    version: 7,
+    version: 8,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
+    wanted: 'F',
     vows: { plain: 5, solemn: 0, gold: 0 },
     items: { tea: 2, salts: 0, biscuit: 1, trumpet: 0 },
     nails: 0,
@@ -79,6 +83,8 @@ export function meet(session: Session, species: SpeciesId): void {
 }
 
 type Save = Record<string, unknown> & { version: number };
+/** Until version 7 you handed out training yourself, and some of it was still in your pocket. */
+type Trainee = Creature & { points: number };
 
 /** One step per version, like database migrations. Never edit an old step: somebody's save depends on it. */
 const MIGRATIONS: Record<number, (save: any) => Save> = {
@@ -137,7 +143,7 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   // Until version 5 there were three stats to train, and now there are seven. Attack became two different things, so nobody can
   // say which one you meant. Everybody gets their points back and chooses again.
   5: (save) => {
-    const refund = (creatures: (Omit<Creature, 'training'> & { training: Record<string, number> })[]) =>
+    const refund = (creatures: (Omit<Trainee, 'training'> & { training: Record<string, number> })[]) =>
       creatures.map((c) => ({ ...c, points: c.points + Object.values(c.training).reduce((sum, n) => sum + n, 0), training: untrained() }));
     // Skills had one rank, and now most have three. Everybody keeps what theirs could do, so nobody wakes up weaker.
     const worth: Record<string, number> = { softShoes: 2, loudWhistle: 2, steadyHand: 3, silverTongue: 2, smallTalk: 2, earlyBird: 1, nightSchool: 2, oldStories: 2 };
@@ -156,7 +162,7 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   // a new idea shouldn't make an old friend weaker. No dice here, so the same save always turns into the same save.
   // It is also when moves became a choice, and when twelve points in one stat became the most.
   6: (save) => {
-    const gifted = (creatures: Creature[]) =>
+    const gifted = (creatures: Trainee[]) =>
       creatures.map((c, i) => {
         const gifts = Object.fromEntries(Object.keys(evenGifts()).map((stat, k) => [stat, 100 + ((i * 5 + k * 7 + c.level * 3) % 11)])) as Gifts;
         const training = Object.fromEntries(Object.entries(c.training).map(([stat, n]) => [stat, Math.min(12, n)])) as Training;
@@ -164,6 +170,25 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
         return { ...c, gifts, hp: Math.floor((c.hp * gifts.hp) / 100), training, points: c.points + back, moves: firstMoves(c.species, c.level), offered: [] };
       });
     return { ...save, version: 7, party: gifted(save.party), lodge: gifted(save.lodge), nails: 20, gear: {}, flags: { ...save.flags, metSmith: false } };
+  },
+  // Version 7 ended in the mud above Tallow, and Tobin was the only person who ever asked for a duel.
+  // It was also the last one with training points. What you had already handed out stays where it is, and the rest is used up on the spot.
+  7: (save) => {
+    const later = [
+      'highSeen', 'metTollwether', 'prophecyTold', 'laboursSeen', 'beatWilmot', 'beatOttoline', 'beatCorvin', 'beatGableback', 'beatBruinoche', 'beatLampyre',
+      'beatScarecrew', 'beatWeirwolf', 'beatTollwether', 'beatOracle', 'beatSphinx', 'beatNorn', 'beatLabyrinth', 'beatLoki', 'beatCyclops',
+      'beatRainbow', 'beatHeel', 'beatPandora', 'beatAtlas',
+    ];
+    const grown = (creatures: Trainee[], shelf: number) =>
+      creatures.map(({ points, ...c }, i) => practise(c, points, seededRng(c.level * 100 + shelf + i)).creature);
+    return {
+      ...save,
+      version: 8,
+      party: grown(save.party, 0),
+      lodge: grown(save.lodge, 6),
+      wanted: 'F',
+      flags: { ...save.flags, ...Object.fromEntries(later.map((flag) => [flag, false])) },
+    };
   },
 };
 

@@ -3,7 +3,7 @@ import { moveOf, movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { FINDS, ITEM_EFFECTS } from '../data/items.ts';
-import type { Creature, ElementId, ItemId, VowKind, Move, Want } from './types.ts';
+import type { Creature, ElementId, ItemId, Move, Stats, TrainedStat, VowKind, Want } from './types.ts';
 import { pick, pickWeighted, type Rng } from './rng.ts';
 
 /*
@@ -20,9 +20,14 @@ export type Side = 'ally' | 'wild';
 /**
  * How the other side fights.
  * calm: just attacks. saving: collects glory like you do, in plain sight, and then uses three at once.
- * contract: somebody else's creatures, one after the other. They do as they are told: always the same move, never a boost.
+ * pact: somebody else's creatures, one after the other. They do as they are told: always the same move, never a boost.
+ * rival: here because they want to be. One after the other too, but they look for the move that hurts, and save up glory for it.
  */
-export type FoeStyle = 'calm' | 'saving' | 'contract';
+export type FoeStyle = 'calm' | 'saving' | 'pact' | 'rival';
+/** Agreed on beforehand: somebody has brought a team, and nobody is looking for a new one. */
+export const isDuel = ({ foe }: Pick<BattleState, 'foe'>): boolean => foe === 'pact' || foe === 'rival';
+/** How often a rival finds the best move. Always would be a calculator, and you could plan around it. */
+const RIVAL_WITS = 0.7;
 /**
  * It arrives with one glory, so the big hit comes on its third turn. Starting from zero it came on the fourth, and by then
  * most fights were over: nobody ever saw the mechanic. See docs/lessons/03.
@@ -38,7 +43,7 @@ export interface BattleState {
   active: number;
   wild: Creature;
   foe: FoeStyle;
-  /** Who steps forward when `wild` is out. Only contracted creatures come in a line. */
+  /** Who steps forward when `wild` is out. Only in a duel does anybody wait their turn. */
   reserve: Creature[];
   glory: number;
   foeGlory: number;
@@ -93,7 +98,8 @@ export type BattleEvent =
   | { type: 'found'; vow: VowKind }
   | { type: 'foundItem'; item: ItemId }
   | { type: 'nails'; amount: number }
-  | { type: 'xp'; index: number; amount: number; levels: number; creature: Creature; learned: Move[] }
+  /** `before` is what its stats were, so the screen can show what the new level did. */
+  | { type: 'xp'; index: number; amount: number; levels: number; before: Stats; leaps: TrainedStat[]; creature: Creature; learned: Move[] }
   | { type: 'fled' };
 
 export function startBattle(party: readonly Creature[], wild: Creature, setup: Partial<BattleSetup> = {}): BattleState {
@@ -107,7 +113,7 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     wild: structuredClone(wild),
     foe: setup.foe ?? 'calm',
     reserve: structuredClone(setup.reserve ?? []),
-    foeGlory: setup.foe === 'saving' ? FOE_HEAD_START : 0,
+    foeGlory: setup.foe === 'saving' || setup.foe === 'rival' ? FOE_HEAD_START : 0,
     glory: Math.min(MAX_GLORY, modifiers.startingGlory),
     jinxed: { ally: false, wild: false },
     braced: { ally: false, wild: false },
@@ -147,7 +153,7 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
     const move = movesOf(activeOf(state))[action.index];
     return !!move && (glory === 0 || takesGlory(move));
   }
-  return state.foe !== 'contract' && state.vows[action.vow ?? 'plain'] > 0;
+  return !isDuel(state) && state.vows[action.vow ?? 'plain'] > 0;
 }
 
 /** Nobody drinks tea when they are fine. A button that would waste something is greyed out instead. */
@@ -156,7 +162,7 @@ function isUseful(state: BattleState, item: ItemId, index?: number): boolean {
   switch (ITEM_EFFECTS[item].kind) {
     case 'heal': return me.hp < statsOf(me).hp;
     case 'revive': return index === undefined ? state.party.some((c) => c.hp <= 0) : (state.party[index]?.hp ?? 1) <= 0;
-    case 'sway': return !state.swayed && state.foe !== 'contract';
+    case 'sway': return !state.swayed && !isDuel(state);
     case 'glory': return state.glory < MAX_GLORY;
   }
 }
@@ -216,7 +222,7 @@ export function step(
       events.push({ type: 'offer', offer: action.offer, vow, accepted, fits: action.offer === state.wild.want, beats, saved });
       if (accepted) {
         state.phase = 'recruited';
-        grantXp(state, events);
+        grantXp(state, events, rng);
         state.nails += nailsFor(state.wild);
         events.push({ type: 'nails', amount: state.nails });
         catchBreath(state);
@@ -286,11 +292,18 @@ function useItem(state: BattleState, item: ItemId, index: number | undefined, ev
   }
 }
 
+/** What would hurt you most, on average. The same sum your own buttons show. */
+function sharpest(state: BattleState, moves: readonly Move[]): Move {
+  const worth = (move: Move) => typicalDamage(state.wild, activeOf(state), move) * hitChance(state.wild, activeOf(state), move, 0);
+  return moves.reduce((best, move) => (worth(move) > worth(best) ? move : best));
+}
+
 function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
   // Wild creatures only attack. A wild healer would make fights longer without making them more interesting.
   const attacks = movesOf(state.wild).filter((move) => move.power > 0);
-  const move = state.foe === 'contract' ? attacks[0]! : pick(attacks, rng);
-  if (state.foe !== 'saving') return act(state, 'wild', move, 0, events, rng);
+  const spots = state.foe === 'rival' && rng() < RIVAL_WITS;
+  const move = state.foe === 'pact' ? attacks[0]! : spots ? sharpest(state, attacks) : pick(attacks, rng);
+  if (state.foe === 'calm' || state.foe === 'pact') return act(state, 'wild', move, 0, events, rng);
 
   const spend = state.foeGlory >= MAX_SPEND ? MAX_SPEND : 0;
   state.foeGlory += spend > 0 ? -spend : 1;
@@ -373,7 +386,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
 
   events.push({ type: 'faint', side: target });
   if (target === 'wild') {
-    grantXp(state, events);
+    grantXp(state, events, rng);
     state.nails += nailsFor(state.wild);
     const next = state.reserve.shift();
     if (next) {
@@ -386,7 +399,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     state.phase = 'won';
     events.push({ type: 'nails', amount: state.nails });
     catchBreath(state);
-    if (state.foe === 'contract') return;
+    if (isDuel(state)) return;
     // Winning pays for the next attempt at recruiting.
     const vow = rng() < 0.25 ? 'solemn' : 'plain';
     state.vows[vow] += 1;
@@ -410,13 +423,13 @@ function catchBreath(state: BattleState): void {
 }
 
 /** Recruiting pays the same as winning, so the game never punishes you for making a friend. */
-function grantXp(state: BattleState, events: BattleEvent[]): void {
+function grantXp(state: BattleState, events: BattleEvent[], rng: Rng): void {
   const full = Math.round(xpReward(state.wild) * state.modifiers.xpRate);
   state.party = state.party.map((member, index) => {
     if (member.hp <= 0) return member;
     const amount = index === state.active ? full : Math.floor(full * state.modifiers.benchShare);
-    const { creature, levels, learned } = gainXp(member, amount);
-    events.push({ type: 'xp', index, amount, levels, creature: { ...creature }, learned: learned.map((id) => moveOf(id, creature.species)) });
+    const { creature, levels, leaps, learned } = gainXp(member, amount, rng);
+    events.push({ type: 'xp', index, amount, levels, before: statsOf(member), leaps, creature: { ...creature }, learned: learned.map((id) => moveOf(id, creature.species)) });
     return creature;
   });
 }

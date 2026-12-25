@@ -9,10 +9,11 @@ Nine days ago they all walked out on the same night. You are the new Hero, with 
 squire. There is no dragon. You have to find out why they left and convince them, one at a time, to come back.
 
 **The tone** is mock-epic: the grandest voice available, used for a loaf of bread. The joke is on the Hero, never on whoever
-needs something. Why it is more than a costume is explained in [STORY.md](STORY.md#the-tone-a-mock-epic) (spoilers).
+needs something. People here talk as if Olympus were just over the hill: pacts, oracles, prophecies, ten labours. Why it is more than a
+costume is explained in [STORY.md](STORY.md#the-tone-a-mock-epic) (spoilers).
 
 **The secret, for us:** they held a vote, and every slip said "Please." They wanted to be asked.
-The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and chapters one and two of six are playable.
+The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and chapters one to three of six are playable.
 
 ## Pillars
 
@@ -32,11 +33,11 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Elements | Ten. Each beats two others and loses to two, and plain stays out of it. There is a chart in the menu, with reasons | No creature is best at everything |
 | Three vows | A hot meal, proper rest or good company: one is right, and behaviour gives it away | Turns catching from a dice roll into a decision |
 | Paper to vow on | Every vow uses one up. Solemn is worth 1.5 plain ones, gold-edged 2.5. Wins and your desk give more | "Now, or wear it down first?" |
-| Levels and training | XP for the whole party, half on the bench. Training points go into seven stats. The last level is 100 | Two Thatchlings can grow up differently |
+| Levels and leaps | XP for the whole party, half on the bench. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
 | Evolution | Families of three: somebody small, somebody grown, somebody to look up to. They ask you first, and you can say "not yet" | A reward you can see from a distance |
 | Gifts and grades | Every stat is born between 80% and 120% of normal. The average is a grade from F to S+, and a secret until somebody joins you. The aura gives you a hint | Two of a kind are never the same |
 | Moves | Something new to learn all the way to level 85, five ready at a time, swapped for free in the menu | A limit creates the decision |
-| Party and Guild | Six travel with you, the others wait at the Guild. As many of a kind as you like. One page to sort, swap, train, or say goodbye | Who comes along is a decision too |
+| Party and Guild | Six travel with you, the others wait at the Guild. As many of a kind as you like. One page to sort, swap, or say goodbye. Say which grade you are looking for, and it offers to let go of anybody below it | Who comes along is a decision too |
 | Languages | English and Italian. Jokes are adapted, clues are protected by tests | A story has to work in your own language |
 | Roll of Honour | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Glory (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or vow | Now or later? |
@@ -53,11 +54,22 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Lamps | A creature that glows lights them for good. The lit ground is safe, and there is a vow to find at each lamp on the road | A risk now for a safe road later |
 | Saving up | Wild creatures in the dark collect glory in plain sight, and spend three at once | A warning you can answer |
 | Dig In, Up the Flue | One softens the next hit to a quarter, the other always goes first | Two answers to that warning |
-| Contracts | Tobin's four step up one after the other. First move only, no glory, no vows | The rules show what the story doesn't say |
+| Pacts | Tobin's four step up one after the other. First move only, no glory, no vows | The rules show what the story doesn't say |
 | A question that counts | The Sootkit joins only if you ask what it would like. Two other answers lose it | Pillar 1, as an exam |
 | Rest places | If you lose, you wake up at the last kettle or stove | Losing costs a short walk, never a chapter |
 
-Contracted creatures are past the level where they would evolve, and haven't. That is on purpose: they grow when they feel at home.
+Creatures under a pact are past the level where they would evolve, and haven't. That is on purpose: they grow when they feel at home.
+
+## New in chapter three
+
+| System | How it works | Why it is there |
+| --- | --- | --- |
+| Challengers | Twenty people and creatures who want a duel. Each brings a team, says how big it is before you agree, and pays once. After that it is practice | Something to be good at |
+| Rivals | They look for the best move, save up glory and spend it. Tobin's four never do | A better opponent isn't only a bigger number |
+| The one that stands alone | The Tollwether has nearly three times the usual HP, and fights all six of you | The numbers say who is in the wrong |
+| No tall grass | Up on the meadow, nobody is there to be found. They come to you | The rule you know, turned round |
+| The Ten Labours | Ten ledges down a waterfall, level 15 to 96. Each keeper wants to see the laurel of the one before | A long road that you can see to the end of |
+| Progress | A waterfall chart: every bar starts where the one above it stopped. Pick a bar to see what is in it | "How far am I?" always has an answer |
 
 Boost and equippable skills are inspired by *Octopath Traveler*. Mechanics like these are free to learn from.
 Names, art, music and text are not, so everything of that kind here has to be our own.
@@ -74,3 +86,5 @@ whether asking creatures to join you is fun.
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. Here each creature could have
   one: Lancelynx sniffs out hidden vows. Wickit already lights dark places, and that worked.
+- **The gap below the fifth ledge.** The story ends around level 20 for now, and the stairs go on to 96. Chapters four to six have to fill
+  some of that. Until then, the bottom half is for people who like stairs.

@@ -10,7 +10,7 @@ Lesson 1 had one loop. A game that keeps you playing has several, of different l
 | --- | --- | --- |
 | Every turn | Pick a move | A hit, and 1 glory |
 | Every battle | Win, or find a new colleague | XP, a blank vow, perhaps a friend |
-| Every battle or two | A level | A training point, sometimes a new move |
+| Every battle or two | A level | A leap in one of its stats, sometimes a new move |
 | Every handful of battles | A creature grows up | A new shape, a new entry in the Roll of Honour |
 | The whole game | The Roll of Honour, the story | "Who else is out there?" |
 
@@ -44,12 +44,17 @@ keeps people paying. It works, and it is a lie. Here a near miss is information:
 ## 4. Numbers that grow
 
 - **A level** gives a little of everything, so you never regret one.
-- **A training point** gives 4% in one of seven stats, so it is a choice. HP is missing on purpose: it would be the right answer
-  every time, and a choice with a right answer is a quiz.
+- **A leap** is 4% in one of seven stats, on top. It comes by itself with a level, and dice decide where it goes. The dice are loaded: what a
+  creature is good at comes up more often, so a quick one usually gets quicker, and now and then somebody surprises you.
 - **The bench earns half.** With nothing, you would only ever use one creature. With everything, it wouldn't matter who fights.
 
 The danger is the **grind**: repeating something that stopped being interesting because the number has to go up. A test
 guards against it, *gives you the first evolution within chapter one, without grinding*: five battles at most.
+
+Leaps used to be points that you handed out yourself. It looked like a decision. But with six in the party that was a form to fill in after
+every battle, and nearly always with the same answer. **A choice that is always the same isn't a choice, it's a chore.** Now it is a small
+surprise instead, and two Thatchlings still grow up differently. The choices that were interesting are still yours: who comes along, which five
+moves, which skills.
 
 ## 5. Evolution
 
@@ -81,7 +86,7 @@ ask what it does to the first two.
 ## Exercises
 
 1. **Tune it.** Double `TRAINING` in `src/core/formulas.ts` and run `npm test`. Everything still
-   passes. Is that right, or is a test missing? If one is missing, write it: what should training never be able to do?
+   passes. Is that right, or is a test missing? If one is missing, write it: what should leaps never be able to do?
 2. **Add a vow.** A "New Year's vow" in `src/data/creatures.ts` (the compiler then lists everything else it needs): weak,
    but it comes back when it is refused. What does it do to the decision?
 3. **Give Ballotross an evolution**, or explain why she shouldn't have one.

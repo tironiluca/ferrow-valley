@@ -2,6 +2,7 @@ import { ITEMS, type Effect, type ElementId, type ItemId, type MoveId, type Spec
 import type { Haunt } from '../data/map.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Grade } from '../core/gifts.ts';
+import type { StepId } from '../core/progress.ts';
 import type { Sort } from '../core/team.ts';
 import type { SkillId } from '../data/skills.ts';
 import type { GearId } from '../data/smithy.ts';
@@ -36,7 +37,7 @@ const effect = (effect: Effect): string => {
 
 const vows: Record<VowKind, string> = { plain: 'Plain vow', solemn: 'Solemn vow', gold: 'Gold-edged vow' };
 
-/** The note is shown on the button when the numbers alone don't explain the move. */
+/** An id never changes once it has been in somebody's save. The name can, and some of them have found religion since. */
 const moves: Record<MoveId, string> = {
   nudge: 'Nudge',
   cinders: 'Cinders',
@@ -55,11 +56,11 @@ const moves: Record<MoveId, string> = {
   secondWind: 'Second Wind',
   plainSpeaking: 'Plain Speaking',
   firmHandshake: 'Firm Handshake',
-  averageApocalypse: 'Average Apocalypse',
+  averageApocalypse: 'Average Ragnarök',
   slowBurn: 'Slow Burn',
   smokeScreen: 'Smoke Screen',
   hotTopic: 'Hot Topic',
-  spontaneousCombustion: 'Spontaneous Combustion',
+  spontaneousCombustion: 'Stolen Fire',
   biblicalBarbecue: 'Biblical Barbecue',
   lateBloomer: 'Late Bloomer',
   deepRoots: 'Deep Roots',
@@ -69,17 +70,17 @@ const moves: Record<MoveId, string> = {
   coldFeet: 'Cold Feet',
   undertow: 'Undertow',
   risingDamp: 'Rising Damp',
-  forceMajeure: 'Force Majeure',
+  forceMajeure: 'Poseidon’s Bad Mood',
   chanceOfFlood: 'Slight Chance of Flood',
   hotAir: 'Hot Air',
   tailwind: 'Tailwind',
   windOfChange: 'Wind of Change',
-  weatherWarning: 'Weather Warning',
+  weatherWarning: 'Zeus, Probably',
   stormInATeacup: 'Storm in a Teacup',
   stonewall: 'Stonewall',
   firstStone: 'Cast the First Stone',
   rockBottom: 'Rock Bottom',
-  moveMountains: 'Move Mountains',
+  moveMountains: 'Wrath of Sisyphus',
   geologicalGrudge: 'Geological Grudge',
   strikeWhileHot: 'Strike While It’s Hot',
   nervesOfSteel: 'Nerves of Steel',
@@ -89,22 +90,23 @@ const moves: Record<MoveId, string> = {
   skeletonInTheCloset: 'Skeleton in the Closet',
   bumpInTheNight: 'Bump in the Night',
   darkThoughts: 'Dark Thoughts',
-  midnightOvertime: 'Midnight Overtime',
+  midnightOvertime: 'The Wild Hunt',
   lightsOut: 'Lights Out, Everybody',
   footnote: 'Footnote',
   moralOfTheStory: 'Moral of the Story',
   outOfContext: 'Quoted Out of Context',
-  unabridged: 'The Unabridged Version',
-  plotTwist: 'Plot Twist',
+  unabridged: 'The Entire Odyssey',
+  plotTwist: 'Trojan Horse',
   spillTheBeans: 'Spill the Beans',
   oneForTheRoad: 'One for the Road',
-  strongStuff: 'The Strong Stuff',
+  strongStuff: 'Nectar of the Gods',
   secretRecipe: 'Secret Recipe',
   morningAfter: 'The Morning After',
   burningZeal: 'Burning Zeal',
   grandFinale: 'Grand Finale',
   curtainCall: 'Curtain Call',
   castVote: 'Cast a Vote',
+  wakeUpCall: 'Wake-up Call',
   strawWhip: 'Straw Whip',
   roofSlam: 'Raise the Roof',
   fullHouse: 'Full House',
@@ -187,8 +189,8 @@ const moves: Record<MoveId, string> = {
   crackpot: 'Crackpot',
   kilnTime: 'Kiln Time',
   smallChange: 'Small Change',
-  hiddenFees: 'Hidden Fees',
-  hostileTakeover: 'Hostile Takeover',
+  hiddenFees: 'Charon’s Fare',
+  hostileTakeover: 'Midas Touch',
   spellingTest: 'Spelling Test',
   popQuiz: 'Pop Quiz',
   finalExam: 'Final Exam',
@@ -205,7 +207,7 @@ const moves: Record<MoveId, string> = {
   cleanSweep: 'Clean Sweep',
   holeInTheSky: 'Hole in the Sky',
   heroicPose: 'Heroic Pose',
-  compoundInterest: 'Compound Interest',
+  compoundInterest: 'Dragon’s Hoard',
   patchUp: 'Patch Up',
   secondHelping: 'Second Helping',
   houseCall: 'House Call',
@@ -248,20 +250,20 @@ const byRank = (...values: string[]) => (rank: number): string => values[rank - 
 const gearRank = (...values: string[]) => (rank: number): string => values[rank]!;
 
 const skills: Record<SkillId, { name: string; detail: (rank: number) => string }> = {
-  softShoes: { name: 'Soft Shoes', detail: byRank('30% fewer encounters', 'Half as many encounters', '70% fewer encounters') },
-  loudWhistle: { name: 'Loud Whistle', detail: byRank('50% more encounters', 'Twice as many encounters', 'Three times as many encounters') },
-  packedLunch: { name: 'Packed Lunch', detail: byRank('10% HP back after a battle', '20% HP back after a battle', '35% HP back after a battle') },
-  deepPockets: { name: 'Deep Pockets', detail: byRank('35% of wins leave you an item', '50% of wins leave you an item', '70% of wins leave you an item') },
-  nightSchool: { name: 'Night School', detail: byRank('20% more XP', '40% more XP', '60% more XP') },
-  goodExample: { name: 'Good Example', detail: byRank('Those who watch earn 65% of the XP', 'Those who watch earn 80% of the XP', 'Those who watch earn all of the XP') },
-  steadyHand: { name: 'Steady Hand', detail: byRank('One hit in three rolls twice, keeps the best', 'Two hits in three roll twice, keep the best', 'Every hit rolls twice, keeps the best') },
-  luckyCape: { name: 'Lucky Cape', detail: byRank('5% more lucky hits', '10% more lucky hits', '16% more lucky hits') },
-  stiffUpperLip: { name: 'Stiff Upper Lip', detail: byRank('15% chance to hold on with 1 HP', '30% chance to hold on with 1 HP', '45% chance to hold on with 1 HP') },
-  earlyBird: { name: 'Early Bird', detail: byRank('Start battles with 1 more glory') },
-  silverTongue: { name: 'Silver Tongue', detail: byRank('Vows are 15% more convincing', 'Vows are 30% more convincing', 'Vows are 45% more convincing') },
-  smallTalk: { name: 'Small Talk', detail: byRank('Wrong vows go down 40% better', 'Wrong vows go down 80% better', 'Wrong vows go down more than twice as well') },
-  finePrint: { name: 'Fine Print', detail: byRank('25% chance to get a refused vow back', '45% chance to get a refused vow back', '65% chance to get a refused vow back') },
-  oldStories: { name: 'Old Stories', detail: byRank('The legend is twice as likely', 'The legend is three times as likely', 'The legend is four times as likely') },
+  softShoes: { name: 'Hermes’ Slippers', detail: byRank('30% fewer encounters', 'Half as many encounters', '70% fewer encounters') },
+  loudWhistle: { name: 'Siren Song', detail: byRank('50% more encounters', 'Twice as many encounters', 'Three times as many encounters') },
+  packedLunch: { name: 'Packed Ambrosia', detail: byRank('10% HP back after a battle', '20% HP back after a battle', '35% HP back after a battle') },
+  deepPockets: { name: 'Horn of Plenty', detail: byRank('35% of wins leave you an item', '50% of wins leave you an item', '70% of wins leave you an item') },
+  nightSchool: { name: 'Chiron’s Night School', detail: byRank('20% more XP', '40% more XP', '60% more XP') },
+  goodExample: { name: 'Greek Chorus', detail: byRank('Those who watch earn 65% of the XP', 'Those who watch earn 80% of the XP', 'Those who watch earn all of the XP') },
+  steadyHand: { name: 'Aim of Odysseus', detail: byRank('One hit in three rolls twice, keeps the best', 'Two hits in three roll twice, keep the best', 'Every hit rolls twice, keeps the best') },
+  luckyCape: { name: 'Fortuna’s Cape', detail: byRank('5% more lucky hits', '10% more lucky hits', '16% more lucky hits') },
+  stiffUpperLip: { name: 'A Dip in the Styx', detail: byRank('15% chance to hold on with 1 HP', '30% chance to hold on with 1 HP', '45% chance to hold on with 1 HP') },
+  earlyBird: { name: 'Rosy-Fingered Dawn', detail: byRank('Start battles with 1 more glory') },
+  silverTongue: { name: 'Voice of Orpheus', detail: byRank('Vows are 15% more convincing', 'Vows are 30% more convincing', 'Vows are 45% more convincing') },
+  smallTalk: { name: 'Loki’s Excuses', detail: byRank('Wrong vows go down 40% better', 'Wrong vows go down 80% better', 'Wrong vows go down more than twice as well') },
+  finePrint: { name: 'Ariadne’s Thread', detail: byRank('25% chance to get a refused vow back', '45% chance to get a refused vow back', '65% chance to get a refused vow back') },
+  oldStories: { name: 'Old Sagas', detail: byRank('The legend is twice as likely', 'The legend is three times as likely', 'The legend is four times as likely') },
 };
 
 /** `used` is what happens when you take it out, `found` when it turns up in the grass. */
@@ -273,7 +275,7 @@ const items: Record<ItemId, { name: string; detail: string; used: string; found:
 };
 
 const jobs: Record<SpeciesId, string> = {
-  lancelynx: 'Squire. The only creature in the valley still turning up for work.',
+  lancelynx: 'Squire. The only creature in the valley still at its post.',
   thatchling: 'Roofer. Patches thatch and naps under it.',
   gableback: 'Shelter. In bad weather, small creatures queue up outside.',
   mansaurd: 'A whole street, out for a walk. The rent is reasonable.',
@@ -313,7 +315,7 @@ const jobs: Record<SpeciesId, string> = {
   paprigka: 'Spice merchant. It sold you the mild one. It’s watching to see how that goes.',
   hamburner: 'Grill cook. The special is hot. The regular is also hot.',
   swinferno: 'A stampede of one. It turns out that one is enough.',
-  sparrocket: 'Firework. Goes up beautifully. Coming down is a separate project.',
+  sparrocket: 'Firework. Goes up like Icarus. Comes down like Icarus.',
   crackaw: 'Laughs before the bang. That is how you know which way to run.',
   peacrackatoa: 'Grand finale. The tail is loaded. The look on its face is the fuse.',
   stewt: 'Kitchen hand. That is the soup pot. It is also the bath.',
@@ -355,17 +357,17 @@ const jobs: Record<SpeciesId, string> = {
   claygator: 'Potter. It had a whole kitchen to choose from, and this is the helmet it wanted.',
   crockodile: 'China shop. Everything in it is handmade. Everything out of it is broken.',
   kilnosaur: 'Fired once, at a thousand degrees. It is still cooling down.',
-  acorntant: 'Accountant. Counts acorns. Yours, mostly.',
+  acorntant: 'Guards a hoard. Counts acorns. Yours, mostly.',
   squirrency: 'Money changer. Knows what everything costs, and what you had in your pocket.',
-  treasurrel: 'Banker. Owns the river, on paper. The river hasn’t been told.',
+  treasurrel: 'Sleeps on its hoard, like a dragon. Owns the river, on paper. The river hasn’t been told.',
   owlphabet: 'Teacher. Knows all twenty-five letters, and will not be corrected.',
   owlmanac: 'Publishes next year’s weather, and marks yours accordingly.',
   owlmighty: 'There will be a test. It has been on the calendar for two thousand years.',
   recordadder: 'Musician. Plays one tune. By now, so do you.',
   oboa: 'Sad songs, mostly. It hugs you until they are over.',
   symphython: 'Four movements. You are in the third.',
-  squidoodle: 'Clerk. Takes notes. Takes yours, too.',
-  calamarchive: 'Archivist. Everything ever written down here. It would like you to lower your voice.',
+  squidoodle: 'Scribe. Takes notes. Takes yours, too.',
+  calamarchive: 'Keeper of the scrolls. Everything ever written down here. It would like you to lower your voice.',
   manuskraken: 'Librarian. Overdue books are its favourite kind.',
   dripphin: 'Plumber. Fixes leaks. Is one.',
   narwrench: 'Pipe fitter. One horn. Fits everything. Loosens most of it.',
@@ -373,31 +375,32 @@ const jobs: Record<SpeciesId, string> = {
   sootkit: 'Chimney sweep. Goes up grey and comes down black.',
   smokestoat: 'Master sweep. Every chimney in Tallow draws better when it is in a good mood.',
   stoatosphere: 'There is a small hole in the sky. It says it was like that when it got here.',
-  ballotross: 'Returning officer. She counted the votes, and she is not telling.',
+  ballotross: 'Keeper of the urn. She counted the votes, and she is not telling.',
+  tollwether: 'It woke the valley at six for forty years. Then, one night, it woke it early.',
 };
 
 /** The three things you can vow, and the behaviour that gives away which one it wants. */
 const offers: Record<Want, { label: string; detail: string; tells: readonly string[] }> = {
   meal: {
     label: 'A hot meal',
-    detail: 'Every day, on time',
+    detail: 'Ambrosia, nectar, soup',
     tells: ['It keeps glancing at your lunch.', 'Its stomach growls. It pretends that was thunder.'],
   },
   rest: {
     label: 'Proper rest',
-    detail: 'Sundays and evenings off',
+    detail: 'Even Atlas gets Sundays off',
     tells: ['It yawns in the middle of glaring at you.', 'It is leaning on a tree and hoping you won’t notice.'],
   },
   company: {
     label: 'Good company',
-    detail: 'Nobody works alone',
+    detail: 'Even Hercules took his nephew',
     tells: ['It keeps looking over its shoulder for someone.', 'It edges closer whenever you talk.'],
   },
 };
 
 /** Every stat is half of a contest, so the detail says what it wins you. */
 const stats: Record<'hp' | TrainedStat, { name: string; detail: string }> = {
-  hp: { name: 'HP', detail: '' },
+  hp: { name: 'HP', detail: 'Stays on its feet for longer' },
   attack: { name: 'Attack', detail: 'Attack moves hit harder' },
   defence: { name: 'Defence', detail: 'Attack moves hurt less' },
   spirit: { name: 'Spirit', detail: 'Spirit moves hit harder' },
@@ -437,7 +440,7 @@ export const en = {
   menu: {
     vows: (held: Record<VowKind, number>) => `Vows: ${held.plain} plain, ${held.solemn} solemn, ${held.gold} gold-edged.`,
     team: 'Team and Guild',
-    teamDetail: (toTrain: number) => (toTrain > 0 ? `${toTrain} to train (T)` : 'Train and swap (T)'),
+    teamDetail: 'Who comes along (T)',
     satchel: (held: Record<ItemId, number>) => {
       const all = ITEMS.filter((id) => held[id] > 0).map((id) => `${items[id].name} ×${held[id]}`);
       return `Satchel: ${all.join(', ') || 'some string and a button'}.`;
@@ -448,11 +451,38 @@ export const en = {
     noHandbook: 'You need the Handbook',
     book: 'Roll of Honour',
     bookDetail: (met: number, all: number) => `${met} of ${all} met`,
+    progress: 'Progress',
+    progressDetail: (percent: number, laurels: number | undefined) => `${percent}%${laurels === undefined ? '' : `, ${laurels} of 10 laurels`}`,
     chart: 'Elements',
     chartDetail: 'Who beats whom, and why',
     language: 'Language',
     restart: 'New game',
     restartDetail: 'The legend starts over',
+  },
+
+  progress: {
+    title: (percent: number) => `Your legend so far: ${percent}%.`,
+    ledges: 'The Labours: ten ledges, ten laurels',
+    unknown: 'Somewhere up in the hills is a thing with ten steps. You haven’t found it yet.',
+    states: { won: 'Won', next: 'Next', later: 'Later' },
+    /** The heading of the chart. Everything you have done, as if somebody were already singing it. */
+    chart: 'What your ballad is made of',
+    how: 'Every bar starts where the one above it stopped. Pick one to see what’s in it.',
+    earned: 'In the ballad',
+    left: 'Still to be sung',
+    total: 'So far',
+    steps: { story: 'The story', labours: 'The Labours', duels: 'Other duels', honour: 'Roll of Honour', levels: 'Your best six', skills: 'Skills', smith: 'The smith', lamps: 'Lamps' } satisfies Record<StepId, string>,
+    counts: {
+      story: (n, of) => `${n} of ${of} chapters`,
+      labours: (n, of) => `${n} of ${of} laurels`,
+      duels: (n, of) => `${n} of ${of} won`,
+      honour: (n, of) => `${n} of ${of} met`,
+      levels: (n, of) => `average level ${n} of ${of}`,
+      skills: (n, of) => `${n} of ${of} at their best`,
+      smith: (n, of) => `${n} of ${of} improvements`,
+      lamps: (n, of) => `${n} of ${of} lit`,
+    } satisfies Record<StepId, (n: number, of: number) => string>,
+    points: (name: string, count: string, points: number, worth: number) => `${name}: ${count}. That’s ${points} of ${worth} points.`,
   },
 
   restart: { prompt: 'Start again from the first day? This deletes your save.', no: 'Keep playing', yes: 'Start again' },
@@ -476,11 +506,12 @@ export const en = {
       town: 'Somewhere in Tallow',
       legend: 'Tall grass, for the patient',
       grown: 'Somebody grows into this',
+      heights: 'High Meadow, in the square',
     } satisfies Record<Haunt, string> as Record<Haunt, string>,
   },
 
   team: {
-    title: 'The whole team. Press somebody to train them, swap them, or have a word.',
+    title: 'The whole team. Press somebody to swap them, change their moves, or have a word.',
     party: (count: number, limit: number) => `With you: ${count} of ${limit}`,
     lodge: (count: number) => `At the Guild: ${count}`,
     sort: (by: Sort): string => `Sorted by ${{ level: 'level', grade: 'grade', element: 'element', newest: 'arrival' }[by]}`,
@@ -489,25 +520,32 @@ export const en = {
     swapDetail: 'The party is full: pick who makes room',
     swapWho: (id: SpeciesId) => `${name(id)} is packed and ready. Who stays at the Guild instead?`,
     goodbye: 'Say goodbye',
-    goodbyeDetail: 'It goes back to its trade',
+    goodbyeDetail: 'It goes back to its own saga',
     cannotLeave: 'It isn’t going anywhere',
     goodbyeSure: (id: SpeciesId, level: number) => `${name(id)}, level ${level}, leaves for good. Are you sure?`,
     goodbyeYes: 'Goodbye, and thank you',
     goodbyeNo: 'No, stay',
-    left: (id: SpeciesId) => `${name(id)} shakes your hand, twice, and goes back to work. On its own terms, this time.`,
-    toTrain: (n: number) => `${n} to train`,
-    member: (id: SpeciesId, level: number, toTrain: number) => `${name(id)}, level ${level}. ${points(toTrain, 'training ')}.`,
+    left: (id: SpeciesId) => `${name(id)} shakes your hand, twice, and goes back to its own saga. On its own terms, this time.`,
+    /** The lowest grade you want. The joke is on you: nobody has asked for yours. */
+    wanted: (grade: Grade) => `Lowest grade wanted: ${grade}`,
+    wantedDetail: (grade: Grade): string => (grade === 'F' ? 'Everybody is welcome' : 'If somebody joins with less, you get asked'),
+    wantedTitle: 'What is the lowest grade you want by your side? Nobody has brought up yours.',
+    everybody: 'Everybody is welcome',
+    belowIt: (n: number) => (n === 0 ? 'Nobody at the Guild is below' : `${n} at the Guild below`),
+    below: (id: SpeciesId, grade: Grade, wanted: Grade) => `${name(id)} is a grade ${grade}, and you asked for ${wanted} or better. It has already unpacked. What do you say?`,
+    belowStays: 'A grade isn’t everything',
+    clear: (n: number) => `Say goodbye to ${n}`,
+    clearDetail: (grade: Grade) => `Everybody at the Guild below ${grade}`,
+    clearSure: (names: readonly string[], more: number) => `${names.join('; ')}${more > 0 ? `; and ${more} more` : ''}. They leave for good. Are you sure?`,
+    clearYes: (n: number) => (n === 1 ? 'Yes, goodbye' : `Yes, goodbye to all ${n}`),
+    clearNo: 'No, everybody stays',
+    cleared: (n: number): string => (n === 1 ? 'It packs, waves, and is home by supper. You have got lost on that road twice.' : 'They leave in a neat line, chatting. None of them looks back. You wave for quite a while.'),
+    member: (id: SpeciesId, level: number) => `${name(id)}, level ${level}.`,
     nextLevel: (xp: number) => `Next level in ${xp} XP.`,
     fullyGrown: 'Fully grown.',
     stirs: (level: number) => `Something stirs at level ${level}.`,
     info: 'Profile',
-    infoDetail: 'Strengths and grade',
-    train: 'Stats',
-    trainDetail: (toTrain: number) => (toTrain > 0 ? points(toTrain, 'training ') : 'What it is good at'),
-    trainTitle: (id: SpeciesId, toTrain: number) => `${name(id)}: ${points(toTrain, 'training ')}. Each one adds 4% to one stat, up to twelve times.`,
-    stat: (stat: TrainedStat, now: number) => `${stats[stat].name} ${now.toFixed(1)}`,
-    noUse: (stat: TrainedStat) => `None of its moves use ${stats[stat].name}`,
-    finished: 'as good as it gets',
+    infoDetail: 'Stats and grade',
     moves: 'Moves',
     movesDetail: (ready: number, known: number) => `${ready} ready, ${known} learned`,
     movesTitle: (id: SpeciesId, ready: number, slots: number) => `${name(id)} has ${ready} of ${slots} moves ready. Press one to change that. Nothing it has learned is ever lost.`,
@@ -516,8 +554,6 @@ export const en = {
     lastAttack: 'It has to be able to do something',
     noRoom: 'Put another one away first',
     nextMove: (level: number) => `It learns something new at level ${level}.`,
-    startOver: 'Start over',
-    startOverDetail: 'All points back, for free',
     bring: 'Bring along',
     bringDetail: 'Joins the party',
     sendHome: 'Send home',
@@ -600,7 +636,9 @@ export const en = {
     squire: 'Exactly average, all added up. The squire has seen the sums, and would like a second opinion.',
     overall: (id: SpeciesId, percent: number) => `Overall: ${percent}% of the usual ${name(id)}.`,
     value: (stat: keyof Stats, now: number) => (stat === 'hp' ? String(now) : now.toFixed(1)),
-    note: 'The mark on each bar is what’s usual for its kind at this level. The percentage is what it was born with, and that stays. The better the grade, the brighter somebody burns in a fight.',
+    note: 'The mark is what’s usual for its kind, and the percentage is what it was born with. Stats grow by themselves, and some take leaps. Press one to read more.',
+    about: (stat: keyof Stats, gift: number, leaps: number) =>
+      `${stats[stat].name}. ${stats[stat].detail}. Born ${gift === 0 ? 'exactly average' : `${Math.abs(gift)}% ${gift > 0 ? 'above' : 'below'} average`}${stat === 'hp' ? '.' : `, and ${leaps === 0 ? 'no leaps since' : leaps === 1 ? 'one leap since' : `${leaps} leaps since`}.`}`,
     /** Right after somebody joined. Until then the letter is a question mark. */
     revealed: (id: SpeciesId) => `(You write down everything you know about ${name(id)}.)`,
     unknown: 'Grade unknown until it joins you',
@@ -693,10 +731,15 @@ export const en = {
     vowSaved: 'It didn’t even crease it. You can use that vow again.',
     mood: { listening: 'It is listening', curious: 'It is curious', unmoved: 'It is not impressed yet' },
     noVows: 'No vows left. Write more at your desk',
-    underContract: 'It’s under contract',
+    underPact: 'It’s bound by a pact',
     /** Nothing gives away what these want, because nobody has asked. */
-    contractTells: ['It looks at Tobin before every move.', 'It does what the contract says. Not one thing more.'],
+    pactTells: ['It looks at Tobin before every move.', 'It does what the pact says. Not one thing more.'],
     stepsForward: (id: SpeciesId) => `Tobin nods. The ${name(id)} steps forward.`,
+    /** In a duel with somebody who asked for one. */
+    stepsUp: (id: SpeciesId) => `The ${name(id)} steps up.`,
+    spokenFor: 'It’s happy where it is',
+    rivalTells: ['It knows exactly why it’s here.', 'It’s looking for the place where it would hurt.', 'It seems to be enjoying itself.'],
+    concedes: (who: string) => `${who} has had enough, and says so.`,
     backInLine: (who: string) => `${who} steps back into line.`,
     whatToVow: 'What do you vow?',
     vowButton: (kind: VowKind, left: number, canChange: boolean) => `${vows[kind]}, ${left} left${canChange ? ' (V)' : ''}`,
@@ -757,14 +800,14 @@ export const en = {
    * the Hero, never on whoever needs something. When each part is said is decided in src/data/story.ts.
    */
   story: {
-    /** Ordinary world: a small room, a new job, and a letter you are not opening. */
+    /** Ordinary world: a small room, a new destiny, and a letter you are not opening. */
     intro: [
       'Sing, O Muse, of the mighty Hero of Ferrow Valley!',
       '(The Muse isn’t in today.)',
-      'First morning. The Heroes’ Guild, valley branch, smells of dust, brass polish and cat.',
-      'The advert said “immediate start”. Now you know why: nine days ago, every creature in Ferrow Valley walked off the job.',
+      'First morning. The Heroes’ Guild, the Olympus of Ferrow Valley, smells of dust, brass polish and cat.',
+      'The call said “immediate destiny”. Now you know why: nine days ago, every creature in Ferrow Valley laid down its labours and left.',
       'Same night, same hour, no note. The mill stopped. The lamps went out. The pleas for a hero piled up.',
-      'One creature still comes to work: Lancelynx, the Guild cat. It’s your squire. It has not explained itself.',
+      'One creature is still at its post: Lancelynx, the Guild cat. It’s your squire. It has not explained itself.',
       'There is a letter in your bag that isn’t for the valley. It’s for you. You know the handwriting. You’ll open it later.',
       '(Arrow keys or WASD to walk, Space to look or talk. Or just tap where you want to go.)',
     ],
@@ -775,22 +818,22 @@ export const en = {
       anvil: ['An anvil. There’s a dent in it in the shape of a hammer.', '(You try to lift it, in case anybody is watching. Nobody was. Now they are.)'],
       crate: ['A crate full of bent nails. Next to it, a much smaller crate full of straight ones.'],
       barrel: ['Water for the hot iron.', '(The mighty Hero sees a mighty Hero in it. It ripples.)'],
-      advert: [
-        'The advert you answered. HERO WANTED. IMMEDIATE START. Own sword preferred.',
-        'It was made with rubber stamps, one letter at a time, all slightly crooked. There is a smudge in the corner.',
+      call: [
+        'The call you answered. HERO WANTED. IMMEDIATE DESTINY. Own sword preferred.',
+        'Somebody stamped it one letter at a time, all slightly crooked. There is a smudge in the corner.',
         '(You don’t own a sword. You have decided not to bring it up.)',
         '(Lancelynx is looking at something else. Very hard.)',
       ],
       rug: ['An ugly rug. It’s the only thing in here without dust on it.', '(Lancelynx has gone the long way round.)'],
       desk: ['The Hero’s desk. Three drawers.', 'The second one is open. There is a cat-shaped dent in it.'],
-      shelves: ['Ballads, one for every hero this branch has had. Somebody left them very tidy.', 'The last one stops halfway through.'],
+      shelves: ['Ballads, one for every hero this Guild has had. Somebody left them very tidy.', 'The last one stops halfway through.'],
       pleas: [
-        'Nine days of pleas for a hero. Most of them are about gutters. Every one has been stamped: QUEST.',
+        'Nine days of pleas for a hero. Most of them are about gutters. Every one bears the seal: QUEST.',
         '(One says there was a cat stuck up a tree. Lancelynx would like it known that it was not stuck.)',
       ],
       commonsSign: ['THE COMMONS. OPEN TO EVERYBODY. Wheat, pond, tall grass.', '(Under EVERYBODY, in paw prints, there is a very small question mark.)'],
       commonsRules: [
-        'COMMONS RULES. 1. Share the work. 2. Share the bread. The rest has been scratched out by something with claws.',
+        'COMMANDMENTS OF THE COMMONS. 1. Share the labour. 2. Share the bread. The rest has been scratched out by something with claws.',
         '(Lancelynx says the first two were fine.)',
       ],
       furtherSign: ['SLIGHTLY FURTHER. The map stops here. So did we.', '(Under it, in paw prints, a list of names. Nobody who lives here ever stopped working. They work for themselves.)'],
@@ -810,17 +853,31 @@ export const en = {
       ],
       floodStone: ['A flood stone. Every line has a year next to it. The highest one is as old as the dam.', 'The water is over all of them.'],
       townDoor: ['Nobody answers. A curtain moves.'],
-      hall: ['The town hall. A notice on the door says: NOTICES MUST BE APPROVED BEFORE THEY ARE PUT ON THIS DOOR.', 'It hasn’t been approved.'],
+      hall: ['The town hall. A notice on the door says: PROPHECIES MUST BE APPROVED BEFORE THEY COME TRUE.', 'Nobody has approved it.'],
       oil: ['Lamp oil. Eleven bottles.', 'There is one lamp in the room.'],
       hook: ['A hook on the wall. There is nothing on it.', 'The wallpaper underneath is a different colour, in the shape of a cape.'],
       table: ['Two cups of tea. One is for you.', 'It was poured before you knocked.'],
+      lantern: ['A paper lantern. Somebody has painted a different one on every side, in case this one goes out.'],
+      smallDoor: ['A round door, exactly as high as a Thatchling. You knock on it with your knees.', '(Somebody inside turns the music down, and waits until you’ve gone.)'],
+      longTable: ['A table, laid for everybody. At the end there is one more place, with nobody in it.', '(The cup is clean. Somebody washes it every day.)'],
+      looseWheel: ['A mill wheel. It isn’t attached to anything.', '(Lancelynx says they like the sound.)'],
+      meadowSign: ['It’s all in paw prints, with a drawing next to each line. A sun. A bed. A loaf. A bed.', '(Lancelynx says these are the commandments.)'],
+      labours: {
+        sign: ['THE TEN LABOURS. BEGUN A HUNDRED YEARS AGO, TO MEND IT. HERCULES WAS QUICKER.', '(Under that, an arrow pointing down. The stairs go up as well, but none of the myths mention that.)'],
+        papers: ['The riddles of the Sphinx, volumes one to nine. The tenth is holding up the table.'],
+        desk: ['A desk, promoted to altar. All the offerings have been nailed down.', '(They’re very wet, and very much in order.)'],
+        crate: ['A crate. It says: HORSE, WOODEN, LARGE. Something inside is trying not to sneeze.'],
+        barrel: ['A barrel with a hole in it, under a drip. It has been nearly full for a hundred years.'],
+        bench: ['An anvil, with a hammer hanging over it by a single hair. A label says: DAMOCLES.', '(There used to be something on the anvil. It’s very flat now.)'],
+        hut: ['The hut of Atlas. It has one door, one window, and a hundred years of steam.'],
+      },
     },
 
     /** She is as good at this as she says. The Hero is the one with the saucepan on. */
     smith: {
       hello: [
         'Mind the sparks. Mind the anvil. Mind me.',
-        'So you’re the new hero. The advert said “own sword preferred”. I know. I’m the one who prefers it.',
+        'So you’re the new hero. The call said “own sword preferred”. I know. I’m the one who prefers it.',
         '(She looks at the place where a sword would be. Then she takes one down from the shop sign.)',
         'On loan. It’s blunt, which is safest for everybody. Your lot does the fighting. You point. They hit harder when they can see where.',
         'I don’t take coins. My bellows walked out with the rest, and nothing has been mended in nine days. This valley is dropping nails everywhere.',
@@ -848,7 +905,7 @@ export const en = {
         'The cart south leaves at noon. Nobody would blame you. The last hero didn’t even say goodbye.',
       ],
       cart: 'The cart is waiting by the bridge.',
-      stay: { label: 'Stay', detail: 'You did say immediate start', lines: ['Stubborn. Good. The wheel likes stubborn.'] },
+      stay: { label: 'Stay', detail: 'It did say immediate destiny', lines: ['Stubborn. Good. The wheel likes stubborn.'] },
       leave: {
         label: 'Take the cart',
         detail: 'This isn’t your problem',
@@ -873,7 +930,7 @@ export const en = {
       metHer: ['You TALKED to her? What did it say? What was in the box?', '...Oh. That’s not a secret. That’s just manners.'],
       rumour: [
         'I saw a bird. Huge. White. It had a box with a slot in the top.',
-        'It only comes out in tall grass, and not often. Whistling helps. So does knowing the old stories.',
+        'It only comes out in tall grass, and not often. Singing like a siren helps. So does knowing the old sagas.',
         'And if you walk west across the Commons until the map stops, there’s more. Mum calls it Slightly Further.',
         'Mum says I made it up. I only make things up in ballads.',
       ],
@@ -934,43 +991,43 @@ export const en = {
       },
       goodbye: [
         'It didn’t want to come in, I suppose. No. I wouldn’t, either.',
-        'You’ll be looking for young Rook, in the square. He has nine of them back at work already. All signed for.',
+        'You’ll be looking for young Rook, in the square. He has nine of them back, each one bound by a pact. In the sagas that never ends well.',
         'Take some of my paper if you run short. A vow wants good paper. And come back when you’re cold.',
       ],
       later: ['Cold again? Sit. The stove likes company.', '(He looks past you, at the window. There is nobody there. There is a tail.)'],
-      order: ['So she gave it to you to carry. And stamped it, too.', 'There are two stamps in that box. That’s the one that says QUEST.', '(He doesn’t tell you what the other one says.)'],
+      order: ['So she gave it to you to carry. And sealed it, too.', 'There are two seals in that box. That’s the one that says QUEST.', '(He doesn’t tell you what the other one says.)'],
     },
 
     tobin: {
       hello: [
-        'Ah, the new hero. Tobin Rook, Knight-Clerk, second class. You may stand down. It’s solved.',
-        'Nine creatures, nine contracts. They signed. Look. Paw print, bottom right.',
-        '(You notice that the contract is upside down.)',
-        'That Thatchling is level eleven and still small. They usually grow. I have filled in a form.',
+        'Ah, the new hero. Tobin Rook, Argonaut, second class. You may lay down your arms. It’s solved.',
+        'Nine creatures, nine pacts, sealed for all eternity. Look. Paw print, bottom right.',
+        '(You notice that the pact is upside down.)',
+        'That Thatchling is level eleven and still small. They usually grow. I asked the oracle. It said: “Hm.”',
       ],
-      again: ['You’re back. I kept the form open.'],
-      demonstration: 'A duel, then? It’s only a formality. They do exactly what they’re told.',
-      show: { label: 'Show me', detail: 'Four of his, one after the other', lines: ['Thatchling, Weirling, Wickit, Sootkit. In that order. It’s in the contract.'] },
-      notNow: { label: 'Not now', detail: 'Have a rest first', lines: ['The office closes at five. I don’t.'] },
+      again: ['You’re back. The oracle said you would be. It says that to everybody.'],
+      demonstration: 'A duel, then? The stars have already decided it. My creatures do exactly what they’re told.',
+      show: { label: 'Show me', detail: 'Four of his, one after the other', lines: ['Thatchling, Weirling, Wickit, Sootkit. In that order. It’s in the pact.'] },
+      notNow: { label: 'Not now', detail: 'Have a rest first', lines: ['The oracle closes at five. I don’t.'] },
       beaten: [
         'They did everything I said. Everything!',
-        '(One of them hasn’t stepped back into line. The Sootkit takes out its contract and tears it carefully down the middle.)',
+        '(One of them hasn’t stepped back into line. The Sootkit takes out its pact and tears it carefully down the middle.)',
         '(It looks at you, and waits.)',
-        'Can it do that? There’s no form for that.',
+        'Can it do that? None of the prophecies mention it.',
       ],
       later: ['I’ve turned one of them the other way up. It makes more sense now. That’s what worries me.'],
     },
 
-    contracts: {
+    pacts: {
       thatchling: ['(The Thatchling looks straight ahead. There is a number pinned to it: 4.)'],
-      weirling: ['(The Weirling is standing in a puddle, and only in the puddle. It must be in the contract.)'],
+      weirling: ['(The Weirling is standing in a puddle, and only in the puddle. It must be in the pact.)'],
       wickit: ['(The Wickit could light every lamp in this square. Nobody has told it to.)'],
       sootkit: ['(The Sootkit looks at Tobin before it looks at you. Its number is 9.)'],
-      waiting: ['(The Sootkit is holding the two halves of its contract. It isn’t leaving. It isn’t coming, either.)'],
+      waiting: ['(The Sootkit is holding the two halves of its pact. It isn’t leaving. It isn’t coming, either.)'],
       itIsWaiting: 'It looks at you, and waits.',
       wait: { label: 'Say nothing yet', detail: 'Think about it first', lines: ['(You wait. It waits. It’s better at it than you are.)'] },
       welcome: {
-        label: 'Welcome to the team!',
+        label: 'Welcome to the legend!',
         detail: 'It’s obvious what it wants',
         lines: [
           '(Its ears go down. It has heard that before, in a different voice.)',
@@ -987,29 +1044,30 @@ export const en = {
         detail: 'And then stop talking',
         lines: [
           '(Nobody says anything for quite a while. A shutter opens, to see what the silence is.)',
-          '(The Sootkit thinks it over. Then it gives you one half of the contract, and keeps the other.)',
+          '(The Sootkit thinks it over. Then it gives you one half of the pact, and keeps the other.)',
         ],
       },
     },
 
-    registrar: {
-      busy: ['The office is closed to the public. My clerk is in the square. He has a folder.', '(She says it to the hill, not to you.)'],
-      goAndGetWarm: ['You’re blue, hero. Quill keeps a stove. The house with the light. The law can wait ten minutes.'],
+    /** She has sealed it, so it is a prophecy. Nobody has ever said no to one of those, which is exactly why she calls it that. */
+    adela: {
+      busy: ['The temple is closed to mortals. My Argonaut is in the square. He missed the ship.', '(She says it to the hill, not to you.)'],
+      goAndGetWarm: ['You’re blue, hero. Quill keeps a stove. The house with the light. Fate can wait ten minutes.'],
       order: [
-        'You beat Rook. He’ll want to write that down.',
-        'Then listen. DECREE: from the first snow, every creature in Ferrow Valley returns to its post. Signed, A. Ferrow.',
-        '(She keeps looking up the hill, towards the dam.)',
+        'You beat Rook. He’ll want that carved in stone.',
+        'Then listen. PROPHECY: with the first snow, every creature in Ferrow Valley returns to its post. Signed, A. Ferrow.',
+        '(Prophecies don’t usually come signed. She keeps looking up the hill, towards the dam.)',
         'It has to reach them before the snow does. You’re the hero. That makes it a quest.',
-        '(She has a stamp for that. She uses it.)',
+        '(She has a seal for that. She uses it.)',
       ],
-      holdsItOut: 'She holds out the decree.',
-      take: { label: 'Take it', detail: 'It says QUEST', lines: ['Good. So somebody in this valley still does their job.'] },
+      holdsItOut: 'She holds out the prophecy.',
+      take: { label: 'Take it', detail: 'It says QUEST', lines: ['Good. So somebody in this valley still answers when they’re called.'] },
       cantRead: {
         label: 'They can’t read it',
         detail: 'Does she know that?',
         lines: ['(For a moment she looks at you, and not at the hill.)', 'No. I don’t suppose anybody ever told them what any of it said.'],
       },
-      goodbye: ['(You put the decree in your bag, next to the letter that isn’t for the valley.)', 'The gate is open. Don’t be long.', '(It almost sounds like a question.)'],
+      goodbye: ['(You put the prophecy in your bag, next to the letter that isn’t for the valley.)', 'The gate is open. Don’t be long.', '(It almost sounds like a question.)'],
       later: ['The river was on the second step this morning.', '(She isn’t talking to you.)'],
     },
 
@@ -1026,9 +1084,239 @@ export const en = {
       followRoad: 'Follow the road up to Tallow, and light the lamps on your way',
       getWarm: 'Tallow is dark and cold. One door has a light under it',
       meetTobin: 'Meet Tobin Rook in the square',
-      seeRegistrar: 'See the Registrar, up by the gate',
-      uphill: 'Take the decree up the hill',
-      complete: 'Chapter two complete. The meadow is waiting.',
+      seeAdela: 'See the Keeper of the Seals, up by the gate',
+      uphill: 'Take the prophecy up the hill',
+      followTracks: 'Follow the tracks up the hill, through Tallow’s north gate',
+      meetTollwether: 'Everybody up here keeps looking at the old ram. Go and introduce yourself',
+      labours: (laurels: number) => `Chapter three complete. The Waterfall: ${laurels} of 10 laurels`,
+      complete: 'Chapter three complete. It’s getting colder.',
+    },
+
+    duel: {
+      yes: { label: 'Let’s duel', detail: (creatures: number, level: number) => (creatures === 1 ? `One creature, level ${level}` : `${creatures} creatures, up to level ${level}`), lines: [] as readonly string[] },
+      no: { label: 'Not now', detail: 'They’ll still be here', lines: [] as readonly string[] },
+      again: { prompt: 'Another round? There’s nothing left to win, except practice.', label: 'Once more' },
+      prize: (parts: string) => `You win ${parts}.`,
+      points: (n: number) => points(n, 'skill '),
+      nails: (n: number) => `${n} nail${n === 1 ? '' : 's'}`,
+      vows: (n: number, kind: VowKind) => `${n} ${vows[kind]}${n === 1 ? '' : 's'}`,
+    },
+
+    /** They answered the same call, a little later. Two of them have noticed something about it. */
+    chosenOnes: {
+      wilmot: {
+        hello: [
+          'Is this the queue? For the hero. It said immediate destiny, so I left immediately. It’s a very long way.',
+          '(You explain that destiny has already chosen. You try to look like one of its better ideas.)',
+        ],
+        dare: 'Oh. Well, I’ve walked eleven days. We could at least fight for it.',
+        beaten: [
+          'Right. Yes. I can see why the Fates took you.',
+          'Mine had a line at the bottom, though. NO CAT REQUIRED. It was underlined.',
+          '(Lancelynx is washing one paw. It has never washed a paw this thoroughly.)',
+        ],
+        later: ['I’m staying for a bit. Somebody asked me whether I’d like to help with the wheat. Nobody’s ever asked me anything before.'],
+      },
+      ottoline: {
+        hello: [
+          'Ottoline Thwack. It said “own sword preferred”, so of course I brought mine. Where’s yours?',
+          '(You look at your empty hand, and then, with great interest, at the mountains.)',
+          'I’m only waiting for it to get light. How long does that usually take here?',
+        ],
+        dare: 'We could have a duel in the meantime. It’s warmer than sitting.',
+        beaten: ['Without a sword! Is that even allowed?', 'I’d lend you mine. But then I’d be the one without a sword, and look where that gets people.'],
+        later: ['Still dark. I’ve started giving the stars names. I’ve seen three, and one of them was a Wickit.'],
+      },
+      corvin: {
+        hello: [
+          'Corvin the Magnificent. Chosen One for eleven years, every time immediately.',
+          'Eleven years, eleven valleys, eleven prophecies. I’m extremely good at arriving.',
+        ],
+        dare: 'I’ll fight you for this one. I’ve already got my bag with me. I always do.',
+        beaten: ['I let you have that. And the two before it.', 'You’ve unpacked, haven’t you? I can tell. I’ve never tried that.', '(You think of the letter in your own bag, and change the subject.)'],
+        later: ['I took one shirt out of the bag today. It’s hanging on a branch. I go and look at it now and then.'],
+      },
+    },
+
+    tollwether: {
+      hello: [
+        '(An old ram, with a bell around its neck. Everybody in the square has stopped what they were doing.)',
+        '(You make a speech. It has the word “destiny” in it twice. Somebody coughs, to be kind.)',
+        '(The Tollwether takes out a slate and writes on it for a long time, right up to the edge.)',
+        '(Lancelynx reads it out: we are waiting for an answer.)',
+      ],
+      slate: 'It holds the slate a little higher.',
+      whatAnswer: {
+        label: 'An answer to what?',
+        detail: 'It’s a fair question',
+        lines: ['(The Tollwether looks at you. Then, for a long time, it looks at Lancelynx.)', '(Lancelynx says that’s all it wrote.)'],
+      },
+      missed: {
+        label: 'They miss you down there',
+        detail: 'That’s true, too',
+        lines: ['(The Tollwether underlines something on the slate. Twice.)', '(Lancelynx says it’s the same thing again, only louder.)'],
+      },
+      sizesUp: ['(It puts the slate down and walks round you, once. It seems to be counting something.)'],
+      again: ['(The Tollwether has put its slate down. For a bell, its bell is very quiet.)'],
+      waits: 'It lowers its head. It isn’t angry. It wants to know whether you’re serious.',
+      spar: { label: 'I’m serious', lines: ['(You take off your helmet, out of respect. Then you remember what comes next, and put it back on.)'] },
+      prophecy: {
+        label: 'Read them the prophecy',
+        detail: 'Nobody has asked you to',
+        lines: [
+          '(You take it out of your bag and tell them what it says. With the first snow, everybody back at their post. It is written.)',
+          '(Nobody shouts. The Tollwether finds one last corner on the slate, and writes something very small in it.)',
+          '(Lancelynx reads it out: thank you for telling us.)',
+        ],
+      },
+      notNow: { label: 'Not yet', detail: 'Have a cup of tea first', lines: ['(It nods. It has waited this long.)'] },
+      beaten: [
+        '(The Tollwether gets up and shakes itself. Then it does something nobody here has ever seen it do. It takes off the bell.)',
+        '(For forty years that bell has rung at six in the morning. It puts it into your hands, and it is lighter than you thought.)',
+        '(It isn’t joining you. It has a council at moonrise.)',
+        '(But first it puts one hoof on the badge on your cape. HEROES’ GUILD. And it looks at Lancelynx, and leaves the hoof there.)',
+        '(It takes Lancelynx a while.)',
+        '(It says: we asked first.)',
+      ],
+      later: ['(The Tollwether is in council. It nods at you, the way you nod at somebody who has the bell.)'],
+    },
+
+    /** They come to you, look you over, and decide. You may have been about to do the same. */
+    volunteers: {
+      gableback: {
+        hello: ['(A Gableback climbs down from a roof, walks round you once, and sits down in front of you.)', '(You had been about to choose somebody to fight. It seems you’ve been chosen.)'],
+        dare: 'It pats the grass in front of it.',
+        beaten: ['(It shakes your hand, and most of your arm. Then it gives you a bag of nails. They’re all straight.)'],
+        later: ['(The Gableback is back on the roof. It waves with the hammer. You duck.)'],
+      },
+      bruinoche: {
+        hello: ['(The Bruinoche gives you a warm roll. Then it rolls up its sleeves.)', '(You look for the catch. The catch is that it’s a very good roll.)'],
+        dare: 'It cracks its knuckles. Crumbs fall out.',
+        beaten: ['(It laughs until the Doughmouse falls off its shoulder. Then there are more rolls.)'],
+        later: ['(Nobody has ordered any bread today. It has baked forty loaves, and it’s humming.)'],
+      },
+      lampyre: {
+        hello: ['(The Lampyre is lighting lanterns in a pattern. You are standing in the pattern.)'],
+        dare: 'It doesn’t ask you to move. It asks whether you’d like to make an evening of it.',
+        beaten: ['(Every lantern in the square lights up at once. You bow. It wasn’t for you, but nobody says so.)'],
+        later: ['(Today the pattern is a cat. Lancelynx says the ears are wrong, and stays to look at it.)'],
+      },
+      scarecrew: {
+        hello: ['(You know that hat. It used to hang on a pole in the Commons, with one scarecrow underneath.)', '(Now there are three of them, holding hands, and nobody up here is scared of any of them.)'],
+        dare: 'They take off their hats, all three, and put up their fists.',
+        beaten: ['(They lose very gracefully. Then they teach you how to stand still. You turn out to have a gift for it.)'],
+        later: ['(All three are sitting down. Lancelynx says it’s the same as standing, but for yourself.)'],
+      },
+      weirwolf: {
+        hello: ['(The Weirwolf is watching the wheel go round.)', '(You mention that there’s a mill in the valley that could use a wheel like that. It looks at you until you’ve stopped.)'],
+        dare: 'It gets up, slowly, and shakes itself dry. Mostly onto you.',
+        beaten: ['(You both sit down again, and listen to the wheel for a while. It is a very good sound.)'],
+        later: ['(It moves over a little, so that you can hear better.)'],
+      },
+    },
+    upHere: {
+      roofer: ['(The Thatchling is putting a second roof on a house that already has one. It seems to be for fun.)'],
+      lighter: ['(The Wickit lights a lantern, takes three steps back, and looks. Then it blows it out and does it better.)'],
+      sootkit: ['(The Sootkit is sitting on the edge of the meadow. There’s no number pinned to it any more.)', '(It sees you, and moves over, so that there’s room. It doesn’t get up.)'],
+    },
+
+    /**
+     * Ten labours, begun a hundred years ago, and by now nobody on the stairs can remember what they are for. (Hercules had ten as
+     * well, to begin with. Two of them didn't count, which is how he got to twelve.) Three of the keepers say something that matters
+     * much later, and none of them knows it.
+     */
+    labours: {
+      arrive: ['(The river comes down here in ten steps. On every step there’s a ledge, and on every ledge somebody is waiting for a hero.)', '(They look past you, in case one is coming.)'],
+      trials: {
+        oracle: 'the Oracle', sphinx: 'the Sphinx', norn: 'the Norn', labyrinth: 'the Labyrinth', loki: 'Loki’s Trick',
+        cyclops: 'the Cyclops', rainbow: 'the Rainbow Bridge', heel: 'Achilles’ Heel', pandora: 'Pandora’s Box', atlas: 'the Burden of Atlas',
+      },
+      keepers: {
+        oracle: {
+          hello: [
+            'These are the Labours. Ten ledges, ten trials, and it all starts here, with me. I have the visions.',
+            'A hundred years ago somebody up here had a very good one. We handed it down the stairs, and I’m told it’s going well.',
+          ],
+          dare: 'Nobody goes down without a laurel, and nobody gets a laurel without a duel. It used to cost a goat.',
+          beaten: [
+            'Your laurel. One leaf. And take this down with you, it was already on my tripod when I started.',
+            '(A slip of paper, covered in paw prints. Lancelynx reads it, and looks at the water for a bit.)',
+            '(Lancelynx says it isn’t urgent. Not any more.)',
+          ],
+          later: ['I’ve had another vision. It’s of having fewer of them.'],
+        },
+        sphinx: {
+          hello: [
+            'I’m the Sphinx. Four hundred riddles, and the first is just a note: “Only until we mend it.” Nobody wrote down what “it” is.',
+            'So I’ve added the answer. “It: see under It.”',
+          ],
+          dare: 'What has two legs in the morning, two legs at noon, and lies flat on its back by evening? Let’s find out.',
+          beaten: [
+            'So it wasn’t you. Your laurel.',
+            'You’re wondering why ours never left? Riddle two. What do you do every morning, before anything else? You ask them if they’d like to.',
+            '(You ask what happens if one of them says no.)',
+            'Then the answer is no. It’s the easiest riddle we have.',
+          ],
+          later: ['Two of them said no today. They’re at the pond.'],
+        },
+        norn: {
+          hello: ['I measure the thread of fate. How long is it? Two weeks.', 'I’ve been asked every two weeks for thirty years, and I have never once changed my mind.'],
+          dare: 'This won’t take long. I’d say two weeks.',
+          beaten: ['Your laurel. That was quicker than I said. Don’t tell anybody, or they’ll all want a fate like that.'],
+          later: ['How far is it to the bottom? Take a guess. Now double it, and add a ledge.'],
+        },
+        labyrinth: {
+          hello: ['I drew the Labyrinth. There’s only one way through it, and people still get lost. Isn’t it beautiful?', 'I asked downstairs what it’s for. They asked me whether it could be blue.'],
+          dare: 'Before you get your laurel, may I see you move? I’m thinking of putting a hero on a vase.',
+          beaten: ['Your laurel. If I could change one thing, it would be the cape. And the helmet. And the way you stand.'],
+          later: ['I’ve made all the arrows in the Labyrinth point down. People felt that they were getting somewhere.'],
+        },
+        loki: {
+          hello: ['There used to be a dragon’s hoard on this ledge. Loki offered to keep an eye on it, just for one afternoon.', 'Since then I’ve been guarding the difference. The laurels are free. The advice wasn’t.'],
+          dare: 'A hoard has to be defended, even this one. Let’s make it a short duel.',
+          beaten: ['Your laurel. The hoard comes to nothing. I’ve counted nothing twice, in two heaps, so that it adds up.'],
+          later: ['Do you know what it would cost to go up and ask what this is for? Neither do I. Nobody ever left a coin for asking.'],
+        },
+        cyclops: {
+          hello: ['I’m the Cyclops. You shut one eye to see if the wall is straight. It wasn’t, so I’ve kept it shut.', 'The drawing came to us upside down, and that’s how we built it. What it’s for, you’ll have to ask upstairs.'],
+          dare: 'You want to come through? Everything that comes through here gets hit with something first.',
+          beaten: ['Your laurel, set in mortar. Give it a minute.'],
+          later: ['Mind that step. It was supposed to be a ceiling.'],
+        },
+        rainbow: {
+          hello: ['This is where heaven and earth meet. One of them comes from the left, and the other from the right.', '(There’s a gap in between. Somebody has laid a plank across, and painted it in seven colours.)'],
+          dare: 'Let’s see whether you fit. I should warn you that nothing ever has.',
+          beaten: ['Your laurel. Look at that! My leaf, your helmet. That’s two things that go together.'],
+          later: ['On its own, every single colour works. I say that a lot.'],
+        },
+        heel: {
+          hello: ['Everything has a weak spot, like Achilles. So I hit it every day, and it holds, and I carve into the rock that it holds.', 'What it is? Nobody’s told me. If it ever stops holding, I’ll be the first to know, and the last one they ask.'],
+          dare: 'Stand there. This may hurt, but at least we’ll know where.',
+          beaten: ['Your laurel. You held. Well, the cape didn’t, but the cape was optional.'],
+          later: ['I did find a heel once. They thanked me, and moved my ledge.'],
+        },
+        pandora: {
+          hello: ['We’re ready. We open it tonight. It’s only a box, and it’s only Pandora’s. What could happen?', '(It has been tonight on this ledge for some time. All the lamps are lit, and nobody has gone to bed.)'],
+          dare: 'One last check, and it’s you.',
+          beaten: ['Your laurel. And it’s open! Nobody touch anything!', '(Nobody touches anything. It’s very quiet. Somewhere below, somebody is about to be woken up.)'],
+          later: ['Everything got out, except what was right at the bottom. That’s me. I’m Hope.'],
+        },
+        atlas: {
+          hello: [
+            'So it’s you. I heard you coming down. It took a while.',
+            'Upstairs they call this ledge Atlas. They think we’re the ones holding everything up. We aren’t. Somebody else is.',
+            '(Once a year there’s a sign: a single sheet, with a hoofprint on it as wide as your helmet. There’s a whole shelf of them, and it’s always the same hoof.)',
+          ],
+          dare: 'Nobody’s ever come down here with nine laurels. I’d like to see how you did that.',
+          beaten: [
+            'That’s ten. That’s a whole wreath, and I’ve never seen one. So, what does it say, this slip of yours?',
+            '(Lancelynx reads it out at last: could somebody open a window.)',
+            '(You open the window. It takes four seconds.)',
+            '(Behind the waterfall, something small and damp breathes out. It sounds as if it had been holding that breath for years.)',
+          ],
+          later: ['It’s lovely in here now. I can’t think why nobody ever asked.', '(Somebody did. It took ten labours.)'],
+        },
+      },
     },
 
     /** Lancelynx at level 10. One more thing it doesn't explain. */
@@ -1042,7 +1330,7 @@ export const en = {
       'She sets the ballot box down in front of you and opens the lid.',
       'Every slip has the same word on it, in every kind of handwriting, paw and claw.',
       '“Please.”',
-      'That was the whole vote. Not more pay, not less work. They wanted to be asked.',
+      'That was the whole vote. No gold, no temples, no burnt offerings. They wanted to be asked.',
     ],
 
     chapterEnd: {
@@ -1068,7 +1356,27 @@ export const en = {
         'They all go up. None of them come back.',
         'There are two papers in your bag. One they can’t read. One you won’t.',
       ],
-      button: 'Back to Tallow',
+      button: 'Follow the tracks',
+    },
+    chapterThree: {
+      title: 'Chapter three: The High Meadow',
+      lines: [
+        'In which the Hero comes to the rescue, and is offered a chair.',
+        'Mid autumn. You’ve packed a rope, bandages and a speech.',
+        'You are ready for hunger, and for despair. It smells of cinnamon.',
+      ],
+      button: 'Go on',
+    },
+    highMeadow: ['(Roofs. Lanterns. Somebody is baking. It’s the nicest village in the valley, and there isn’t a single person in it.)', '(You had a rescue prepared. There doesn’t seem to be anywhere to put it.)'],
+    chapterThreeEnd: {
+      title: 'End of chapter three',
+      lines: [
+        'In which the Hero wins a bell, and loses an argument.',
+        'They never stopped working. They stopped working for you.',
+        'And they asked first. They asked the Guild. But you’ve been through that whole pile of pleas, and there wasn’t one paw print in it.',
+        'So there must be another pile.',
+      ],
+      button: 'Back to the meadow',
     },
   },
 };

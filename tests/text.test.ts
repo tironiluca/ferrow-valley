@@ -59,15 +59,15 @@ describe('Italian', () => {
 });
 
 describe('the clues for the ending', () => {
-  const clues: Record<Language, { advert: RegExp; drawer: RegExp; odda: RegExp; letter: RegExp; quest: RegExp }> = {
-    en: { advert: /crooked.*smudge/, drawer: /second.*cat/, odda: /didn’t know we’d asked/, letter: /open it later/, quest: /stamped: QUEST/ },
-    it: { advert: /storte.*macchia/, drawer: /secondo.*gatto/, odda: /Non sapevo che ne avessimo chiesto/, letter: /aprirai più tardi/, quest: /timbro: IMPRESA/ },
+  const clues: Record<Language, { call: RegExp; drawer: RegExp; odda: RegExp; letter: RegExp; quest: RegExp }> = {
+    en: { call: /crooked.*smudge/, drawer: /second.*cat/, odda: /didn’t know we’d asked/, letter: /open it later/, quest: /seal: QUEST/ },
+    it: { call: /storte.*macchia/, drawer: /secondo.*gatto/, odda: /Non sapevo che ne avessimo chiesto/, letter: /aprirai più tardi/, quest: /sigillo: IMPRESA/ },
   };
 
   it.each(Object.keys(LANGUAGES) as Language[])('are all there in "%s"', (language) => {
     setLanguage(language);
-    const { advert, drawer, odda, letter, quest } = clues[language];
-    expect(examine('guild', 'A')!.join(' ')).toMatch(advert);
+    const { call, drawer, odda, letter, quest } = clues[language];
+    expect(examine('guild', 'A')!.join(' ')).toMatch(call);
     expect(examine('guild', 'R')).toHaveLength(2);
     expect(examine('guild', 'D')!.join(' ')).toMatch(drawer);
     expect(talkTo('odda', newSession()).lines[0]).toMatch(odda);
@@ -77,9 +77,9 @@ describe('the clues for the ending', () => {
 });
 
 describe('the clues in chapter two', () => {
-  const clues: Record<Language, { drawer: RegExp; doorstep: RegExp; hill: RegExp; oil: RegExp; hook: RegExp; flood: RegExp; upsideDown: RegExp; stamps: RegExp }> = {
-    en: { drawer: /second drawer/, doorstep: /wouldn’t, either/, hill: /up the hill, towards the dam/, oil: /Eleven/, hook: /shape of a cape/, flood: /over all of them/, upsideDown: /upside down/, stamps: /two stamps/ },
-    it: { drawer: /secondo cassetto/, doorstep: /nemmeno io/, hill: /su per la collina, verso la diga/, oil: /Undici/, hook: /forma di un mantello/, flood: /superate tutte/, upsideDown: /sottosopra/, stamps: /due timbri/ },
+  const clues: Record<Language, { drawer: RegExp; doorstep: RegExp; hill: RegExp; oil: RegExp; hook: RegExp; flood: RegExp; upsideDown: RegExp; seals: RegExp }> = {
+    en: { drawer: /second drawer/, doorstep: /wouldn’t, either/, hill: /up the hill, towards the dam/, oil: /Eleven/, hook: /shape of a cape/, flood: /over all of them/, upsideDown: /upside down/, seals: /two seals/ },
+    it: { drawer: /secondo cassetto/, doorstep: /nemmeno io/, hill: /su per la collina, verso la diga/, oil: /Undici/, hook: /forma di un mantello/, flood: /superate tutte/, upsideDown: /sottosopra/, seals: /due sigilli/ },
   };
   const after = (...flags: Flag[]) => {
     const session = newSession();
@@ -98,8 +98,8 @@ describe('the clues in chapter two', () => {
     expect(examine('jospers', 'C')!.join(' ')).toMatch(clue.hook);
     expect(examine('road', 'q')!.join(' ')).toMatch(clue.flood);
     expect(talkTo('tobin', newSession()).lines.join(' ')).toMatch(clue.upsideDown);
-    expect(talkTo('registrar', after('beatTobin', 'metJosper')).lines.join(' ')).toMatch(clue.hill);
-    expect(talkTo('josper', after('beatTobin', 'metJosper', 'orderRead')).lines.join(' ')).toMatch(clue.stamps);
+    expect(talkTo('adela', after('beatTobin', 'metJosper')).lines.join(' ')).toMatch(clue.hill);
+    expect(talkTo('josper', after('beatTobin', 'metJosper', 'orderRead')).lines.join(' ')).toMatch(clue.seals);
   });
 
   it('keep "please" for letters and ballots, so it stays worth something', () => {

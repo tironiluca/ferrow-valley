@@ -3,7 +3,7 @@ import type { Rng } from './rng.ts';
 
 /*
  * No two creatures of a species are the same. Each stat is somewhere between 80% and 120% of what its species usually has,
- * and it stays like that for life: through levels, training and growing up.
+ * and it stays like that for life: through levels, leaps and growing up.
  *
  * Eight separate rolls would nearly always average out to "about normal", and then the grade would mean nothing. So first there is
  * one roll for how gifted somebody is, and then one more for each stat. The first is two dice added up, so that most of them are

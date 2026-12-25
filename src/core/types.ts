@@ -1,7 +1,7 @@
 /** Every element beats two others and loses to two others, except for plain, which has no opinion. See BEATS in data/creatures.ts. */
 export const ELEMENTS = ['plain', 'ember', 'moss', 'tide', 'gale', 'stone', 'iron', 'dusk', 'lore', 'brew'] as const;
 export type ElementId = (typeof ELEMENTS)[number];
-/** One line per family, from small to grown. The two on their own at the end have their reasons. */
+/** One line per family, from small to grown. The three on their own at the end have their reasons. */
 export type SpeciesId =
   | 'thatchling' | 'gableback' | 'mansaurd'
   | 'wickit' | 'lampyre' | 'beamoth'
@@ -36,7 +36,7 @@ export type SpeciesId =
   | 'squidoodle' | 'calamarchive' | 'manuskraken'
   | 'dripphin' | 'narwrench' | 'leviatap'
   | 'sootkit' | 'smokestoat' | 'stoatosphere'
-  | 'lancelynx' | 'ballotross';
+  | 'lancelynx' | 'ballotross' | 'tollwether';
 
 export type MoveId =
   // For everybody, and for whoever needs an answer to another element.
@@ -54,7 +54,7 @@ export type MoveId =
   | 'footnote' | 'moralOfTheStory' | 'outOfContext' | 'unabridged' | 'plotTwist'
   | 'spillTheBeans' | 'oneForTheRoad' | 'strongStuff' | 'secretRecipe' | 'morningAfter'
   // A trade, used in anger: young, grown, and fully grown.
-  | 'burningZeal' | 'grandFinale' | 'curtainCall' | 'castVote'
+  | 'burningZeal' | 'grandFinale' | 'curtainCall' | 'castVote' | 'wakeUpCall'
   | 'strawWhip' | 'roofSlam' | 'fullHouse'
   | 'wickFlick' | 'lighthouse' | 'daybreak'
   | 'sluice' | 'millrace' | 'highWater'
@@ -186,9 +186,8 @@ export interface Creature {
   moves: MoveId[];
   /** Learned, but there was no room. You are asked about these after the fight. */
   offered: MoveId[];
-  /** Points put into each stat, and points still to spend. See pointsAt(). */
+  /** How often each stat has taken a leap. Nobody chooses these: see practise() in core/formulas.ts. */
   training: Training;
-  points: number;
   /** The level at which you last said "not yet" to evolving. It asks again after the next level. */
   waitedAt?: number;
 }

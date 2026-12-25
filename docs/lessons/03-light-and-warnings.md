@@ -90,8 +90,8 @@ So the door is "have a team", and not "be level 12". Real players are somewhere 
 
 ## 6. A choice you can get wrong
 
-After the duel, a Sootkit tears up its contract, looks at you, and waits. Two of the four answers lose it for good, and
-both are kind: *welcome to the team* and *you're free, go home*. Both also decide for it. Only *What would you like?* is
+After the duel, a Sootkit tears up its pact, looks at you, and waits. Two of the four answers lose it for good, and
+both are kind: *welcome to the legend* and *you're free, go home*. Both also decide for it. Only *What would you like?* is
 a question.
 
 Losing something for good is a heavy tool. Three things make it fair:

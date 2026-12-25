@@ -9,27 +9,31 @@ and you can play in English or [Italian](https://tironiluca.github.io/ferrow-val
 
 ![The village: the Heroes' Guild, a mill, a river, and long grass](public/preview.png)
 
-> HERO WANTED. IMMEDIATE START. Own sword preferred.
+> HERO WANTED. IMMEDIATE DESTINY. Own sword preferred.
 
 Every creature in Ferrow Valley walked off the job on the same night. The mill has stopped, the lamps are out, and you are
 the new Hero of a valley that did not know it had ordered one. There is no dragon. Your squire is a cat. You can't force anyone
 to come back: you have to work out what they want, and ask.
 
-The tone is mock-epic: a grand heroic saga that keeps tripping over its own cape.
+The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecies, that keeps tripping over its own cape.
 
 | | |
 | --- | --- |
 | ![Making a vow to a wild creature](docs/images/offer.png) | ![The mountain road at night, lit by lamps](docs/images/road.png) |
+| ![Ten ledges down a waterfall, with a keeper on each](docs/images/labours.png) | ![The progress page: a waterfall chart and ten labours](docs/images/progress.png) |
 
 - **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
 - **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
-- **Grow a team.** A hundred and one creatures in ten elements, families of three, levels up to 100, two hundred moves, and a legendary bird
+- **Grow a team.** A hundred and two creatures in ten elements, families of three, levels up to 100, two hundred moves, and a legendary bird
   with a ballot box.
-- **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you.
+- **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
+- **Twenty challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
+  Burden of Atlas. They think before they move.
+- **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
 - **Two views.** Switch between top-down and isometric whenever you like.
 
-This is a work in progress: chapters one and two of six are playable, from start to finish. It is also a learning project, so the
+This is a work in progress: chapters one to three of six are playable, from start to finish. It is also a learning project, so the
 design decisions are written down as [lessons](#learn-from-it).
 
 ## Controls
@@ -83,6 +87,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 3: light and warnings](docs/lessons/03-light-and-warnings.md): teaching without text, fair difficulty, rules that tell a story (some chapter two spoilers)
 - [Lesson 4: changing the costume](docs/lessons/04-changing-the-costume.md): what a theme is for, and who the joke is on (spoilers for chapter four)
 - [Lesson 5: more, and better](docs/lessons/05-more-and-better.md): points, grades, ten elements, and attacks in three beats
+- [Lesson 6: rivals, stairs and faces](docs/lessons/06-rivals-and-stairs.md): opponents who think, honest progress bars, and eyebrows (some chapter three spoilers)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 

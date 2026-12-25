@@ -1,5 +1,8 @@
+import { challenger, type ChallengerId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
-import { gradeOf, GRADES } from './gifts.ts';
+import { createCreature, seasoned } from './formulas.ts';
+import { gradeOf, GRADES, type Grade } from './gifts.ts';
+import { seededRng } from './rng.ts';
 import { ELEMENTS, type Creature } from './types.ts';
 
 export const PARTY_LIMIT = 6;
@@ -16,6 +19,13 @@ export function canSendHome(creature: Creature, party: readonly Creature[]): boo
 
 /** Two of them you can't say goodbye to: one wouldn't go, and of the other there is only one. */
 export const canLeave = (creature: Creature): boolean => creature.species !== 'lancelynx' && !SPECIES[creature.species].legendary;
+
+/** You may have standards. Whoever doesn't meet them gets asked about, and never disappears without a yes from you. */
+export const isBelow = (creature: Creature, wanted: Grade): boolean => canLeave(creature) && GRADES.indexOf(gradeOf(creature)) < GRADES.indexOf(wanted);
+
+/** Whoever a challenger brings. They grew up at random like everybody else, but it is the same people every time: a second try is worth something. */
+export const teamOf = (rival: ChallengerId): Creature[] =>
+  challenger(rival).team.map(({ species, level, gifts }, i) => seasoned(createCreature(species, level, 'company', gifts), seededRng(i + 1)));
 
 /** Ways to put the Guild in order. Taking in the same creature twice is allowed, so sooner or later somebody has to look for the better one. */
 export const SORTS = ['level', 'grade', 'element', 'newest'] as const;

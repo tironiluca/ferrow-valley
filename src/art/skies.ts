@@ -37,6 +37,8 @@ const WEATHER: Record<Scenery, Weather> = {
   gold: weather(['#4a86c0', '#84b5d6', '#c4dbd9', '#ffe2a8', '#ffc27a'], ['#fff5e0', '#c9b0c4'], ['#b9b8d0', '#a6a59c', '#a89a5e'], ['#efcb62', '#c79a42', '#96702f'], '#fff0b4', ['#ffe48a', '#e85a4a', '#fff6d8', '#5a86d0'], '#c79a5a'),
   jungle: weather(['#2f7fae', '#58b0c4', '#a4dcc8', '#fff0b8', '#ffd48a'], ['#fff8e6', '#9fc3c9'], ['#8fc0bd', '#5fa08c', '#3f7f5e'], ['#7fc058', '#3f8a4e', '#245c3c'], '#fff0a4', ['#ff8a5a', '#ffd75a', '#f06aa0', '#8af0d0'], '#b89a5e'),
   town: weather(['#4a4a94', '#8a68aa', '#d98a9c', '#ffb98a', '#ffd99a'], ['#ffe6d4', '#9a78a8'], ['#a583b0', '#7c6796', '#5b5178'], ['#8fae68', '#5c7f62', '#3f5f55'], '#ffd9a0', ['#fff0d0', '#ffc25a', '#d8a0e8', '#ff9a8a'], '#b09a7a'),
+  heights: weather(['#3a70b8', '#7aa8da', '#bcd4e6', '#ffe0c8', '#ffc9a4'], ['#fff4ea', '#bfa9cc'], ['#a9b4dc', '#8a92bc', '#7c7f8e'], ['#d3b45c', '#a98648', '#7d5f3e'], '#ffe4b0', ['#e0609a', '#fff0d0', '#ff9a4a', '#a88af0'], '#b8905e'),
+  falls: weather(['#3f8fb8', '#6fbad2', '#a9dcdc', '#e6f3dc', '#ffeec0'], ['#ffffff', '#a4c6d2'], ['#8fb8cc', '#62909a', '#4a6f66'], ['#8fc06a', '#4f8f68', '#2f6656'], '#fff4c4', ['#ffffff', '#8fd8f0', '#ffd75a', '#f0a0c0'], '#a09a86'),
   night: weather(['#0c1436', '#1a2a5c', '#30508a', '#5a80aa', '#8fb0bc'], ['#8fa6cc', '#26356a'], ['#2c4470', '#213658', '#192a44'], ['#3a6a66', '#254a50', '#18303c'], '#bfe8e0', ['#8af0d8', '#c8f0ff', '#f0e8a0', '#8ab8ff'], '#6a6a5e'),
 };
 
@@ -99,6 +101,11 @@ export function paintScene(width: number, height: number, scenery: Scenery): { s
           }
           const depth = y - crest[i]![x]!;
           if (depth < -0.5) return;
+          if (i === 1 && scenery === 'falls') {
+            const water = cascade(u - (width / unit) * 0.34, depth / unit, v);
+            if (water > 0) [colour, stands] = [between(between(ridge, sun, 0.2), [250, 255, 255], water), 1];
+            if (water > 0) return;
+          }
           // Snow or light on the side of the sun, haze in the valleys.
           const slope = crest[i]![Math.min(width - 1, x + 2)]! - crest[i]![Math.max(0, x - 2)]!;
           const lit = i < 2 ? step(-1, 3, slope + rough(u, v, 9, 60 + i) * 6) * step(34, 0, depth / unit) : 0.25 * hills(u, v, 7, 70);
@@ -149,6 +156,17 @@ export function paintPatch(width: number, height: number, scenery: Scenery): Pai
 }
 
 /** A step pyramid far away: broad, low steps, a stairway up the middle, and a small house on top. `up` is measured from its foot. */
+/** The way you have come down, and how much further it goes. How white it is, 0 to 1. */
+function cascade(x: number, down: number, v: number): number {
+  const ledge = Math.floor(down / 7);
+  const middle = Math.sin(ledge * 2.1) * 2.4;
+  const wide = 3 + ledge * 0.55;
+  const off = Math.abs(x - middle);
+  if (off > wide) return 0;
+  const strand = 0.55 + hills(x * 6, v * 0.8, 5, 131) * 0.45;
+  return (down % 7 < 1.2 ? 1 : strand) * step(wide, wide - 0.8, off);
+}
+
 function temple(x: number, up: number, ridge: Rgb, sun: Rgb): Rgb | undefined {
   const [steps, tall, deep] = [7, 4.4, 5.2];
   const off = Math.abs(x);

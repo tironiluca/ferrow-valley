@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { canDo, startBattle, step } from '../src/core/battle.ts';
 import { canSendHome } from '../src/core/team.ts';
 import { rollEncounter } from '../src/core/encounter.ts';
-import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, train, untrain, untrained } from '../src/core/formulas.ts';
+import { changeOf, createCreature, damage, dodgeChance, evolve, gainXp, guardAgainst, luckyChance, MAX_LEVEL, recruitChance, softSpot, statsOf, untrained } from '../src/core/formulas.ts';
 import { moveOf, movesOf } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
-import type { Creature, MoveId, SpeciesId, Want } from '../src/core/types.ts';
+import type { Creature, MoveId, SpeciesId, TrainedStat, Want } from '../src/core/types.ts';
 import { MOVES, SPECIES } from '../src/data/creatures.ts';
 
 const cat = (level = 5) => createCreature('lancelynx', level);
@@ -38,7 +38,7 @@ describe('opponents of chapter two', () => {
 
   it('step forward one after the other, and the next one does not hit you on the way in', () => {
     const [first, ...reserve] = ['thatchling', 'weirling'].map((id) => ({ ...createCreature(id as 'thatchling', 8), hp: 1 }));
-    const one = step(startBattle([cat(15)], first!, { foe: 'contract', reserve }), nudge, always);
+    const one = step(startBattle([cat(15)], first!, { foe: 'pact', reserve }), nudge, always);
     expect(one.state).toMatchObject({ phase: 'choose', wild: { species: 'weirling' }, reserve: [] });
     expect(one.events.at(-1)).toMatchObject({ type: 'nextFoe', creature: { species: 'weirling' } });
     expect(one.events.some((e) => e.type === 'attack' && e.side === 'wild')).toBe(false);
@@ -48,8 +48,8 @@ describe('opponents of chapter two', () => {
     expect(two.events.some((e) => e.type === 'found')).toBe(false);
   });
 
-  it('never boost, never improvise and cannot be recruited while under contract', () => {
-    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'contract', items: { tea: 0, salts: 0, biscuit: 1, trumpet: 0 } });
+  it('never boost, never improvise and cannot be recruited while bound by a pact', () => {
+    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'pact', items: { tea: 0, salts: 0, biscuit: 1, trumpet: 0 } });
     expect(canDo(state, { type: 'item', item: 'biscuit' })).toBe(false);
     expect(canDo(state, { type: 'offer', offer: 'rest' })).toBe(false);
     const rng = seededRng(5);
@@ -122,7 +122,7 @@ describe('battle', () => {
   });
 
   it('refuses illegal actions', () => {
-    const twoCats = startBattle([cat()], cat(), { foe: 'contract' });
+    const twoCats = startBattle([cat()], cat(), { foe: 'pact' });
     expect(canDo(twoCats, { type: 'offer', offer: 'rest' })).toBe(false);
     expect(() => step(twoCats, { type: 'switch', index: 0 }, always)).toThrow(/Illegal/);
   });
@@ -166,22 +166,28 @@ describe('vows', () => {
 });
 
 describe('growing up', () => {
-  it('gives one training point per level, worth something in one stat only', () => {
-    const { creature } = gainXp(cat(), 50);
-    expect(creature.points).toBe(1);
-    const trained = train(creature, 'speed');
-    expect(statsOf(trained).speed).toBeGreaterThan(statsOf(creature).speed);
-    expect({ ...statsOf(trained), speed: 0 }).toEqual({ ...statsOf(creature), speed: 0 });
-    expect(train(trained, 'speed')).toEqual(trained);
-    expect(untrain(trained)).toEqual(creature);
+  it('raises every stat with every level, and one of them takes a leap that nobody chose', () => {
+    const { creature, leaps } = gainXp(cat(), 50, seededRng(1));
+    expect(leaps).toHaveLength(1);
+    const [leap] = leaps;
+    const plain = statsOf({ ...creature, training: untrained() });
+    expect(statsOf(creature)[leap!]).toBeGreaterThan(plain[leap!]);
+    expect({ ...statsOf(creature), [leap!]: 0 }).toEqual({ ...plain, [leap!]: 0 });
+    for (const [stat, now] of Object.entries(statsOf(creature))) expect(now, stat).toBeGreaterThan(statsOf(cat())[stat as 'hp']);
+  });
+
+  it('never gives two of a kind the same childhood, but the same dice always give the same one', () => {
+    const raise = (seed: number) => gainXp(createCreature('wickit', 5), 5000, seededRng(seed)).creature;
+    expect(raise(1)).toEqual(raise(1));
+    expect(new Set([1, 2, 3, 4, 5, 6].map((seed) => JSON.stringify(raise(seed).training))).size).toBeGreaterThan(4);
   });
 
   it('stops at the maximum level', () => {
-    const { creature } = gainXp(cat(MAX_LEVEL - 1), 100_000);
+    const { creature } = gainXp(cat(MAX_LEVEL - 1), 100_000, seededRng(1));
     expect(creature).toMatchObject({ level: MAX_LEVEL, xp: 0 });
   });
 
-  it('evolves at the right level and keeps level, training and wounds', () => {
+  it('evolves at the right level and keeps level, leaps and wounds', () => {
     const young = { ...createCreature('thatchling', 7), hp: 10, training: { ...untrained(), attack: 2 } };
     expect(changeOf(createCreature('thatchling', 6))).toBeUndefined();
     expect(changeOf(young)).toEqual({ kind: 'evolve', into: 'gableback' });
@@ -198,7 +204,7 @@ describe('growing up', () => {
   });
 
   it('replaces the starter move instead of adding another button', () => {
-    const grown = gainXp(cat(8), 90).creature;
+    const grown = gainXp(cat(8), 90, seededRng(1)).creature;
     expect(grown).toMatchObject({ level: 9, offered: [] });
     expect(grown.moves).toEqual(['grandFinale', ...cat(8).moves.slice(1)]);
   });
@@ -286,7 +292,7 @@ describe('formulas', () => {
 
   it('levels up through several levels at once and never loses HP', () => {
     const hurt = { ...cat(), hp: 10 };
-    const { creature, levels } = gainXp(hurt, 50 + 60);
+    const { creature, levels } = gainXp(hurt, 50 + 60, seededRng(1));
     expect(levels).toBe(2);
     expect(creature.level).toBe(7);
     expect(creature.hp).toBe(10 + statsOf(creature).hp - statsOf(hurt).hp);
@@ -299,7 +305,7 @@ describe('formulas', () => {
 });
 
 describe('the seven stats', () => {
-  const trained = (species: SpeciesId, stat: Parameters<typeof train>[1], points = 10) => {
+  const trained = (species: SpeciesId, stat: TrainedStat, points = 10) => {
     const creature = createCreature(species, 9);
     return { ...creature, training: { ...creature.training, [stat]: points } };
   };

@@ -1,15 +1,16 @@
-import { portrait, stamp } from '../art/textures.ts';
-import { bestOf, canTrain, changeOf, createCreature, evolve, MAX_LEVEL, MOST_TRAINING, statsOf, train, untrain, xpToNext } from '../core/formulas.ts';
-import { evenGifts, gradeOf, powerOf } from '../core/gifts.ts';
+import { personFace, portrait, stamp } from '../art/textures.ts';
+import { bestOf, changeOf, createCreature, evolve, MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
+import { evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
 import type { Modifiers } from '../core/modifiers.ts';
-import { canForget, decline, MOVE_SLOTS, moveOf, movesOf, remember, repertoire } from '../core/moves.ts';
-import { canLeave, canSendHome, PARTY_LIMIT, sorted, SORTS, type Sort } from '../core/team.ts';
-import { ELEMENTS, ITEMS, TRAINED_STATS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats, type TrainedStat } from '../core/types.ts';
+import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
+import { progressOf } from '../core/progress.ts';
+import { canLeave, canSendHome, isBelow, PARTY_LIMIT, sorted, SORTS, type Sort } from '../core/team.ts';
+import { ELEMENTS, ITEMS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { BEATS, SPECIES } from '../data/creatures.ts';
 import { hauntsOf, LEGENDARY } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, type SkillId } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, ITEM_PRICES, priceOfGear, refusal, type GearId } from '../data/smithy.ts';
-import { NPCS } from '../data/story.ts';
+import { laurels, NPCS } from '../data/story.ts';
 import { meet, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
@@ -22,6 +23,9 @@ export interface MenuHost {
   showEvolution(from: SpeciesId, into: SpeciesId): Promise<void>;
   restart(): Promise<void>;
 }
+
+/** How many names a goodbye lists before it says "and others". */
+const NAMED = 8;
 
 const fearsOf = (element: ElementId): ElementId[] => ELEMENTS.filter((other) => BEATS[other].includes(element));
 
@@ -41,19 +45,18 @@ export class Menus {
     return this.host.session;
   }
 
-  /** Unspent points of every kind, for the badge on the menu button. */
+  /** Unspent skill points, for the badge on the menu button. */
   toSpend(): number {
-    const training = this.session.party.reduce((sum, c) => sum + c.points, 0);
-    return training + (this.hasHandbook ? this.session.skills.points : 0);
+    return this.hasHandbook ? this.session.skills.points : 0;
   }
 
   async open(): Promise<void> {
     for (;;) {
-      const { skills, vows, items, nails, flags, party, met } = this.session;
-      const training = party.reduce((sum, c) => sum + c.points, 0);
+      const { skills, vows, items, nails, flags, met } = this.session;
+      const { percent } = progressOf(this.session);
       const text = t().menu;
       const choice = await this.ui.choose(`${text.vows(vows)} ${text.satchel(items)} ${text.nails(nails, flags.metSmith)}`, [
-        { label: text.team, detail: text.teamDetail(training), active: training > 0, value: 'team' as const },
+        { label: text.team, detail: text.teamDetail, value: 'team' as const },
         {
           label: text.skills,
           detail: this.hasHandbook ? text.skillsDetail(skills.points) : text.noHandbook,
@@ -62,6 +65,7 @@ export class Menus {
           value: 'skills' as const,
         },
         { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
+        { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), value: 'progress' as const },
         { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
         { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
         { label: text.restart, detail: text.restartDetail, value: 'restart' as const },
@@ -70,6 +74,7 @@ export class Menus {
       if (choice === 'team') await this.openTeam();
       else if (choice === 'skills') await this.openSkills();
       else if (choice === 'book') await this.openBook();
+      else if (choice === 'progress') await this.ui.progress(progressOf(this.session), this.session.flags.laboursSeen);
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'language') await this.openLanguages();
       else if (choice === 'restart') return this.host.restart();
@@ -114,30 +119,32 @@ export class Menus {
   async openTeam(): Promise<void> {
     let focus = 0;
     for (;;) {
-      const { party, lodge } = this.session;
+      const { party, lodge, wanted } = this.session;
       const text = t().team;
       const card = (creature: Creature): Option<Creature> => ({
         label: t().common.creature(creature.species, creature.level),
-        detail: creature.points > 0 ? text.toTrain(creature.points) : t().elements[SPECIES[creature.species].element],
+        detail: t().elements[SPECIES[creature.species].element],
         element: SPECIES[creature.species].element,
         grade: gradeOf(creature),
         picture: () => stamp(creature.species),
         hp: { now: creature.hp, max: statsOf(creature).hp },
-        active: creature.points > 0,
         value: creature,
       });
-      const home = sorted(lodge, this.sort).map(card);
-      if (home[0]) home[0].section = text.lodge(lodge.length);
-      const options: Option<Creature | 'sort' | undefined>[] = [
+      const below = lodge.filter((c) => isBelow(c, wanted)).length;
+      const options: Option<Creature | 'sort' | 'wanted' | 'clear' | undefined>[] = [
         ...party.map((c, i) => (i === 0 ? { ...card(c), section: text.party(party.length, PARTY_LIMIT) } : card(c))),
-        ...home,
+        { label: text.wanted(wanted), detail: text.wantedDetail(wanted), section: text.lodge(lodge.length), slim: true, value: 'wanted' },
+        ...(below > 0 ? [{ label: text.clear(below), detail: text.clearDetail(wanted), slim: true, value: 'clear' as const }] : []),
         ...(lodge.length > 1 ? [{ label: text.sort(this.sort), detail: text.sortDetail, slim: true, value: 'sort' as const }] : []),
+        ...sorted(lodge, this.sort).map(card),
         { label: t().common.done, back: true, value: undefined },
       ];
       const chosen = await this.ui.choose(text.title, options, { focus, roster: true });
       if (!chosen) return;
       focus = options.findIndex((option) => option.value === chosen);
       if (chosen === 'sort') this.sort = SORTS[(SORTS.indexOf(this.sort) + 1) % SORTS.length]!;
+      else if (chosen === 'wanted') await this.openWanted();
+      else if (chosen === 'clear') await this.clearGuild();
       else await this.openMember(chosen);
       this.host.refresh();
     }
@@ -152,18 +159,17 @@ export class Menus {
       const text = t().team;
       const { evolution } = SPECIES[species];
       const about = [
-        text.member(species, level, creature.points),
+        text.member(species, level),
         level >= MAX_LEVEL ? text.fullyGrown : text.nextLevel(xpToNext(level) - creature.xp),
         evolution && level < evolution.level ? text.stirs(evolution.level) : '',
       ];
       const change = changeOf(creature);
       const full = party.length >= PARTY_LIMIT;
-      const choice = await this.ui.choose<'info' | 'moves' | 'train' | 'lead' | 'move' | 'evolve' | 'goodbye' | undefined>(
+      const choice = await this.ui.choose<'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'goodbye' | undefined>(
         about.filter(Boolean).join(' '),
         [
           { label: text.info, detail: text.infoDetail, grade: gradeOf(creature), value: 'info' },
           { label: text.moves, detail: text.movesDetail(creature.moves.length, repertoire(creature).length), value: 'moves' },
-          { label: text.train, detail: text.trainDetail(creature.points), active: creature.points > 0, value: 'train' },
           home
             ? { label: full ? text.swap : text.bring, detail: full ? text.swapDetail : text.bringDetail, value: 'move' }
             : { label: text.sendHome, detail: species === 'lancelynx' ? text.squireStays : canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse, disabled: !canSendHome(creature, party), value: 'move' },
@@ -178,7 +184,6 @@ export class Menus {
       if (!choice) return;
       if (choice === 'info') await this.openInfo(creature);
       else if (choice === 'moves') creature = await this.openMoves(creature);
-      else if (choice === 'train') creature = await this.openTraining(creature);
       else if (choice === 'lead') this.session.party = [creature, ...party.filter((c) => c !== creature)];
       else if (choice === 'move') return home ? this.bring(creature) : this.sendHome(creature);
       else if (choice === 'evolve' && change?.kind === 'evolve') return void (await this.grow(creature, change.into));
@@ -222,11 +227,63 @@ export class Menus {
       { label: text.goodbyeNo, value: false },
       { label: text.goodbyeYes, value: true },
     ]);
-    if (!sure) return false;
+    if (sure) await this.letGo(creature);
+    return sure;
+  }
+
+  private async letGo(creature: Creature): Promise<void> {
     this.session.party = this.session.party.filter((c) => c !== creature);
     this.session.lodge = this.session.lodge.filter((c) => c !== creature);
-    await this.ui.say('', [text.left(creature.species)]);
-    return true;
+    await this.ui.say('', [t().team.left(creature.species)]);
+  }
+
+  /** You can only find out what somebody is worth by taking them in. So right after that is when you may change your mind. */
+  async offerGoodbye(creature: Creature): Promise<boolean> {
+    const { party, wanted } = this.session;
+    if (!isBelow(creature, wanted) || (party.includes(creature) && !canSendHome(creature, party))) return false;
+    const text = t().team;
+    const leaves = await this.ui.choose(text.below(creature.species, gradeOf(creature), wanted), [
+      { label: text.goodbyeNo, detail: text.belowStays, value: false },
+      { label: text.goodbyeYes, detail: text.goodbyeDetail, value: true },
+    ]);
+    if (leaves) await this.letGo(creature);
+    this.host.refresh();
+    return leaves;
+  }
+
+  private async openWanted(): Promise<void> {
+    const { lodge, wanted } = this.session;
+    const text = t().team;
+    const chosen = await this.ui.choose<Grade | undefined>(
+      text.wantedTitle,
+      [
+        ...GRADES.map((grade) => ({
+          label: t().info.grade(grade),
+          detail: grade === 'F' ? text.everybody : text.belowIt(lodge.filter((c) => isBelow(c, grade)).length),
+          grade,
+          active: grade === wanted,
+          value: grade,
+        })),
+        { label: t().common.back, back: true, value: undefined },
+      ],
+      { columns: 4, focus: GRADES.indexOf(wanted) },
+    );
+    if (chosen) this.session.wanted = chosen;
+  }
+
+  /** Everybody at the Guild who is below the grade you want. The party is never part of this: whoever walks next to you gets told in person. */
+  private async clearGuild(): Promise<void> {
+    const { lodge, wanted } = this.session;
+    const text = t().team;
+    const leaving = sorted(lodge.filter((c) => isBelow(c, wanted)), 'grade');
+    const shown = leaving.slice(0, NAMED).map((c) => `${t().common.creature(c.species, c.level)} (${gradeOf(c)})`);
+    const sure = await this.ui.choose(text.clearSure(shown, leaving.length - shown.length), [
+      { label: text.clearNo, value: false },
+      { label: text.clearYes(leaving.length), value: true },
+    ]);
+    if (!sure) return;
+    this.session.lodge = lodge.filter((c) => !leaving.includes(c));
+    await this.ui.say('', [text.cleared(leaving.length)]);
   }
 
   /** Everything about one creature: what it was born with, and what has become of that. */
@@ -246,7 +303,15 @@ export class Menus {
       overall: text.overall(species, Math.round(powerOf(creature) * 100)),
       rows: (Object.keys(evenGifts()) as (keyof Stats)[]).map((stat) => {
         const best = bestOf(stat, level);
-        return { name: t().stats[stat].name, value: text.value(stat, now[stat]), gift: gifts[stat] - 100, now: now[stat] / best, normal: normal[stat] / best };
+        const gift = gifts[stat] - 100;
+        return {
+          name: t().stats[stat].name,
+          value: text.value(stat, now[stat]),
+          gift,
+          now: now[stat] / best,
+          normal: normal[stat] / best,
+          about: text.about(stat, gift, stat === 'hp' ? 0 : creature.training[stat]),
+        };
       }),
       note: text.note,
       fresh,
@@ -289,38 +354,7 @@ export class Menus {
       const isItem = (id: ItemId | GearId): id is ItemId => id in ITEM_PRICES;
       Object.assign(session, isItem(last) ? buy(session, last, bag) : forge(session, last));
       saveSession(session);
-      if (!isItem(last)) await this.ui.say(NPCS.smith.name, [t().gear[last].made]);
-    }
-  }
-
-  /** Seven stats, and what each one wins. All of it can be taken back, so a wrong guess costs nothing but a click. */
-  private async openTraining(creature: Creature): Promise<Creature> {
-    const { species } = creature;
-    let focus = 0;
-    for (;;) {
-      const stats = statsOf(creature);
-      const text = t().team;
-      const spent = Object.values(creature.training).some((n) => n > 0);
-      const idle = (stat: TrainedStat) => (stat === 'attack' || stat === 'spirit') && !movesOf(creature).some((m) => m.power > 0 && m.by === (stat === 'attack' ? 'body' : 'spirit'));
-      const choice = await this.ui.choose<TrainedStat | 'startOver' | undefined>(
-        text.trainTitle(species, creature.points),
-        [
-          ...TRAINED_STATS.map((stat) => ({
-            label: text.stat(stat, stats[stat]),
-            detail: creature.training[stat] >= MOST_TRAINING ? text.finished : idle(stat) ? text.noUse(stat) : t().stats[stat].detail,
-            active: creature.training[stat] > 0,
-            disabled: !canTrain(creature, stat),
-            value: stat,
-          })),
-          { label: text.startOver, detail: text.startOverDetail, disabled: !spent, value: 'startOver' },
-          { label: t().common.back, back: true, value: undefined },
-        ],
-        { focus },
-      );
-      if (!choice) return creature;
-      focus = choice === 'startOver' || creature.points <= 1 ? 0 : TRAINED_STATS.indexOf(choice);
-      creature = this.replace(creature, choice === 'startOver' ? untrain(creature) : train(creature, choice));
-      this.host.refresh();
+      if (!isItem(last)) await this.ui.say(NPCS.smith.name, [t().gear[last].made], personFace('smith'));
     }
   }
 

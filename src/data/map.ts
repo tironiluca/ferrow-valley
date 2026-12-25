@@ -1,5 +1,6 @@
 import { isLit, type Light } from '../core/light.ts';
 import type { SpeciesId } from '../core/types.ts';
+import { KEEPERS, type KeeperId } from './challengers.ts';
 import { rootOf } from './creatures.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
@@ -15,9 +16,10 @@ import type { Flag } from './story.ts';
  *   k kettle    G gate      * lamp post  ^ rock          i signpost  q flood stone
  *   n town house, N its door      j Josper's house, J its door      H town hall, I its door
  *   f smithy, F its fire          l anvil     B barrel     X crate
+ *   z creature house, Z its door  L lantern   % cliff      | falling water   t stairs
  *
  * Indoors
- *   W wall      A wall with the advert   _ floor     R rug       x doormat
+ *   W wall      A wall with the call     _ floor     R rug       x doormat
  *   S shelves   D desk      p pile of pleas  C wall with a hook   u table   e stove
  *   V wall towards the camera: drawn from above, left out in isometric so you can see into the room
  */
@@ -46,7 +48,7 @@ const VILLAGE = [
   'TTTTTTTTTTTTTTTTTT~~TTTT',
 ] as const;
 
-/** The straight line from the advert to the door runs over the rug, so everybody crosses it in the first minute. */
+/** The straight line from the call to the door runs over the rug, so everybody crosses it in the first minute. */
 const GUILD = [
   'WWWWAWWWWW',
   'W_SS__pp_V',
@@ -162,7 +164,106 @@ const FURTHER = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
 ] as const;
 
-export type MapId = 'village' | 'guild' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers';
+/**
+ * Where everybody went. The nicest village in the valley, and nobody in it has been told to do anything for weeks.
+ * There is tall grass, and nothing jumps out of it: up here, they come to you.
+ */
+const HIGH_MEADOW = [
+  '^^^^^^^^^^^^^^^^^^^^~~^^^^^^',
+  '^^^^TTT^^^^TT^^^^^^^~~^^^^^^',
+  '^^TT...TTTT..TTT^^^~~^^^TT^^',
+  '^TT..,......,...TT.~~.TT..T^',
+  '^T.zzz....,....zzz.~~.,....^',
+  '^..zZz..L...L..zZz.w~..zzz.^',
+  '^,..:..L.....L..:..~~..zZz.^',
+  '^...:...........:..~~...:,.^',
+  '^...:::::::::::::::==:::::::',
+  '^.,.....:.......:..~~....,.^',
+  '^T......:..k....:..~~.oooT.^',
+  '^TT..zzz:.......:..~~ooooTT^',
+  '^.,..zZz:...u...:,.~~oooo.T^',
+  '^.....:.:.......:..~~roo..T^',
+  '^.....:::::::::::.~~rr.,..T^',
+  '^T...,....:....,..~~r....TT^',
+  '^TT.......:..i...~~~...TTT^^',
+  '^^TTT..,..:......~~.TTTT^^^^',
+  '^^^^TTTT..:..TTTT~~TT^^^^^^^',
+  '^^^^^^^^^^:^^^^^^~~^^^^^^^^^',
+] as const;
+
+/**
+ * The Labours. Ten ledges, ten trials, and one way through them: down. Whoever keeps a ledge stands on the only stairs to the next one.
+ * It was dug to follow the water, because the water seemed to know where it was going.
+ */
+const WATERFALL = [
+  '^^^^^^^||||^^^^^^^',
+  // The Oracle
+  '^.i....~~~~.,.TT.^',
+  ':::::::====::::..^',
+  '^..k...~~~~...:..^',
+  '%%%%%%%||||%%%t%%%',
+  '%%%%%%%||||%%%t%%%',
+  // The Sphinx
+  '^T.pp..~~~~...:..^',
+  '^..::::====::::.D^',
+  '^..:...~~~~...pp.^',
+  '%%%t%%%||||%%%%%%%',
+  '%%%t%%%||||%%%%%%%',
+  // The Norn
+  '^..:.,.~~~~......^',
+  '^..::::====::::..^',
+  '^T.....~~~~.,.:..^',
+  '%%%%%%%||||%%%t%%%',
+  '%%%%%%%||||%%%t%%%',
+  // The Labyrinth
+  '^.,..L.~~~~...:..^',
+  '^D.::::====::::..^',
+  '^..:...~~~~.L...T^',
+  '%%%t%%%||||%%%%%%%',
+  '%%%t%%%||||%%%%%%%',
+  // Loki's Trick
+  '^..:...~~~~......^',
+  '^..::::====::::..^',
+  '^TT....~~~~...:..^',
+  '%%%%%%%||||%%%t%%%',
+  '%%%%%%%||||%%%t%%%',
+  // The Cyclops
+  '^XX..k.~~~~...:..^',
+  '^X.::::====::::..^',
+  '^..:...~~~~..B.XX^',
+  '%%%t%%%||||%%%%%%%',
+  '%%%t%%%||||%%%%%%%',
+  // The Rainbow Bridge
+  '^..:...~~~~.B....^',
+  '^..::::====::::..^',
+  '^BB..B.~~~~...:..^',
+  '%%%%%%%||||%%%t%%%',
+  '%%%%%%%||||%%%t%%%',
+  // Achilles' Heel
+  '^.l....~~~~...:..^',
+  '^..::::====::::..^',
+  '^..:...~~~~..X.D.^',
+  '%%%t%%%||||%%%%%%%',
+  '%%%t%%%||||%%%%%%%',
+  // Pandora's Box
+  '^..:.L.~~~~.L..L.^',
+  '^..::::====::::..^',
+  '^L...L.~~~~.L.:..^',
+  '%%%%%%%||||%%%t%%%',
+  '%%%%%%%||||%%%t%%%',
+  // The Burden of Atlas
+  '^......~~~~...:..^',
+  '^.nnn..~~~~...:.,^',
+  '^.nNn.~~~~~~.::..^',
+  '^..:.~~~~~~~~:...^',
+  '^..:::=======:..T^',
+  '^T...~~~~~~~~rr.T^',
+  '^TT..r~~~~~~rrTTT^',
+  '^^^TTTT~~~~TTTT^^^',
+  '^^^^^^^~~~~^^^^^^^',
+] as const;
+
+export type MapId = 'village' | 'guild' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall';
 
 export interface Place {
   map: MapId;
@@ -199,10 +300,12 @@ export interface GameMap {
 }
 
 /** What is behind a fight. */
-export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night';
+export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights' | 'falls';
 export function sceneryAt(map: MapId, cell: Cell): Scenery {
   if (map === 'road') return 'night';
   if (map === 'tallow' || map === 'jospers') return 'town';
+  if (map === 'highMeadow') return 'heights';
+  if (map === 'waterfall') return 'falls';
   if (tileAt(map, cell) === 'c') return 'gold';
   return map === 'further' ? 'jungle' : 'meadow';
 }
@@ -266,6 +369,8 @@ export const MAPS: Record<MapId, GameMap> = {
     exits: [
       { at: { x: 9, y: 16 }, to: 'road', arrive: { x: 14, y: 1 }, facing: 'down' },
       { at: { x: 19, y: 7 }, to: 'jospers', arrive: { x: 3, y: 4 }, facing: 'up' },
+      { at: { x: 17, y: 0 }, to: 'highMeadow', arrive: { x: 10, y: 18 }, facing: 'up', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } },
+      { at: { x: 18, y: 0 }, to: 'highMeadow', arrive: { x: 10, y: 18 }, facing: 'up', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } },
     ],
   },
   jospers: {
@@ -274,14 +379,28 @@ export const MAPS: Record<MapId, GameMap> = {
     catWaits: true,
     exits: [{ at: { x: 3, y: 5 }, to: 'tallow', arrive: { x: 19, y: 8 }, facing: 'down' }],
   },
+  highMeadow: {
+    tiles: HIGH_MEADOW,
+    indoor: false,
+    autumn: true,
+    exits: [
+      { at: { x: 10, y: 19 }, to: 'tallow', arrive: { x: 17, y: 2 }, facing: 'down', rest: STOVE },
+      { at: { x: 27, y: 8 }, to: 'waterfall', arrive: { x: 1, y: 2 }, facing: 'right', rest: { map: 'waterfall', cell: { x: 2, y: 3 } } },
+    ],
+  },
+  waterfall: {
+    tiles: WATERFALL,
+    indoor: false,
+    exits: [{ at: { x: 0, y: 2 }, to: 'highMeadow', arrive: { x: 26, y: 8 }, facing: 'left', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } }],
+  },
 };
 
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'f' | 'F' | 'l' | 'B' | 'X' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
 
-const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', '_', 'R']);
+const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R']);
 
 /** Where a new game begins, and where the cat is waiting. */
 export const START = { map: 'guild', cell: { x: 4, y: 2 }, cat: { x: 6, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
@@ -312,6 +431,18 @@ export interface EncounterRow {
 /** Turns up in any tall grass, but only once the story has mentioned the vote. `talent`: see rollGifts(). Nobody becomes a legend by being average. */
 export const LEGENDARY = { species: 'ballotross', level: 8, talent: 8 } as const;
 
+/** Every ledge of the waterfall is this many rows: three to stand on and two to fall down. */
+const LEDGE = 5;
+/** On which ledge you are standing, counted from 0. */
+export const ledgeAt = ({ y }: Cell): number => Math.min(KEEPERS.length - 1, Math.max(0, Math.floor((y - 1) / LEDGE)));
+/** Where the keeper of a ledge stands: on the one step that everybody has to take. At the bottom that is a doorstep. */
+export function postOf(keeper: KeeperId): { cell: Cell; aside: Cell } {
+  const ledge = KEEPERS.indexOf(keeper);
+  if (ledge === KEEPERS.length - 1) return { cell: { x: 3, y: 49 }, aside: { x: 4, y: 49 } };
+  const [x, y] = [ledge % 2 ? 3 : 14, ledge * LEDGE + 3];
+  return { cell: { x, y }, aside: { x: ledge % 2 ? x - 1 : x + 1, y } };
+}
+
 // ---------------------------------------------------------------- light
 
 const KETTLE_LIGHT = 5.2;
@@ -340,7 +471,7 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 // ---------------------------------------------------------------- who lives where
 
 /** Names for the places where somebody lives, and for the other ways to meet somebody. The Roll of Honour uses them as hints. */
-export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown';
+export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights';
 
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
@@ -407,6 +538,7 @@ const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> 
 /** Where to look for somebody: all the places they live, or the other way you get to know them. */
 export function hauntsOf(species: SpeciesId): Haunt[] {
   if (species === LEGENDARY.species) return ['legend'];
+  if (species === 'tollwether') return ['heights'];
   const habitats = Object.values(HABITATS).flatMap((map) => Object.values(map));
   const found = habitats.filter(({ rows }) => rows.some((r) => r.species === species)).map(({ haunt }) => haunt);
   if (found.length > 0) return found;

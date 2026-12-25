@@ -1,16 +1,16 @@
 import Phaser from 'phaser';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, look, texture } from '../art/textures.ts';
-import { activeOf, canDo, forecast, isOver, isQuicker, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
-import { appeal, effectiveness, respect, softSpot } from '../core/formulas.ts';
-import { gradeOf, type Grade } from '../core/gifts.ts';
+import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
+import { appeal, effectiveness, respect, softSpot, statsOf } from '../core/formulas.ts';
+import { evenGifts, gradeOf, type Grade } from '../core/gifts.ts';
 import { movesOf } from '../core/moves.ts';
 import { pick } from '../core/rng.ts';
-import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type VowKind, type Want } from '../core/types.ts';
+import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type Stats, type VowKind, type Want } from '../core/types.ts';
 import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import type { Scenery } from '../data/map.ts';
-import type { Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
+import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
 import { Backdrop } from './Backdrop.ts';
 import { calm, pageSize, usePageSize } from './screen.ts';
@@ -36,6 +36,18 @@ const SIDES = ['wild', 'ally'] as const;
 const SPARKS: Partial<Record<Grade, number>> = { A: 0.2, S: 0.6, 'S+': 1 };
 
 const VOW_ART = { plain: 'vowPlain', solemn: 'vowSolemn', gold: 'vowGold' } as const;
+
+/** What the new level did, stat by stat. */
+function gainsOf({ before, creature, leaps }: Extract<BattleEvent, { type: 'xp' }>): Gain[] {
+  const after = statsOf(creature);
+  const { value } = t().info;
+  return (Object.keys(evenGifts()) as (keyof Stats)[]).map((stat) => ({
+    name: t().stats[stat].name,
+    value: value(stat, after[stat]),
+    plus: `+${value(stat, after[stat] - before[stat])}`,
+    leap: stat !== 'hp' && leaps.includes(stat),
+  }));
+}
 
 /**
  * Asks the player for an action, gives it to the rules, then acts out the events that come back.
@@ -83,7 +95,6 @@ export class BattleScene extends Phaser.Scene {
     this.sprites = { wild: this.add.image(0, 0, '__DEFAULT'), ally: this.add.image(0, 0, '__DEFAULT') };
     this.dress('wild', this.state.wild);
     this.dress('ally', activeOf(this.state));
-    this.layout();
     this.scale.on('resize', this.layout, this);
     this.events.once('shutdown', () => {
       this.scale.off('resize', this.layout, this);
@@ -97,6 +108,8 @@ export class BattleScene extends Phaser.Scene {
     if (this.state.foe !== 'calm') this.ui.showFoeGlory(this.state.foeGlory);
     this.showMine(activeOf(this.state), this.state.glory);
     this.sizeUp();
+    // After the cards, because on a phone the fight begins where they end.
+    this.layout();
     void this.run();
   }
 
@@ -155,8 +168,8 @@ export class BattleScene extends Phaser.Scene {
     if (SPECIES[species].legendary) {
       this.cameras.main.shake(500, 0.004);
       for (const line of t().battle.legendary) await this.ui.announce(line);
-    } else if (this.state.foe === 'contract') {
-      await this.ui.announce(t().battle.stepsForward(species));
+    } else if (isDuel(this.state)) {
+      await this.ui.announce(this.comesForward(species));
     } else {
       await this.ui.announce(t().battle.appears(species));
     }
@@ -170,7 +183,7 @@ export class BattleScene extends Phaser.Scene {
       this.ui.showGlory(state.glory);
       // Teach a mechanic when it first becomes useful, not in a wall of text at the start.
       if (state.phase === 'choose' && state.glory >= 2) await this.teach('boost', t().battle.boostLesson);
-      if (state.phase === 'choose' && state.foe === 'saving') await this.teach('saving', t().battle.savingLesson);
+      if (state.phase === 'choose' && (state.foe === 'saving' || state.foe === 'rival')) await this.teach('saving', t().battle.savingLesson);
     }
     if (this.state.phase === 'lost') await this.ui.announce(t().battle.lost);
     this.ui.hideBattle();
@@ -192,10 +205,16 @@ export class BattleScene extends Phaser.Scene {
     this.ui.showHint(`${text.softSpot(softSpot(this.state.wild))}\n${text.quicker(isQuicker(this.state))}`);
   }
 
-  /** How it behaves gives away what it wants. Contracted creatures give nothing away. */
+  /** How it behaves gives away what it wants. Creatures bound by a pact give nothing away. */
   private newTell(): string {
     const { wild, foe } = this.state;
-    return pick(foe === 'contract' ? t().battle.contractTells : t().offers[wild.want].tells, Math.random);
+    const { pactTells, rivalTells } = t().battle;
+    return pick(foe === 'pact' ? pactTells : foe === 'rival' ? rivalTells : t().offers[wild.want].tells, Math.random);
+  }
+
+  private comesForward(species: SpeciesId): string {
+    const { stepsForward, stepsUp } = t().battle;
+    return (this.state.foe === 'pact' ? stepsForward : stepsUp)(species);
   }
 
   // ---------------------------------------------------------------- choosing
@@ -226,14 +245,14 @@ export class BattleScene extends Phaser.Scene {
   private mainMenu(): Option<Topic>[] {
     const { state } = this;
     const text = t().battle;
-    const underContract = state.foe === 'contract';
-    const canTalk = this.vowKinds().length > 0 && !underContract;
+    const taken = state.foe === 'pact' ? text.underPact : state.foe === 'rival' ? text.spokenFor : undefined;
+    const canTalk = this.vowKinds().length > 0 && !taken;
     const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
     const carried = ITEMS.reduce((sum, item) => sum + state.items[item], 0);
     const topic = (value: Topic & Icon, label: string, detail: string, disabled = false): Option<Topic> => ({ label, detail, disabled, icon: value, value });
     return [
       topic('attack', text.attack, text.attackDetail(movesOf(activeOf(state)).length)),
-      topic('talk', text.talk, canTalk ? mood : underContract ? text.underContract : text.noVows, !canTalk),
+      topic('talk', text.talk, canTalk ? mood : (taken ?? text.noVows), !canTalk),
       topic('items', text.items, text.itemsDetail(carried), carried === 0),
       topic('switch', text.switch, text.switchDetail, !state.party.some((_, index) => canDo(state, { type: 'switch', index }))),
       topic('run', text.run, text.leaveDetail),
@@ -266,7 +285,7 @@ export class BattleScene extends Phaser.Scene {
         };
       }),
       this.backButton,
-    ], { purse, columns: moves.length > 4 ? 3 : moves.length });
+    ], { purse, columns: moves.length > 4 ? 3 : moves.length, rows: true });
     return index === undefined ? undefined : { type: 'move', index, glory: purse.spend };
   }
 
@@ -387,7 +406,7 @@ export class BattleScene extends Phaser.Scene {
       case 'faint':
         await this.tween({ targets: [this.sprites[event.side], this.shadows[event.side]], alpha: 0, scaleY: 0, duration: 320 });
         if (event.side === 'ally') return this.ui.announce(text.allyFaints(who('ally')));
-        return this.ui.announce(next.foe === 'contract' ? text.backInLine(who('wild')) : text.wildFaints(who('wild')));
+        return this.ui.announce(next.foe === 'pact' ? text.backInLine(who('wild')) : next.foe === 'rival' ? text.concedes(who('wild')) : text.wildFaints(who('wild')));
       case 'nextFoe':
         this.foe = event.creature.species;
         this.state = { ...this.state, wild: event.creature };
@@ -395,8 +414,8 @@ export class BattleScene extends Phaser.Scene {
         this.dress('wild', event.creature);
         this.layout();
         this.ui.showPlate('wild', event.creature);
-        this.ui.showFoeGlory(0);
-        return this.ui.announce(text.stepsForward(this.foe));
+        this.ui.showFoeGlory(next.foeGlory);
+        return this.ui.announce(this.comesForward(this.foe));
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
         this.dress('ally', creature);
@@ -421,7 +440,7 @@ export class BattleScene extends Phaser.Scene {
       case 'xp':
         if (event.index === next.active) this.showMine(event.creature, next.glory);
         if (event.levels > 0 && event.index === next.active) void this.magic((s) => s.triumph(this.spot('ally')));
-        if (event.levels > 0) await this.ui.announce(text.levelUp(event.creature.species, event.creature.level));
+        if (event.levels > 0) await this.ui.announce(text.levelUp(event.creature.species, event.creature.level), gainsOf(event));
         for (const move of event.learned) await this.ui.announce(text.learns(event.creature.species, move.id));
         return;
       case 'fled':
@@ -531,21 +550,26 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = pageSize(this);
     // The menu covers the bottom of the screen, and takes more rows on a phone. The fight happens above it.
     const flat = isFlat(width, height);
-    const stage = height - (width <= 560 ? 395 : flat ? 205 : 285);
+    const narrow = width <= 560;
+    // On a phone held upright the cards are at the top, and nobody stands behind them.
+    const top = narrow ? this.ui.cardsEnd + 6 : 0;
+    // Five moves are the tallest menu there is. Everybody makes room for it, as long as nobody has to get smaller to do so.
+    const room = Math.max(300, Math.min(400, height - top - (width / 194) * 100));
+    const stage = height - (narrow ? room : flat ? 205 : 285);
     // Portraits are paintings, so any size will do. This is how many pixels one unit of the drawing gets.
-    const unit = Math.max(1.6, Math.min(6, stage / 118, width / 176));
+    const unit = narrow ? Math.max(1.2, Math.min(4, (stage - top) / 100, width / 194)) : Math.max(1.6, Math.min(6, stage / 118, width / 176));
     const size = unit / DETAIL;
     // On a wide screen the two stand closer together, because their cards are next to them and not above and below.
-    const wide = width > 560;
+    const wide = !narrow;
     /** Nobody stands with an ear outside the picture. A bird with a wide tail moves over, a tall rabbit moves down. */
     const fit = (side: Side, x: number, y: number) => {
       const { displayOriginY, width: picture } = this.sprites[side];
       const half = Math.min(width / 2, (picture / 2 - PAD * DETAIL) * size + 4);
-      const feet = Math.min(stage * 0.94, Math.max(stage * y, displayOriginY * size));
+      const feet = Math.min(stage * 0.96, Math.max(top + (stage - top) * y, top + displayOriginY * size - (narrow ? PAD * unit : 0)));
       return { x: Math.max(half, Math.min(width - half, width * x)), y: feet };
     };
     const spots = {
-      wild: fit('wild', wide ? 0.64 : 0.74, flat ? 0.88 : 0.64),
+      wild: fit('wild', wide ? 0.64 : 0.74, flat ? 0.88 : narrow ? 0.72 : 0.64),
       ally: { ...fit('ally', wide ? 0.36 : 0.26, 0), y: stage * 0.97 },
     };
     this.backdrop.layout();

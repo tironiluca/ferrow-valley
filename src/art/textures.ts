@@ -5,14 +5,15 @@ import type { SpeciesId } from '../core/types.ts';
 import type { MapId, Scenery } from '../data/map.ts';
 import { BATTLERS } from './battlers.ts';
 import { BUILDINGS, rockModel, ROCKS, type Building, type Open } from './buildings.ts';
-import type { Facing, MapCreature, PersonId } from './cast.ts';
+import type { Facing, PersonId } from './cast.ts';
 import { hash, hills } from './colour.ts';
-import { afar, BUSHES, draw, person, PROPS, SCROLLS, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
+import { BUSHES, draw, PROPS, SCROLLS, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
+import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
 import { AURA_FRAMES, AURA_ROOM, AURA_SCALE, auraOf, DETAIL, eyesOf, INK, PAD, render, type Picture } from './sculpt.ts';
 import { paintCloud, paintPatch, paintScene } from './skies.ts';
 import { paintLand, tiltLand, type Plane } from './terrain.ts';
-import { shoot, type Shot } from './voxels.ts';
+import { ART, shoot, type Shot } from './voxels.ts';
 
 /** One colour per pixel, or nothing. Slow, and good enough for small things. */
 function paint(width: number, height: number, colour: (x: number, y: number) => string | undefined): HTMLCanvasElement {
@@ -45,9 +46,18 @@ function once(scene: Phaser.Scene, key: string, make: () => Drawing): string {
   return key;
 }
 
+/** Whoever is alive is painted, four times as fine as the ground they stand on. That is how you find them. */
+const FINER = 4;
+/** For setScale() and setOrigin(). */
+export const PAINTED = { scale: 1 / (ART * FINER), feet: SHEET.feet / SHEET.height };
+/** A portrait has twice as many units as somebody on a map has pixels. */
+const STAMP = 2;
+
 export const look = {
-  person: (scene: Phaser.Scene, who: PersonId, facing: Facing, stride = 0) => once(scene, `person/${who}/${facing}/${stride}`, () => draw(person(who, facing, stride))),
-  creature: (scene: Phaser.Scene, species: MapCreature) => once(scene, `creature/${species}`, () => draw(afar(BATTLERS[species]))),
+  person: (scene: Phaser.Scene, who: PersonId, facing: Facing, { stride = 0, blink = false, talking = false }: Pose = {}) =>
+    hang(scene, `person/${who}/${facing}/${stride}/${blink ? 'blink' : ''}${talking ? 'talk' : ''}`, () => standing(who, facing, { stride, blink, talking }, FINER)),
+  cat: (scene: Phaser.Scene, pose: CatPose, tail: number, blink: boolean) => hang(scene, `cat/${pose}/${tail}/${blink}`, () => cat(pose, tail, blink, FINER)),
+  creature: (scene: Phaser.Scene, species: SpeciesId) => hang(scene, `creature/${species}`, () => stamp(species)),
   prop: (scene: Phaser.Scene, name: Prop) => once(scene, `prop/${name}`, () => draw(PROPS[name])),
   scroll: (scene: Phaser.Scene, name: keyof typeof SCROLLS) => once(scene, `scroll/${name}`, () => draw(SCROLLS[name])),
   tree: (scene: Phaser.Scene, variant: number) => once(scene, `tree/${variant}`, () => draw(TREES[variant]!)),
@@ -91,7 +101,7 @@ export function forestFloor(scene: Phaser.Scene): string {
   return once(scene, 'ground/woods', () => paintLand({ size, material: () => 'woods', tall: () => 0, trees: [], flowers: () => false }, 'topdown'));
 }
 
-export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun' };
+export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun', cascade: 'cascade' };
 
 type Rgba = Uint8ClampedArray<ArrayBuffer>;
 function print(width: number, height: number, pixels: Rgba): HTMLCanvasElement {
@@ -129,11 +139,29 @@ const stamps = new Map<SpeciesId, HTMLCanvasElement>();
 export function stamp(species: SpeciesId): HTMLCanvasElement {
   let found = stamps.get(species);
   if (!found) {
-    const { size, pixels } = render(BATTLERS[species], false, 2);
+    const { size, pixels } = render(BATTLERS[species], false, STAMP);
     stamps.set(species, (found = print(size, size, pixels)));
   }
   return found;
 }
+
+/** Head and shoulders, for the box in which somebody is talking. Open mouth and closed eyes are pictures of their own. */
+export interface Face {
+  quiet: HTMLCanvasElement;
+  talking?: HTMLCanvasElement;
+  blink?: HTMLCanvasElement;
+}
+const FACE_DETAIL = 10;
+const faces = new Map<string, Face>();
+const face = (key: string, make: () => Face): Face => {
+  const found = faces.get(key) ?? make();
+  faces.set(key, found);
+  return found;
+};
+export const personFace = (who: PersonId): Face =>
+  face(who, () => ({ quiet: bust(who, {}, FACE_DETAIL), talking: bust(who, { talking: true }, FACE_DETAIL), blink: bust(who, { blink: true }, FACE_DETAIL) }));
+export const catFace = (): Face => face('cat', () => ({ quiet: catBust({}, FACE_DETAIL), blink: catBust({ blink: true }, FACE_DETAIL) }));
+export const creatureFace = (species: SpeciesId): Face => ({ quiet: stamp(species) });
 
 /** Drawn when somebody first needs it. Drawing a hundred at the start would make a phone wait for creatures it may never meet. */
 export const battler = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): string =>
@@ -141,7 +169,7 @@ export const battler = (scene: Phaser.Scene, species: SpeciesId, mirrored: boole
 
 /** Where the feet are, for setOrigin(). A bigger picture grows upwards and to both sides, so this depends on its size. */
 export const feetOf = (scene: Phaser.Scene, key: string): number =>
-  1 - (key.startsWith('stage/aura/') ? (PAD * DETAIL) / AURA_SCALE + AURA_ROOM : PAD * DETAIL) / scene.textures.get(key).getSourceImage().height;
+  1 - (key.startsWith('stage/aura/') ? (PAD * DETAIL) / AURA_SCALE + AURA_ROOM : PAD * (key.startsWith('creature/') ? STAMP : DETAIL)) / scene.textures.get(key).getSourceImage().height;
 
 /** One picture of the light that burns around somebody. They are drawn one by one, while the fight is already going on. */
 export const aura = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, grade: Grade, frame: number): string =>
@@ -238,5 +266,16 @@ export function registerTextures(scene: Phaser.Scene): void {
   add(texture.shadow, oval(24, 10, 'rgba(20, 26, 46, 0.38)'));
   add(texture.puff, oval(12, 11, '#f4efe6'));
   add(texture.leaf, paint(4, 3, (x, y) => ((x + y) % 4 === 0 ? undefined : x > 1 ? '#e0913a' : '#c9622a')));
+  // Strands of falling water. The bottom fits on the top, so it can run for ever.
+  const strands = new Uint8ClampedArray(64 * 64 * 4).fill(255);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const strand = Math.floor(x / 2 + hash(x >> 3, 1, 131));
+      const from = (y + hash(strand, 2, 131) * 64) % 64;
+      const long = 14 + hash(strand, 3, 131) * 30;
+      strands[(y * 64 + x) * 4 + 3] = hash(strand, 4, 131) > 0.62 || from > long ? 0 : 150 * Math.sin((from / long) * Math.PI);
+    }
+  }
+  add(texture.cascade, print(64, 64, strands));
   add(texture.glint, paint(11, 2, (x, y) => (y === 0 ? (x > 1 && x < 9 ? '#eafaf4' : undefined) : x < 3 || x > 7 ? '#a6dfe0' : undefined)));
 }

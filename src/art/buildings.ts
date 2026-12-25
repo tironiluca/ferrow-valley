@@ -375,7 +375,7 @@ const wallWith = (picture?: (a: number, z: number) => number | undefined): Model
 /** As tall as the wall beside it, but with no face to show. */
 const corner = wallWith(() => CAPS);
 /** Crooked letters and a smudge. The smudge is a paw print, for anyone who goes back to look at it after the ending. */
-const advert = wallWith((a, z) => {
+const call = wallWith((a, z) => {
   const [u, v] = [a - 5, 40 - z];
   if (u < 0 || u > 21 || v < 0 || v > 24) return undefined;
   if (u === 0 || u === 21 || v === 0 || v === 24) return int('#cdbf9f');
@@ -552,14 +552,64 @@ const anvil: Model = {
   paint: (what, x, y, z, face) => (what === 1 ? (face === 'top' ? int(Math.floor(Math.hypot(x - 16, y - 16)) % 3 === 0 ? '#a9764f' : '#c99a6c') : times(BEAM, 0.9 + (x % 4 === 0 ? -0.2 : 0))) : what === 3 ? int('#ff9a3c') : times(int('#6d7488'), face === 'top' ? 1.35 : z > 21 ? 1.1 : 0.82)),
 };
 
+/**
+ * Built by Thatchlings, for whoever turned up. Nobody told them that houses have corners.
+ * Every one is somebody's own idea of a roof.
+ */
+const burrow = (roof: string, petals: readonly string[]): Model => {
+  const [cx, cy] = [48, 33];
+  const thatch = int(roof);
+  const wall = plasterOf('#f6e7c8');
+  const inDoor = (x: number, z: number) => Math.hypot(x - cx, (z - 13) * 0.9);
+  const inWindow = (x: number, z: number) => Math.min(Math.hypot(x - 22, z - 17), Math.hypot(x - 74, z - 17));
+  return {
+    size: [3, 2], high: 68, margin: 0, bright: new Set([2, 4]),
+    solid: (x, y, z) => {
+      const round = ((x - cx) / 40) ** 2 + ((y - cy) / 25) ** 2;
+      // A tuft on top, and a pipe that somebody bent on purpose.
+      if (z > 58) return Math.hypot(x - cx, y - cy + 3) < 4 - (z - 58) * 0.4 ? 2 : 0;
+      // The roof sits a little further back than the wall, so that you can see who is at the door.
+      const brim = ((x - cx) / 46) ** 2 + ((y - cy + 3) / 27) ** 2;
+      if (z >= 32) return brim + ((z - 32) / 28) ** 2 <= 1 ? 2 : 0;
+      if (z >= 29 && brim <= 1 && brim > 0.88) return 2;
+      if (round > 1) return Math.abs(x - cx) < 11 && z < 2 && y > cy && y < cy + 30 ? 5 : 0;
+      // Holes with something at the back of them, or a door is only a drawing of a door.
+      const front = y > cy + 14;
+      if (front && inDoor(x, z) < 12) return ((x - cx) / 38) ** 2 + ((y - cy) / 22.5) ** 2 <= 1 ? 3 : 0;
+      if (front && inWindow(x, z) < 6) return ((x - cx) / 38) ** 2 + ((y - cy) / 22.5) ** 2 <= 1 ? 4 : 0;
+      return 1;
+    },
+    paint: (what, x, y, z, face) => {
+      if (what === 5) return times(int('#b7b0a6'), 0.9 + grain(x, y) * 0.16);
+      if (what === 3) return x === cx + 6 && Math.abs(z - 13) < 2 ? int('#f2c95e') : times(int('#5f8f7a'), Math.floor(x / 5) % 2 ? 0.94 : 1.04);
+      if (what === 4) return tone(LAMPLIGHT, 0.35 + (z - 11) * 0.05 + (x === 22 || x === 74 || z === 17 ? -0.5 : 0));
+      if (what === 1) {
+        if (inDoor(x, z) < 14.4 && y > cy) return times(int('#8a5a3c'), 0.92 + grain(x, z) * 0.16);
+        if (inWindow(x, z) < 7.8 && y > cy) return times(int('#8a5a3c'), 0.95);
+        return z < 5 ? GREY(x, z, 32) : wall(x, z, 32);
+      }
+      // Straw, laid in rings from the bottom up, with things growing out of it.
+      const ring = Math.floor((z + hills(x, y, 9, 71) * 3) / 5);
+      const stalk = hash(Math.floor((x + y * 0.6) / 2), ring, 72);
+      const patch = hills(x, y * 1.4, 13, 73);
+      if (patch > 0.72 && hash(x >> 1, y >> 1, 74) > 0.86) return int(petals[Math.floor(hash(x >> 1, y >> 1, 75) * petals.length)]!);
+      const base = patch > 0.68 ? int('#7fa552') : thatch;
+      const edge = (z + Math.floor(hills(x, y, 9, 71) * 3)) % 5 === 0 ? 0.76 : 1;
+      return times(base, edge * (0.82 + stalk * 0.3) * (face === 'top' ? 1.08 : 1) * (0.86 + ((x - cx) / -190) + z / 260));
+    },
+  };
+};
+const PETALS = ['#fff6d8', '#ffd75a', '#f08a9a', '#c9a6f0'];
+
 export const BUILDINGS = {
+  burrow0: burrow('#e0b45a', PETALS), burrow1: burrow('#c98a4a', PETALS), burrow2: burrow('#a3b45e', PETALS),
   hut, mill, warm, hall, forge, pyramid,
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
-  wall: wallWith(), corner, advert, hook, gate, table, stove, ballads, jars, desk, anvil,
+  wall: wallWith(), corner, call, hook, gate, table, stove, ballads, jars, desk, anvil,
 } satisfies Record<string, Model>;
 export type Building = keyof typeof BUILDINGS;
 export const ROCKS = 3;
 export const rockModel = rock;
 
 /** Where there is a fire there is smoke. In the houses without any, nobody has cooked for a year. */
-export const CHIMNEYS: Partial<Record<Building, readonly [x: number, y: number, z: number]>> = { hut: [78, 20, 80], warm: [76, 18, 86], forge: [49, 16, 102] };
+export const CHIMNEYS: Partial<Record<Building, readonly [x: number, y: number, z: number]>> = { hut: [78, 20, 80], warm: [76, 18, 86], forge: [49, 16, 102], burrow0: [48, 30, 64], burrow1: [48, 30, 64], burrow2: [48, 30, 64] };

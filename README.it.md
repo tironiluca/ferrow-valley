@@ -8,24 +8,27 @@ Un piccolo gioco di ruolo per il browser, con una storia originale: qui le creat
 
 ![Il villaggio: la Gilda degli Eroi, un mulino, un fiume e l'erba alta](public/preview.png)
 
-> CERCASI EROE. INIZIO IMMEDIATO. Gradita spada propria.
+> CERCASI EROE. DESTINO IMMEDIATO. Gradita spada propria.
 
 Tutte le creature di Ferrow Valley hanno smesso di lavorare nella stessa notte. Il mulino è fermo, i lampioni sono spenti,
 e il nuovo eroe sei tu, in una valle che non sapeva di averne ordinato uno. Draghi non ce ne sono. Il tuo scudiero è un gatto.
 Non puoi costringere nessuno a tornare: devi capire che cosa vogliono, e chiederlo.
 
-Il tono è eroicomico: una grande saga che continua a inciampare nel proprio mantello.
+Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che continua a inciampare nel proprio mantello.
 
 - **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
 - **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
   che cambiano le probabilità.
-- **Fai crescere la squadra.** Centouno creature di dieci elementi, famiglie di tre, livelli fino a 100, duecento mosse e un uccello
+- **Fai crescere la squadra.** Centodue creature di dieci elementi, famiglie di tre, livelli fino a 100, duecento mosse e un uccello
   leggendario con un'urna elettorale.
-- **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te.
+- **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
+- **Venti sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
+  Prima di muoversi, pensano.
+- **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
 - **Due viste.** Dall'alto o isometrica, quando vuoi.
 
-Il gioco è in lavorazione: i primi due capitoli di sei si possono giocare dall'inizio alla fine.
+Il gioco è in lavorazione: i primi tre capitoli di sei si possono giocare dall'inizio alla fine.
 
 ## Comandi
 
