@@ -169,9 +169,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .pips i { width: 11px; height: 11px; background: var(--gold); rotate: 45deg; }
 .pips i.empty { background: none; box-shadow: inset 0 0 0 2px #ffffff73; }
 
+/* Things on a shelf. */
+.choices.list .frame { float: left; width: 44px; height: 44px; margin: -2px 10px -4px -4px; }
+/* Next to the picture, however long it gets. Not under it. */
+.choices:is(.list, .shelf) .frame ~ small { overflow: hidden; }
+.choices .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+
 /* The team: portraits first. */
 .choices.roster .frame { float: left; width: 70px; height: 70px; margin: -2px 10px -3px -6px; }
-.choices.roster .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
 .choices.roster button:not(.back, .slim) { min-height: 80px; padding: 7px 10px 7px 12px; }
 .choices.roster .element::before { position: absolute; left: 7px; top: 7px; z-index: 1; margin: 0; }
 .choices.roster b { display: block; font-weight: 600; overflow-wrap: anywhere; }
@@ -180,6 +185,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 /* Menus that can get longer than the screen keep the way out in sight. */
 .list .back, .roster .back, .book .choices, .chart + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
 :is(.list, .roster, .book, .chart + .choices, .sheet, .progress) .back { background: #1c2b67; }
+/* Lit up, but still nothing to look through. */
+:is(.list, .roster, .book, .chart + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), #1c2b67; }
 
 /* Glory comes in stars. */
 .glory i, .saved i { background: linear-gradient(135deg, #fffbe0, var(--gold) 45%, #f39a2d); clip-path: var(--star); }
@@ -410,6 +417,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .choices.roster button:not(.back, .slim) { padding: 6px 8px; }
   .choices.roster .frame { width: 60px; height: 60px; margin: 0 6px 0 4px; }
   .choices.roster b { clear: both; font-size: 16px; }
+  /* Things have more to say than people, so they get the whole line. And you still want to see who needs them. */
+  .choices.shelf { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .choices.shelf b { clear: none; }
+  .choices.shelf .frame { width: 48px; height: 48px; margin: 0 10px 0 2px; }
+  .choices.shelf button:not(.back) { min-height: 60px; }
+  .menu:has(> .shelf) { max-height: calc(100% - 138px); }
   .glory { flex-wrap: wrap; }
   .glory .vow { margin-left: 0; width: 100%; }
   .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }

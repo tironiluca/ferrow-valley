@@ -1,7 +1,7 @@
 import type { View } from '../core/projection.ts';
 import type { Cell } from '../core/world.ts';
 import { blend, grain, hash, hills, int, palette, shaded, snow, times, tone as pickTone } from './colour.ts';
-import { T } from './voxels.ts';
+import { T, type Shade } from './voxels.ts';
 
 /*
  * The ground of a whole map, painted as one picture. Tiles are how the rules see the world; nothing says you have to see them too.
@@ -21,8 +21,10 @@ export type Material =
 export interface Land {
   size: { x: number; y: number };
   material: (cell: Cell) => Material;
-  /** Something tall stands here and throws a shadow of so many units. */
-  tall: (cell: Cell) => number;
+  /** Houses and furniture, each with the shadow it throws. */
+  shades: readonly { cell: Cell; shade: Shade }[];
+  /** Small round things. They only darken the ground they stand on. */
+  things: readonly Cell[];
   /** Trunks, in tiles. Trees throw a round shadow. */
   trees: readonly Cell[];
   flowers: (cell: Cell) => boolean;
@@ -246,7 +248,7 @@ const SHADERS: Record<Paintable, Shader> = {
   },
   wallTop: (x, y) => times(int('#4b3a36'), y % 12 === 11 ? 0.8 : 0.94 + hills(x, y * 4, 20, 64) * 0.16),
 };
-const NOWHERE: Land = { size: { x: 0, y: 0 }, material: () => 'nothing', tall: () => 0, trees: [], flowers: () => false };
+const NOWHERE: Land = { size: { x: 0, y: 0 }, material: () => 'nothing', shades: [], things: [], trees: [], flowers: () => false };
 
 /** How far down a rock face this is, and how high the face is altogether. */
 function faceAt(x: number, y: number, land: Land): { from: number; high: number } {
@@ -382,7 +384,8 @@ export function paintLand(land: Land, view: View): Plane {
       if (land.snowy) colour ??= winter(material as Paintable, x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
       colour ??= SHADERS[material as Paintable](x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
       if ((material === 'grass' || material === 'dry') && !shadow[at] && !land.snowy) colour = blossom(x, y, land) ?? colour;
-      pixels[at] = shadow[at] ? shaded(colour, shadow[at]!) : colour;
+      // The top of a wall is higher than anything that stands next to it.
+      pixels[at] = shadow[at] && material !== 'wallTop' ? shaded(colour, shadow[at]!) : colour;
     }
   }
   return { width, height, pixels, isDeep: (x, y) => x >= 0 && y >= 0 && x < width && y < height && what[Math.floor(y) * width + Math.floor(x)] === 'water' && wet[Math.floor(y) * width + Math.floor(x)]! > 9 };
@@ -433,31 +436,27 @@ function shadows(land: Land, view: View, width: number, height: number): Float32
     const at = y * width + x;
     if (dark[at]! < amount) dark[at] = amount;
   };
-  for (let cy = 0; cy < land.size.y; cy++) {
-    for (let cx = 0; cx < land.size.x; cx++) {
-      const tall = land.tall({ x: cx, y: cy });
-      if (tall <= 0) continue;
-      for (let y = 0; y < T + tall; y++) {
-        for (let x = 0; x < T + tall; x++) {
-          // Away from the sun: a slanted strip to the east, and a thin dark line along the south wall.
-          const [east, south] = [x - T, y - T];
-          if (east >= 0 && y >= east * 0.6 && south < east * (view === 'iso' ? 0 : 0.35)) put(cx * T + x, cy * T + y, east < 3 ? 0.42 : 0.28);
-          if (south >= 0 && south < 5 && x < T) put(cx * T + x, cy * T + y, 0.42 - south * 0.05);
-        }
-      }
+  for (const { cell, shade } of land.shades) {
+    for (let y = 0; y < shade.height; y++) {
+      for (let x = 0; x < shade.width; x++) put(cell.x * T + shade.x + x, cell.y * T + shade.y + y, shade.dark[y * shade.width + x]!);
     }
   }
-  // On the screen every tree throws the same shadow, so on the plane it has to be a different one for each view.
-  const [ox, oy, rx, ry] = view === 'iso' ? [15, 7, 16, 16] : [5, 11, 21, 9];
-  for (const { x: tx, y: ty } of land.trees) {
-    const [cx, cy] = [(tx + 0.5) * T + ox, (ty + 0.5) * T + oy];
+  const patch = (cx: number, cy: number, rx: number, ry: number, inner: number, outer: number) => {
     for (let y = Math.floor(cy - ry - 2); y <= cy + ry + 2; y++) {
       for (let x = Math.floor(cx - rx - 2); x <= cx + rx + 2; x++) {
         const far = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + (grain(x >> 1, y >> 1, 28) - 0.5) * 0.22;
-        if (far < 1) put(x, y, far < 0.55 ? 0.36 : 0.22);
+        if (far < 1) put(x, y, far < 0.55 ? inner : outer);
       }
     }
+  };
+  for (const { x, y } of land.things) {
+    const middle = [(x + 0.5) * T, (y + 0.5) * T] as const;
+    if (view === 'iso') patch(middle[0] + 10, middle[1] + 6, 12, 12, 0.34, 0.22);
+    else patch(middle[0] + 4, middle[1] + 9, 14, 6, 0.36, 0.22);
   }
+  // On the screen every tree throws the same shadow, so on the plane it has to be a different one for each view.
+  const [ox, oy, rx, ry] = view === 'iso' ? [15, 7, 16, 16] : [5, 11, 21, 9];
+  for (const { x, y } of land.trees) patch((x + 0.5) * T + ox, (y + 0.5) * T + oy, rx, ry, 0.36, 0.22);
   return dark;
 }
 

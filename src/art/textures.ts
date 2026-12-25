@@ -1,13 +1,14 @@
 import type Phaser from 'phaser';
 import type { Grade } from '../core/gifts.ts';
 import type { View } from '../core/projection.ts';
-import type { SpeciesId } from '../core/types.ts';
+import type { ItemId, SpeciesId } from '../core/types.ts';
 import { editionOf, seasonOf, type Flags, type MapId, type Scenery, type Season } from '../data/map.ts';
 import { BATTLERS } from './battlers.ts';
-import { BUILDINGS, rockModel, ROCKS, type Building, type Open } from './buildings.ts';
+import { BUILDINGS, rockModel, ROCKS, wheel, type Building, type Open } from './buildings.ts';
 import type { Facing, PersonId } from './cast.ts';
 import { hash, hills } from './colour.ts';
 import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
+import { good } from './goods.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
 import { OXBOUGH, OXBOUGH_ASLEEP } from './oxbough.ts';
@@ -60,6 +61,7 @@ export const look = {
   cat: (scene: Phaser.Scene, pose: CatPose, tail: number, blink: boolean) => hang(scene, `cat/${pose}/${tail}/${blink}`, () => cat(pose, tail, blink, FINER)),
   creature: (scene: Phaser.Scene, species: SpeciesId) => hang(scene, `creature/${species}`, () => stamp(species)),
   prop: (scene: Phaser.Scene, name: Prop, snowy = false) => once(scene, `prop/${name}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(PROPS[name]) : PROPS[name])),
+  item: (scene: Phaser.Scene, item: ItemId) => hang(scene, `item/${item}`, () => itemPicture(item)),
   scroll: (scene: Phaser.Scene, name: keyof typeof SCROLLS) => once(scene, `scroll/${name}`, () => draw(SCROLLS[name])),
   tree: (scene: Phaser.Scene, variant: number) => once(scene, `tree/${variant}`, () => draw(TREES[variant]!)),
   bush: (scene: Phaser.Scene, variant: number, snowy = false) => once(scene, `bush/${variant}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(BUSHES[variant]!) : BUSHES[variant]!)),
@@ -86,6 +88,11 @@ export function rock(scene: Phaser.Scene, view: View, luck: number, open: Open, 
   return model(scene, `rock/${view}/${variant}/${Object.values(open).map(Number).join('')}${snowy ? '/snow' : ''}`, () => shoot(rockModel(variant, open), view, snowy));
 }
 
+/** The mill wheel, a few degrees further each time. */
+export function wheelAt(scene: Phaser.Scene, view: View, frame: number, snowy = false) {
+  return model(scene, `wheel/${view}/${frame}${snowy ? '/snow' : ''}`, () => shoot(wheel(frame), view, snowy));
+}
+
 /** The ground of a map is one big picture. Three of them are kept: where you are, where you came from, and one for luck. */
 const grounds = new Map<string, Plane>();
 export function ground(scene: Phaser.Scene, map: MapId, view: View, flags: Flags): { key: string; plane: Plane } {
@@ -105,10 +112,10 @@ export function ground(scene: Phaser.Scene, map: MapId, view: View, flags: Flags
 export function forestFloor(scene: Phaser.Scene, season: Season): string {
   const size = { x: 16, y: 8 };
   const snowy = season === 'winter';
-  return once(scene, `woods/${snowy}`, () => paintLand({ size, material: () => 'woods', tall: () => 0, trees: [], flowers: () => false, snowy }, 'topdown'));
+  return once(scene, `woods/${snowy}`, () => paintLand({ size, material: () => 'woods', shades: [], things: [], trees: [], flowers: () => false, snowy }, 'topdown'));
 }
 
-export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun', cascade: 'cascade' };
+export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun', cascade: 'cascade', star: 'star' };
 
 type Rgba = Uint8ClampedArray<ArrayBuffer>;
 function print(width: number, height: number, pixels: Rgba): HTMLCanvasElement {
@@ -169,6 +176,15 @@ export const personFace = (who: PersonId): Face =>
   face(who, () => ({ quiet: bust(who, {}, FACE_DETAIL), talking: bust(who, { talking: true }, FACE_DETAIL), blink: bust(who, { blink: true }, FACE_DETAIL) }));
 export const catFace = (): Face => face('cat', () => ({ quiet: catBust({}, FACE_DETAIL), blink: catBust({ blink: true }, FACE_DETAIL) }));
 export const creatureFace = (species: SpeciesId): Face => ({ quiet: stamp(species) });
+
+/** Big enough to lean on a box, and small enough for a button. */
+const GOOD_DETAIL = 7;
+const goods = new Map<ItemId, HTMLCanvasElement>();
+export function itemPicture(item: ItemId): HTMLCanvasElement {
+  const found = goods.get(item) ?? good(item, GOOD_DETAIL);
+  goods.set(item, found);
+  return found;
+}
 
 /** Drawn when somebody first needs it. Drawing a hundred at the start would make a phone wait for creatures it may never meet. */
 export const battler = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): string =>
@@ -284,5 +300,7 @@ export function registerTextures(scene: Phaser.Scene): void {
     }
   }
   add(texture.cascade, print(64, 64, strands));
+  // Four points, like something that wants to be found.
+  haze(texture.star, 32, 32, (x, y) => (0.09 / (Math.abs(x) * Math.abs(y) * 9 + 0.05) - 0.35) * (1 - Math.hypot(x, y)) * 1.5);
   add(texture.glint, paint(11, 2, (x, y) => (y === 0 ? (x > 1 && x < 9 ? '#eafaf4' : undefined) : x < 3 || x > 7 ? '#a6dfe0' : undefined)));
 }

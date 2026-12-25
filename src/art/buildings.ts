@@ -655,6 +655,118 @@ const anvil: Model = {
   paint: (what, x, y, z, face) => (what === 1 ? (face === 'top' ? int(Math.floor(Math.hypot(x - 16, y - 16)) % 3 === 0 ? '#a9764f' : '#c99a6c') : times(BEAM, 0.9 + (x % 4 === 0 ? -0.2 : 0))) : what === 3 ? int('#ff9a3c') : times(int('#6d7488'), face === 'top' ? 1.35 : z > 21 ? 1.1 : 0.82)),
 };
 
+// ---------------------------------------------------------------- things with a front, a side and a top. Flat pictures of them are only right from one side.
+
+const boards = (base: string) => {
+  const colour = int(base);
+  return (a: number, z: number, wide = 6) => times(colour, a % wide === wide - 1 ? 0.7 : 0.9 + hash(Math.floor(a / wide), 5, 171) * 0.16 + (grain(a, z >> 1) - 0.5) * 0.1);
+};
+const [PINE, WALNUT] = [boards('#b8855a'), boards('#8a5f42')];
+
+const crate: Model = {
+  size: [1, 1], high: 19, margin: 0,
+  solid: (x, y, z) => {
+    if (!box(x, y, z, [4, 27], [8, 26], [0, 18])) return 0;
+    // A frame around every side, and boards that sit a little deeper.
+    const edges = [x < 7 || x > 24, y < 11 || y > 23, z < 3 || z > 15].filter(Boolean).length;
+    return edges > 1 ? 1 : box(x, y, z, [5, 26], [9, 25], [0, 17]) ? 2 : 0;
+  },
+  paint: (what, x, y, z, face) => {
+    const [a, b] = face === 'top' ? [x, y] : face === 'south' ? [x, z] : [y, z];
+    if (what === 1) return WALNUT(b + 1, a, 40);
+    return face !== 'top' && Math.abs(a - 5 - b) < 2 ? WALNUT(b + 1, a, 40) : PINE(face === 'top' ? b : a, face === 'top' ? a : b);
+  },
+};
+const signpost: Model = {
+  size: [1, 1], high: 35, margin: 1,
+  solid: (x, y, z) => {
+    if (box(x, y, z, [14, 17], [13, 16], [0, 34])) return 1;
+    if (y < 17 || y > 18) return 0;
+    // Two arrows. They have never agreed on anything.
+    const [up, down] = [Math.abs(z - 27), Math.abs(z - 16)];
+    if (up <= 4 && x >= 1 && x <= 31 - up) return 2;
+    return down <= 4 && x <= 28 && x >= 2 + down ? 3 : 0;
+  },
+  paint: (what, x, y, z, face) => {
+    if (what === 1) return WALNUT(x + y, z, 40);
+    const [row, from, to] = what === 2 ? [z - 27, 5, 24] : [z - 16, 9, 25];
+    const ink = face === 'south' && y === 18 && (row === 1 || row === -2) && x > from && x < to - (row < 0 ? 5 : 0) && (x + (row < 0 ? 2 : 0)) % 6 !== 0;
+    return ink ? int('#4b3226') : PINE(z + 1, x, 40);
+  },
+};
+const noticeBoard: Model = {
+  size: [1, 1], high: 40, margin: 1,
+  solid: (x, y, z) => {
+    if ((x >= 2 && x <= 5) || (x >= 26 && x <= 29)) if (y >= 13 && y <= 16 && z < 33) return 1;
+    if (box(x, y, z, [1, 30], [14, 17], [12, 31])) return 2;
+    return z > 31 && y >= 10 && y <= 21 && z <= 39 - Math.abs(x - 15.5) * 0.45 && z > 36 - Math.abs(x - 15.5) * 0.45 ? 3 : 0;
+  },
+  paint: (what, x, y, z, face) => {
+    if (what === 1) return WALNUT(x, z, 40);
+    if (what === 3) return times(int('#7a5238'), face === 'top' && y % 4 === 0 ? 0.76 : 0.95 + grain(x, y) * 0.12);
+    if (face !== 'south') return PINE(z + 1, x + y, 40);
+    if (x > 5 && x < 20 && z > 13 && z < 30) {
+      if (Math.hypot(x - 16.5, z - 16.5) < 2) return int('#c0392f');
+      return (z === 26 || z === 23 || z === 20) && x > 7 && x < 18 && x % 5 !== 0 ? int('#6a6474') : int('#fdf6e6');
+    }
+    return x > 21 && x < 27 && z > 17 && z < 28 ? int(z % 3 === 0 && x > 22 && x < 26 ? '#a89878' : '#ecdcb8') : PINE(z + 1, x, 40);
+  },
+};
+/** Somebody was going to come back for it. */
+const chest: Model = {
+  size: [1, 1], high: 22, margin: 0,
+  solid: (x, y, z) => {
+    if (box(x, y, z, [13, 18], [25, 26], [7, 13])) return 3;
+    const lid = z >= 11;
+    const round = lid ? ((y - 16) / 9) ** 2 + ((z - 11) / 9) ** 2 <= 1 : y >= 7 && y <= 24;
+    if (!round || x < 3 || x > 28) return 0;
+    const [strap, seam] = [(x >= 6 && x <= 8) || (x >= 23 && x <= 25), z === 10 || z === 11];
+    return strap || seam ? 2 : box(x, y, z, [4, 27], [8, 23], [0, 20]) ? 1 : 0;
+  },
+  paint: (what, x, y, z, face) => {
+    if (what === 3) return x > 14 && x < 17 && z > 8 && z < 12 ? int('#4a3226') : int('#f7d878');
+    if (what === 2) return times(int('#e0b04a'), (face === 'top' ? 1.1 : 0.92) + (grain(x, z + y) - 0.5) * 0.12);
+    return face === 'east' ? WALNUT(z + 1, y, 5) : WALNUT((z > 11 ? y : z) + 1, x, 5);
+  },
+};
+
+/** How many pictures there are between one paddle and the next. */
+export const WHEEL_FRAMES = 6;
+const PADDLES = 8;
+/**
+ * It stands in the river, so it has to stand the way the river runs. From above you see it from the edge, and from the corner it
+ * leans away from you. That is why it is a model and not a drawing: a drawing of a wheel is a circle, and this hardly ever is one.
+ */
+export const wheel = (frame: number): Model => {
+  const [middle, up, far] = [16, 21, 25];
+  const turned = (frame / WHEEL_FRAMES) * ((Math.PI * 2) / PADDLES);
+  return {
+    size: [1, 1], high: 48, margin: 12,
+    solid: (x, y, z) => {
+      const [dy, dz] = [y + 0.5 - middle, z + 0.5 - up];
+      const r = Math.hypot(dy, dz);
+      // The axle, and a post on each side that it rests on.
+      if (r < 3 && x >= -3 && x <= 26) return 3;
+      if ((x >= -3 && x <= 0) || (x >= 23 && x <= 26)) return z <= up + 4 && Math.abs(dy) < 2.2 ? 4 : 0;
+      if (x < 3 || x > 20 || r > far + 3) return 0;
+      const step = (Math.PI * 2) / PADDLES;
+      const angle = Math.atan2(dz, dy) - turned;
+      const off = (angle - Math.round(angle / step) * step) * r;
+      // A drum of boards all the way round, or you would look through it and see nothing but beams.
+      if (r > far - 5 && r <= far - 1) return x < 6 || x > 17 ? 2 : 5;
+      if (r > far - 1) return Math.abs(off) < 1.6 ? 1 : 0;
+      return x > 17 && (r < 5.5 || Math.abs(off) < 1.8) ? 2 : 0;
+    },
+    paint: (what, x, y, z, face) => {
+      if (what === 3) return times(int('#6d7488'), face === 'top' ? 1.3 : 1);
+      if (what === 4) return WALNUT(x + y, z, 40);
+      const wet = z < 7 ? 0.72 : 1;
+      if (what === 5) return times(WALNUT(x + 2, y, 6), 0.78 * wet);
+      return times(int(what === 1 ? '#d0a070' : '#a9764f'), (0.92 + grain(y, z) * 0.14) * wet);
+    },
+  };
+};
+
 /**
  * Built by Thatchlings, for whoever turned up. Nobody told them that houses have corners.
  * Every one is somebody's own idea of a roof.
@@ -708,6 +820,7 @@ export const BUILDINGS = {
   burrow0: burrow('#e0b45a', PETALS), burrow1: burrow('#c98a4a', PETALS), burrow2: burrow('#a3b45e', PETALS),
   hut, mill, warm, hall, forge, pyramid,
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
+  crate, signpost, noticeBoard, chest,
   wall: wallWith(), vault, dam: damWall(false), damMended: damWall(true), corner, call, hook, gate, table, stove, ballads, jars, pleas, drawing, empty, bench, desk, anvil,
 } satisfies Record<string, Model>;
 export type Building = keyof typeof BUILDINGS;

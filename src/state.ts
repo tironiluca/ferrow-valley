@@ -5,6 +5,7 @@ import type { View } from './core/projection.ts';
 import { seededRng } from './core/rng.ts';
 import type { Creature, Gifts, ItemId, SpeciesId, Training, VowKind } from './core/types.ts';
 import type { Cell } from './core/world.ts';
+import { nothing } from './data/items.ts';
 import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
 import type { SkillBook } from './data/skills.ts';
 import type { Outfit } from './data/smithy.ts';
@@ -13,7 +14,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 9;
+  version: 10;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -42,6 +43,10 @@ export interface Session {
   skills: SkillBook;
   /** Encounters since the legendary became possible, without meeting her. */
   missedLegendary: number;
+  /** What you have dug up and picked up, see treasureId(). */
+  found: string[];
+  /** How many more steps nobody notices you. */
+  unseen: number;
 }
 
 /** Lucky and quick, and no talent for flattery. It adds up to exactly average, which nobody has told it. */
@@ -53,13 +58,13 @@ const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
-    version: 9,
+    version: 10,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
     wanted: 'F',
     vows: { plain: 5, solemn: 0, gold: 0 },
-    items: { tea: 2, salts: 0, biscuit: 1, trumpet: 0 },
+    items: { ...nothing(), tea: 2, biscuit: 1 },
     nails: 0,
     gear: {},
     seen: ['lancelynx'],
@@ -73,6 +78,8 @@ export function newSession(): Session {
     stepsSinceBattle: 0,
     skills: { points: 1, ranks: {}, equipped: [] },
     missedLegendary: 0,
+    found: [],
+    unseen: 0,
   };
 }
 
@@ -200,6 +207,11 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       'tobinAnswered', 'adelaAnswered', 'damSeen', 'voted', 'oxboughAsked', 'damMended', 'catAsked', 'letterOpened',
     ];
     return { ...save, version: 9, away: null, flags: { ...save.flags, ...Object.fromEntries(later.map((flag) => [flag, false])) } };
+  },
+  // Version 9 had four things in the satchel, and nothing at all lying around.
+  9: (save) => {
+    const newer = ['nectar', 'stew', 'feather', 'porridge', 'aegis', 'net', 'bolt', 'apple', 'fig', 'spark', 'cap', 'sandal'];
+    return { ...save, version: 10, items: { ...save.items, ...Object.fromEntries(newer.map((id) => [id, 0])) }, found: [], unseen: 0 };
   },
 };
 

@@ -1,16 +1,19 @@
-import { personFace, portrait, stamp } from '../art/textures.ts';
+import { itemPicture, personFace, portrait, stamp } from '../art/textures.ts';
 import { bestOf, changeOf, createCreature, evolve, MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import { evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
 import type { Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
 import { progressOf } from '../core/progress.ts';
+import { helps, treat } from '../core/satchel.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
 import { ELEMENTS, ITEMS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { BEATS, SPECIES } from '../data/creatures.ts';
-import { hauntsOf, LEGENDARY } from '../data/map.ts';
+import { isForOne, ITEM_EFFECTS, onTheRoad } from '../data/items.ts';
+import { hauntsOf, LEGENDARY, MAPS } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, type SkillId } from '../data/skills.ts';
-import { buy, canForge, forge, GEAR_IDS, improvements, ITEM_PRICES, priceOfGear, refusal, type GearId } from '../data/smithy.ts';
+import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
 import { laurels } from '../data/story.ts';
+import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { meet, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
@@ -23,6 +26,8 @@ export interface MenuHost {
   refresh(): void;
   showEvolution(from: SpeciesId, into: SpeciesId): Promise<void>;
   restart(): Promise<void>;
+  /** Back to the last kettle, through the air. */
+  flyHome(): Promise<void>;
 }
 
 /** How many names a goodbye lists before it says "and others". */
@@ -56,8 +61,10 @@ export class Menus {
       const { skills, vows, items, nails, flags, met } = this.session;
       const { percent } = progressOf(this.session);
       const text = t().menu;
-      const choice = await this.ui.choose(`${text.vows(vows)} ${text.satchel(items)} ${text.nails(nails, flags.metSmith)}`, [
+      const held = ITEMS.reduce((sum, id) => sum + items[id], 0);
+      const choice = await this.ui.choose(`${text.vows(vows)} ${text.nails(nails, flags.metSmith)}`, [
         { label: text.team, detail: text.teamDetail, value: 'team' as const },
+        { label: text.satchel, detail: text.satchelDetail(held), disabled: held === 0, value: 'satchel' as const },
         {
           label: text.skills,
           detail: this.hasHandbook ? text.skillsDetail(skills.points) : text.noHandbook,
@@ -73,6 +80,9 @@ export class Menus {
         { label: t().common.close, back: true, value: undefined },
       ]);
       if (choice === 'team') await this.openTeam();
+      else if (choice === 'satchel') {
+        if (await this.openSatchel()) return;
+      }
       else if (choice === 'skills') await this.openSkills();
       else if (choice === 'book') await this.openBook();
       else if (choice === 'progress') await this.ui.progress(progressOf(this.session), this.session.flags.laboursSeen);
@@ -81,6 +91,89 @@ export class Menus {
       else if (choice === 'restart') return this.host.restart();
       else return;
     }
+  }
+
+  /** What you carry, and what it is good for. Returns true if what you took out is something that happens out there. */
+  private async openSatchel(): Promise<boolean> {
+    let last: ItemId | undefined;
+    for (;;) {
+      const { items, party, found, unseen, map } = this.session;
+      const text = t().satchel;
+      const useful = (id: ItemId) => {
+        const { kind } = ITEM_EFFECTS[id];
+        if (kind === 'hide') return unseen === 0;
+        return kind === 'home' ? !MAPS[map].indoor : party.some((creature) => helps(id, creature));
+      };
+      const about = (id: ItemId) => {
+        const { detail } = t().items[id];
+        if (!onTheRoad(id)) return text.forFights(detail);
+        return useful(id) ? detail : ITEM_EFFECTS[id].kind === 'home' ? text.outdoors(detail) : text.notNeeded(detail);
+      };
+      const now = (id: ItemId) => onTheRoad(id) && useful(id);
+      const held = ITEMS.filter((id) => items[id] > 0);
+      if (held.length === 0) return false;
+      const options: Option<ItemId | undefined>[] = [
+        // What you can use right now comes first.
+        ...[...held.filter(now), ...held.filter((id) => !now(id))].map((id) => ({ label: t().items[id].name, aside: `×${items[id]}`, detail: about(id), disabled: !now(id), picture: () => itemPicture(id), value: id })),
+        { label: t().common.done, back: true, value: undefined },
+      ];
+      const title = [text.title(found.length, TREASURES.length), ...(unseen > 0 ? [text.unseen(unseen)] : [])].join('\n');
+      last = await this.ui.choose(title, options, { shelf: true, focus: Math.max(0, options.filter((option) => !option.disabled).findIndex((option) => last && option.value === last)) });
+      if (!last) return false;
+      if (await this.takeOut(last)) return true;
+    }
+  }
+
+  /** Whoever changes their mind still has it. */
+  private async takeOut(item: ItemId): Promise<boolean> {
+    const effect = ITEM_EFFECTS[item];
+    const { items } = this.session;
+    const { used } = t().items[item];
+    const face = { quiet: itemPicture(item) };
+    if (effect.kind === 'hide' || effect.kind === 'home') {
+      items[item] -= 1;
+      if (effect.kind === 'hide') this.session.unseen = effect.steps;
+      await this.ui.say('', [used], face);
+      if (effect.kind === 'home') await this.host.flyHome();
+      return true;
+    }
+    const who = isForOne(item) ? await this.askWho(item) : this.session.party.filter((creature) => helps(item, creature));
+    if (!who) return false;
+    items[item] -= 1;
+    await this.ui.say('', [used], face);
+    for (const before of who) {
+      const { creature, learned } = treat(item, before, Math.random);
+      this.replace(before, creature);
+      if (effect.kind === 'gifts') await this.ui.say('', [t().satchel.kindled(creature.species, gradeOf(before), gradeOf(creature))]);
+      if (effect.kind === 'level') await this.ui.say('', [t().battle.levelUp(creature.species, creature.level), ...learned.map((id) => t().battle.learns(creature.species, id))]);
+    }
+    this.host.refresh();
+    await this.checkMoves();
+    await this.checkGrowth();
+    return false;
+  }
+
+  private async askWho(item: ItemId): Promise<Creature[] | undefined> {
+    const { party } = this.session;
+    const { kind } = ITEM_EFFECTS[item];
+    const text = t().satchel;
+    // The same button as on the team page. What it says under the name is what is about to change.
+    const now = (creature: Creature) =>
+      kind === 'level' && creature.level < MAX_LEVEL ? text.level(creature.level, creature.level + 1) : kind === 'gifts' ? t().info.grade(gradeOf(creature)) : t().common.hp(creature.hp, statsOf(creature).hp);
+    const chosen = await this.ui.choose<Creature | undefined>(text.who(item), [
+      ...party.map((creature) => ({
+        label: t().common.creature(creature.species, creature.level),
+        detail: now(creature),
+        element: SPECIES[creature.species].element,
+        grade: gradeOf(creature),
+        hp: { now: creature.hp, max: statsOf(creature).hp },
+        picture: () => stamp(creature.species),
+        disabled: !helps(item, creature),
+        value: creature,
+      })),
+      { label: t().common.back, back: true, value: undefined },
+    ], { roster: true });
+    return chosen && [chosen];
   }
 
   private async openLanguages(): Promise<void> {
@@ -341,9 +434,10 @@ export class Menus {
             value: id,
           };
         }),
-        ...ITEMS.map((id) => ({
+        ...stockOf(session.flags).map((id) => ({
           label: t().items[id].name,
-          aside: text.price(ITEM_PRICES[id]),
+          aside: text.price(priceOfItem(id)!),
+          picture: () => itemPicture(id),
           detail: refusal(session, id, bag) === 'bag' ? text.full : `${t().items[id].detail}. ${text.held(session.items[id], bag)}`,
           disabled: refusal(session, id, bag) !== undefined,
           value: id,
@@ -354,7 +448,7 @@ export class Menus {
       const focus = Math.max(0, options.filter((option) => !('disabled' in option && option.disabled)).findIndex((option) => last && option.value === last));
       last = await this.ui.choose<ItemId | GearId | undefined>(text.title(session.nails), options, { list: true, focus });
       if (!last) return;
-      const isItem = (id: ItemId | GearId): id is ItemId => id in ITEM_PRICES;
+      const isItem = (id: ItemId | GearId): id is ItemId => id in ITEM_EFFECTS;
       Object.assign(session, isItem(last) ? buy(session, last, bag) : forge(session, last));
       saveSession(session);
       if (!isItem(last)) await this.ui.say(NPCS.smith.name, [t().gear[last].made], personFace('smith'));

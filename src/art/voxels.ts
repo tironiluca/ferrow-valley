@@ -104,3 +104,41 @@ export function shoot({ size: [wide, deep], high, margin, solid, paint, bright, 
   }
   return { width, height, pixels: drawn, anchor: { x: ox + (iso ? 0 : T / 2), y: oy + T / 2 } };
 }
+
+/** How dark the ground is around something, from its north-west corner. */
+export interface Shade {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  dark: Float32Array;
+}
+
+/** Nothing throws a longer shadow than this, or the far end of a street would be night. */
+const TALLEST = 48;
+
+/**
+ * The shadow of a model is the model itself, pushed over: every part of it lands further from the sun the higher up it is. So a round
+ * house gets a round shadow, a table gets one with legs, and nobody has to draw any of them.
+ */
+export function shadowOf({ size: [wide, deep], high, margin, solid }: Model, view: View): Shade {
+  // Seen from the corner, a shadow to the south would be hidden behind the house or look like a hole in front of it.
+  const [east, south] = view === 'iso' ? [0.52, 0] : [0.52, 0.16];
+  const reach = Math.min(high, TALLEST);
+  const [W, D] = [wide * T + margin, deep * T + margin];
+  const width = W + margin + Math.ceil(reach * east) + 4;
+  const height = D + margin + Math.ceil(reach * south) + 6;
+  const dark = new Float32Array(width * height);
+  const put = (x: number, y: number, amount: number) => {
+    const at = (y + margin) * width + x + margin;
+    if (dark[at]! < amount) dark[at] = amount;
+  };
+  for (let y = -margin; y < D; y++) {
+    for (let x = -margin; x < W; x++) {
+      // Where it touches the ground it is darkest, along the side that you can see.
+      if (solid(x, y, 0) !== 0) for (let i = 1; i < 5; i++) put(x, y + i, 0.44 - i * 0.05);
+      for (let z = 1; z < reach; z += 2) if (solid(x, y, z) !== 0) for (let i = 0; i < 2; i++) put(x + Math.round(z * east) + i, y + Math.round(z * south), 0.28);
+    }
+  }
+  return { x: -margin, y: -margin, width, height, dark };
+}

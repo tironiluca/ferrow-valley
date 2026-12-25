@@ -42,7 +42,9 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Roll of Honour | Everybody you have seen or met. The rest are shapes | Curiosity |
 | Glory (boost) | Gain 1 per turn, hold 5, spend up to 3 on one move or vow | Now or later? |
 | Hero skills | Fourteen, in ranks. Learn with points, use 5 at a time, swap for free | Prepare for what you plan to do |
-| The smith | Nails from every battle buy better gear and things for your satchel | Every fight pays, even a boring one |
+| The smith | Nails from every battle buy better gear and things for your satchel. New things turn up on her shelf as the story goes on | Every fight pays, even a boring one |
+| The satchel | Sixteen kinds of things, for a fight, for the road, or both. Every one answers a different question, and the strong ones have a catch: they work once on everybody, stop when you switch, or are very rare | "Which one is best?" has no answer until you look at the fight |
+| Treasures | Forty, on every map with a corner. Some lie around, twelve are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
 
@@ -103,6 +105,6 @@ whether asking creatures to join you is fun.
   painted walls, ready-made art is harder to find, and arrow keys point diagonally.
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. Here each creature could have
-  one: Lancelynx sniffs out hidden vows. Wickit already lights dark places, and that worked.
+  one. Wickit lights dark places and Lancelynx has a nose for buried things, and both worked. Who is next?
 - **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
   The bottom half is for people who like stairs. It would be nicer if there were something else to do on the way there.

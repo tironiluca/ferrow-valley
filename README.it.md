@@ -23,6 +23,8 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
   leggendario con un'urna elettorale.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
+- **Guarda dietro le cose.** Sedici tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e quaranta posti nella valle in cui qualcuno ne ha
+  lasciato uno. Quelli sepolti li fiuta il tuo gatto.
 - **Venti sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
-import { aura, battler, clearStage, cutIn, feetOf, look, texture } from '../art/textures.ts';
+import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, startBattle, step, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
 import { appeal, effectiveness, respect, softSpot, statsOf } from '../core/formulas.ts';
 import { evenGifts, gradeOf, type Grade } from '../core/gifts.ts';
@@ -8,6 +8,7 @@ import { movesOf } from '../core/moves.ts';
 import { pick } from '../core/rng.ts';
 import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type Stats, type VowKind, type Want } from '../core/types.ts';
 import { VOWS, SPECIES } from '../data/creatures.ts';
+import { inFight, isForOne, ITEM_EFFECTS } from '../data/items.ts';
 import { t } from '../text/index.ts';
 import type { Scenery } from '../data/map.ts';
 import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
@@ -224,12 +225,24 @@ export class BattleScene extends Phaser.Scene {
     const menu = this.mainMenu();
     let focus = 0;
     for (;;) {
-      const topic = await this.ui.choose<Topic>(this.tell, menu, { columns: menu.length, focus });
+      const topic = await this.ui.choose<Topic>([this.tell, ...this.stillOn()].join(' '), menu, { columns: menu.length, focus });
       const action = await this.askAbout(topic);
       if (action) return action;
       // Changed your mind: back to the button you came from.
       focus = menu.filter((option) => !option.disabled).findIndex((option) => option.value === topic);
     }
+  }
+
+  /** What you took out earlier and is still doing something. Nobody should have to count hits in their head. */
+  private stillOn(): string[] {
+    const { covered, strength, swayed, held } = this.state;
+    const { still } = t().battle;
+    return [
+      ...(covered.hits > 0 ? [still.cover(covered.hits)] : []),
+      ...(strength > 1 ? [still.strength] : []),
+      ...(swayed > 1 ? [swayed === Infinity ? still.sure : still.swayed] : []),
+      ...(held > 0 ? [still.held] : []),
+    ];
   }
 
   private askAbout(topic: Topic): Promise<BattleAction | undefined> {
@@ -248,7 +261,7 @@ export class BattleScene extends Phaser.Scene {
     const taken = state.foe === 'pact' ? text.underPact : state.foe === 'rival' ? text.spokenFor : undefined;
     const canTalk = this.vowKinds().length > 0 && !taken;
     const mood = respect(state.wild) > 0.65 ? text.mood.listening : respect(state.wild) > 0.3 ? text.mood.curious : text.mood.unmoved;
-    const carried = ITEMS.reduce((sum, item) => sum + state.items[item], 0);
+    const carried = this.carried.reduce((sum, item) => sum + state.items[item], 0);
     const topic = (value: Topic & Icon, label: string, detail: string, disabled = false): Option<Topic> => ({ label, detail, disabled, icon: value, value });
     return [
       topic('attack', text.attack, text.attackDetail(movesOf(activeOf(state)).length)),
@@ -289,22 +302,28 @@ export class BattleScene extends Phaser.Scene {
     return index === undefined ? undefined : { type: 'move', index, glory: purse.spend };
   }
 
+  /** What there is to take out here. What only helps on the road stays in the satchel. */
+  private get carried(): ItemId[] {
+    return ITEMS.filter((item) => inFight(item) && this.state.items[item] > 0);
+  }
+
   private async askItem(): Promise<BattleAction | undefined> {
     const { state } = this;
     const text = t().battle;
     const item = await this.ui.choose<ItemId | undefined>(`${text.whichItem} ${text.costsTurn}`, [
-      ...ITEMS.map((id) => ({
+      ...this.carried.map((id) => ({
         label: t().items[id].name,
         aside: text.left(state.items[id]),
         detail: t().items[id].detail,
+        picture: () => itemPicture(id),
         disabled: !canDo(state, { type: 'item', item: id }),
         value: id,
       })),
       this.backButton,
-    ], { columns: ITEMS.length });
+    ], { columns: Math.min(4, Math.max(2, this.carried.length)), shelf: true });
     if (!item) return undefined;
     const fallen = state.party.flatMap((creature, index) => (creature.hp <= 0 ? [{ creature, index }] : []));
-    if (item !== 'salts' || fallen.length < 2) return { type: 'item', item };
+    if (ITEM_EFFECTS[item].kind !== 'revive' || !isForOne(item) || fallen.length < 2) return { type: 'item', item };
     const index = await this.ui.choose<number | undefined>(text.reviveWho, [
       ...fallen.map(({ creature, index: value }) => ({ label: t().common.creature(creature.species, creature.level), element: SPECIES[creature.species].element, value })),
       this.backButton,
@@ -378,9 +397,34 @@ export class BattleScene extends Phaser.Scene {
       case 'grit':
         return this.ui.announce(text.grit(who('ally')));
       case 'item':
+        void this.takeOut(event.item);
         return this.ui.announce(t().items[event.item].used);
       case 'revive':
-        return this.ui.announce(text.revived(next.party[event.index]!.species));
+        void this.magic((s) => s.bless(this.spot('ally'), 'ember'));
+        return this.ui.announce(event.indices.length > 1 ? text.allRevived : text.revived(next.party[event.indices[0]!]!.species));
+      case 'healAll':
+        this.ui.setHp('ally', event.hp);
+        void this.magic((s) => s.bless(this.spot('ally'), 'moss', 24));
+        return this.ui.announce(text.allHeal);
+      case 'strength':
+        void this.magic((s) => s.charge(this.spot('ally'), 'ember', 3));
+        await this.tween({ targets: this.sprites.ally, scaleX: '*=1.08', scaleY: '*=1.08', duration: 170, yoyo: true, repeat: 1 });
+        return this.ui.announce(text.strengthened(who('ally')));
+      case 'cover':
+        void this.magic((s) => s.shield(this.spot('ally'), 'lore'));
+        return this.ui.announce(text.covered(event.hits));
+      case 'hold':
+        void this.magic((s) => s.daze(this.spot('wild'), 'lore'));
+        await this.tween({ targets: this.sprites.wild, scaleY: '*=0.86', angle: 4, duration: 130, yoyo: true, repeat: 1 });
+        return this.ui.announce(text.caught(who('wild')));
+      case 'held':
+        await this.tween({ targets: this.sprites.wild, angle: 5, duration: 90, yoyo: true, repeat: 3 });
+        return this.ui.announce(text.tangled(who('wild')));
+      case 'halve':
+        await this.magic((s) => s.smite(this.spot('wild')));
+        this.ui.setHp('wild', event.hp);
+        await this.impact(this.sprites.wild, 1.25);
+        return this.ui.announce(text.struck(who('wild')));
       case 'glory':
         this.ui.showGlory(next.glory);
         void this.magic((s) => s.triumph(this.spot('ally')));
@@ -399,7 +443,7 @@ export class BattleScene extends Phaser.Scene {
       case 'sway':
         void this.magic((s) => s.bless(this.spot('wild'), 'brew'));
         await this.tween({ targets: this.sprites.ally, angle: 6, duration: 160, yoyo: true, repeat: 1 });
-        return this.ui.announce(text.sways);
+        return this.ui.announce(event.sure ? text.swaysSure : text.sways);
       case 'jinx':
         void this.magic((s) => s.daze(this.spot(event.target), 'dusk'));
         return this.ui.announce(text.jinxed(who(event.target)));
@@ -446,6 +490,20 @@ export class BattleScene extends Phaser.Scene {
       case 'fled':
         return this.ui.announce(text.fled);
     }
+  }
+
+  /** Held up for everybody to see. What is meant for the other one gets thrown. */
+  private async takeOut(item: ItemId): Promise<void> {
+    const { ally, wild } = this.sprites;
+    const thrown = ['hold', 'halve', 'sway'].includes(ITEM_EFFECTS[item].kind);
+    const top = ally.y - ally.displayHeight;
+    const picture = this.add.image(ally.x, top, look.item(this, item)).setDepth(19);
+    const size = Math.min(110, Math.max(56, ally.displayHeight * 0.42)) / picture.width;
+    picture.setScale(0);
+    await this.tween({ targets: picture, scale: size, y: top - 16, duration: 260, ease: 'Back.out' });
+    await this.wait(620);
+    await this.tween({ targets: picture, alpha: 0, ...(thrown ? { x: wild.x, y: wild.y - wild.displayHeight / 2, angle: 300 } : { y: top - 40 }), duration: thrown ? 340 : 260, ease: 'Quad.in' });
+    picture.destroy();
   }
 
   /**

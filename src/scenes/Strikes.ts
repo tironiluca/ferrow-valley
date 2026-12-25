@@ -253,6 +253,11 @@ export class Strikes {
     await this.wait(200 + glory * 70);
   }
 
+  /** Straight down, from somebody who was aiming at something else. */
+  smite(at: Spot): Promise<void> {
+    return this.gestures.burst({ element: 'gale', from: at, to: at, might: 1.4 });
+  }
+
   /** Good news: small lights that go up, and a glow. */
   bless(at: Spot, element: ElementId, lights = 14): void {
     const glow = this.light(at.x, heart(at), element, at.height * 1.7);

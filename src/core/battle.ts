@@ -2,7 +2,7 @@ import { damage, effectiveness, gainXp, hitChance, LUCKY, luckyChance, nailsFor,
 import { moveOf, movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
-import { FINDS, ITEM_EFFECTS } from '../data/items.ts';
+import { FINDS, inFight, isOncePerFoe, ITEM_EFFECTS, nothing } from '../data/items.ts';
 import type { Creature, ElementId, ItemId, Move, Stats, TrainedStat, VowKind, Want } from './types.ts';
 import { pick, pickWeighted, type Rng } from './rng.ts';
 
@@ -53,8 +53,16 @@ export interface BattleState {
   braced: Record<Side, boolean>;
   /** Who has shown where it hurts: the next hit on them is a lucky one. */
   marked: Record<Side, boolean>;
-  /** The next vow goes down better. */
-  swayed: boolean;
+  /** How much better the next vow goes down. 1 is not at all, and Infinity is a promise. */
+  swayed: number;
+  /** How much harder whoever is in front hits. Stays behind when you switch. */
+  strength: number;
+  /** How many more hits your side has something to hide behind, and what is left of them. */
+  covered: { hits: number; share: number };
+  /** Turns that the other one spends in a net. */
+  held: number;
+  /** What the one in front of you won't fall for again. */
+  wise: ItemId[];
   vows: Record<VowKind, number>;
   items: Record<ItemId, number>;
   /** Won in this battle so far. */
@@ -63,7 +71,7 @@ export interface BattleState {
   modifiers: Modifiers;
 }
 
-export type BattleSetup = Pick<BattleState, 'vows' | 'items' | 'modifiers' | 'foe' | 'reserve'>;
+export type BattleSetup = Pick<BattleState, 'vows' | 'modifiers' | 'foe' | 'reserve'> & { items: Partial<BattleState['items']> };
 
 export type BattleAction =
   | { type: 'move'; index: number; glory?: number }
@@ -82,7 +90,16 @@ export type BattleEvent =
   | { type: 'jinx'; target: Side }
   | { type: 'brace'; side: Side }
   | { type: 'mark'; target: Side }
-  | { type: 'sway' }
+  /** `sure`: this one can't be turned down. */
+  | { type: 'sway'; sure?: true }
+  | { type: 'strength' }
+  | { type: 'cover'; hits: number }
+  /** Caught, and then a turn in which nothing happens. */
+  | { type: 'hold' }
+  | { type: 'held' }
+  | { type: 'halve'; hp: number }
+  /** `hp` is what the one in front has now. Everybody else feels better off the screen. */
+  | { type: 'healAll'; hp: number }
   | { type: 'glory'; amount: number }
   /** The other side's glory, after its turn. */
   | { type: 'foeGlory'; held: number }
@@ -90,7 +107,7 @@ export type BattleEvent =
   | { type: 'grit' }
   | { type: 'faint'; side: Side }
   | { type: 'item'; item: ItemId }
-  | { type: 'revive'; index: number }
+  | { type: 'revive'; indices: number[] }
   | { type: 'switchIn'; index: number }
   | { type: 'nextFoe'; creature: Creature }
   /** `beats` is how far it got, 0 to 3, before deciding. A near miss really was near. */
@@ -118,9 +135,13 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     jinxed: { ally: false, wild: false },
     braced: { ally: false, wild: false },
     marked: { ally: false, wild: false },
-    swayed: false,
+    swayed: 1,
+    strength: 1,
+    covered: { hits: 0, share: 1 },
+    held: 0,
+    wise: [],
     vows: { plain: 5, solemn: 0, gold: 0, ...setup.vows },
-    items: { tea: 0, salts: 0, biscuit: 0, trumpet: 0, ...setup.items },
+    items: { ...nothing(), ...setup.items },
     nails: 0,
     modifiers: { ...modifiers },
   };
@@ -159,18 +180,26 @@ export function canDo(state: BattleState, action: BattleAction): boolean {
 /** Nobody drinks tea when they are fine. A button that would waste something is greyed out instead. */
 function isUseful(state: BattleState, item: ItemId, index?: number): boolean {
   const me = activeOf(state);
-  switch (ITEM_EFFECTS[item].kind) {
-    case 'heal': return me.hp < statsOf(me).hp;
+  const effect = ITEM_EFFECTS[item];
+  if (!inFight(item) || state.wise.includes(item)) return false;
+  switch (effect.kind) {
+    case 'heal': return (effect.party ? standing(state) : [me]).some(isHurt) || (!!effect.clears && (state.jinxed.ally || state.marked.ally));
     case 'revive': return index === undefined ? state.party.some((c) => c.hp <= 0) : (state.party[index]?.hp ?? 1) <= 0;
-    case 'sway': return !state.swayed && !isDuel(state);
+    case 'sway': return state.swayed < effect.factor && !isDuel(state);
     case 'glory': return state.glory < MAX_GLORY;
+    case 'strength': return state.strength < effect.factor;
+    case 'cover': return state.covered.hits < effect.hits;
+    case 'halve': return state.wild.hp > 1;
+    default: return true;
   }
 }
+const standing = ({ party }: BattleState): Creature[] => party.filter((c) => c.hp > 0);
+const isHurt = (c: Creature): boolean => c.hp < statsOf(c).hp;
 
 /** What the button promises: an average roll, and how often it hits. Nobody should have to do this sum in their head. */
 export function forecast(state: BattleState, move: Move, glory: number): { damage: number; chance: number } {
   const me = activeOf(state);
-  const full = typicalDamage(me, state.wild, move, glory) * state.modifiers.dealt * (state.marked.wild ? LUCKY : 1);
+  const full = typicalDamage(me, state.wild, move, glory) * state.modifiers.dealt * state.strength * (state.marked.wild ? LUCKY : 1);
   return { damage: Math.round(full), chance: hitChance(me, state.wild, move, glory) };
 }
 
@@ -205,6 +234,7 @@ export function step(
       state.jinxed.ally = false;
       state.braced.ally = false;
       state.marked.ally = false;
+      state.strength = 1;
       events.push({ type: 'switchIn', index: action.index });
       if (costsTurn) wildTurn(state, events, rng);
       break;
@@ -212,8 +242,9 @@ export function step(
 
     case 'offer': {
       const vow = action.vow ?? 'plain';
-      const chance = Math.min(0.95, recruitChance(activeOf(state), state.wild, action.offer, glory, state.modifiers, vow) * (state.swayed ? SWAYED : 1));
-      state.swayed = false;
+      const usual = recruitChance(activeOf(state), state.wild, action.offer, glory, state.modifiers, vow);
+      const chance = state.swayed === Infinity ? 1 : Math.min(0.95, usual * state.swayed);
+      state.swayed = 1;
       const roll = rng();
       const accepted = roll < chance;
       const beats = accepted ? 3 : 2 - Math.min(2, Math.floor(((roll - chance) / (1 - chance)) * 3));
@@ -268,27 +299,48 @@ const happens = (chance: number, rng: Rng): boolean => chance > 0 && rng() < cha
 function useItem(state: BattleState, item: ItemId, index: number | undefined, events: BattleEvent[]): void {
   const effect = ITEM_EFFECTS[item];
   const max = (c: Creature) => statsOf(c).hp;
+  if (isOncePerFoe(item)) state.wise.push(item);
   switch (effect.kind) {
     case 'heal': {
       const me = activeOf(state);
-      me.hp = Math.min(max(me), me.hp + Math.round(max(me) * effect.ratio));
-      events.push({ type: 'heal', side: 'ally', hp: me.hp });
+      for (const c of effect.party ? standing(state) : [me]) c.hp = Math.min(max(c), c.hp + Math.round(max(c) * effect.ratio));
+      if (effect.clears) state.jinxed.ally = state.marked.ally = false;
+      events.push(effect.party ? { type: 'healAll', hp: me.hp } : { type: 'heal', side: 'ally', hp: me.hp });
       return;
     }
     case 'revive': {
-      const who = index ?? state.party.findIndex((c) => c.hp <= 0);
-      const creature = state.party[who]!;
-      creature.hp = Math.round(max(creature) * effect.ratio);
-      events.push({ type: 'revive', index: who });
+      const fallen = state.party.flatMap((c, i) => (c.hp <= 0 ? [i] : []));
+      const indices = effect.party ? fallen : [index ?? fallen[0]!];
+      for (const i of indices) state.party[i]!.hp = Math.round(max(state.party[i]!) * effect.ratio);
+      events.push({ type: 'revive', indices });
       return;
     }
     case 'sway':
-      state.swayed = true;
-      events.push({ type: 'sway' });
+      state.swayed = effect.factor;
+      events.push({ type: 'sway', ...(effect.factor === Infinity && { sure: true }) });
       return;
-    case 'glory':
-      state.glory = Math.min(MAX_GLORY, state.glory + effect.amount);
-      events.push({ type: 'glory', amount: effect.amount });
+    case 'glory': {
+      const amount = Math.min(effect.amount, MAX_GLORY - state.glory);
+      state.glory += amount;
+      events.push({ type: 'glory', amount });
+      return;
+    }
+    case 'strength':
+      state.strength = effect.factor;
+      events.push({ type: 'strength' });
+      return;
+    case 'cover':
+      state.covered = { hits: effect.hits, share: effect.share };
+      events.push({ type: 'cover', hits: effect.hits });
+      return;
+    case 'hold':
+      state.held = effect.turns;
+      events.push({ type: 'hold' });
+      return;
+    case 'halve':
+      // Never the last bit. Lightning opens doors, and you still have to walk through them yourself.
+      state.wild.hp = Math.ceil(state.wild.hp / 2);
+      events.push({ type: 'halve', hp: state.wild.hp });
   }
 }
 
@@ -299,6 +351,11 @@ function sharpest(state: BattleState, moves: readonly Move[]): Move {
 }
 
 function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
+  if (state.held > 0) {
+    state.held -= 1;
+    events.push({ type: 'held' });
+    return;
+  }
   // Wild creatures only attack. A wild healer would make fights longer without making them more interesting.
   const attacks = movesOf(state.wild).filter((move) => move.power > 0);
   const spots = state.foe === 'rival' && rng() < RIVAL_WITS;
@@ -330,7 +387,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     return;
   }
   if (move.effect?.kind === 'sway') {
-    state.swayed = true;
+    state.swayed = Math.max(state.swayed, SWAYED);
     events.push({ type: 'sway' });
     return;
   }
@@ -350,11 +407,13 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     return;
   }
   const { dealt, taken, luckyBonus, foeLuck } = state.modifiers;
-  const full = damage(attacker, defender, move, rollLuck(edge, rng), glory) * (side === 'ally' ? dealt : taken);
+  const full = damage(attacker, defender, move, rollLuck(edge, rng), glory) * (side === 'ally' ? dealt * state.strength : taken);
   const chance = luckyChance(attacker, defender);
   const lucky = state.marked[target] || rng() < (side === 'ally' ? chance + luckyBonus : chance * foeLuck);
   state.marked[target] = false;
-  const landed = Math.max(1, Math.round(lucky ? full * LUCKY : full));
+  const behind = target === 'ally' && state.covered.hits > 0;
+  if (behind) state.covered.hits -= 1;
+  const landed = Math.max(1, Math.round((lucky ? full * LUCKY : full) * (behind ? state.covered.share : 1)));
   const before = defender.hp;
   defender.hp = Math.max(0, before - (state.braced[target] ? Math.ceil(landed * BRACED) : landed));
   const holdsOn = target === 'ally' && defender.hp === 0 && before > 1 && happens(state.modifiers.grit, rng);
@@ -393,6 +452,8 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
       state.wild = next;
       state.jinxed.wild = false;
       state.marked.wild = false;
+      state.held = 0;
+      state.wise = [];
       events.push({ type: 'nextFoe', creature: { ...next } });
       return;
     }

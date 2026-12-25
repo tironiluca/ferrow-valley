@@ -1,10 +1,11 @@
 import type { View } from '../core/projection.ts';
 import { neighbour, type Cell, type Direction } from '../core/world.ts';
 import { MAPS, seasonOf, tileAt, tilesOf, type Flags, type MapId, type Season, type Tile } from '../data/map.ts';
-import { BUILDINGS, type Building, type Open } from './buildings.ts';
+import { BUILDINGS, wheel, type Building, type Open } from './buildings.ts';
 import { hash } from './colour.ts';
 import type { Prop, Tuft } from './figures.ts';
 import type { Land, Material } from './terrain.ts';
+import { shadowOf, type Shade } from './voxels.ts';
 
 /*
  * What each letter of a map looks like. The rules never read this file, and the painters never read the maps.
@@ -16,13 +17,24 @@ const GROUND: Partial<Record<Tile, Material>> = {
   Q: 'hole', K: 'rugCorner', v: 'upstairs', '+': 'cobbles',
   A: 'wallTop', C: 'wallTop', W: 'wallTop', V: 'wallTop',
 };
+/** Walls are the edge of the picture, and a gate can be open. */
+const NO_SHADOW = 'WVACG';
+const shades = new Map<string, Shade>();
+/** Pushing over a house takes a moment, and there are streets full of them. */
+function shade(building: Building | 'wheel', view: View): Shade {
+  const key = `${building}/${view}`;
+  const known = shades.get(key) ?? shadowOf(building === 'wheel' ? wheel(0) : BUILDINGS[building], view);
+  shades.set(key, known);
+  return known;
+}
 const SIDES: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 export function landOf(map: MapId, view: View, flags: Flags): Land {
   const { indoor, vault, paved } = MAPS[map];
   const [tiles, season] = [tilesOf(map, flags), indoor ? 'summer' : seasonOf(map, flags)];
   const at = (cell: Cell) => tileAt(map, cell, flags);
-  const trees = tiles.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === 'T' ? [{ x, y }] : [])));
+  const cells = tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
+  const trees = cells.filter((cell) => at(cell) === 'T');
   return {
     size: { x: tiles[0]!.length, y: tiles.length },
     material: (cell) => {
@@ -35,7 +47,11 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
       if (tile === '$' && at(neighbour(cell, 'right')) === 'R') return 'rug';
       return GROUND[tile] ?? (vault ? 'slabs' : indoor ? 'floor' : season === 'autumn' ? 'dry' : 'grass');
     },
-    tall: (cell) => ('hdmMnNjJHIfFabPszZ+'.includes(at(cell)) ? 26 : 'BXSDueYEUO&'.includes(at(cell)) ? 9 : 0),
+    shades: cells.flatMap((cell) => {
+      const building = NO_SHADOW.includes(at(cell)) ? undefined : at(cell) === 'w' ? 'wheel' : buildingAt(map, cell, view, flags);
+      return building ? [{ cell, shade: shade(building, view) }] : [];
+    }),
+    things: cells.filter((cell) => 'BO&k$'.includes(at(cell))),
     trees,
     // In spring, somebody has been scattering seeds in all the places where nothing used to grow.
     flowers: (cell) => at(cell) === ',' || (season === 'spring' && at(cell) === '.' && hash(cell.x, cell.y, 12) > 0.66),
@@ -47,8 +63,8 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
 const GROUPS: readonly (readonly [tiles: string, name: Building | 'town' | 'burrow'])[] = [
   ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'], ['zZ', 'burrow'], ['+', 'dam'],
 ];
-const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty' };
-const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', i: 'sign', y: 'pole', q: 'floodStone', B: 'barrel', X: 'crate', L: 'lantern', '!': 'notice', '&': 'cart', $: 'shield', O: 'rolledRug' };
+const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard' };
+const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', y: 'pole', q: 'floodStone', B: 'barrel', L: 'lantern', '&': 'cart', $: 'shield', O: 'rolledRug' };
 export const propAt = (tile: Tile): Prop | undefined => PROP[tile];
 export const tuftAt = (tile: Tile): Tuft | undefined => (tile === 'o' ? 'tall' : tile === 'r' ? 'reeds' : tile === 'c' ? 'wheat' : undefined);
 

@@ -1,12 +1,32 @@
 import type { Modifiers } from '../core/modifiers.ts';
-import { ITEMS, type ItemId } from '../core/types.ts';
+import type { ItemId } from '../core/types.ts';
+import type { Flags } from './map.ts';
+import type { Flag } from './story.ts';
 
 /*
  * The smith takes nails. Every fight brings some, so sooner or later you can buy anything, but every nail that goes into
  * a cup of tea doesn't go into the sword. A shop is only interesting while you can't afford both.
  */
 
-export const ITEM_PRICES: Record<ItemId, number> = { tea: 6, biscuit: 8, salts: 14, trumpet: 18 };
+/** What she sells, and from when on. The longer you are on the road, the odder the things that people leave with her. */
+const STOCK: readonly { item: ItemId; price: number; since?: Flag }[] = [
+  { item: 'tea', price: 6 },
+  { item: 'biscuit', price: 8 },
+  { item: 'cap', price: 10 },
+  { item: 'sandal', price: 10 },
+  { item: 'salts', price: 14 },
+  { item: 'trumpet', price: 18 },
+  { item: 'porridge', price: 16, since: 'inTallow' },
+  { item: 'aegis', price: 16, since: 'inTallow' },
+  { item: 'stew', price: 22, since: 'inTallow' },
+  { item: 'net', price: 24, since: 'highSeen' },
+  { item: 'bolt', price: 26, since: 'highSeen' },
+  { item: 'nectar', price: 30, since: 'highSeen' },
+  { item: 'feather', price: 60, since: 'laboursSeen' },
+];
+export const stockOf = (flags: Flags): ItemId[] => STOCK.filter(({ since }) => !since || flags[since]).map(({ item }) => item);
+/** Undefined for what no amount of nails will get you. */
+export const priceOfItem = (item: ItemId): number | undefined => STOCK.find((ware) => ware.item === item)?.price;
 
 /** The Hero's own equipment. The Hero doesn't fight, but creatures do look at who they are with. */
 interface Gear {
@@ -46,16 +66,14 @@ export interface Till {
 /** What is in the way of buying one: too few nails, or too full a bag. Undefined means nothing is. */
 export function refusal(till: Till, item: ItemId, bag: number): 'nails' | 'bag' | undefined {
   if (till.items[item] >= bag) return 'bag';
-  return till.nails < ITEM_PRICES[item] ? 'nails' : undefined;
+  return till.nails < (priceOfItem(item) ?? Infinity) ? 'nails' : undefined;
 }
 export function buy(till: Till, item: ItemId, bag: number): Till {
   if (refusal(till, item, bag)) return till;
-  return { ...till, nails: till.nails - ITEM_PRICES[item], items: { ...till.items, [item]: till.items[item] + 1 } };
+  return { ...till, nails: till.nails - priceOfItem(item)!, items: { ...till.items, [item]: till.items[item] + 1 } };
 }
 export const canForge = (till: Till, id: GearId): boolean => (priceOfGear(till.gear, id) ?? Infinity) <= till.nails;
 export function forge(till: Till, id: GearId): Till {
   if (!canForge(till, id)) return till;
   return { ...till, nails: till.nails - priceOfGear(till.gear, id)!, gear: { ...till.gear, [id]: (till.gear[id] ?? 0) + 1 } };
 }
-/** Is there anything on the counter that you could pay for right now? */
-export const canAfford = (till: Till): boolean => GEAR_IDS.some((id) => canForge(till, id)) || ITEMS.some((item) => till.nails >= ITEM_PRICES[item]);

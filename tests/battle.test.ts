@@ -49,8 +49,8 @@ describe('opponents of chapter two', () => {
   });
 
   it('never boost, never improvise and cannot be recruited while bound by a pact', () => {
-    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'pact', items: { tea: 0, salts: 0, biscuit: 1, trumpet: 0 } });
-    expect(canDo(state, { type: 'item', item: 'biscuit' })).toBe(false);
+    let state = startBattle([createCreature('gableback', 20)], createCreature('sootkit', 10), { foe: 'pact', items: { biscuit: 1, apple: 1 } });
+    for (const item of ['biscuit', 'apple'] as const) expect(canDo(state, { type: 'item', item })).toBe(false);
     expect(canDo(state, { type: 'offer', offer: 'rest' })).toBe(false);
     const rng = seededRng(5);
     for (let i = 0; i < 3; i++) {
@@ -382,46 +382,8 @@ describe('moves with a trick', () => {
     const me = knows('puppyEyes');
     const wild = { ...createCreature('mansaurd', 20, 'rest'), hp: 60 };
     const { state } = step(startBattle([me], wild), use(me, 'puppyEyes'), never);
-    expect(state.swayed).toBe(true);
-    expect(step(state, { type: 'offer', offer: 'rest' }, never).state.swayed).toBe(false);
-  });
-});
-
-describe('the satchel', () => {
-  const items = { tea: 1, salts: 1, biscuit: 1, trumpet: 1 };
-  const wild = createCreature('thatchling', 4, 'rest');
-
-  it('costs a turn and the item, and refuses to waste either', () => {
-    const start = startBattle([cat()], wild, { items });
-    for (const item of ['tea', 'salts'] as const) expect(canDo(start, { type: 'item', item }), item).toBe(false);
-    const hurt = startBattle([{ ...cat(), hp: 5 }], wild, { items });
-    const { state, events } = step(hurt, { type: 'item', item: 'tea' }, never);
-    expect(state.items.tea).toBe(0);
-    expect(canDo(state, { type: 'item', item: 'tea' })).toBe(false);
-    expect(events.map((e) => e.type)).toEqual(expect.arrayContaining(['item', 'heal', 'attack']));
-  });
-
-  it('salts put somebody back on their feet, and you can say who', () => {
-    const down = (species: SpeciesId) => ({ ...createCreature(species, 5), hp: 0 });
-    const start = startBattle([cat(), down('wickit'), down('weirling')], wild, { items });
-    expect(canDo(start, { type: 'item', item: 'salts', index: 0 })).toBe(false);
-    const { state } = step(start, { type: 'item', item: 'salts', index: 2 }, never);
-    expect(state.party.map((c) => c.hp > 0)).toEqual([true, false, true]);
-  });
-
-  it('a trumpet is three glory, and a biscuit opens doors', () => {
-    const start = startBattle([cat()], wild, { items });
-    expect(step(start, { type: 'item', item: 'trumpet' }, never).state.glory).toBe(5);
-    const fed = step(start, { type: 'item', item: 'biscuit' }, never).state;
-    expect(fed.swayed).toBe(true);
-    expect(canDo({ ...fed, items }, { type: 'item', item: 'biscuit' })).toBe(false);
-  });
-
-  it('never holds more than it can', () => {
-    const { bag } = NO_MODIFIERS;
-    const full = { tea: bag, salts: bag, biscuit: bag, trumpet: bag };
-    const { events } = step(startBattle([cat()], { ...wild, hp: 1 }, { items: full }), { type: 'move', index: 0 }, always);
-    expect(events.some((e) => e.type === 'foundItem')).toBe(false);
+    expect(state.swayed).toBeGreaterThan(1);
+    expect(step(state, { type: 'offer', offer: 'rest' }, never).state.swayed).toBe(1);
   });
 });
 

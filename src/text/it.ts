@@ -1,4 +1,4 @@
-import { ITEMS, type ElementId, type SpeciesId, type VowKind } from '../core/types.ts';
+import type { ElementId, SpeciesId, VowKind } from '../core/types.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
@@ -309,10 +309,22 @@ export const it: Messages = {
   },
 
   items: {
-    tea: { name: 'Thermos di Tè', detail: 'Recupera metà dei PS', used: 'Versi una tazza. La battaglia aspetta. È una valle fatta così.', found: 'Trovi anche un thermos di tè. È ancora caldo. Meglio non fare domande.' },
-    salts: { name: 'Boccetta di Sali', detail: 'Rimette in piedi qualcuno', used: 'Apri la boccetta di sali. Tutti fanno un passo indietro.', found: 'Trovi anche una boccetta di sali. L’hai trovata col naso.' },
-    biscuit: { name: 'Un Buon Biscotto', detail: 'Il prossimo giuramento convince di più', used: 'Porgi un biscotto. Guarda il biscotto. Poi guarda te, in un altro modo.', found: 'Trovi anche un biscotto. Di quelli buoni. Lo metti via in fretta.' },
-    trumpet: { name: 'Trombetta', detail: '+3 punti gloria', used: 'Te la suoni e te la canti. Qualcuno deve pur farlo.', found: 'Trovi anche una trombetta. Alla tua ballata farebbe comodo.' },
+    tea: { name: 'Thermos di Tè', detail: 'Recupera il 60% dei PS', used: 'Versi una tazza. La battaglia aspetta. È una valle fatta così.', found: 'Trovi un thermos di tè. È ancora caldo. Meglio non fare domande.' },
+    nectar: { name: 'Nettare d’Annata', detail: 'Recupera tutti i PS e si schiarisce le idee', used: 'Stappi il nettare. L’etichetta dice: PORZIONE PER UN DIO.', found: 'Trovi un’anfora di nettare. Su un monte molto alto, qualcuno si arrabbierà parecchio.' },
+    stew: { name: 'Stufato delle Valchirie', detail: 'Chi è in piedi recupera metà dei PS', used: 'Servi lo stufato. Sa di gloria, e di rape.', found: 'Trovi una pentola intera di stufato. Portarla in giro è meno eroico di quanto speravi.' },
+    salts: { name: 'Boccetta di Sali', detail: 'Rimette in piedi qualcuno, con il 75% dei PS', used: 'Apri la boccetta di sali. Tutti fanno un passo indietro.', found: 'Trovi una boccetta di sali. L’hai trovata col naso.' },
+    feather: { name: 'Piuma di Fenice', detail: 'Chi è a terra si rialza, con tutti i PS', used: 'Alzi la piuma. Prende fuoco. Anche la tua manica.', found: 'Trovi una piuma rossa. È già stata cenere almeno due volte.' },
+    trumpet: { name: 'Trombetta', detail: 'Riempie la gloria fino all’orlo', used: 'Te la suoni e te la canti. Qualcuno deve pur farlo.', found: 'Trovi una trombetta. Alla tua ballata farebbe comodo.' },
+    porridge: { name: 'Zuppa d’Avena di Ercole', detail: 'Colpisce il 50% più forte, finché non cambi', used: 'Porgi la zuppa. Sparisce in un boccone. Anche il cucchiaio.', found: 'Trovi una ciotola di zuppa d’avena. L’etichetta dice: UNA FATICA A CUCCHIAIO.' },
+    aegis: { name: 'Egida (un Coperchio)', detail: 'I prossimi 3 colpi contro di voi fanno metà danno', used: 'Alzi l’Egida. All’interno c’è ancora scritto MINESTRA.', found: 'Trovi un coperchio di pentola. Con la luce giusta, è lo scudo di una dea.' },
+    net: { name: 'Rete di Efesto', detail: 'Salta due turni. Funziona una volta con ciascuno', used: 'Lanci la rete. È fatta per prendere due dèi alla volta, quindi di posto ce n’è.', found: 'Trovi una rete d’oro. Ha un buco a forma di dio, rammendato con cura.' },
+    bolt: { name: 'Fulmine Usato', detail: 'Toglie metà dei PS che restano. Mai due volte', used: 'Scagli il fulmine. Andava lasciato un po’ prima.', found: 'Trovi un fulmine. Unico proprietario, tenuto bene.' },
+    biscuit: { name: 'Un Buon Biscotto', detail: 'Il prossimo giuramento convince il doppio', used: 'Porgi un biscotto. Guarda il biscotto. Poi guarda te, in un altro modo.', found: 'Trovi un biscotto. Uno di quelli buoni. Lo metti via in fretta.' },
+    apple: { name: 'Mela d’Oro', detail: 'Nessuno può rifiutare il prossimo giuramento', used: 'Porgi la mela d’oro. C’è scritto: ALLA PIÙ BELLA CREATURA. Nessuno gliel’aveva mai messo per iscritto.', found: 'Trovi una mela d’oro. L’ultima volta che ne hanno regalata una, ci hanno fatto una guerra.' },
+    fig: { name: 'Fico della Conoscenza', detail: 'Un livello in più, così', used: 'Mangia il fico. Ti guarda come se avesse appena capito qualcosa di te.', found: 'Trovi un fico. Sembra sapere chi sei.' },
+    spark: { name: 'Scintilla di Prometeo', detail: 'Tutto ciò che ha dalla nascita migliora del 3%, fino al 120%', used: 'Apri il barattolo. La scintilla salta, e per un attimo la vedi bruciare lì dentro.', found: 'Trovi una scintilla in un barattolo. Qualcuno l’ha rubata, e poi ha fatto i buchi nel coperchio.' },
+    cap: { name: 'Berretto di Ade', detail: 'Per 150 passi non ti nota nessuno', used: 'Ti metti il berretto. Non ti vede nessuno. Saluti con la mano, per sicurezza.', found: 'Trovi un berretto invisibile. Con il piede.' },
+    sandal: { name: 'Un Sandalo Alato', detail: 'Vi riporta tutti all’ultimo bollitore', used: 'Ti infili il sandalo. Un piede vola a casa. Il resto di te lo segue.', found: 'Trovi un sandalo con un’ala. Uno solo.' },
   },
 
   jobs: {
@@ -440,10 +452,8 @@ export const it: Messages = {
     vows: (held) => `Giuramenti: ${manyVows(held.plain, 'plain')}, ${manyVows(held.solemn, 'solemn')}, ${manyVows(held.gold, 'gold')}.`,
     team: 'Squadra e Gilda',
     teamDetail: 'Chi viene con te (T)',
-    satchel: (held) => {
-      const all = ITEMS.filter((id) => held[id] > 0).map((id) => `${it.items[id].name} ×${held[id]}`);
-      return `Sacca: ${all.join(', ') || 'un po’ di spago e un bottone'}.`;
-    },
+    satchel: 'Sacca',
+    satchelDetail: (count) => (count > 0 ? `Dentro ${count === 1 ? 'c’è 1 cosa' : `ci sono ${count} cose`}` : 'Dello spago e un bottone'),
     nails: (n, metSmith) => `Chiodi: ${n}${metSmith || n === 0 ? '' : '. A qualcuno serviranno'}.`,
     skills: 'Abilità',
     skillsDetail: (toSpend) => (toSpend > 0 ? `${points(toSpend)} da usare (K)` : 'Cambiare è gratis (K)'),
@@ -650,6 +660,24 @@ export const it: Messages = {
     full: 'Nella sacca non ce ne stanno più',
   },
 
+  satchel: {
+    title: (found, all) => `Che cosa tiri fuori? Hai trovato ${found} delle ${all} cose sparse per la valle.`,
+    unseen: (steps) => (steps === 1 ? 'Non ti nota nessuno ancora per un passo.' : `Non ti nota nessuno ancora per ${steps} passi.`),
+    forFights: (detail) => `${detail}. Serve in battaglia`,
+    notNeeded: (detail) => `${detail}. Adesso non serve a nessuno`,
+    outdoors: (detail) => `${detail}. Funziona solo all’aperto`,
+    who: (item) => `${it.items[item].name}: a chi?`,
+    level: (level, next) => `Livello ${level}, poi ${next}`,
+    kindled: (id, before, after) => (before === after ? `${name(id)} sta un po’ più dritto di prima. È ancora ${after}, ma migliore.` : `${name(id)} sta un po’ più dritto di prima. Da ${before} a ${after}!`),
+    capOff: '(Il berretto scivola via. Un uccello ti guarda, e poi guarda altrove, per educazione.)',
+    lying: 'Qualcuno ha posato qui qualcosa, e in giro non c’è nessuno a cui chiedere.',
+    buried: '(Qualcosa luccica tra i sassi. Scavi con tutte e due le mani.)',
+    buriedCat: '(Lancelynx si siede accanto a un punto del terreno e studia il cielo. Tu scavi.)',
+    nose: '(Lancelynx si è fermato. Qui intorno c’è un odore interessante. Vorrebbe farti credere che l’hai notato tu.)',
+    into: (what, detail) => `Nella sacca: ${what}. ${detail}.`,
+    also: (parts) => `E lì accanto: ${parts}.`,
+  },
+
   evolution: {
     ask: (id) => `${name(id)} si è messo sull’attenti. Vuole mostrarti qualcosa.`,
     yes: 'Avanti, allora',
@@ -683,6 +711,7 @@ export const it: Messages = {
     lucky: 'Un colpo da ballata!',
     marked: (who) => `${who} ha mostrato dove fa male. Il prossimo colpo sarà fortunato.`,
     sways: 'Comincia a sciogliersi. Il prossimo giuramento convincerà di più.',
+    swaysSure: 'Ha dimenticato ogni obiezione che abbia mai avuto. Il prossimo giuramento è cosa fatta.',
     speaks: (id, well) => (well ? `Parla ${name(id)}. Con le persone ci sa fare.` : `Parla ${name(id)}. Non è il suo forte.`),
     boost: (spend) => (spend > 0 ? `Potenzia ×${spend}` : 'Potenzia (B)'),
     boostLabel: (spend, held) => `Potenzia. Punti gloria usati: ${spend} su ${held}`,
@@ -705,9 +734,23 @@ export const it: Messages = {
     whichItem: 'Che cosa tiri fuori dalla sacca?',
     left: (count) => `×${count}`,
     costsTurn: 'Costa un turno, come una mossa.',
+    still: {
+      cover: (hits) => (hits === 1 ? 'L’Egida regge ancora un colpo.' : `L’Egida regge ancora ${hits} colpi.`),
+      strength: 'Si sente ancora il profumo della zuppa d’avena.',
+      swayed: 'Ti ascolta con più attenzione del solito.',
+      sure: 'Ormai non può dirti di no.',
+      held: 'È ancora alle prese con la rete.',
+    },
     reviveWho: 'A chi dai i sali?',
     run: 'Fuggi',
     revived: (id) => `${name(id)} si tira su, starnutisce e chiede chi ha vinto.`,
+    allRevived: 'Si tirano su, starnutiscono e chiedono chi ha vinto.',
+    allHeal: 'Stanno già tutti meglio.',
+    strengthened: (who) => `${who} guarda una montagna, e poi le proprie zampe. Ora colpisce il 50% più forte.`,
+    covered: (hits) => `I prossimi ${hits} colpi faranno solo metà danno.`,
+    caught: (who) => `${who} è in trappola. Non ci cascherà una seconda volta.`,
+    tangled: (who) => `${who} ha da fare con la rete.`,
+    struck: (who) => `${who} ha perso metà di quello che restava. Il fulmine non cade mai due volte nello stesso punto.`,
     grit: (who) => `Per ${who} era finita. Nessuno gliel’ha detto.`,
     vowSaved: 'Non l’ha nemmeno stropicciato. Quel giuramento puoi usarlo ancora.',
     mood: { listening: 'Ti ascolta', curious: 'Ci sta pensando', unmoved: 'Non fa una piega' },

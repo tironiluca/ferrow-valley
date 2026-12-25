@@ -1,0 +1,99 @@
+import type { ItemId, VowKind } from '../core/types.ts';
+import type { Cell } from '../core/world.ts';
+import { lampId, type Flags, type MapId, type Place } from './map.ts';
+import type { Flag } from './story.ts';
+
+/*
+ * What is lying around in the valley. Everything here can be found once, and nothing here is needed: a treasure that you have to
+ * find is a key. They are in corners, because "is there anything in that corner?" is the cheapest question a map can ask, and it
+ * only stays a question if the answer is sometimes yes.
+ *
+ * Some you can see from far away, and you wonder how to get there. The others are buried, and it takes a nose to find them. There is
+ * one nose in your party. For a few chapters there isn't, and that is the only place in the rules where you can feel it is gone.
+ *
+ * `since` puts something new on a map you already know. There is no point in walking home if home is the same as before.
+ */
+
+export interface Treasure extends Place {
+  items?: Partial<Record<ItemId, number>>;
+  nails?: number;
+  vows?: Partial<Record<VowKind, number>>;
+  buried?: true;
+  since?: Flag;
+}
+
+const at = (map: MapId, x: number, y: number, holds: Omit<Treasure, 'map' | 'cell'>): Treasure => ({ map, cell: { x, y }, ...holds });
+
+export const TREASURES: readonly Treasure[] = [
+  // The first one is in the first room, behind the pleas. Whoever walks around the pile has learned how to play this game.
+  at('guild', 8, 1, { items: { biscuit: 1, tea: 1 } }),
+
+  at('village', 2, 13, { items: { trumpet: 1 }, nails: 4 }),
+  at('village', 22, 4, { items: { spark: 1 }, buried: true }),
+  at('village', 17, 9, { items: { net: 1 }, nails: 8, since: 'homeAgain' }),
+  at('village', 2, 16, { items: { feather: 1 }, since: 'catLeft' }),
+  at('village', 7, 14, { items: { fig: 1 }, buried: true, since: 'damMended' }),
+
+  at('commons', 14, 1, { items: { salts: 1 } }),
+  at('commons', 1, 9, { items: { porridge: 1 }, buried: true }),
+  at('commons', 22, 13, { items: { aegis: 1 }, nails: 6 }),
+  at('commons', 23, 6, { items: { stew: 1 }, nails: 12, since: 'homeAgain' }),
+  at('commons', 3, 6, { items: { bolt: 2 }, since: 'catLeft' }),
+
+  at('road', 3, 23, { items: { salts: 1, cap: 1 } }),
+  at('road', 17, 11, { items: { bolt: 1 }, nails: 10 }),
+  at('road', 4, 10, { items: { spark: 1 }, buried: true }),
+  at('road', 2, 4, { items: { nectar: 1 } }),
+  at('road', 15, 21, { vows: { gold: 1 }, buried: true }),
+
+  at('further', 25, 9, { items: { aegis: 2 } }),
+  at('further', 2, 9, { items: { nectar: 1, sandal: 1 } }),
+  // For the fairest. Nobody has ever agreed on who that is, so somebody buried it.
+  at('further', 23, 2, { items: { apple: 1 }, buried: true }),
+  at('further', 18, 15, { items: { fig: 1 }, buried: true }),
+
+  at('tallow', 2, 13, { items: { stew: 1 } }),
+  at('tallow', 5, 2, { items: { fig: 1 }, buried: true }),
+  at('tallow', 22, 6, { items: { porridge: 2 } }),
+  at('tallow', 16, 15, { items: { nectar: 2 }, since: 'catLeft' }),
+  at('jospers', 1, 1, { items: { spark: 1 }, since: 'homeAgain' }),
+
+  at('highMeadow', 25, 3, { items: { fig: 1 } }),
+  at('highMeadow', 2, 15, { items: { spark: 1 }, buried: true }),
+  at('highMeadow', 25, 14, { items: { net: 2 } }),
+  at('highMeadow', 7, 13, { items: { feather: 1 }, nails: 20, since: 'catLeft' }),
+
+  // One on every ledge. It is a long way down, and a few of these are the reason to look at the scenery.
+  at('waterfall', 16, 1, { items: { tea: 2 }, nails: 10 }),
+  at('waterfall', 15, 6, { items: { bolt: 1 } }),
+  at('waterfall', 15, 11, { items: { aegis: 1, porridge: 1 } }),
+  at('waterfall', 15, 18, { items: { nectar: 1 } }),
+  at('waterfall', 15, 21, { items: { net: 1, cap: 1 }, buried: true }),
+  at('waterfall', 15, 26, { items: { salts: 2 }, nails: 20 }),
+  at('waterfall', 15, 31, { items: { feather: 1 } }),
+  at('waterfall', 15, 36, { items: { spark: 1 }, buried: true }),
+  at('waterfall', 16, 41, { items: { fig: 1 } }),
+  at('waterfall', 1, 46, { items: { apple: 1 }, buried: true }),
+
+  at('dam', 2, 15, { items: { spark: 1 }, nails: 30, since: 'damMended' }),
+];
+
+/** Remembered in the save by this name, like a lamp. */
+export const treasureId = ({ map, cell }: Place): string => lampId(map, cell);
+
+type Hoard = { flags: Flags; found: readonly string[] };
+const isThere = ({ flags, found }: Hoard) => (treasure: Treasure): boolean =>
+  (!treasure.since || flags[treasure.since]) && !found.includes(treasureId(treasure));
+
+export const treasuresOn = (map: MapId, hoard: Hoard): Treasure[] => TREASURES.filter((treasure) => treasure.map === map).filter(isThere(hoard));
+export const treasureAt = (map: MapId, { x, y }: Cell, hoard: Hoard): Treasure | undefined => treasuresOn(map, hoard).find(({ cell }) => cell.x === x && cell.y === y);
+
+/** There is only a handful of these in the whole valley, so they get a chest. */
+const RARE: readonly ItemId[] = ['fig', 'spark', 'apple', 'feather'];
+export const isRare = ({ items = {} }: Treasure): boolean => RARE.some((item) => items[item]);
+
+/** How far away something buried begins to glitter: with a cat next to you, and without. */
+const NOSE = 5;
+const ALONE = 1;
+export const glitters = ({ cell }: Treasure, you: Cell, hasCat: boolean): boolean =>
+  Math.max(Math.abs(cell.x - you.x), Math.abs(cell.y - you.y)) <= (hasCat ? NOSE : ALONE);

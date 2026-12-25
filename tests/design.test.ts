@@ -6,14 +6,14 @@ import { canForget, decline, MOVE_SLOTS, movesOf, remember, repertoire } from '.
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { BEATS, DESK_VOWS, MOVES, rootOf, SCHOOLS, SPECIES, stageOf } from '../src/data/creatures.ts';
 import { GESTURES, gestureOf } from '../src/data/strikes.ts';
-import { KETTLE_TEA } from '../src/data/items.ts';
+import { KETTLE_TEA, nothing } from '../src/data/items.ts';
 import { battlesToReach, encountersUntilLegendary, simulate, simulateTeams, trainingWorth } from '../src/core/simulate.ts';
 import { findPath, followStep, neighbour, same, type Cell } from '../src/core/world.ts';
 import { PROJECTIONS } from '../src/core/projection.ts';
 import { catCell, habitatAt, isPitchDark, isWalkable, lampId, lampsOf, LEGENDARY, MAPS, SAFE_SPOT, START, tileAt, type MapId } from '../src/data/map.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { canImprove, improve, maxRank, modifiersOf, priceOf, SKILL_IDS, SKILLS, SLOTS, toggle, type Ranks, type SkillBook, type SkillId } from '../src/data/skills.ts';
-import { buy, forge, GEAR_IDS, improvements, ITEM_PRICES, priceOfGear, refusal, wearing, type Till } from '../src/data/smithy.ts';
+import { buy, forge, GEAR_IDS, improvements, priceOfItem, priceOfGear, refusal, wearing, type Till } from '../src/data/smithy.ts';
 import { BATTLERS } from '../src/art/battlers.ts';
 import { auraOf, render } from '../src/art/sculpt.ts';
 import { evenGifts, gradeOf, GRADES, LEAST, MOST, powerOf, rollGifts, type Grade } from '../src/core/gifts.ts';
@@ -131,7 +131,7 @@ describe('gifts', () => {
 });
 
 describe('the smith', () => {
-  const till: Till = { nails: 60, items: { tea: 8, salts: 0, biscuit: 0, trumpet: 0 }, gear: {} };
+  const till: Till = { nails: 60, items: { ...nothing(), tea: 8 }, gear: {} };
 
   it('takes nails for everything, and never more than you have', () => {
     const bought = buy(till, 'tea', NO_MODIFIERS.bag);
@@ -166,7 +166,7 @@ describe('the smith', () => {
 
   it('can sell you something after two or three fights, and never everything at once', () => {
     const fight = nailsFor(createCreature('thatchling', 6));
-    expect(ITEM_PRICES.tea).toBeLessThanOrEqual(fight * 2);
+    expect(priceOfItem('tea')).toBeLessThanOrEqual(fight * 2);
     expect(priceOfGear({}, 'sword')).toBeLessThanOrEqual(fight * 3);
     const all = GEAR_IDS.flatMap((id) => Array.from({ length: improvements(id) }, (_, rank) => priceOfGear({ [id]: rank }, id)!)).reduce((a, b) => a + b, 0);
     expect(all).toBeGreaterThan(fight * 40);
@@ -704,7 +704,7 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 9, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
+    expect(next).toMatchObject({ version: 10, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
     expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
@@ -742,7 +742,7 @@ describe('saves', () => {
 
   it('turns a courier into a hero, with everything they were carrying', () => {
     const next = migrate(courierSave())!;
-    expect(next).toMatchObject({ version: 9, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next).toMatchObject({ version: 10, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
     expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
     expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
     expect(next.flags.lancelynxRefused).toBe(true);
@@ -769,7 +769,7 @@ describe('saves', () => {
       expect(Object.values(creature.gifts).every((gift) => gift >= 100 && gift <= 110)).toBe(true);
     });
     expect(migrate(save)).toEqual(next);
-    expect(next).toMatchObject({ version: 9, nails: 20, gear: {} });
+    expect(next).toMatchObject({ version: 10, nails: 20, gear: {} });
     expect(next.flags.metSmith).toBe(false);
   });
 

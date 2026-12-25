@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { CHIMNEYS, type Building } from '../art/buildings.ts';
+import { CHIMNEYS, WHEEL_FRAMES, type Building } from '../art/buildings.ts';
 import type { Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
-import { building, creatureFace, feetOf, forestFloor, ground, look, PAINTED, personFace, registerTextures, rock, texture, type Face } from '../art/textures.ts';
+import { building, creatureFace, feetOf, forestFloor, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
@@ -31,6 +31,7 @@ import { modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
 import { objective, THANKS, type Flag, type Objective } from '../data/story.ts';
 import { concede, speaker, talkTo, type Outcome, type Talk } from '../data/talks.ts';
+import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } from '../data/treasures.ts';
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { meet, newSession, saveSession, see, type Session } from '../state.ts';
 import { t } from '../text/index.ts';
@@ -46,6 +47,8 @@ import { calm, pageSize } from './screen.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
+/** From one picture of the wheel to the next. A paddle goes by about every second. */
+const WHEEL_MS = 150;
 /** Recruiting pays more than winning, because that is the behaviour this game is about. */
 const SKILL_POINTS: Partial<Record<BattleState['phase'], number>> = { won: 1, recruited: 2 };
 const WANTS: readonly Want[] = ['meal', 'rest', 'company'];
@@ -54,10 +57,10 @@ const GROUND_DEPTH = -10_000;
 const MARKER_DEPTH = 2_000_000;
 
 /** Pictures have more pixels than the map has units. */
+const FINE = 1 / ART;
 /** Ten tiles of ox, and where its feet are on its own picture. */
 const OXBOUGH_SCALE = 0.24;
 const OXBOUGH_FEET = 0.95;
-const FINE = 1 / ART;
 
 export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, DamStage {
   session: Session;
@@ -73,6 +76,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private people = new Map<NpcId, Phaser.GameObjects.Sprite>();
   /** Those of them who are people, and look up when you come close. */
   private folk = new Map<PersonNpc, Person>();
+  /** What is lying around here, and what you see of it. */
+  private hoard: { treasure: Treasure; image: Phaser.GameObjects.Image | Phaser.GameObjects.Container }[] = [];
   private talkingTo: NpcId | undefined;
   private wheel: Phaser.GameObjects.Image | undefined;
   private marker!: Phaser.GameObjects.Image;
@@ -145,11 +150,13 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   override update(now: number): void {
     this.ambience.move(now);
-    if (this.wheel && this.isTurning) this.wheel.angle += 0.8;
+    if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(now / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
     for (const fall of this.falls) fall.tilePositionY = -now * 0.1;
     this.hero.live(now);
     this.cat.actor.live(now, this.cat.moving);
     for (const [id, person] of this.folk) person.live(now, id === this.talkingTo && this.ui.speaking);
+    // Nobody sees you. You see yourself a little, or you would walk into things.
+    this.hero.sprite.setAlpha(this.session.unseen > 0 ? 0.5 : 1);
     // Once you are there, the arrow is only in the way of a face.
     this.marker.setAlpha(this.isClose(this.marker) ? 0 : 1);
     this.drawDarkness();
@@ -271,8 +278,16 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   private arrive(cell: Cell): void {
     this.notice();
-    this.session.stepsSinceBattle += 1;
-    saveSession(this.session);
+    const { session } = this;
+    const hidden = session.unseen > 0;
+    if (hidden) session.unseen -= 1;
+    session.stepsSinceBattle = hidden ? 0 : session.stepsSinceBattle + 1;
+    saveSession(session);
+    const treasure = treasureAt(session.map, cell, session);
+    if (treasure) return void this.pause(() => this.pickUp(treasure));
+    if (hidden && session.unseen === 0) return void this.pause(() => this.ui.say('', [t().satchel.capOff]));
+    if (this.sniff()) return void this.pause(() => this.ui.say('', [t().satchel.nose]));
+    if (hidden) return;
     const habitat = habitatAt(this.session.map, cell, this.session.lamps, this.session.flags);
     const { modifiers } = this;
     if (!habitat || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
@@ -288,41 +303,81 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     void this.startBattle(seasoned(createCreature(species, level, pick(WANTS, Math.random), gifts), Math.random), { foe: habitat.saving ? 'saving' : 'calm' });
   }
 
+  /** Shows what glitters around you. Returns true if it was Lancelynx who found it, and has never mentioned that it can. */
+  private sniff(): boolean {
+    const news = this.hoard.filter(({ treasure, image }) => !image.visible && glitters(treasure, this.session.cell, this.catIsHere));
+    for (const { image } of news) image.setVisible(true);
+    if (news.length === 0 || !this.catIsHere || this.heard.has('nose')) return false;
+    this.heard.add('nose');
+    return true;
+  }
+
+  private async pickUp(treasure: Treasure): Promise<void> {
+    const { items = {}, nails = 0, vows = {}, buried } = treasure;
+    const { session } = this;
+    const text = t().satchel;
+    session.found.push(treasureId(treasure));
+    this.collect(treasure);
+    saveSession(session);
+    const here = this.hoard.filter((one) => one.treasure === treasure);
+    this.hoard = this.hoard.filter((one) => one.treasure !== treasure);
+    for (const { image } of here) {
+      this.tweens.killTweensOf(image);
+      this.tweens.add({ targets: image, y: '-=9', alpha: 0, duration: 260, ease: 'Quad.out' });
+    }
+    this.drawn = this.picture;
+    if (buried) await this.ui.say('', [this.catIsHere ? text.buriedCat : text.buried]);
+    else if (!this.heard.has('lying')) await this.ui.say('', [text.lying]);
+    this.heard.add('lying');
+    for (const item of Object.keys(items) as ItemId[]) {
+      const { name, detail, found } = t().items[item];
+      await this.ui.say('', [found, text.into(`${items[item]} × ${name}`, detail)], { quiet: itemPicture(item) });
+    }
+    const rest = this.partsOf({ nails, vows });
+    if (rest.length > 0) await this.ui.say('', [text.also(rest.join(', '))]);
+  }
+
   /** What your skills and the smith's work add up to. */
   get modifiers(): Modifiers {
     return wearing(modifiersOf(this.session.skills), this.session.gear);
   }
 
   private travel(exit: Exit): Promise<void> {
-    return this.pause(async () => {
-      const { session } = this;
-      // Decided at the door. By the time you are through it, some of this isn't true any more.
-      const events = arrivalsAt(exit.to, session).filter((event) => event.sets || event.then || !this.heard.has(event));
-      for (const { farewell } of events) if (farewell) await this.showCard(farewell());
-      this.cameras.main.fadeOut(160, 35, 38, 58);
-      await this.wait(180);
-      for (const { card } of events) if (card) await this.showCard(card());
-      // Whoever wouldn't come down the stairs is still sitting next to them.
-      const cat = session.map === 'cellar' ? START.cat : undefined;
-      session.map = exit.to;
-      session.cell = { ...exit.arrive };
-      if (exit.rest) session.rest = { map: exit.rest.map, cell: { ...exit.rest.cell } };
-      this.facing = exit.facing;
-      for (const event of events) {
-        this.heard.add(event);
-        if (event.sets) this.raise(event.sets);
+    return this.pause(() => this.go(exit));
+  }
+  /** One foot first. Whatever would have happened if you had walked home still happens. */
+  flyHome(): Promise<void> {
+    const { map, cell } = this.session.rest;
+    return this.go({ to: map, arrive: cell, facing: 'down' });
+  }
+  private async go(exit: Pick<Exit, 'to' | 'arrive' | 'facing' | 'rest'>): Promise<void> {
+    const { session } = this;
+    // Decided at the door. By the time you are through it, some of this isn't true any more.
+    const events = arrivalsAt(exit.to, session).filter((event) => event.sets || event.then || !this.heard.has(event));
+    for (const { farewell } of events) if (farewell) await this.showCard(farewell());
+    this.cameras.main.fadeOut(160, 35, 38, 58);
+    await this.wait(180);
+    for (const { card } of events) if (card) await this.showCard(card());
+    // Whoever wouldn't come down the stairs is still sitting next to them.
+    const cat = session.map === 'cellar' ? START.cat : undefined;
+    session.map = exit.to;
+    session.cell = { ...exit.arrive };
+    if (exit.rest) session.rest = { map: exit.rest.map, cell: { ...exit.rest.cell } };
+    this.facing = exit.facing;
+    for (const event of events) {
+      this.heard.add(event);
+      if (event.sets) this.raise(event.sets);
+    }
+    this.buildWorld(cat);
+    this.cameras.main.fadeIn(200, 35, 38, 58);
+    for (const { lines, then } of events) {
+      const said = lines?.(exit.to) ?? [];
+      if (said.length > 0) {
+        await this.wait(400);
+        await this.ui.say('', said);
       }
-      this.buildWorld(cat);
-      this.cameras.main.fadeIn(200, 35, 38, 58);
-      for (const { lines, then } of events) {
-        const said = lines?.(exit.to) ?? [];
-        if (said.length > 0) {
-          await this.wait(400);
-          await this.ui.say('', said);
-        }
-        if (then) await this.perform(then);
-      }
-    });
+      if (then) await this.perform(then);
+    }
   }
 
   private showCard({ title, lines, button }: { title: string; lines: readonly string[]; button: string }): Promise<void> {
@@ -401,6 +456,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (npc) return this.talk(npc);
     // What you face comes first, then what you stand on.
     const { map } = this.session;
+    const treasure = treasureAt(map, cell, this.session);
+    if (treasure && this.hoard.some((one) => one.treasure === treasure && one.image.visible)) return this.pause(() => this.pickUp(treasure));
     const tile = this.tile(cell);
     const found = examine(map, cell, this.session) ?? examine(map, this.session.cell, this.session);
     if (found) return this.pause(() => this.play(found));
@@ -538,7 +595,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (rival === 'tollwether') await this.showCard(t().story.chapterThreeEnd);
   }
 
-  private collect({ points, nails, vows = {}, items = {} }: Prize): void {
+  private collect({ points = 0, nails = 0, vows = {}, items = {} }: Partial<Prize>): void {
     const { session } = this;
     session.skills.points += points;
     session.nails += nails;
@@ -549,7 +606,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   describe(prize: Prize): string {
     return t().story.duel.prize(this.partsOf(prize).join(', '));
   }
-  partsOf({ points, nails, vows = {}, items = {} }: Prize): string[] {
+  partsOf({ points = 0, nails = 0, vows = {}, items = {} }: Partial<Prize>): string[] {
     const { duel } = t().story;
     return [
       ...(points > 0 ? [duel.points(points)] : []),
@@ -769,7 +826,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       const spot = whereIs(id, this.session);
       return spot?.map === map ? [`${id}${spot.creature}${spot.cell.x},${spot.cell.y}`] : [];
     });
-    return [map, editionOf(map, flags), seasonOf(map, flags), isGateOpen(map, flags), this.catIsHere, ...people].join('/');
+    return [map, editionOf(map, flags), seasonOf(map, flags), isGateOpen(map, flags), this.catIsHere, ...people, ...treasuresOn(map, this.session).map(treasureId)].join('/');
   }
   redraw(): void {
     if (this.picture === this.drawn) return;
@@ -792,6 +849,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.folk.clear();
     this.wheel = undefined;
     this.falls = [];
+    this.hoard = [];
 
     this.buildGround();
     tilesOf(this.session.map, this.session.flags).forEach((row, y) => [...row].forEach((tile, x) => this.buildTile(tile as Tile, { x, y })));
@@ -799,9 +857,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       const spot = whereIs(id, this.session);
       if (spot?.map === this.session.map) this.people.set(id, this.buildNpc(id, spot));
     }
+    for (const treasure of treasuresOn(this.session.map, this.session)) this.hoard.push({ treasure, image: this.buildTreasure(treasure) });
     this.buildPlayer();
     this.buildCat(cat);
     this.notice();
+    this.sniff();
 
     this.marker = this.track(this.add.image(0, 0, look.prop(this, 'marker')).setOrigin(0.5, 1).setScale(FINE));
     if (!calm()) {
@@ -894,7 +954,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const prop = propAt(tile);
     if (prop) stand(look.prop(this, prop, snowy));
     if (tile === '*') stand(look.prop(this, lamps.includes(lampId(map, cell)) ? 'lampLit' : 'lamp', snowy));
-    if (tile === 'w') this.wheel = this.track(this.add.image(x, y - 7, look.prop(this, 'wheel', snowy)).setScale(FINE).setDepth(y + TILE));
+    if (tile === 'w') {
+      const { key, anchor } = wheelAt(this, view, 0, snowy);
+      // The mill was there first, but the wheel is on this side of it.
+      this.wheel = this.place(key, anchor, cell).setDepth(y + 1);
+    }
     const tuft = tuftAt(tile);
     if (!tuft) return;
     const blades = ([[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]] as const).map(([dx, dy], i) => {
@@ -969,6 +1033,25 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.track(this.add.image(x, y + 1, texture.bigShadow).setDisplaySize(wide * TILE * 1.15, deep * TILE).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.45));
     this.tweens.add({ targets: sprite, scaleY: 0.985 * OXBOUGH_SCALE, duration: 2800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     return sprite;
+  }
+
+  /** A chest for what there is only a handful of, a bundle for the rest. What is buried is only a glint, and only from close by. */
+  private buildTreasure(treasure: Treasure): Phaser.GameObjects.Image | Phaser.GameObjects.Container {
+    const { x, y } = this.projection.toScreen(treasure.cell);
+    if (treasure.buried) {
+      const [glow, star] = [this.add.image(0, 0, texture.glow).setScale(0.5).setTint(0xffd35c), this.add.image(0, 0, texture.star).setScale(0.62)];
+      if (!calm()) {
+        this.tweens.add({ targets: star, scale: 0.3, angle: 90, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        this.tweens.add({ targets: glow, alpha: 0.4, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      }
+      return this.track(this.add.container(x, y - 2, [glow, star]).setDepth(y + TILE / 2).setVisible(false));
+    }
+    this.track(this.add.image(x, y + 3, texture.shadow).setScale(FINE).setDepth(y - 0.5));
+    if (isRare(treasure)) {
+      const { key, anchor } = building(this, 'chest', this.session.view, this.isSnowy);
+      return this.place(key, anchor, treasure.cell).setDepth(y);
+    }
+    return this.track(this.add.image(x, y + 5, look.prop(this, 'bundle', this.isSnowy)).setOrigin(0.5, 1).setScale(FINE).setDepth(y));
   }
 
   private buildCreature(species: SpeciesId, x: number, y: number): Phaser.GameObjects.Sprite {

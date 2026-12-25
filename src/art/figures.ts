@@ -280,15 +280,6 @@ export const PROPS = {
       limb('#9c3b46', [[17.4, 11, 1.1], [23.8, 11, 1.1]]), limb('#9c3b46', [[17.4, 27, 1.1], [23.8, 27, 1.1]]), ...[-2, 0, 2].map((i) => limb('#d3423a', [[20.6 + i, 28, 0.6], [20.6 + i * 1.2, 33 - Math.abs(i) * 0.6, 0.4]])),
     ],
   },
-  sign: {
-    width: 34,
-    height: 34,
-    parts: [
-      limb('#7a5238', [[17, 6, 2.2], [17, 32, 2.6]], { tex: 'fur' }), ball('#5a9c50', 11, 32, 4, 2), ball('#4a8a48', 22, 32.4, 4, 1.8),
-      cut('#b58458', [[2, 5], [28, 4], [32.5, 9], [28, 14], [2, 13]], { tex: 'planks' }), cut('#a9764f', [[6, 15], [31, 16], [30, 23], [5, 22]], { tex: 'planks' }),
-      ...letters([[5, 8, 21], [5, 11, 15], [9, 19, 18]], '#4b3226'), ball('#3a3645', 17, 9, 0.9), ball('#3a3645', 17, 19, 0.9),
-    ],
-  },
   /** Where the scarecrow used to be. */
   pole: {
     width: 34,
@@ -307,15 +298,6 @@ export const PROPS = {
       blob('#9a95a2', [[6, 34], [5.5, 12], [10, 4], [17, 2], [23, 5], [26.5, 13], [26, 34]], { tex: 'crumbs' }),
       mark(limb('#4fabc8', [[5, 13, 0.9], [27, 13, 0.9]])), mark(limb('#6fa8bc', [[5, 20, 0.7], [27, 20, 0.7]])), mark(limb('#6fa8bc', [[5, 26, 0.7], [27, 26, 0.7]])),
       ...letters([[10, 10, 12], [10, 17, 9], [10, 23, 12]], '#565060'), mark(ball('#7d9450', 7, 31, 4, 3)), mark(ball('#7d9450', 24, 30, 3, 4)),
-    ],
-  },
-  /** On a board outside the smithy, where nobody can say later that they didn't see it. */
-  notice: {
-    width: 32,
-    height: 38,
-    parts: [
-      limb('#7a5238', [[7, 8, 1.9], [7, 36, 2.2]], { tex: 'fur' }), limb('#7a5238', [[25, 8, 1.9], [25, 36, 2.2]], { tex: 'fur' }), cut('#a9764f', [[2, 6], [30, 6], [30, 25], [2, 25]], { tex: 'planks' }), cut('#7a5238', [[0, 6], [16, 0.5], [32, 6], [32, 8], [0, 8]], { tex: 'planks' }),
-      cut('#fdf6e6', [[7, 9.5], [21, 9], [21.6, 23], [7.4, 23.6]], { flat: true }), ...letters([[9, 12.6, 10], [9, 15.4, 8], [9, 18.2, 10]], '#4a4658'), mark(ball('#c0392f', 18.4, 20.6, 1.9)), cut('#ecdcb8', [[23, 11], [28, 11.6], [27.6, 18], [23, 17.6]], { flat: true }),
     ],
   },
   /** The noon cart. One donkey, two wheels, and no particular hurry. */
@@ -346,22 +328,15 @@ export const PROPS = {
   },
   barrel: { width: 24, height: 30, parts: [blob('#a9764f', [[4, 6], [12, 4], [20, 6], [22, 16], [20, 26], [12, 28], [4, 26], [2, 16]], { tex: 'planks' }), mark(limb('#5a6375', [[1, 10, 1.1], [23, 10, 1.1]])), mark(limb('#5a6375', [[1, 21, 1.1], [23, 21, 1.1]])), ball('#c99a6c', 12, 6, 8, 2.6), mark(ball('#4fabc8', 12, 6, 6, 1.7, 0, { flat: true }))] },
   sacks: { width: 34, height: 26, parts: [blob('#d3c09a', [[3, 23], [4, 11], [9, 8], [14, 11], [16, 23]], { tex: 'crumbs' }), blob('#e3d3b0', [[15, 24], [16, 10], [22, 6], [28, 10], [31, 24]], { tex: 'crumbs' }), ball('#c4ae84', 22, 6.6, 3.6, 2), limb('#9c3b46', [[19, 9, 0.8], [25, 9, 0.8]]), mark(ball('#c9973a', 23, 17, 3, 3))] },
-  crate: { width: 28, height: 28, parts: [cut('#c99a6c', [[2, 8], [14, 3], [26, 8], [14, 12]], { tex: 'planks' }), cut('#a9764f', [[2, 8], [14, 12], [14, 27], [2, 22]], { tex: 'planks' }), cut('#7f573d', [[14, 12], [26, 8], [26, 22], [14, 27]], { tex: 'planks' }), mark(limb('#6b4631', [[2, 9, 1], [14, 25, 1]]))] },
   fence: { width: 34, height: 24, parts: [limb('#8f6244', [[0, 11, 1.5], [34, 11, 1.5]], { tex: 'fur' }), limb('#8f6244', [[0, 18, 1.5], [34, 18, 1.5]], { tex: 'fur' }), limb('#a9764f', [[5, 5, 2], [5, 22, 2.2]], { tex: 'fur' }), limb('#a9764f', [[28, 5, 2], [28, 22, 2.2]], { tex: 'fur' })] },
-  wheel: {
-    width: 56,
-    height: 56,
+  /** Somebody has put this down and forgotten where. */
+  bundle: {
+    width: 26,
+    height: 24,
     parts: [
-      ...Array.from({ length: 8 }, (_, i) => {
-        const angle = (i / 8) * Math.PI * 2;
-        const at = (r: number, off: number): readonly [number, number] => [28 + Math.cos(angle) * r - Math.sin(angle) * off, 28 + Math.sin(angle) * r + Math.cos(angle) * off];
-        return [limb('#8f6244', [[28, 28, 1.6], [...at(21, 0), 1.6]]), cut('#7a5238', [at(19, -5), at(27.4, -5.6), at(27.4, 5.6), at(19, 5)], { tex: 'planks' })];
-      }).flat(),
-      ...Array.from({ length: 24 }, (_, i) => {
-        const [from, to] = [(i / 24) * Math.PI * 2, ((i + 1) / 24) * Math.PI * 2];
-        return limb('#a9764f', [[28 + Math.cos(from) * 20, 28 + Math.sin(from) * 20, 2.2], [28 + Math.cos(to) * 20, 28 + Math.sin(to) * 20, 2.2]], { soft: true });
-      }),
-      ball('#5a6375', 28, 28, 4.6, 4.6, 0, { tex: 'metal' }), ball('#c9d0da', 28, 28, 1.6),
+      ball('#c0483a', 13, 15.4, 10, 7.6, 0, { tex: 'weave' }), blob('#d8604a', [[4.4, 14], [8, 8.4], [13, 7], [18, 8.4], [21.6, 14], [13, 12]], { soft: true }),
+      ...[[7.4, 13.6], [13, 16.8], [18.6, 13.8], [9.4, 19.4], [16.8, 19.6]].map(([x, y]) => mark(ball('#fdf0d8', x!, y!, 1.5, 1.2))),
+      cut('#d8604a', [[13, 8.6], [5.4, 3.6], [6.6, 1.2], [13.4, 6.6]]), cut('#c0483a', [[13, 8.6], [20.4, 3], [19, 0.8], [12.4, 6.6]]), ball('#a93a30', 13, 7.6, 2.7, 2.2),
     ],
   },
   marker: { width: 12, height: 22, parts: [blob('#ffd75a', [[2, 2], [6, 0.8], [10, 2], [8, 14], [4, 14]]), ball('#ffc23a', 6, 18.4, 2.6)] },

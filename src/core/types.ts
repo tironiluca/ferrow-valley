@@ -98,7 +98,11 @@ export type MoveId =
 export type Want = 'meal' | 'rest' | 'company';
 
 /** What is in your satchel. Using something takes your turn, like everything else that is worth doing. */
-export const ITEMS = ['tea', 'salts', 'biscuit', 'trumpet'] as const;
+export const ITEMS = [
+  'tea', 'nectar', 'stew', 'salts', 'feather', 'trumpet', 'porridge', 'aegis', 'net', 'bolt', 'biscuit', 'apple',
+  // Not for a fight
+  'fig', 'spark', 'cap', 'sandal',
+] as const;
 export type ItemId = (typeof ITEMS)[number];
 
 /** What you put an offer in. Better vows are more convincing, and rarer. */

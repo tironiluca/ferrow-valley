@@ -1,4 +1,4 @@
-import { ITEMS, type Effect, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats, type TrainedStat, type VowKind, type Want, type Way } from '../core/types.ts';
+import { type Effect, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats, type TrainedStat, type VowKind, type Want, type Way } from '../core/types.ts';
 import type { Haunt } from '../data/map.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Grade } from '../core/gifts.ts';
@@ -267,12 +267,24 @@ const skills: Record<SkillId, { name: string; detail: (rank: number) => string }
   oldStories: { name: 'Old Sagas', detail: byRank('The legend is twice as likely', 'The legend is three times as likely', 'The legend is four times as likely') },
 };
 
-/** `used` is what happens when you take it out, `found` when it turns up in the grass. */
+/** `used` is what happens when you take it out, `found` when it turns up, in the grass or on a map. */
 const items: Record<ItemId, { name: string; detail: string; used: string; found: string }> = {
-  tea: { name: 'Flask of Tea', detail: 'Half its HP back', used: 'You pour a cup. The battle waits. It’s that kind of valley.', found: 'You also find a flask of tea. Still warm. You don’t ask.' },
-  salts: { name: 'Smelling Salts', detail: 'Gets somebody back on their feet', used: 'You open the smelling salts. Everybody takes a step back.', found: 'You also find some smelling salts. By the smell.' },
-  biscuit: { name: 'A Good Biscuit', detail: 'The next vow goes down better', used: 'You hold out a biscuit. It looks at the biscuit. It looks at you, differently.', found: 'You also find a biscuit. A good one. You put it away quickly.' },
-  trumpet: { name: 'Small Trumpet', detail: 'Gain 3 glory', used: 'You blow your own trumpet. Somebody has to.', found: 'You also find a small trumpet. Your ballad could use one.' },
+  tea: { name: 'Flask of Tea', detail: '60% of its HP back', used: 'You pour a cup. The battle waits. It’s that kind of valley.', found: 'You find a flask of tea. Still warm. You don’t ask.' },
+  nectar: { name: 'Vintage Nectar', detail: 'All of its HP back, and a clear head', used: 'You uncork the nectar. The label says: SERVES ONE GOD.', found: 'You find a jar of nectar. Somebody on a very high mountain is going to be furious.' },
+  stew: { name: 'Valkyries’ Stew', detail: 'Everybody standing gets half their HP back', used: 'You ladle out the stew. It tastes of glory, and of turnip.', found: 'You find a whole pot of stew. Carrying it looks less heroic than you had hoped.' },
+  salts: { name: 'Smelling Salts', detail: 'Gets somebody back on their feet, with 75% of their HP', used: 'You open the smelling salts. Everybody takes a step back.', found: 'You find some smelling salts. By the smell.' },
+  feather: { name: 'Phoenix Feather', detail: 'Everybody who has fallen gets up again, with all of their HP', used: 'You hold up the feather. It bursts into flames. So does your sleeve.', found: 'You find a red feather. It has been ash at least twice.' },
+  trumpet: { name: 'Small Trumpet', detail: 'Fills your glory to the brim', used: 'You blow your own trumpet. Somebody has to.', found: 'You find a small trumpet. Your ballad could use one.' },
+  porridge: { name: 'Porridge of Hercules', detail: 'Hits 50% harder, until you switch', used: 'You hand over the porridge. It’s gone in one bite. So is the spoon.', found: 'You find a bowl of porridge. The label says: ONE LABOUR PER SPOON.' },
+  aegis: { name: 'Aegis (a Pot Lid)', detail: 'The next 3 hits on your side do half the damage', used: 'You raise the Aegis. On the inside it still says SOUP.', found: 'You find a pot lid. In the right light, it’s the shield of a goddess.' },
+  net: { name: 'Net of Hephaestus', detail: 'It misses two turns. Works once on everybody', used: 'You throw the net. It was made to catch two gods at once, so there’s room.', found: 'You find a golden net. There’s a hole in it the shape of a god, neatly mended.' },
+  bolt: { name: 'Second-Hand Thunderbolt', detail: 'Half of the HP it has left. Never strikes twice', used: 'You throw the thunderbolt. You were supposed to let go a little earlier.', found: 'You find a thunderbolt. One careful owner.' },
+  biscuit: { name: 'A Good Biscuit', detail: 'The next vow is twice as convincing', used: 'You hold out a biscuit. It looks at the biscuit. It looks at you, differently.', found: 'You find a biscuit. A good one. You put it away quickly.' },
+  apple: { name: 'Golden Apple', detail: 'Nobody can turn down the next vow', used: 'You hold out the golden apple. It says: FOR THE FAIREST. It has never had that in writing before.', found: 'You find a golden apple. Last time somebody gave one away, there was a war about it.' },
+  fig: { name: 'Fig of Knowledge', detail: 'One level up, just like that', used: 'It eats the fig. It looks at you as if it had just understood something about you.', found: 'You find a fig. It seems to know who you are.' },
+  spark: { name: 'Spark of Prometheus', detail: 'Everything it was born with gets 3% better, up to 120%', used: 'You open the jar. The spark jumps over, and for a moment you can see it burning in there.', found: 'You find a spark in a jar. Somebody has stolen it, and then punched holes in the lid.' },
+  cap: { name: 'Cap of Hades', detail: 'Nobody notices you for 150 steps', used: 'You put on the cap. Nobody can see you. You wave, to make sure.', found: 'You find an invisible cap. With your foot.' },
+  sandal: { name: 'One Winged Sandal', detail: 'Takes all of you back to the last kettle', used: 'You put on the sandal. One foot flies home. The rest of you follows.', found: 'You find a sandal with a wing on it. Just the one.' },
 };
 
 const jobs: Record<SpeciesId, string> = {
@@ -442,10 +454,8 @@ export const en = {
     vows: (held: Record<VowKind, number>) => `Vows: ${held.plain} plain, ${held.solemn} solemn, ${held.gold} gold-edged.`,
     team: 'Team and Guild',
     teamDetail: 'Who comes along (T)',
-    satchel: (held: Record<ItemId, number>) => {
-      const all = ITEMS.filter((id) => held[id] > 0).map((id) => `${items[id].name} ×${held[id]}`);
-      return `Satchel: ${all.join(', ') || 'some string and a button'}.`;
-    },
+    satchel: 'Satchel',
+    satchelDetail: (count: number) => (count > 0 ? `${count} thing${count === 1 ? '' : 's'} in it` : 'Some string and a button'),
     nails: (n: number, metSmith: boolean) => `Nails: ${n}${metSmith || n === 0 ? '' : '. Somebody must want these'}.`,
     skills: 'Skills',
     skillsDetail: (toSpend: number) => (toSpend > 0 ? `${toSpend} to spend (K)` : 'Swap for free (K)'),
@@ -664,6 +674,28 @@ export const en = {
     full: 'No room left in the satchel',
   },
 
+  /** Outside of a fight. And whatever is lying around out there. */
+  satchel: {
+    title: (found: number, all: number) => `What do you take out? You have found ${found} of the ${all} things that are lying around in the valley.`,
+    unseen: (steps: number) => `Nobody notices you for another ${steps} step${steps === 1 ? '' : 's'}.`,
+    forFights: (detail: string) => `${detail}. For a fight`,
+    notNeeded: (detail: string) => `${detail}. Nobody needs it right now`,
+    outdoors: (detail: string) => `${detail}. Only works outdoors`,
+    who: (item: ItemId) => `${items[item].name}: who gets it?`,
+    level: (level: number, next: number) => `Level ${level}, then ${next}`,
+    /** A letter, and then the same or a better one. */
+    kindled: (id: SpeciesId, before: string, after: string) =>
+      before === after ? `${name(id)} stands a little taller. Still a ${after}, but a better one.` : `${name(id)} stands a little taller. From ${before} to ${after}!`,
+    capOff: '(The cap slips off. A bird looks at you, and then away, to be polite.)',
+    /** Before you find out what it is. */
+    lying: 'Somebody has put something down here, and there is nobody around to ask.',
+    buried: '(Something is glittering between the stones. You dig with both hands.)',
+    buriedCat: '(Lancelynx sits down next to a spot on the ground and studies the sky. You dig.)',
+    nose: '(Lancelynx has stopped. Something around here smells interesting. It would like you to think that you noticed.)',
+    into: (what: string, detail: string) => `In the satchel: ${what}. ${detail}.`,
+    also: (parts: string) => `And next to it: ${parts}.`,
+  },
+
   evolution: {
     ask: (id: SpeciesId) => `${name(id)} is standing very straight. It wants to show you something.`,
     yes: 'Go on, then',
@@ -702,6 +734,7 @@ export const en = {
     lucky: 'A blow worth a verse!',
     marked: (who: string) => `${who} has shown where it hurts. The next hit will be a lucky one.`,
     sways: 'It’s warming to you. The next vow will go down better.',
+    swaysSure: 'It has forgotten every objection it ever had. The next vow is as good as sworn.',
     /** Whoever is in front does the talking. */
     speaks: (id: SpeciesId, well: boolean) => (well ? `${name(id)} does the talking. It has a way with people.` : `${name(id)} does the talking. This isn’t its strong side.`),
     boost: (spend: number) => (spend > 0 ? `Boost ×${spend}` : 'Boost (B)'),
@@ -725,9 +758,24 @@ export const en = {
     whichItem: 'What do you take out of the satchel?',
     left: (count: number) => `×${count}`,
     costsTurn: 'Costs a turn, like a move.',
+    /** What is still going on because of something you took out. */
+    still: {
+      cover: (hits: number) => `The Aegis is good for ${hits} more hit${hits === 1 ? '' : 's'}.`,
+      strength: 'You can still smell the porridge.',
+      swayed: 'It’s listening more closely than usual.',
+      sure: 'It can’t turn you down now.',
+      held: 'It’s tangled up in the net.',
+    },
     reviveWho: 'Who gets the smelling salts?',
     run: 'Run',
     revived: (id: SpeciesId) => `${name(id)} sits up, sneezes, and asks who won.`,
+    allRevived: 'Everybody sits up, sneezes, and asks who won.',
+    allHeal: 'Everybody looks better already.',
+    strengthened: (who: string) => `${who} looks at a mountain, and then at its paws. It hits 50% harder now.`,
+    covered: (hits: number) => `The next ${hits} hits will only do half the damage.`,
+    caught: (who: string) => `${who} is caught. It won’t fall for that again.`,
+    tangled: (who: string) => `${who} is busy with the net.`,
+    struck: (who: string) => `${who} has lost half of what it had left. Lightning never strikes twice.`,
     grit: (who: string) => `${who} should have fallen over. Nobody has told it.`,
     vowSaved: 'It didn’t even crease it. You can use that vow again.',
     mood: { listening: 'It is listening', curious: 'It is curious', unmoved: 'It is not impressed yet' },

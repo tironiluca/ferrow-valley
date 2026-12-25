@@ -128,6 +128,8 @@ export interface MenuLook {
   rows?: boolean;
   /** Cards with a portrait on them. */
   roster?: boolean;
+  /** Cards with a thing on them. On a phone, one per line. */
+  shelf?: boolean;
 }
 
 export interface HudHandlers {
@@ -387,10 +389,10 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false, rows = false, roster = false }: MenuLook = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { purse, vows, focus = 0, columns = 3, list = false, rows = false, shelf = false, roster = shelf }: MenuLook = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu${roster ? ' wide' : ''}`);
-      const grid = el('div', `choices${list ? ' list' : roster ? ' roster' : rows ? ' rows' : ''}`);
+      const grid = el('div', `choices${list ? ' list' : shelf ? ' roster shelf' : roster ? ' roster' : rows ? ' rows' : ''}`);
       const pictures = gallery(panel);
       grid.style.setProperty('--columns', String(columns));
       grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
