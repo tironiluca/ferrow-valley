@@ -132,7 +132,11 @@ describe('the way through chapters four to six', () => {
   /** What the goal leaves to you, because nobody tells you what to do any more. */
   const onYourOwn = (walker: Walker): boolean => {
     const { s } = walker;
-    if (s.flags.homeAgain && !s.flags.cellarOpen) {
+    if (s.flags.millAsked && !s.flags.millDrained) {
+      // How you get to the drain is a question for mill.test.ts.
+      walker.go('mill');
+      s.flags.millDrained = true;
+    } else if (s.flags.millDrained && !s.flags.cellarOpen) {
       walker.go('guild');
       walker.play(examine('guild', { x: 4, y: 4 }, s)!, () => 0);
       s.flags.cellarOpen = true;
@@ -182,13 +186,14 @@ describe('the way through chapters four to six', () => {
       const walker = new Walker(session);
       const reach = walker.reach();
       // Nobody asks anybody for a lift in here, so the first time across the High Meadow is missing.
-      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && (map !== 'waterfall' || session.flags.laboursSeen));
+      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && (map !== 'mill' || session.flags.millAsked) && (map !== 'waterfall' || session.flags.laboursSeen));
       for (const map of dry) expect(reach.has(map), `${map} after ${flag}`).toBe(true);
       expect(reach.has('cellar'), flag).toBe(session.flags.cellarOpen);
       expect(reach.has('dam'), flag).toBe(session.flags.adelaAnswered);
       for (const id of NPC_IDS) {
         const npc = whereIs(id, session);
-        if (!npc || !reach.has(npc.map)) continue;
+        // How you get to whoever is in front of the drain is a question for mill.test.ts.
+        if (!npc || !reach.has(npc.map) || (npc.map === 'mill' && !session.flags.millDrained)) continue;
         const cells = Array.from({ length: npc.size?.[0] ?? 1 }, (_, dx) => ({ x: npc.cell.x + dx, y: npc.cell.y + (npc.size?.[1] ?? 1) - 1 }));
         const touched = cells.some((cell) => DIRECTIONS.some((dir) => { const { x, y } = neighbour(cell, dir); return reach.get(npc.map)!.has(`${x},${y}`); }));
         // The keepers stand in each other's way on purpose, until you win.
@@ -238,7 +243,7 @@ describe('the way through chapters four to six', () => {
     expect(objective(by('sealed')).npc).toBe('odda');
     // Whoever wants to know the way gets to know the next door, wherever they are.
     for (const from of EVERY_MAP) expect(from === 'dam' || !!wayTo(from, 'dam', by('adelaAnswered').flags), from).toBe(true);
-    expect(wayTo('guild', 'cellar', by('homeAgain').flags)).toBeUndefined();
+    expect(wayTo('guild', 'cellar', by('millDrained').flags)).toBeUndefined();
     expect(wayTo('village', 'cellar', by('cellarOpen').flags)?.to).toBe('guild');
   });
 });
@@ -269,7 +274,7 @@ describe('places that change', () => {
 
   it('keep the cellar shut until you have looked under the rug', () => {
     const door = MAPS.guild.exits.find(({ to }) => to === 'cellar')!;
-    expect(exitAt('guild', door.at, by('homeAgain').flags)).toBeUndefined();
+    expect(exitAt('guild', door.at, by('millDrained').flags)).toBeUndefined();
     expect(exitAt('guild', door.at, by('cellarOpen').flags)).toBeDefined();
     // Nobody rolls the rug back over it.
     for (const flag of MAIN_STORY.slice(MAIN_STORY.indexOf('cellarOpen'))) expect(tileAt('guild', door.at, by(flag).flags), flag).toBe('Q');
@@ -532,7 +537,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 17, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 18, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

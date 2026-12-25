@@ -21,11 +21,11 @@ export const PYRAMID: readonly MapId[] = ['lords', 'counting', 'darkHouse', 'jag
 /** Rooms under the mountain that you don't get into by walking straight on either. */
 export const GLASS: readonly MapId[] = ['firstGlass', 'secondGlass', 'pool'];
 
-/** What the mountain has added to the story. Saves from before that have never heard of it. */
-export const MOUNTAIN: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus'];
+/** What has been built into the story since. Saves from before that have never heard of it. */
+export const NEW_PLACES: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis'];
 
 /** Things that happen if you go looking for them. The story doesn't wait for any of these. */
-export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown'].includes(flag);
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone'].includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];
@@ -98,7 +98,7 @@ export function rummage(trail: Trail, from: Cell, limit = 100_000): Set<string> 
 }
 
 export interface Solution {
-  /** One letter per step: capitals push, "!" is a leap, "#" cuts, "~" rides, "*" pulls a lever. */
+  /** One letter per step: capitals push, "!" is a leap, "#" cuts, "~" rides, "*" is a lever. */
   path: string;
   moves: readonly Direction[];
   /** The puzzle as you leave it. */
@@ -143,7 +143,7 @@ export function solve(trail: Trail, from: Cell, isGoal: (cell: Cell, trail: Trai
           board: after(node.board, field, node.cell, step, home),
           opened: forGood ? [...node.opened, placeId(trail.map, step.lands), `${trail.map}:${home}`] : node.opened,
           moves,
-          path: node.path + { push: letter.toUpperCase(), shove: letter.toUpperCase(), leap: `${letter}!`, ride: '~', walk: letter, slide: letter, pull: '*' }[step.kind],
+          path: node.path + { push: letter.toUpperCase(), shove: letter.toUpperCase(), leap: `${letter}!`, ride: '~', walk: letter, slide: letter, pull: `${letter}*` }[step.kind],
         };
       }
       const name = nameOf(next);

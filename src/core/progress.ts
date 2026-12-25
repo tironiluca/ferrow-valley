@@ -26,8 +26,8 @@ export const WORTH: Record<StepId, number> = { story: 24, labours: 30, duels: 10
 export const CHAPTERS: readonly (readonly Flag[])[] = [
   ['tookCart', 'metOdda', 'millRunning', 'chapterDone'],
   ['roadSeen', 'metJosper', 'beatTobin', 'chapterTwoDone'],
-  ['highSeen', 'metTollwether', 'laboursSeen', 'beatTollwether'],
-  ['homeAgain', 'cellarOpen', 'josperTold', 'catLeft'],
+  ['echoSeen', 'highSeen', 'metTollwether', 'beatTollwether'],
+  ['homeAgain', 'millDrained', 'cellarOpen', 'catLeft'],
   ['pleasTaken', 'oddaAnswered', 'tobinAnswered', 'adelaAnswered'],
   ['damSeen', 'damMended', 'catAsked', 'letterOpened'],
 ];

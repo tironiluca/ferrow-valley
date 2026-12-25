@@ -55,6 +55,8 @@ export const later = {
 
   goals: {
     goHome: 'There has to be another pile. Go home to the Guild',
+    askMiller: 'The village is under water, and so is the mill. Ask Odda',
+    findDrain: 'One river, three channels. Get to the drain under the mill',
     searchGuild: 'Every plea here is a quest. Where are the others? Look around the Guild',
     stairs: 'There are stairs under the rug',
     nobodyTells: 'Nobody tells you what to do any more. There are hundreds of pleas in the cellar',

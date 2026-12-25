@@ -19,7 +19,7 @@ import { talkTo } from '../src/data/talks.ts';
 import { whereIs } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { EVERY_LOCK, flood, isAside, key, teach, MOUNTAIN } from './explore.ts';
+import { EVERY_LOCK, flood, isAside, key, teach, NEW_PLACES } from './explore.ts';
 
 /** Four beasts, far above everybody else, and a crown on whatever has their name on it. */
 
@@ -242,10 +242,10 @@ describe('a beast on your side', () => {
 describe('an old save', () => {
   it('from version 12 finds out that there is more in the valley than it thought', () => {
     const { flags, ...rest } = spring(10);
-    const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !isAside(flag as Flag) && !MOUNTAIN.includes(flag as Flag) && flag !== 'beatJaguar'));
+    const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !isAside(flag as Flag) && !NEW_PLACES.includes(flag as Flag) && flag !== 'beatJaguar'));
     const now = migrate({ ...rest, version: 12, flags: old })!;
     expect(Object.keys(now.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
-    expect(now).toMatchObject({ version: 17, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [solved(id), false], [joined(id), false]])) } });
+    expect(now).toMatchObject({ version: 18, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [solved(id), false], [joined(id), false]])) } });
     expect(objective(now)).toMatchObject({ npc: 'fafnirvana' });
   });
 });

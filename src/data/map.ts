@@ -1,4 +1,3 @@
-import { CAVES } from './caves.ts';
 import { isLit, type Light } from '../core/light.ts';
 import { PROJECTIONS, stepped, type Projection, type View } from '../core/projection.ts';
 import type { SpeciesId } from '../core/types.ts';
@@ -7,7 +6,9 @@ import { rootOf } from './creatures.ts';
 import { isBeast, type BeastId } from './legends.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
+import { CAVES } from './caves.ts';
 import { HOUSES } from './houses.ts';
+import { MILL_FLOOR } from './mill.ts';
 import { groundOf, TRIALS } from './trials.ts';
 
 /*
@@ -362,7 +363,7 @@ const DAM = [
 
 export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
   /** Under the mountain, on the way up. See caves.ts. */
-  | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
+  | 'mill' | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
   /** Inside of the pyramid, from the ground up. See houses.ts. */
   | 'lords' | 'counting' | 'darkHouse' | 'jaguars' | 'roof';
 export type Flags = Readonly<Record<Flag, boolean>>;
@@ -459,6 +460,7 @@ export const MAPS: Record<MapId, GameMap> = {
     gate: 'gateOpen',
     exits: [
       { at: { x: 4, y: 10 }, to: 'guild', arrive: { x: 4, y: 5 }, facing: 'up' },
+      { at: { x: 16, y: 6 }, to: 'mill', arrive: { x: 6, y: 11 }, facing: 'up', needs: 'millAsked' },
       { at: { x: 0, y: 12 }, to: 'commons', arrive: { x: 24, y: 8 }, facing: 'left' },
       { at: { x: 11, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
       { at: { x: 12, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
@@ -467,7 +469,7 @@ export const MAPS: Record<MapId, GameMap> = {
   guild: {
     tiles: GUILD,
     later: [
-      { since: 'homeAgain', tiles: GUILD_CORNER },
+      { since: 'millDrained', tiles: GUILD_CORNER },
       { since: 'cellarOpen', tiles: GUILD_OPEN },
       { since: 'catLeft', tiles: GUILD_LEFT },
       { since: 'damMended', tiles: GUILD_SPRING },
@@ -478,6 +480,16 @@ export const MAPS: Record<MapId, GameMap> = {
       { at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' },
       { at: { x: 3, y: 3 }, to: 'cellar', arrive: { x: 5, y: 17 }, facing: 'up', needs: 'cellarOpen' },
     ],
+  },
+  // Under the mill, as long as the river is in there. Afterwards it is a dry cellar with a nice echo, and a drain.
+  mill: {
+    tiles: MILL_FLOOR,
+    indoor: true,
+    vault: true,
+    darkness: 0.35,
+    lights: [{ cell: { x: 6, y: 12 }, radius: 3.5 }, { cell: { x: 10, y: 1 }, radius: 3 }, { cell: { x: 6, y: 6 }, radius: 7 }],
+    catWaits: true,
+    exits: [{ at: { x: 6, y: 12 }, to: 'village', arrive: { x: 16, y: 7 }, facing: 'down' }],
   },
   cellar: {
     tiles: CELLAR,

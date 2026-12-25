@@ -32,7 +32,7 @@ import {
   catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
-import { bouldersOn, entryAt, fieldOf, metAt, numberAt, obstaclesOn, staysFilled, type Obstacle } from '../data/obstacles.ts';
+import { bouldersOn, entryAt, fieldOf, metAt, numberAt, obstaclesOn, staysFilled, waterIn, type Obstacle } from '../data/obstacles.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
 import { objective, THANKS, wildLimit, type Flag, type Objective } from '../data/story.ts';
@@ -488,9 +488,20 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** All of the water goes somewhere else. There is only as much of it as there is. */
   private async pull(step: Extract<Step, { kind: 'pull' }>): Promise<void> {
     const { session, field } = this;
+    const before = waterIn(session);
     session.board = after(session.board, field, session.cell, step);
+    const now = session.board.full;
     this.cameras.main.shake(calm() ? 0 : 260, 0.0025);
+    // The drain is for all of them, and for good.
+    if (now === 0) this.obstacles.gush(1, 2, 3);
+    else this.obstacles.gush(before, now);
     await this.wait(260);
+    if (now === 0) {
+      const { drained, clonk } = t().mill;
+      await this.ui.say('', [...drained, ...(session.flags.cellarOpen ? [] : clonk)]);
+      session.board = freshBoard();
+      this.raise('millDrained');
+    }
     saveSession(session);
   }
 
@@ -1506,7 +1517,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const near = Math.max(1, Math.floor(Math.min(width / 250, height / 170) / ART));
     camera.setZoom(Math.max(1, Math.round(near * density)) * ART);
     this.edge();
-    if (this.double) this.fitRoom();
+    if (this.double || waterIn(this.session)) this.fitRoom();
   }
 
   /** All of it at once, on a phone as well. Half of what you are doing happens on the other side, and nobody can solve what they can't see. */

@@ -2,6 +2,7 @@ import { blend, grain, hash, hills, int, palette, shaded, times, tone } from './
 import { OBSTACLE_MODELS } from './obstacles.ts';
 import { TEMPLE_MODELS, withDoor } from './temple.ts';
 import { T, type Face, type Model } from './voxels.ts';
+import { WATERWORKS } from './waterworks.ts';
 
 /*
  * Everything with walls, and the furniture. All sizes are in pixels of art: a tile is 32, a person about 34 high, a door 30.
@@ -822,7 +823,7 @@ export const BUILDINGS = {
   burrow0: burrow('#e0b45a', PETALS), burrow1: burrow('#c98a4a', PETALS), burrow2: burrow('#a3b45e', PETALS),
   hut, mill, warm, hall, forge, pyramid, pyramidOpen: withDoor(pyramid),
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
-  crate, signpost, noticeBoard, chest, ...OBSTACLE_MODELS, ...TEMPLE_MODELS,
+  crate, signpost, noticeBoard, chest, ...OBSTACLE_MODELS, ...TEMPLE_MODELS, ...WATERWORKS,
   wall: wallWith(), vault, dam: damWall(false), damMended: damWall(true), corner, call, hook, gate, table, stove, ballads, jars, pleas, drawing, empty, bench, desk, anvil,
 } satisfies Record<string, Model>;
 export type Building = keyof typeof BUILDINGS;

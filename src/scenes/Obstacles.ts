@@ -3,9 +3,10 @@ import type { Building } from '../art/buildings.ts';
 import { building, texture } from '../art/textures.ts';
 import type { Plate } from '../art/temple.ts';
 import { ART } from '../art/voxels.ts';
-import type { Cell } from '../core/world.ts';
-import { bouldersOn, doubleOn, isFilled, obstaclesOn, ropeOn, type ObstacleKind, type Trail } from '../data/obstacles.ts';
+import { neighbour, type Cell } from '../core/world.ts';
+import { bouldersOn, doubleOn, isFilled, obstaclesOn, ropeOn, waterIn, type Obstacle, type ObstacleKind, type Trail } from '../data/obstacles.ts';
 import { GLASSES } from '../data/caves.ts';
+import { runsDown, type Channel } from '../data/mill.ts';
 import { projectionOf, type MapId } from '../data/map.ts';
 import { canDo } from '../data/wonders.ts';
 import type { Session } from '../state.ts';
@@ -21,11 +22,26 @@ const FINE = 1 / ART;
 const FLAT = -9_990;
 const MODELS: Partial<Record<ObstacleKind, Building>> = { thorns: 'thorns', stone: 'stone', sinking: 'sinking', fake: 'stone', mark: 'mark', pit: 'pit' };
 /** They stand up. Everything else is something you can stand on, or in. */
-const UPRIGHT: readonly ObstacleKind[] = ['thorns', 'stele', 'glass', 'lever'];
+const UPRIGHT: readonly ObstacleKind[] = ['thorns', 'stele', 'glass', 'lever', 'wall'];
 const STELES = { knot: 'steleKnot', boulder: 'steleBoulder', ferry: 'steleFerry', leap: 'steleLeap' } as const satisfies Record<string, Building>;
 
 /** Which way it runs. A reflection that swaps left and right needs it standing between left and right. */
 const glassAt = (map: MapId): Building => (GLASSES[map]?.turn('left') === 'right' ? 'glassAlong' : 'glassAcross');
+
+/** In the mill everything looks the way the water has left it. */
+function modelOf({ map, kind, cell, teaches, number }: Obstacle, water: number | undefined): Building {
+  if (teaches) return STELES[teaches as keyof typeof STELES];
+  const n = number as Channel;
+  switch (kind) {
+    case 'plate': return `plate${number}` as Plate;
+    case 'glass': return glassAt(map);
+    case 'wall': return 'kerb';
+    case 'race': return `race${n}${runsDown(cell) ? 'Down' : 'Over'}${water === n ? 'Full' : 'Dry'}`;
+    case 'raft': return `raft${n}${water === n ? 'Up' : water === 0 ? 'Nailed' : 'Low'}`;
+    case 'lever': return number === 0 ? 'drain' : `lever${n}${water === n ? 'Pulled' : 'Up'}`;
+    default: return MODELS[kind]!;
+  }
+}
 
 const key = ({ x, y }: Cell): string => `${x},${y}`;
 type Track = <T extends Phaser.GameObjects.GameObject>(object: T) => T;
@@ -57,11 +73,14 @@ export class Obstacles {
     this.shadows.clear();
     const { map, flags, board, opened } = session;
     const doubt = canDo('doubt', session);
-    for (const { kind, cell, teaches, number } of obstaclesOn(map, session)) {
+    const water = waterIn(session);
+    for (const one of obstaclesOn(map, session)) {
+      const { kind, cell } = one;
       if (kind === 'boulder' || (kind === 'sinking' && board.sunk.includes(key(cell)))) continue;
-      const flat = !UPRIGHT.includes(kind);
-      const picture = this.put(teaches ? STELES[teaches as keyof typeof STELES] : number !== undefined ? `plate${number}` as Plate : kind === 'glass' ? glassAt(map) : MODELS[kind]!, cell, flat);
+      const picture = this.put(modelOf(one, water), cell, !UPRIGHT.includes(kind));
       if (kind === 'glass') this.shimmer(picture, cell);
+      // The one thing in here that hangs on a wall has to be in front of it.
+      if (kind === 'lever' && one.number === 0) picture.setDepth(this.at(neighbour(cell, 'down')).y - 1);
       // Whoever has read enough can see right through it.
       if (kind === 'fake' && doubt) picture.setAlpha(0.32).setTint(0x9fd8ff);
     }
@@ -80,6 +99,11 @@ export class Obstacles {
   private shimmer(picture: Phaser.GameObjects.Image, { x, y }: Cell): void {
     picture.setAlpha(0.72);
     if (!calm()) this.scene.tweens.add({ targets: picture, alpha: 0.5, duration: 900, yoyo: true, repeat: -1, delay: ((x + y) % 5) * 180, ease: 'Sine.inOut' });
+  }
+
+  /** Wherever there is water now, or has just been. */
+  gush(...channels: (number | undefined)[]): void {
+    for (const { kind, number, cell } of obstaclesOn(this.session.map, this.session)) if ((kind === 'race' || kind === 'raft') && channels.includes(number)) this.splash(cell, 0.8);
   }
 
   /** All of it comes down at once, now that there is nobody left to keep apart. */

@@ -8,12 +8,12 @@ import { neighbour, type Cell, type Direction } from './world.ts';
 
 /**
  * What you would be standing on. `fake` looks exactly like `stone`. That is all that is wrong with it. A `plate` holds, if you come to it
- * from the right number. On `ice` you don't stop. A `race` is water with a roof over it: nobody jumps it, and nobody swims it. A `pit` is
- * something you would never step into, because you look where you are going.
+ * from the right number. On `ice` you don't stop. A `race` is water in a hurry: nobody jumps it, and nobody swims it. `low` is where a raft
+ * lies when there is no water to lift it. A `pit` is something you would never step into, because you look where you are going.
  */
-export type Ground = 'land' | 'water' | 'stone' | 'sinking' | 'fake' | 'plate' | 'ice' | 'race' | 'pit' | 'none';
+export type Ground = 'land' | 'water' | 'stone' | 'sinking' | 'fake' | 'plate' | 'ice' | 'race' | 'low' | 'pit' | 'none';
 /** What is standing there already. */
-export type Thing = 'thorns' | 'boulder' | 'stele' | 'rope' | 'glass' | 'lever';
+export type Thing = 'thorns' | 'boulder' | 'stele' | 'rope' | 'glass' | 'lever' | 'wall';
 
 /** The part of a puzzle that has moved. Everything that isn't in here is where it was in the beginning. */
 export interface Board {
@@ -44,7 +44,7 @@ export interface Field {
   rapids: boolean;
   /** Somebody who does everything that you do, the other way round. Doesn't look where it is going. */
   double?: { cell: Cell; turn: (direction: Direction) => Direction };
-  /** Where a lever sends the water. */
+  /** Where a lever sends the water. Undefined if it is there already. */
   leads?: (lever: Cell) => number | undefined;
   can: (wonder: WonderId) => boolean;
 }
@@ -60,7 +60,7 @@ export type Step =
   | { kind: 'pull'; at: Cell }
   | { kind: 'cut'; at: Cell }
   /** `needs`: this is what would help. `stuck`: nothing would. */
-  | { kind: 'blocked'; needs?: WonderId; why?: Exclude<Thing, 'lever'> | 'water' | 'rapids' | 'stuck' | 'fake' | 'plate' | 'race' | 'pit' };
+  | { kind: 'blocked'; needs?: WonderId; why?: Exclude<Thing, 'wall'> | 'water' | 'rapids' | 'stuck' | 'fake' | 'plate' | 'race' | 'low' | 'pit' };
 /** What your reflection does in the meantime. */
 export interface Shadow { to: Cell; falls: boolean }
 
@@ -89,7 +89,8 @@ export function stepOf(field: Field, from: Cell, direction: Direction): Step {
     case 'stele':
     case 'glass':
     case 'rope': return { kind: 'blocked', why: thing(to) as 'stele' };
-    case 'lever': return { kind: 'pull', at: to };
+    case 'wall': return { kind: 'blocked' };
+    case 'lever': return field.leads?.(to) === undefined ? { kind: 'blocked', why: 'lever' } : { kind: 'pull', at: to };
     case 'thorns': return can('knot') ? { kind: 'cut', at: to } : { kind: 'blocked', needs: 'knot', why: 'thorns' };
     case 'boulder': {
       if (!can('boulder')) return { kind: 'blocked', needs: 'boulder', why: 'boulder' };
@@ -113,7 +114,7 @@ export function stepOf(field: Field, from: Cell, direction: Direction): Step {
     return { kind: 'slide', to: end, ...(ground(end) === 'water' && { falls: true }) };
   }
   if (stands(to)) return { ...arrive('walk', to), ...(field.double && { double: shadowOf(field, direction) }) } as Step;
-  if (ground(to) === 'race' || ground(to) === 'pit') return { kind: 'blocked', why: ground(to) as 'race' | 'pit' };
+  if (['race', 'low', 'pit'].includes(ground(to))) return { kind: 'blocked', why: ground(to) as 'race' };
   if (ground(to) !== 'water') return { kind: 'blocked' };
   const gap = !afloat && stands(beyond);
   if (gap && can('leap')) return arrive('leap', beyond);

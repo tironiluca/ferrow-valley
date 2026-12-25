@@ -45,7 +45,10 @@ export const ARRIVALS: readonly Arrival[] = [
 
   // Chapter four starts when you go home, whenever that is.
   { to: ['village', 'guild'], when: ({ flags }) => flags.beatTollwether && !flags.homeAgain, card: () => t().later.chapterFour, lines: (to) => (to === 'village' ? t().later.autumn.flooded : []), sets: 'homeAgain' },
-  { to: ['guild'], when: ({ flags }) => flags.homeAgain && !flags.cellarOpen, lines: () => t().later.autumn.corner },
+  { to: ['guild'], when: ({ flags }) => flags.beatTollwether && !flags.millDrained && !flags.cellarOpen, lines: () => t().mill.gurgle },
+  { to: ['mill'], when: ({ flags }) => !flags.millDrained, lines: () => t().mill.arrive },
+  { to: ['mill'], when: (s) => !s.flags.millDrained && hasCat(s), lines: () => [t().mill.catWaits] },
+  { to: ['guild'], when: ({ flags }) => flags.millDrained && !flags.cellarOpen, lines: () => t().later.autumn.corner },
   { to: ['cellar'], when: ({ flags }) => !flags.josperTold, lines: () => t().later.cellar.arrive },
   { to: ['guild'], when: ({ flags }) => flags.josperTold && !flags.catLeft, then: 'catLeaves' },
 

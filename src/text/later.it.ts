@@ -54,6 +54,8 @@ export const later: Messages['later'] = {
 
   goals: {
     goHome: 'Ci deve essere un’altra pila. Torna a casa, alla Gilda',
+    askMiller: 'Il villaggio è sott’acqua, e il mulino anche. Chiedi a Odda',
+    findDrain: 'Un fiume, tre canali. Raggiungi lo scarico sotto il mulino',
     searchGuild: 'Qui ogni supplica è un’impresa. Le altre dove sono? Cerca nella Gilda',
     stairs: 'Sotto il tappeto c’è una scala',
     nobodyTells: 'Nessuno ti dice più che cosa fare. In cantina ci sono centinaia di suppliche',

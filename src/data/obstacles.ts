@@ -3,6 +3,7 @@ import type { Cell } from '../core/world.ts';
 import { FIRST_GLASS, GLASSES, SECOND_GLASS, type Glass } from './caves.ts';
 import { KEEPERS, won } from './challengers.ts';
 import { COUNTS, DARK_HOUSE, ENDS, midwayAt } from './houses.ts';
+import { AT_FIRST, MILL, WORKS } from './mill.ts';
 import { exitAt, isWalkable, landingOf, LEDGE, ledgeAt, MAPS, placeId, postOf, tileAt, type Flags, type MapId, type Place } from './map.ts';
 import { laurels, type Flag, type StoryState } from './story.ts';
 import { TREASURES } from './treasures.ts';
@@ -16,12 +17,12 @@ import { canDo, type WonderId } from './wonders.ts';
  * stele that is about thorns is on the far bank, where nobody has sent you.
  */
 
-export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'mark' | 'pit';
+export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'mark' | 'pit' | 'race' | 'raft';
 export interface Obstacle extends Place {
   kind: ObstacleKind;
   /** For steles. */
   teaches?: WonderId;
-  /** For plates. */
+  /** For plates, and in the mill: which channel. */
   number?: number;
   /** It is gone once this has happened. */
   until?: Flag;
@@ -58,6 +59,7 @@ export const OBSTACLES: readonly Obstacle[] = [
   // The holes stay. Everything else goes as soon as the two of you have met.
   ...laid('firstGlass', FIRST_GLASS, 'firstGlassDone'),
   ...laid('secondGlass', SECOND_GLASS, 'secondGlassDone'),
+  ...MILL.flatMap((row, y) => [...row].flatMap((letter, x): Obstacle[] => (WORKS[letter] ? [{ map: 'mill', kind: WORKS[letter][0], number: WORKS[letter][1], cell: { x, y } }] : []))),
 ];
 
 /** Holes that stay filled: the one in the bridge, and the one next to it, which the solver found before we did. Everywhere else, the boulders roll back as soon as you turn around: he never got it to stay either. */
@@ -107,14 +109,21 @@ export function metAt(trail: Trail, cell: Cell): Flag | undefined {
   return double && isMark(cell) && isMark(double.cell) ? GLASSES[trail.map]!.until : undefined;
 }
 
+/** Which channel the river is in. 0 once somebody has let it out, and undefined wherever nobody has ever dug a channel. */
+export const waterIn = ({ map, flags, board }: Pick<Trail, 'map' | 'flags' | 'board'>): number | undefined => (map !== 'mill' ? undefined : flags.millDrained ? 0 : board.full ?? AT_FIRST);
+
 /** The map you are on, the way the rules want to see it. */
 export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => true): Field {
   const { map, flags, board } = trail;
   const things = new Map<string, Thing>();
   const stones = new Map<string, Ground>();
   const numbers = new Map<string, number>();
+  const water = waterIn(trail);
   for (const { kind, cell, number } of obstaclesOn(map, trail)) {
-    if (kind === 'thorns' || kind === 'stele' || kind === 'glass') things.set(key(cell), kind);
+    if (kind === 'thorns' || kind === 'stele' || kind === 'glass' || kind === 'wall' || kind === 'lever') things.set(key(cell), kind);
+    else if (kind === 'race' && number === water) stones.set(key(cell), 'race');
+    // Afterwards somebody has put them where they belong, and they are planks.
+    else if (kind === 'raft' && water !== 0 && number !== water) stones.set(key(cell), 'low');
     else if (kind === 'sinking') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'water' : 'sinking');
     else if (kind === 'stone' || kind === 'fake' || kind === 'plate' || kind === 'pit') stones.set(key(cell), kind);
     if (number !== undefined) numbers.set(key(cell), number);
@@ -135,6 +144,10 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
     },
     rapids: !!MAPS[map].rapids,
     double: doubleOn(trail),
+    leads: (lever) => {
+      const to = numbers.get(key(lever));
+      return to === water || water === 0 ? undefined : to;
+    },
     can: (wonder) => canDo(wonder, trail),
   };
 }

@@ -329,13 +329,15 @@ describe('the whole valley', () => {
   it('puts nothing into a wall, and nothing into a doorway', () => {
     const { flags } = newSession();
     const taken = new Set<string>();
-    for (const { map, cell, kind } of OBSTACLES) {
+    for (const { map, cell, kind, number } of OBSTACLES) {
       const id = placeId(map, cell);
       expect(taken.has(id), id).toBe(false);
       taken.add(id);
       const wet = kind === 'stone' || kind === 'sinking' || kind === 'fake';
       if (kind === 'plate') expect(tileAt(map, cell, flags), id).toBe(' ');
       else if (wet) expect(tileAt(map, cell, flags), id).toBe('~');
+      // The drain hangs on a wall, because the wall is what it goes through.
+      else if (kind === 'lever' && number === 0) expect(tileAt(map, cell, flags), id).toBe('W');
       else expect(isWalkable(map, cell, flags), id).toBe(true);
       expect(exitAt(map, cell, flags), id).toBeUndefined();
       expect(TREASURES.some((treasure) => treasureId(treasure) === id), id).toBe(false);
@@ -373,7 +375,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 17, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 18, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

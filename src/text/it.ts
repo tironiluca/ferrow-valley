@@ -7,6 +7,7 @@ import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
 import { caves } from './caves.it.ts';
+import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
 
 /*
@@ -1563,6 +1564,8 @@ export const it: Messages = {
       stele: '(Una vecchia stele.)',
       glass: '(Acqua, in piedi. Dall’altra parte c’è qualcuno che cerca di passare come te.)',
       pit: '(Un buco. Tu guardi dove metti i piedi. In questa stanza non tutti possono dirlo.)',
+      lever: '(Tiri. Non succede niente. Dovunque questa leva mandi l’acqua, c’è già.)',
+      low: '(Laggiù c’è una zattera, sul fondo di un canale asciutto. Aspetta la stessa cosa che aspetti tu.)',
       race: '(Qui passa l’acqua, piena fino all’orlo.)',
     },
     wayOut: '(Se hai finito le idee: «Prodigi», nel menu, ti riporta al punto di partenza, e i massi al loro posto.)',
@@ -1605,5 +1608,6 @@ export const it: Messages = {
   later,
   legends,
   caves,
+  mill,
   pyramid,
 };

@@ -28,6 +28,7 @@ function always(map: MapId, tile: Tile): readonly string[] | undefined {
     highMeadow: { i: meadowSign, u: longTable, w: looseWheel },
     waterfall: { i: labours.sign, p: labours.papers, D: labours.desk, X: labours.crate, B: labours.barrel, l: labours.bench, N: labours.hut },
     cellar: { u: cellar.table, U: cellar.nextOne },
+    mill: { '?': t().mill.tally },
   };
   const found: Finds = {
     F: forge, l: anvil, X: crate, B: barrel, A: call, R: rug, D: desk, S: shelves, p: pleas,
@@ -61,6 +62,7 @@ export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined
   const { homeAgain, adelaAnswered } = s.flags;
   // Somebody else's table, somebody else's desk. They all let you write on them.
   if (map === 'jospers' && tile === 'u') return { lines: homeAgain ? t().later.autumn.emptyTable : always(map, tile)!, then: 'vows' };
+  if (map === 'village' && tile === 'M' && homeAgain && !s.flags.millAsked) return { lines: t().mill.padlock };
   if (map === 'highMeadow' && tile === 'G' && !adelaAnswered) return { lines: t().later.pleas.sealedGate };
   const lines = since(map, tile, s) ?? always(map, tile);
   return lines && withoutCat({ lines, ...(tile === 'D' && { then: 'vows' as const }) }, s);
@@ -68,7 +70,8 @@ export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined
 
 function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined {
   const { autumn, pleas, ending, springtime } = t().later;
-  if ('KR'.includes(tile) && flags.homeAgain && !flags.cellarOpen) {
+  if (tile === 'R' && flags.homeAgain && !flags.millDrained && !flags.cellarOpen) return { lines: t().mill.gurglingRug };
+  if (tile === 'K' && !flags.cellarOpen) {
     return { lines: autumn.rug, choice: { prompt: autumn.draught, options: [{ ...autumn.look, sets: 'cellarOpen', after: autumn.openStairs }, autumn.leave] } };
   }
   if (tile === 'R' && flags.cellarOpen) return { lines: autumn.rugMoved };

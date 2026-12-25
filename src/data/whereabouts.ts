@@ -17,7 +17,7 @@ export type NpcId =
   | Volunteer | 'tollwether' | 'sootkitHome' | 'roofer' | 'lighter'
   /** Those who asked for something, and got an answer. */
   | 'oldWeirling' | 'gateLifter' | 'singer'
-  | 'ballotross' | 'oxbough' | 'lancelynx' | 'jaguar'
+  | 'ballotross' | 'oxbough' | 'lancelynx' | 'jaguar' | 'charybdis'
   | BeastId;
 
 export interface Npc extends Place {
@@ -75,6 +75,9 @@ export const NPCS: Record<NpcId, Npc> = {
 
   /** Looks familiar. */
   narcissus: { name: '', map: 'pool', cell: { x: 5, y: 1 }, aside: { x: 8, y: 4 } },
+
+  /** Has swallowed a river, and rather too quickly. */
+  charybdis: { ...creatureAt('mill')('narwrench', 10, 1), aside: { x: 9, y: 1 } },
 
   /** Doesn't live here. It has simply never been asked to leave. */
   jaguar: { ...creatureAt('jaguars')('balamocha', 6, 1), aside: { x: 9, y: 1 } },
@@ -134,7 +137,7 @@ export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc |
   if (npc === 'josper' && spring) return { ...now, map: 'guild', cell: { x: 2, y: 2 } };
   if (npc === 'josper' && flags.homeAgain) return { ...now, map: 'cellar', cell: { x: 4, y: 3 } };
   if (npc === 'adela' && spring) return { ...now, map: 'commons', cell: { x: 17, y: 11 }, looksAway: false };
-  if ((npc === 'jaguar' && flags.jaguarFed) || (npc === 'narcissus' && flags.pebbleThrown)) return { ...now, cell: now.aside! };
+  if ((npc === 'jaguar' && flags.jaguarFed) || (npc === 'narcissus' && flags.pebbleThrown) || (npc === 'charybdis' && flags.hiccupsGone)) return { ...now, cell: now.aside! };
   // A keeper you have beaten has no reason to stand on the stairs any more.
   return now.aside && flags[won(npc as KeeperId)] ? { ...now, cell: now.aside } : now;
 }

@@ -377,7 +377,18 @@ That is chapter five, in one plea.
 *The inmost cave and the ordeal. Late autumn. Back where you started.*
 
 The road leads home. Adela Ferrow's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
-been. For once, her prophecy about it is quite a good one.
+been. For once, her prophecy about it is quite a good one. In the Guild, something is gurgling under the floor.
+
+**Odda** has a second key. Nobody asked her. Under the mill there are three channels and one river, and it can only be in one of them at a time, so
+you don't solve this by opening things. You move the water out of your way, and there it is in somebody else's. On the wall there are notches, one for
+every year, cut with a claw. The last ten are underlined. This year's would be above the door. It is the last funny hour for a while, and the first
+time that you see how long they have been trying to tell somebody.
+
+In front of the drain sits a Narwrench that has swallowed a river and has the hiccups. A duel helps, or a trumpet. Then you pull the plug, and all of
+the water goes under the wall and under the square. Somewhere a long way off, something wooden goes *clonk*, and a draught comes up that
+smells of lamp oil.
+
+*For years Josper has come here at night, and every time he has put the rug back exactly as it was. He couldn't know about the draught.*
 
 One corner of the ugliest rug in the valley is folded back. The Guild has a trapdoor under it. You have walked over it since the first
 minute of the game, and Lancelynx never has. Nobody makes you look. You can say that it is only a rug, and fold the corner down. It folds itself

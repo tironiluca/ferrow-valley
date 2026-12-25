@@ -75,6 +75,12 @@ export const TREASURES: readonly Treasure[] = [
   at('secondGlass', 1, 1, { items: { spark: 1 } }),
   at('pool', 1, 4, { items: { feather: 1 } }),
 
+  // Under the mill. The trumpet is on this side of whoever could do with one.
+  at('mill', 11, 4, { items: { trumpet: 1 }, nails: 10 }),
+  at('mill', 1, 1, { items: { spark: 1 }, nails: 10 }),
+  at('mill', 5, 1, { items: { salts: 1 } }),
+  at('mill', 11, 1, { items: { candle: 1 }, since: 'millDrained' }),
+
   at('highMeadow', 25, 3, { items: { fig: 1 } }),
   at('highMeadow', 2, 15, { items: { spark: 1 }, buried: true }),
   at('highMeadow', 25, 14, { items: { net: 2 } }),

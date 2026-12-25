@@ -104,6 +104,7 @@ export function dareOf(id: ChallengerId): Dare {
     tollwether: { ...tollwether, dare: tollwether.waits },
     jaguar,
     narcissus: t().caves.pool,
+    charybdis: t().mill.narwrench,
   };
   return dares[id];
 }
@@ -256,6 +257,15 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
     const stew: Choice = (s.items?.stew ?? 0) > 0 ? { ...feed, costs: { stew: 1 }, sets: 'jaguarFed' } : nothing;
     return { ...talk, choice: { ...talk.choice!, options: [fight!, stew, no!] } };
   },
+  // Homer has her swallow the sea three times a day. A trumpet is not in Homer.
+  charybdis: (s) => {
+    const says = t().mill.narwrench;
+    const talk = daring('charybdis', s, s.flags.hiccupsGone ? says.later : undefined);
+    if (s.flags.hiccupsGone || s.flags.beatCharybdis) return talk;
+    const [fight, no] = talk.choice!.options;
+    const fright: Choice = (s.items?.trumpet ?? 0) > 0 ? { ...says.trumpet, costs: { trumpet: 1 }, sets: 'hiccupsGone' } : says.boo;
+    return { ...talk, choice: { ...talk.choice!, options: [fight!, fright, no!] } };
+  },
   // The prophecy said that Narcissus would live to a great age, as long as he never got to know himself. You have two ways of finding out.
   narcissus: (s) => {
     const talk = daring('narcissus', s, s.flags.pebbleThrown ? t().caves.pool.later : undefined);
@@ -287,6 +297,10 @@ function lately(npc: Regular, s: StoryState): Talk | undefined {
     if (flags[PLEAS[npc]]) return npc === 'adela' ? { lines: pleas.adela.gate } : { lines: pleas[npc].later };
     if (flags.sealed) return npc === 'adela' ? hers(s) : { lines: pleas[npc].brings, then: 'plea' };
     if (flags.catLeft) return { lines: winter[npc] };
+    if (npc === 'odda' && !flags.cellarOpen) {
+      const { key, waiting, dry } = t().mill.odda;
+      return flags.millDrained ? { lines: dry } : flags.millAsked ? { lines: waiting } : { lines: [...autumn.odda, ...key], sets: 'millAsked' };
+    }
     return npc === 'odda' || npc === 'pim' || npc === 'bram' ? { lines: autumn[npc] } : undefined;
   }
   // First things first: she has been waiting for that light since chapter two.

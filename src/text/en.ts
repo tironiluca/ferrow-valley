@@ -12,6 +12,7 @@ import type { GearId } from '../data/smithy.ts';
 import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
 import { caves } from './caves.en.ts';
+import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
 
 /*
@@ -1621,6 +1622,8 @@ export const en = {
       stele: '(An old stele.)',
       glass: '(Water, standing up. Somebody on the other side is trying to get through as well.)',
       pit: '(A hole. You look where you’re going. Not everybody in this room can say that.)',
+      lever: '(You pull. Nothing happens. Wherever this one sends the water, it’s already there.)',
+      low: '(There’s a raft down there, at the bottom of a dry channel. It’s waiting for the same thing as you are.)',
       race: '(The water is running through here, right up to the edge.)',
     },
     wayOut: '(If you have run out of ideas: “Wonders” in the menu takes you back to where you came in, and the boulders to where they were.)',
@@ -1667,6 +1670,7 @@ export const en = {
   later,
   legends,
   caves,
+  mill,
   pyramid,
 };
 

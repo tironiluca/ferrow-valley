@@ -27,7 +27,7 @@ export const FLAGS = [
   // Chapter three
   'echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'highSeen', 'metTollwether', 'prophecyTold', 'laboursSeen',
   // Chapter four
-  'homeAgain', 'cellarOpen', 'josperTold', 'catLeft',
+  'homeAgain', 'millAsked', 'hiccupsGone', 'millDrained', 'cellarOpen', 'josperTold', 'catLeft',
   // Chapter five
   'snowSeen', 'pleasTaken', 'sealed', 'oddaAnswered', 'bramAnswered', 'pimAnswered', 'tobinAnswered', 'adelaAnswered',
   // Chapter six
@@ -87,6 +87,7 @@ export const unanswered = ({ flags }: Pick<StoryState, 'flags'>): Addressee[] =>
 /** Some things people don't let you do for nothing. */
 export const THANKS: Partial<Record<Flag, Prize>> = {
   millRunning: { points: 2, nails: 0, vows: { gold: 1 } },
+  millDrained: { points: 2, nails: 0 },
   lampsThanked: { points: 0, nails: 0, vows: { gold: 1 } },
   oddaAnswered: { points: 0, nails: 0, vows: { gold: 1 } },
   bramAnswered: { points: 0, nails: 0, vows: { solemn: 2 } },
@@ -156,5 +157,6 @@ function lateObjective(s: StoryState): Objective {
   // No arrow here, and that is on purpose.
   if (flags.catLeft) return { text: late.nobodyTells };
   if (flags.cellarOpen) return { text: late.stairs, at: { map: 'cellar' } };
+  if (flags.homeAgain && !flags.millDrained) return flags.millAsked ? { text: late.findDrain, at: { map: 'mill' } } : { text: late.askMiller, npc: 'odda' };
   return { text: flags.homeAgain ? late.searchGuild : late.goHome, at: { map: 'guild' } };
 }
