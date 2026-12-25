@@ -3,7 +3,7 @@ import { evenGifts, MOST, powerOf } from './gifts.ts';
 import { firstMoves, learnAt, movesAfterGrowing } from './moves.ts';
 import { TRAINED_STATS, type Creature, type ElementId, type Gifts, type Move, type MoveId, type SpeciesId, type Stats, type TrainedStat, type Training, type VowKind, type Want } from './types.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
-import { leapChances, leapsAt, MOST_TRAINING, practise, TRAINING, untrained } from './practice.ts';
+import { leapChances, leapsAt, leapsOf, MOST_TRAINING, practise, TRAINING, untrained } from './practice.ts';
 import type { Rng } from './rng.ts';
 
 /**
@@ -38,11 +38,28 @@ export function statsOf(creature: Creature): Stats {
 export const strengthOf = (creature: Creature): number => Math.round(Object.values(statsOf(creature)).reduce((sum, stat) => sum + stat, 0));
 
 /** What one of these usually is by now: no gifts either way, and every leap taken, spread the way the dice are loaded. */
-export function usualStrength(species: SpeciesId, level: number): number {
-  const plain = createCreature(species, level);
-  const stats = statsOf(plain);
-  return Math.round(leapChances(plain).reduce((sum, { stat, weight }) => sum + stats[stat] * TRAINING * Math.min(MOST_TRAINING, weight * leapsAt(level)), strengthOf(plain)));
+export const usualStrength = (species: SpeciesId, level: number): number => strengthAt(createCreature(species, level), level);
+
+/**
+ * The same one at another level, with the leaps it already has where they are, and the ones it hasn't had yet spread the way the dice are loaded.
+ * Strength grows with every level, so on its own it only says who has been around for longer. Put everybody on the same level, and you can see
+ * who is worth taking along.
+ */
+export function strengthAt(creature: Creature, level: number): number {
+  const there = { ...creature, level };
+  // What it is learning right now is gone with the next leap. It says nothing about the forty after that.
+  const chances = leapChances({ ...there, lessons: untrained() });
+  const left = Math.max(0, leapsAt(level) - leapsOf(creature));
+  const stats = statsOf({ ...there, training: untrained() });
+  return Math.round(chances.reduce((sum, { stat, weight }) => sum + stats[stat] * TRAINING * Math.min(MOST_TRAINING - creature.training[stat], weight * left), strengthOf(there)));
 }
+/** What it would have turned into by then, if it stays with somebody it likes. */
+export const grownAt = (species: SpeciesId, level: number): SpeciesId => {
+  const { evolution } = SPECIES[species];
+  return evolution?.into && level >= evolution.level ? grownAt(evolution.into, level) : species;
+};
+/** The yardstick: everybody at the top, and grown up. */
+export const promiseOf = (creature: Creature): number => strengthAt({ ...creature, species: grownAt(creature.species, MAX_LEVEL) }, MAX_LEVEL);
 
 /** As far as each stat could still go at this level, if every leap went there. HP never leaps. */
 export const peakOf = (creature: Creature): Stats => statsOf({ ...creature, training: Object.fromEntries(TRAINED_STATS.map((stat) => [stat, MOST_TRAINING])) as Training });

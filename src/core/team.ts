@@ -2,11 +2,11 @@ import { challenger, KEEPERS, type ChallengerId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { AWE } from '../data/legends.ts';
 import type { Flags } from '../data/map.ts';
-import { awake, createCreature, MAX_LEVEL, strengthOf } from './formulas.ts';
+import { awake, createCreature, grownAt, MAX_LEVEL, promiseOf, strengthOf } from './formulas.ts';
 import { seasoned } from './practice.ts';
 import { evenGifts, gradeOf, GRADES, type Grade } from './gifts.ts';
 import { seededRng } from './rng.ts';
-import { ELEMENTS, type Creature, type Gifts, type SpeciesId } from './types.ts';
+import { ELEMENTS, type Creature, type Gifts } from './types.ts';
 
 export const PARTY_LIMIT = 6;
 /** One place stays empty from the day Lancelynx leaves until somebody has asked it what it wants. You can see it, and you can't fill it. */
@@ -41,10 +41,6 @@ export const levelOf = (rival: ChallengerId, party: readonly Creature[]): number
   return Math.min(MAX_LEVEL, Math.round(top + Math.max(0, best - top - LEAD) * EFFORT));
 };
 
-const grownAt = (species: SpeciesId, level: number): SpeciesId => {
-  const { evolution } = SPECIES[species];
-  return evolution?.into && level >= evolution.level ? grownAt(evolution.into, level) : species;
-};
 /** How many legends a keeper has to look at before the first move. The Ballotross counts from the day that all of her is there. */
 export const aweOf = (rival: ChallengerId, party: readonly Creature[]): number =>
   (KEEPERS as readonly ChallengerId[]).includes(rival) ? party.filter(({ species, level }) => SPECIES[species].legendary && awake(species, level) === 1).length : 0;
@@ -62,11 +58,11 @@ export function teamOf(rival: ChallengerId, party: readonly Creature[] = []): Cr
 }
 
 /** Ways to put the Guild in order. Taking in the same creature twice is allowed, so sooner or later somebody has to look for the better one. */
-export const SORTS = ['level', 'strength', 'grade', 'element', 'newest'] as const;
+export const SORTS = ['level', 'strength', 'promise', 'grade', 'element', 'newest'] as const;
 export type Sort = (typeof SORTS)[number];
 export function sorted(lodge: readonly Creature[], by: Sort): Creature[] {
   const latest = [...lodge].reverse();
   if (by === 'newest') return latest;
-  const score = (c: Creature): number => (by === 'level' ? c.level : by === 'strength' ? strengthOf(c) : by === 'grade' ? GRADES.indexOf(gradeOf(c)) : -ELEMENTS.indexOf(SPECIES[c.species].element));
+  const score = (c: Creature): number => (by === 'level' ? c.level : by === 'strength' ? strengthOf(c) : by === 'promise' ? promiseOf(c) : by === 'grade' ? GRADES.indexOf(gradeOf(c)) : -ELEMENTS.indexOf(SPECIES[c.species].element));
   return latest.sort((a, b) => score(b) - score(a) || b.level - a.level);
 }

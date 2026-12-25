@@ -109,7 +109,8 @@ export interface Sheet {
   verdict: string;
   overall: string;
   /** What it is by now, next to what it was born as. */
-  strength: { value: number; label: string; lines: readonly string[] };
+  /** `then` leaves the level out of it. */
+  strength: { value: number; label: string; then?: { value: number; label: string }; lines: readonly string[] };
   /** Where the round chart ends. The same for everybody of a kind, so that two of them can be told apart by their shape. */
   rim: number;
   /** From 0 to 1: as it was born, as it is, as far as it could go, and as usual for its kind. `gift` is in percent, above or below normal. */
@@ -843,7 +844,7 @@ export class Ui {
       const { chart, light } = radar(rows.map(({ name, now, peak }) => ({ name, now: now / rim, peak: peak / rim })), `${strength.label} ${strength.value}. ${rows.map((row) => `${row.name} ${row.value}`).join(', ')}`);
       const might = el('div', 'might');
       const total = el('p', 'total');
-      total.append(el('small', '', strength.label), el('b', '', String(strength.value)));
+      for (const each of [strength, strength.then]) if (each) total.append(el('small', '', each.label), el('b', '', String(each.value)));
       const key = el('div', 'legend');
       for (const [kind, meaning] of Object.entries(keys)) key.append(el('i', kind), el('small', '', meaning));
       const said = el('div');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { startBattle, step } from '../src/core/battle.ts';
-import { createCreature, peakOf, statsOf, strengthOf, usualStrength } from '../src/core/formulas.ts';
+import { createCreature, MAX_LEVEL, peakOf, promiseOf, statsOf, strengthOf, usualStrength } from '../src/core/formulas.ts';
 import { gradeOf } from '../src/core/gifts.ts';
 import { leapChances, leapsAt, leapsOf, learnFrom, LESSONS_FOR_A_LEAP, MOST_TRAINING, practise, seasoned, teaches, untrained } from '../src/core/practice.ts';
 import { seededRng } from '../src/core/rng.ts';
@@ -82,4 +82,31 @@ it('gives everybody from an old save a clean slate, also whoever is away', () =>
   for (const creature of [...now.party, ...now.lodge, now.away!]) expect(creature.lessons).toEqual(untrained());
   expect(strengthOf(now.party[0]!)).toBe(strengthOf(grown('beamoth', 39)));
   expect(migrate(JSON.parse(asText(now)))).toEqual(now);
+});
+
+describe('strength without the level', () => {
+  const raised = (species: SpeciesId, level: number, gift: number, seed: number) => {
+    const young = createCreature(species, 5, 'rest', gifts(gift));
+    return practise({ ...young, level }, leapsAt(level), seededRng(seed)).creature;
+  };
+
+  it('is about the same number at every level, for the same creature', () => {
+    for (const level of [5, 20, 50, 80, 100]) {
+      const all = Array.from({ length: 20 }, (_, i) => promiseOf(raised('beamoth', level, 100, i + 1)));
+      const mean = all.reduce((a, b) => a + b, 0) / all.length;
+      expect(Math.abs(mean / usualStrength('beamoth', MAX_LEVEL) - 1), `level ${level}`).toBeLessThan(0.02);
+    }
+  });
+
+  it('is where a gifted beginner beats a plain veteran', () => {
+    const [beginner, veteran] = [raised('dreadnoodle', 30, 112, 1), raised('dreadnoodle', 60, 98, 2)];
+    expect(strengthOf(beginner)).toBeLessThan(strengthOf(veteran));
+    expect(promiseOf(beginner)).toBeGreaterThan(promiseOf(veteran));
+  });
+
+  it('counts whoever they are going to be, and is nothing but the strength once they are at the top', () => {
+    expect(promiseOf(createCreature('wickit', 5))).toBe(promiseOf(createCreature('beamoth', 5)));
+    const done = raised('beamoth', MAX_LEVEL, 105, 3);
+    expect(promiseOf(done)).toBe(strengthOf(done));
+  });
 });

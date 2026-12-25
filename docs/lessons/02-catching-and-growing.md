@@ -69,6 +69,13 @@ fights with. There were two real mistakes behind that question, and neither was 
 2. **Late arrivals never caught up.** Creatures in the wild take fewer leaps, and nothing gave them back. So the best grade in the game was worth less than
    an early start. Now three wins make up for one missed leap.
 
+Then the same player came back, and was right again: *with Strength I still can't compare two of them, unless they have the same level.* A number that
+grows with time mostly measures time. So there is a third one, **at level 100**: the same creature, with the same birth and the leaps it already has, and the ones
+that are still to come spread the way the dice are loaded. The two Beamoths are 310 and 318 today, and 682 and 665 at the top. Same question, opposite answer, and
+now you can see both at once.
+
+In SQL terms: never compare two totals over different periods. Bring them to the same period first.
+
 **When a player says a number is wrong, first find out what they expected it to mean.**
 
 ## 5. Evolution

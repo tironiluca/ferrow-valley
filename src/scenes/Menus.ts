@@ -1,6 +1,6 @@
 import { itemPicture, personFace, portrait, scrollPicture, stamp } from '../art/textures.ts';
 import { MAX_SPEND } from '../core/battle.ts';
-import { awake, bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
+import { awake, bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, promiseOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
 import { leapChances, leapsAt, leapsOf, LESSONS_FOR_A_LEAP, MOST_TRAINING, teaches, TRAINING, untrained } from '../core/practice.ts';
 import { MOST, evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
 import { isUntouched } from '../core/field.ts';
@@ -294,6 +294,7 @@ export class Menus {
         rows: [
           growing.grade,
           growing.strength,
+          growing.promise,
           { name: growing.leap.name, text: growing.leap.text(TRAINING * 100, MOST_TRAINING) },
           growing.lesson,
           { name: growing.late.name, text: growing.late.text(LESSONS_FOR_A_LEAP) },
@@ -350,7 +351,7 @@ export class Menus {
       const text = t().team;
       const card = (creature: Creature): Option<Creature> => ({
         label: t().common.creature(creature.species, creature.level),
-        detail: `${t().info.strength} ${strengthOf(creature)}`,
+        detail: t().info.both(strengthOf(creature), promiseOf(creature)),
         element: SPECIES[creature.species].element,
         grade: gradeOf(creature),
         crowned: SPECIES[creature.species].legendary,
@@ -558,6 +559,7 @@ export class Menus {
       strength: {
         value: strength,
         label: text.strength,
+        ...(level < MAX_LEVEL && { then: { label: text.promise, value: promiseOf(creature) } }),
         lines: [
           text.against(species, level, Math.round((strength / usualStrength(species, level)) * 100)),
           text.leaps(leapsOf(creature), Math.max(leapsOf(creature), leapsAt(level)), LESSONS_FOR_A_LEAP),

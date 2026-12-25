@@ -569,7 +569,7 @@ export const it: Messages = {
     title: 'La squadra al completo. Premi qualcuno per scambiarlo, cambiargli le mosse o fare due chiacchiere.',
     party: (count, limit) => `Con te: ${count} su ${limit}`,
     lodge: (count) => `Alla Gilda: ${count}`,
-    sort: (by) => `In ordine di ${{ level: 'livello', grade: 'grado', strength: 'forza', element: 'elemento', newest: 'arrivo' }[by]}`,
+    sort: (by) => `In ordine di ${{ level: 'livello', grade: 'grado', strength: 'forza di oggi', promise: 'forza al livello 100', element: 'elemento', newest: 'arrivo' }[by]}`,
     sortDetail: 'Premi per cambiare ordine',
     swap: 'Scambia',
     swapDetail: 'La squadra è piena: scegli chi fa posto',
@@ -692,8 +692,9 @@ export const it: Messages = {
     growing: {
       title: 'Come si cresce',
       about: 'Nessuno compila moduli. Una creatura diventa quello che le capita, e quello che le capita lo scegli tu.',
-      grade: { name: 'Grado', text: 'Com’è alla nascita. Non cambia mai.' },
-      strength: { name: 'Forza', text: 'Com’è adesso: nascita, livello e balzi, tutto sommato. Due creature si confrontano con questa.' },
+      grade: { name: 'Grado', text: 'Com’è alla nascita. Nessuna battaglia lo cambia. Scintille, candele e una certa lanterna sì.' },
+      strength: { name: 'Forza', text: 'Com’è adesso: nascita, livello e balzi, tutto sommato. Sale a ogni livello, quindi dice chi può combattere oggi.' },
+      promise: { name: 'Al livello 100', text: 'La stessa creatura in cima alla salita, cresciuta e con la fortuna di tutti da qui in poi. Il livello non conta più, quindi due creature si confrontano con questa.' },
       leap: { name: 'Balzi', text: (percent, most) => `Ogni tanto, salendo di livello, una caratteristica cresce di un altro ${percent}%. Ognuna può farlo ${most} volte.` },
       lesson: { name: 'Lezioni', text: 'Chi sta davanti impara da chi batte. Dopo dieci pipistrelli è più probabile che il prossimo balzo sia in Velocità. L’Albo d’Onore dice chi insegna che cosa.' },
       late: { name: 'Chi arriva tardi', text: (wins) => `Da sola, una creatura cresce meno. I balzi che ha perso li recupera combattendo, uno ogni ${wins} vittorie.` },
@@ -728,7 +729,7 @@ export const it: Messages = {
   info: {
     element: (element) => `${capital(elements[element])}.`,
     matchups: (beats, fears) =>
-      beats.length === 0 ? 'Nessun elemento è forte o debole contro di lui.' : `Batte ${beats.map((id) => theElement[id]).join(' e ')}. Teme ${fears.map((id) => theElement[id]).join(' e ')}.`,
+      beats.length === 0 ? 'Nessun elemento ci guadagna o ci perde.' : `Batte ${beats.map((id) => theElement[id]).join(' e ')}. Teme ${fears.map((id) => theElement[id]).join(' e ')}.`,
     grade: (grade) => `Grado ${grade}`,
     verdicts: {
       'S+': 'Una su cento. Poteva unirsi a chiunque. Ha visto il tuo mantello, e si è unita a te lo stesso.',
@@ -743,6 +744,8 @@ export const it: Messages = {
     squire: 'Nella media esatta, tutto sommato. Lo scudiero ha visto i conti, e vorrebbe un secondo parere.',
     overall: (id, percent) => `Alla nascita: ${share(percent)} di ${a(id)} qualsiasi.`,
     strength: 'Forza',
+    both: (now, then) => `Forza ${now}, al\u00a0100:\u00a0${then}`,
+    promise: 'Al livello 100',
     keys: { born: 'nascita', leaps: 'balzi', peak: 'potenziale', normal: 'specie' },
     against: (id, level, percent) => `${capital(share(percent))} di ${a(id)} qualsiasi di livello ${level}.`,
     leaps: (taken, due, wins) => `Balzi: ${taken} su ${due}.${taken < due ? ` Gli altri li recupera combattendo, uno ogni ${wins} vittorie.` : ''}`,
