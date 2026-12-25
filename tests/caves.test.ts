@@ -112,7 +112,7 @@ describe('the glass', () => {
     const lengths = rooms.map((map) => {
       const solution = solve(trailIn(map, atTheGate()), startOf(map), (cell, trail) => metAt(trail, cell) !== undefined)!;
       expect(solution, map).toBeDefined();
-      // Almost everything you do can be undone. In the few places where it can't, there is always a hole to fall into.
+      // Almost everything you do can be undone. In the few places where it can't, there is still the door behind you.
       expect(solution.lost, map).toBeLessThan(map === 'firstGlass' ? 0.001 : 0.02);
       return solution.path.length;
     });

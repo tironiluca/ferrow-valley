@@ -18,7 +18,7 @@ import { concede, pleaTo, talkTo, type Outcome, type Reader, type Talk } from '.
 import { nearestCell, NPC_IDS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { isAside, onFoot, openedBy, PYRAMID } from './explore.ts';
+import { isAside, onFoot, openedBy, PYRAMID, ICE } from './explore.ts';
 
 /** Chapters four to six, and the ending. The beasts come after that, and are in legends.test.ts. */
 
@@ -41,7 +41,8 @@ const by = (flag: Flag, ...more: Flag[]): Session => {
 };
 
 const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
-const isOpen = onFoot;
+/** Nobody in here falls over. How you get across the ice is a question for gorge.test.ts. */
+const isOpen = (s: Session, map: MapId): ((cell: Cell) => boolean) => (ICE.includes(map) ? (cell) => isWalkable(map, cell, s.flags) || tileAt(map, cell, s.flags) === '-' : onFoot(s, map));
 
 /** Plays the game without the pictures: walks where you can walk, and does what talks and arrivals lead to. */
 class Walker {
@@ -186,7 +187,7 @@ describe('the way through chapters four to six', () => {
       const walker = new Walker(session);
       const reach = walker.reach();
       // Nobody asks anybody for a lift in here, so the first time across the High Meadow is missing.
-      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && (map !== 'mill' || session.flags.millAsked) && (map !== 'waterfall' || session.flags.laboursSeen));
+      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && !ICE.includes(map) && (map !== 'mill' || session.flags.millAsked) && (map !== 'waterfall' || session.flags.laboursSeen));
       for (const map of dry) expect(reach.has(map), `${map} after ${flag}`).toBe(true);
       expect(reach.has('cellar'), flag).toBe(session.flags.cellarOpen);
       expect(reach.has('dam'), flag).toBe(session.flags.adelaAnswered);
@@ -537,7 +538,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 18, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 19, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

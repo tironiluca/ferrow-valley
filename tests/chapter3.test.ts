@@ -99,8 +99,8 @@ describe('the High Meadow and the Waterfall', () => {
       if (NPCS[id].map === 'highMeadow') expect(findPath(square, NPCS[id].cell, at('highMeadow', ['sootkitLeft', 'laboursSeen'])), id).toBeDefined();
     }
     // The last gate waits for the last answer.
-    for (const exit of MAPS.highMeadow.exits) expect(!!findPath(square, exit.at, at('highMeadow', ['sootkitLeft', 'laboursSeen'])), exit.to).toBe(exit.to !== 'dam');
-    expect(findPath(square, MAPS.highMeadow.exits.find((exit) => exit.to === 'dam')!.at, at('highMeadow', everyFlagBefore('damSeen')))).toBeDefined();
+    for (const exit of MAPS.highMeadow.exits) expect(!!findPath(square, exit.at, at('highMeadow', ['sootkitLeft', 'laboursSeen'])), exit.to).toBe(exit.to !== 'gorge');
+    expect(findPath(square, MAPS.highMeadow.exits.find((exit) => exit.to === 'gorge')!.at, at('highMeadow', everyFlagBefore('gorgeSeen')))).toBeDefined();
     for (const lamp of lampsOf('highMeadow')) expect(findPath(square, lamp, at('highMeadow', ['laboursSeen']))).toBeDefined();
   });
 

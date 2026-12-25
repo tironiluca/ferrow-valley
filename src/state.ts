@@ -16,7 +16,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 18;
+  version: 19;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -74,7 +74,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 18,
+    version: 19,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -282,6 +282,8 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   16: (save) => ({ ...save, version: 17, flags: { ...save.flags, echoSeen: false, firstGlassDone: false, secondGlassDone: false, pebbleThrown: false, beatNarcissus: false } }),
   // Odda has the key out for everybody who has come home already. The cellar under the Guild stays open for whoever has been down there.
   17: (save) => ({ ...save, version: 18, flags: { ...save.flags, millAsked: !!save.flags?.homeAgain, hiccupsGone: false, millDrained: false, beatCharybdis: false } }),
+  // Nobody has to go back over the ice to get to a dam that they have already mended.
+  18: (save) => ({ ...save, version: 19, flags: { ...save.flags, gorgeSeen: false, gorgeCrossed: false, stepsFound: false } }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

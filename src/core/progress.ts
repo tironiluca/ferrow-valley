@@ -29,7 +29,7 @@ export const CHAPTERS: readonly (readonly Flag[])[] = [
   ['echoSeen', 'highSeen', 'metTollwether', 'beatTollwether'],
   ['homeAgain', 'millDrained', 'cellarOpen', 'catLeft'],
   ['pleasTaken', 'oddaAnswered', 'tobinAnswered', 'adelaAnswered'],
-  ['damSeen', 'damMended', 'catAsked', 'letterOpened'],
+  ['gorgeCrossed', 'damMended', 'catAsked', 'letterOpened'],
 ];
 
 export interface Step {

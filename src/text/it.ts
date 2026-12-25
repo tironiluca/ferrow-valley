@@ -7,6 +7,7 @@ import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
 import { caves } from './caves.it.ts';
+import { gorge } from './gorge.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
 
@@ -1609,5 +1610,6 @@ export const it: Messages = {
   legends,
   caves,
   mill,
+  gorge,
   pyramid,
 };

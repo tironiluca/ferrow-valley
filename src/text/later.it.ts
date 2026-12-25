@@ -63,6 +63,7 @@ export const later: Messages['later'] = {
     deliver: (done) => `Porta le suppliche alle persone giuste: ${done} su 5`,
     lastPlea: 'È rimasta una supplica, ed è per Adela Ferrow',
     upTheHill: 'Salgono tutti alla diga. Il cancello è nell’Alto Prato, vicino al fiume',
+    overTheIce: 'Per la diga si passa sul ghiaccio. Gli altri ce l’hanno fatta',
     vote: 'Oggi votano le persone. Metti la tua scheda nell’urna',
     askOxbough: 'A qualcuno qui non l’ha ancora chiesto nessuno',
     holdOut: 'Il muro deve reggere fino al mattino',

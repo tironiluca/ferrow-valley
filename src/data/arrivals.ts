@@ -55,6 +55,10 @@ export const ARRIVALS: readonly Arrival[] = [
   { to: ['village'], when: ({ flags }) => flags.catLeft && !flags.snowSeen, card: () => t().later.chapterFive, lines: () => t().later.winter.snow, sets: 'snowSeen' },
   { to: ['highMeadow'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyMeadow },
   { to: ['waterfall'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyFalls },
+  { to: ['gorge'], when: ({ flags }) => !flags.gorgeSeen, lines: () => t().gorge.first, sets: 'gorgeSeen' },
+  // Whoever has been to the dam before there was a gorge gets the short way pointed out.
+  { to: ['gorge'], when: ({ flags }) => flags.damSeen && !flags.gorgeCrossed, lines: () => [t().gorge.wayRound] },
+  { to: ['icefall'], when: ({ flags }) => !flags.gorgeCrossed, lines: () => t().gorge.second, sets: 'gorgeCrossed' },
   { to: ['dam'], when: ({ flags }) => !flags.damSeen, card: () => t().later.chapterSix, lines: () => t().later.dam.arrive, sets: 'damSeen' },
 
   // The pyramid. Every room says what it is once, and again after a night's sleep, until it has nothing left to prove.

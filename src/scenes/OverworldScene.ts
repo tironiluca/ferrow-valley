@@ -23,6 +23,7 @@ import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from 
 import { after, freshBoard, stepOf, type Field, type Step } from '../core/field.ts';
 import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
 import { arrivalsAt } from '../data/arrivals.ts';
+import { GLASSES } from '../data/caves.ts';
 import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
 import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
 import { examine } from '../data/finds.ts';
@@ -61,6 +62,8 @@ const PACE = { walk: 1, push: 1.7, ride: 1.25, leap: 2.1, slide: 0.62 } as const
 const HOP = { walk: 2, push: 0.6, ride: 1, leap: 15, slide: 0 } as const;
 /** Nobody pushes a boulder into the river by accident. If you walk into it, you have to mean it for a moment. If you press the key, you mean it. */
 const LEAN_MS = 140;
+/** How many holes a reflection puts up with. */
+const PATIENCE = 5;
 /** Where the hero's feet are in their own picture, and how much higher that is on somebody's back. */
 const FEET = 4;
 const SADDLE = 9;
@@ -137,6 +140,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private passenger!: Cat;
   /** Whoever does everything that you do, on the other side of some water. */
   private double: Double | undefined;
+  /** How often it has been down a hole. It is only made of water, but it does add up. */
+  private losses = 0;
   private leaning: { on: string; since: number } | undefined;
   /** No key was down a moment ago, so whatever comes next is on purpose. */
   private wasIdle = true;
@@ -276,7 +281,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return;
     }
     // From stone to stone you can keep going. Getting off the ground is a decision.
-    const isDecision = step.kind === 'push' || step.kind === 'cut' || (step.kind !== 'walk' && field.ground(session.cell) === 'land');
+    const isDecision = step.kind === 'push' || step.kind === 'cut' || (step.kind !== 'walk' && step.kind !== 'slide' && field.ground(session.cell) === 'land');
     if (held && isDecision && !wasIdle && !this.leansOn(session.cell, direction)) return;
     this.take(step);
   }
@@ -298,7 +303,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     switch (step.kind) {
       case 'walk':
       case 'slide': return this.move(step);
-      case 'shove': return void this.ask('boulder', () => void this.pause(() => this.shove(step)));
+      case 'shove': return void this.pause(() => this.shove(step));
       case 'pull': return void this.pause(() => this.pull(step));
       case 'cut': return void this.ask('knot', () => void this.pause(() => this.cut(step.at)));
       case 'push': return void this.ask('boulder', () => this.move(step));
@@ -455,8 +460,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private async lose(): Promise<void> {
     const text = t().caves.glass;
     await this.wait(520);
-    await this.ui.say('', this.heard.has('lost') ? [text.fellAgain] : text.fell);
-    this.heard.add('lost');
+    if (++this.losses >= PATIENCE) {
+      this.losses = 0;
+      await this.ui.say('', text.tired);
+      return this.meet(GLASSES[this.session.map]!.until);
+    }
+    await this.ui.say('', this.losses > 1 ? [text.fellAgain] : text.fell);
     await this.startOver();
   }
 
@@ -1517,7 +1526,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const near = Math.max(1, Math.floor(Math.min(width / 250, height / 170) / ART));
     camera.setZoom(Math.max(1, Math.round(near * density)) * ART);
     this.edge();
-    if (this.double || waterIn(this.session)) this.fitRoom();
+    if (MAPS[this.session.map].whole) this.fitRoom();
   }
 
   /** All of it at once, on a phone as well. Half of what you are doing happens on the other side, and nobody can solve what they can't see. */
@@ -1533,6 +1542,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const covers = this.ui.covers();
     const [over, under] = [covers.top * density, covers.bottom * density];
     camera.setZoom(Math.min(camera.zoom, camera.width / wide, (camera.height - over - under) / high));
+    this.edge();
     camera.stopFollow();
     camera.centerOn(left + wide / 2, top + high / 2 + (under - over) / 2 / camera.zoom);
   }

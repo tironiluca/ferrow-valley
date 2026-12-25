@@ -13,7 +13,7 @@ import { TRIALS } from '../src/data/trials.ts';
 import { whereIs } from '../src/data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, WONDERS, type TaughtId, type WonderId } from '../src/data/wonders.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
-import { crowded, EVERY_LOCK, flood, isAside, key, onFoot, openedBy, PYRAMID, solve, teach } from './explore.ts';
+import { crowded, EVERY_LOCK, flood, isAside, key, onFoot, openedBy, PYRAMID, solve, teach, ICE } from './explore.ts';
 
 /** Thorns, boulders, stones and rivers. And whether everybody who goes in can get out again. */
 
@@ -27,7 +27,8 @@ function drawn(rows: readonly string[], can: readonly WonderId[], board: Board =
   return {
     ground: (cell) => (board.filled.includes(key(cell)) ? 'land' : board.sunk.includes(key(cell)) ? 'water' : ground[at(cell)]!),
     thing: (cell): Thing | undefined => (at(cell) === '#' ? 'thorns' : (at(cell) === '@' && !board.moved[key(cell)]) || (moved.has(key(cell)) && !board.filled.includes(key(cell))) ? 'boulder' : undefined),
-    isFree: () => true, isLevel: () => true, holds: () => true, rapids, can: (id) => can.includes(id),
+    isFree: () => true, isLevel: () => true,
+    isDoor: () => false, holds: () => true, rapids, can: (id) => can.includes(id),
   };
 }
 const from: Cell = { x: 0, y: 0 };
@@ -338,6 +339,7 @@ describe('the whole valley', () => {
       else if (wet) expect(tileAt(map, cell, flags), id).toBe('~');
       // The drain hangs on a wall, because the wall is what it goes through.
       else if (kind === 'lever' && number === 0) expect(tileAt(map, cell, flags), id).toBe('W');
+      else if (ICE.includes(map)) expect(tileAt(map, cell, flags), id).toBe('-');
       else expect(isWalkable(map, cell, flags), id).toBe(true);
       expect(exitAt(map, cell, flags), id).toBeUndefined();
       expect(TREASURES.some((treasure) => treasureId(treasure) === id), id).toBe(false);
@@ -375,7 +377,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 18, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 19, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

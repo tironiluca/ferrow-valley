@@ -13,7 +13,7 @@ import { shadowOf, type Shade } from './voxels.ts';
  */
 
 const GROUND: Partial<Record<Tile, Material>> = {
-  ':': 'path', G: 'path', '=': 'bridge', '~': 'water', w: 'water', o: 'tall', r: 'reeds', c: 'wheat', y: 'wheat', R: 'rug', x: 'mat', '^': 'rock',
+  ':': 'path', G: 'path', '=': 'bridge', '~': 'water', w: 'water', o: 'tall', r: 'reeds', c: 'wheat', y: 'wheat', R: 'rug', x: 'mat', '^': 'rock', '-': 'ice',
   '%': 'cliff', '|': 'falls', t: 'steps',
   Q: 'hole', K: 'rugCorner', v: 'upstairs', '+': 'cobbles',
   A: 'wallTop', C: 'wallTop', W: 'wallTop', V: 'wallTop', '0': 'wallTop',

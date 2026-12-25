@@ -31,13 +31,14 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
   with a ballot box. They wear a crown, so you can't say that nobody warned you.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
-- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and seventy-four places in the valley where somebody has left one. Your cat
+- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and seventy-seven places in the valley where somebody has left one. Your cat
   can smell the buried ones.
 - **Ask for a wonder.** Thorns, boulders, rivers and gaps are in your way, and none of them is a problem for the right creature. Learn how to ask from four old stones, then try the
   ten puzzles on the way down the waterfall. You can always start one over.
 - **Go into the pyramid.** It has been standing there the whole time. In spring it opens, and behind every door there is another idea: six lords, a floor that counts, a house without light.
 - **Meet yourself.** The way to the High Meadow goes through a mountain in which everything comes back to you: first your voice, then somebody in your helmet who does whatever you do, the wrong way round.
 - **Move a river.** Under the mill there are three channels and one river, so there is always water in exactly one of them. Every lever helps you, and is in your way.
+- **Fall over with dignity.** The last way up is over the ice. You don't choose where you go, only in which direction, and what stops you is up to you.
 - **Twenty-three challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
@@ -109,6 +110,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 9: slower, and over the wall](docs/lessons/09-slower-and-over-the-wall.md): runaway numbers, keys with a face, and a player who never gets bored
 - [Lesson 10: legends](docs/lessons/10-legends.md): how strong is strong, what that does to everybody else, and one sign for everything (gives away three of the beasts)
 - [Lesson 11: rooms that teach](docs/lessons/11-rooms-that-teach.md): one idea per room, floors that count, and keys on the right side of the door (gives away the pyramid)
+- [Lesson 12: three new rules](docs/lessons/12-three-new-rules.md): how to fill a thin chapter, rooms made by a program, and a second answer for whoever is stuck (gives away the cave, the mill and the gorge)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)

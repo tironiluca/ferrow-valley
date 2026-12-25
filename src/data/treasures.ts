@@ -81,6 +81,11 @@ export const TREASURES: readonly Treasure[] = [
   at('mill', 5, 1, { items: { salts: 1 } }),
   at('mill', 11, 1, { items: { candle: 1 }, since: 'millDrained' }),
 
+  // On the ice, in the two places where hardly anybody stops.
+  at('gorge', 11, 6, { items: { bolt: 1, stew: 1 } }),
+  at('gorge', 3, 9, { nails: 25, buried: true }),
+  at('icefall', 10, 2, { items: { candle: 1 } }),
+
   at('highMeadow', 25, 3, { items: { fig: 1 } }),
   at('highMeadow', 2, 15, { items: { spark: 1 }, buried: true }),
   at('highMeadow', 25, 14, { items: { net: 2 } }),

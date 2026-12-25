@@ -29,6 +29,8 @@ function always(map: MapId, tile: Tile): readonly string[] | undefined {
     waterfall: { i: labours.sign, p: labours.papers, D: labours.desk, X: labours.crate, B: labours.barrel, l: labours.bench, N: labours.hut },
     cellar: { u: cellar.table, U: cellar.nextOne },
     mill: { '?': t().mill.tally },
+    gorge: { '?': t().gorge.stone },
+    icefall: { i: t().gorge.noteAgain },
   };
   const found: Finds = {
     F: forge, l: anvil, X: crate, B: barrel, A: call, R: rug, D: desk, S: shelves, p: pleas,
@@ -62,6 +64,10 @@ export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined
   const { homeAgain, adelaAnswered } = s.flags;
   // Somebody else's table, somebody else's desk. They all let you write on them.
   if (map === 'jospers' && tile === 'u') return { lines: homeAgain ? t().later.autumn.emptyTable : always(map, tile)!, then: 'vows' };
+  if (map === 'icefall' && tile === 'i' && !s.flags.stepsFound) {
+    const { note, prompt, steps, ice } = t().gorge;
+    return { lines: note, choice: { prompt, options: [{ ...steps, sets: 'stepsFound' }, ice] } };
+  }
   if (map === 'village' && tile === 'M' && homeAgain && !s.flags.millAsked) return { lines: t().mill.padlock };
   if (map === 'highMeadow' && tile === 'G' && !adelaAnswered) return { lines: t().later.pleas.sealedGate };
   const lines = since(map, tile, s) ?? always(map, tile);

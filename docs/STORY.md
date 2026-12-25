@@ -478,6 +478,13 @@ She takes the lock off the last gate herself.
 
 *The resurrection. Deep winter. The Ferrow Dam.*
 
+The way up is a gorge, and the river that runs through it is standing still. Everybody has gone up before you, and you can see how: there is a long, straight
+groove in the ice, and it ends at a rock. On an old stone somebody has written down how the world began, with nothing but ice, and a cow who
+licked people out of it. Underneath, in a newer hand: *Did anybody ask her?* That is the whole chapter in five words, half an hour before it starts.
+
+On a ledge somebody has left a kettle on. *For whoever comes next.* It has been filled up again forty-three times. On the back of the note it says that
+there are steps on the right, and that they are for knees.
+
 Everyone climbs the hill: villagers with pleas in their pockets, creatures from the High Meadow, Adela Ferrow without
 her prophecy, and ten keepers who have come up the stairs for the first time in their lives, to ask what it is. The **Ballotross** lands on the wall and sets down her box. This time the people vote, on the same question:
 *What do we say to them?*

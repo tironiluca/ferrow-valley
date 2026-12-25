@@ -14,7 +14,7 @@ import { T, type Shade } from './voxels.ts';
  */
 
 export type Material =
-  | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone' | 'cave'
+  | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone' | 'cave' | 'ice'
   | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'scree' | 'nothing';
 
 /** What the painter needs to know about a map. The scene fills this in, so nothing here has to know what a hut is. */
@@ -223,6 +223,18 @@ const SHADERS: Record<Paintable, Shader> = {
     if (stone > 0) return times(int('#8c87a0'), stone === 2 ? 1.14 : 0.9);
     return crack ? times(tone, 0.72) : stone < 0 || edge < 3 ? times(tone, 0.8) : tone;
   },
+  /** You can see down into it, and somebody has left a few straight lines on top. */
+  ice: (x, y, edge) => {
+    const deep = hills(x, y, 26, 171) * 0.6 + hills(x, y, 8, 172) * 0.4;
+    const crack = Math.abs(hills(x, y, 19, 173) - 0.5) < 0.012 && hills(x, y, 40, 174) > 0.44;
+    if (edge < 2) return times(int('#eef7fc'), 0.97);
+    if (crack) return times(int('#e6f4fb'), 1);
+    // Grooves. They go exactly as straight as whoever made them.
+    const [column, row] = [Math.floor(x / 11), Math.floor(y / 11)];
+    if ((hash(row, x >> 6, 175) > 0.8 && y % 11 === 5) || (hash(column, y >> 6, 176) > 0.84 && x % 11 === 5)) return times(int('#d3e9f4'), 1);
+    const shine = (x + y * 2 + Math.floor(hills(x, y, 30, 177) * 40)) % 97 < 5;
+    return times(int(shine ? '#c9e6f2' : '#8dbdd8'), 0.86 + deep * 0.26 + (grain(x, y) - 0.5) * 0.03);
+  },
   /** Planks that lift out, a frame, and stairs. Every step is a little darker than the one before. */
   hole: (x, y) => {
     const [u, v] = [x % T, y % T];
@@ -343,7 +355,7 @@ function rug(u: number, v: number, width: number, height: number): number {
 
 /** Things people built keep their straight edges. Only nature wobbles. */
 const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['cliff', 'falls', 'steps', 'bridge', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat', 'wallTop', 'stone', 'nothing']);
-const INSIDE: ReadonlySet<Material> = new Set<Material>(['path', 'steps', 'cobbles', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat']);
+const INSIDE: ReadonlySet<Material> = new Set<Material>(['ice', 'path', 'steps', 'cobbles', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat']);
 
 /** Water doesn't have a shore where it goes under a bridge or over an edge. */
 const WET: ReadonlySet<Material> = new Set<Material>(['water', 'bridge', 'falls']);

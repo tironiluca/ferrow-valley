@@ -64,6 +64,7 @@ export const later = {
     deliver: (done: number) => `Take the pleas to the right people: ${done} of 5`,
     lastPlea: 'One plea left, and it’s for Adela Ferrow',
     upTheHill: 'Everybody is going up to the dam. The gate is in the High Meadow, by the river',
+    overTheIce: 'The way to the dam goes over the ice. Everybody else has managed',
     vote: 'Today the people are voting. Put your slip in the box',
     askOxbough: 'One of you hasn’t been asked yet',
     holdOut: 'The wall has to hold until morning',

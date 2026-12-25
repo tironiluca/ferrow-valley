@@ -8,7 +8,7 @@ import { newSession } from '../src/state.ts';
 const EVERY_MAP = Object.keys(MAPS) as MapId[];
 const VIEWS: readonly View[] = ['topdown', 'iso'];
 /** Drawn by hand in OverworldScene.ts or by the ground itself: trees, rocks, lamps, the mill wheel, water, cliffs, walls that lie flat, holes, and nothing at all. */
-const ELSEWHERE = 'T^*w~WVx%|Qv ';
+const ELSEWHERE = 'T^*w~WVx%|Qv- ';
 /** One set of flags for every picture a map can turn into. */
 const EDITIONS = EVERY_MAP.flatMap((map) => [undefined, ...(MAPS[map].later ?? []).map(({ since }) => since)].map((since): [MapId, Flags] => {
   const flags = newSession().flags;

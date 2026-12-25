@@ -33,6 +33,7 @@ export const caves: Messages['caves'] = {
     ],
     fell: ['(Il riflesso mette il piede in un buco, a testa alta, e ti guarda negli occhi fino in fondo.)', '(Hai sempre detto che ti seguiresti ovunque. Un attimo dopo siete tutti e due al punto di partenza.)'],
     fellAgain: '(Il riflesso ha trovato un buco. L’idea era tua.)',
+    tired: ['(Il riflesso esce dal buco, si siede sul suo segno, incrocia le braccia e scuote la testa.)', '(Tu la tua non l’hai scossa.)'],
     met: {
       firstGlass: ['(Siete tutti e due dove dovete essere. Per un momento nessuno saprebbe dire chi dei due è il riflesso.)', '(Poi l’acqua si ricorda di essere acqua, e ti corre sulle scarpe. Dall’altra parte c’è una porta, e nessun altro.)'],
       secondGlass: ['(Tutti e due, nello stesso momento. Fai un inchino. Anche il riflesso. Ci vuole un po’ prima che uno dei due riesca a smettere.)', '(Poi l’acqua viene giù e ti lascia da solo con i buchi. Girarci intorno è più facile, quando sono i tuoi.)'],

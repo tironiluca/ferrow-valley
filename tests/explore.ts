@@ -15,17 +15,20 @@ import type { Session } from '../src/state.ts';
  */
 
 export const key = ({ x, y }: Cell): string => `${x},${y}`;
+export const cellOf = (place: string): Cell => { const [x, y] = place.split(',').map(Number); return { x: x!, y: y! }; };
 
 /** What the pyramid is hiding. It has a test of its own, because hardly anybody gets in there by walking straight on. */
 export const PYRAMID: readonly MapId[] = ['lords', 'counting', 'darkHouse', 'jaguars', 'roof'];
 /** Rooms under the mountain that you don't get into by walking straight on either. */
 export const GLASS: readonly MapId[] = ['firstGlass', 'secondGlass', 'pool'];
+/** And two that you can only get through by falling over. */
+export const ICE: readonly MapId[] = ['gorge', 'icefall'];
 
 /** What has been built into the story since. Saves from before that have never heard of it. */
-export const NEW_PLACES: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis'];
+export const NEW_PLACES: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis', 'gorgeSeen', 'gorgeCrossed', 'stepsFound'];
 
 /** Things that happen if you go looking for them. The story doesn't wait for any of these. */
-export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone'].includes(flag);
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];
@@ -60,6 +63,8 @@ export function flood(s: Session, start: { map: MapId; cell: Cell } = START): Ma
     const known = found.get(map) ?? found.set(map, new Set()).get(map)!;
     if (known.has(key(cell))) continue;
     known.add(key(cell));
+    // On ice, how you got somewhere matters. So this one gets worked out properly, and then we go on from everywhere at once.
+    if (ICE.includes(map) && known.size === 1) for (const place of rummage({ map, flags: s.flags, party: s.party, opened: [], board: freshBoard() }, cell)) queue.push({ map, cell: cellOf(place) });
     const field = fields.get(map) ?? fields.set(map, crowded(s, map)).get(map)!;
     for (const direction of DIRECTIONS) {
       const exit = exitAt(map, neighbour(cell, direction), s.flags);

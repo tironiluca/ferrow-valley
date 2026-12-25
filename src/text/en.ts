@@ -12,6 +12,7 @@ import type { GearId } from '../data/smithy.ts';
 import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
 import { caves } from './caves.en.ts';
+import { gorge } from './gorge.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
 
@@ -1671,6 +1672,7 @@ export const en = {
   legends,
   caves,
   mill,
+  gorge,
   pyramid,
 };
 

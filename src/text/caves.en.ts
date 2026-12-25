@@ -35,6 +35,8 @@ export const caves = {
     ],
     fell: ['(The other hero steps into a hole, very upright, and looks you in the eye the whole way down.)', '(You’ve always said you would follow yourself anywhere. A moment later you’re both back where you came in.)'],
     fellAgain: '(The other hero has found a hole. It was your idea.)',
+    /** The fifth time. Nobody should have to miss a village because of a puddle. */
+    tired: ['(The other hero climbs out of the hole, sits down on its mark, folds its arms, and shakes its head.)', '(You didn’t shake yours.)'],
     met: {
       firstGlass: ['(You’re both standing where you’re supposed to stand. For a moment nobody could say which of you is the reflection.)', '(Then the water remembers that it’s water, and runs out over your shoes. On the other side there’s a door, and nobody.)'],
       secondGlass: ['(Both of you, both at once. You bow. The other hero bows. It takes a while before one of you manages to stop.)', '(Then the water comes down, and leaves you alone with the holes. They’re easier to walk around if they’re yours.)'],

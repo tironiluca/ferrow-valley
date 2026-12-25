@@ -31,7 +31,7 @@ export const FLAGS = [
   // Chapter five
   'snowSeen', 'pleasTaken', 'sealed', 'oddaAnswered', 'bramAnswered', 'pimAnswered', 'tobinAnswered', 'adelaAnswered',
   // Chapter six
-  'damSeen', 'voted', 'oxboughAsked', 'damMended',
+  'gorgeSeen', 'gorgeCrossed', 'stepsFound', 'damSeen', 'voted', 'oxboughAsked', 'damMended',
   // The second drawer
   'catAsked', 'letterOpened',
   // The pyramid
@@ -145,7 +145,7 @@ function lateObjective(s: StoryState): Objective {
     return { text: has(s, 'ballotross') ? goals.complete : goals.rumour };
   }
   if (flags.adelaAnswered) {
-    if (!flags.damSeen) return { text: late.upTheHill, at: { map: 'dam' } };
+    if (!flags.damSeen) return { text: flags.gorgeSeen ? late.overTheIce : late.upTheHill, at: { map: 'dam' } };
     if (!flags.voted) return { text: late.vote, npc: 'ballotross' };
     return { text: flags.oxboughAsked ? late.holdOut : late.askOxbough, npc: 'oxbough' };
   }

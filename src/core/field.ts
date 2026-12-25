@@ -38,6 +38,8 @@ export interface Field {
   isFree: (cell: Cell) => boolean;
   /** Could a boulder lie here? Not in front of a door. */
   isLevel: (cell: Cell) => boolean;
+  /** Does this lead somewhere else? You don't slide through a door, that would be rude. */
+  isDoor: (cell: Cell) => boolean;
   /** For plates: does this one hold, if you come from there? */
   holds: (from: Cell, to: Cell) => boolean;
   /** The water is in too much of a hurry to carry anybody. */
@@ -67,7 +69,7 @@ export interface Shadow { to: Cell; falls: boolean }
 const SOLID: readonly Ground[] = ['land', 'stone', 'sinking', 'fake', 'plate', 'ice'];
 
 export function stepOf(field: Field, from: Cell, direction: Direction): Step {
-  const { ground, thing, isFree, isLevel, holds, rapids, can } = field;
+  const { ground, thing, isFree, isLevel, isDoor, holds, rapids, can } = field;
   const to = neighbour(from, direction);
   const beyond = neighbour(to, direction);
   // On somebody's back you can only get off again. Everything else needs two feet on the ground.
@@ -93,12 +95,13 @@ export function stepOf(field: Field, from: Cell, direction: Direction): Step {
     case 'lever': return field.leads?.(to) === undefined ? { kind: 'blocked', why: 'lever' } : { kind: 'pull', at: to };
     case 'thorns': return can('knot') ? { kind: 'cut', at: to } : { kind: 'blocked', needs: 'knot', why: 'thorns' };
     case 'boulder': {
-      if (!can('boulder')) return { kind: 'blocked', needs: 'boulder', why: 'boulder' };
       const under = ground(beyond);
+      // On ice you don't have to ask Sisyphus. A finger will do.
       if (under === 'ice') {
         const lands = glide(beyond, (cell) => !thing(cell) && isFree(cell) && isLevel(cell));
         return lands && !afloat ? { kind: 'shove', at: to, lands, splash: ground(lands) === 'water' } : { kind: 'blocked', why: 'stuck' };
       }
+      if (!can('boulder')) return { kind: 'blocked', needs: 'boulder', why: 'boulder' };
       const fits = (under === 'land' || under === 'water') && !thing(beyond) && isFree(beyond) && isLevel(beyond);
       return fits && !afloat ? { kind: 'push', to, lands: beyond, splash: under === 'water' } : { kind: 'blocked', why: 'stuck' };
     }
@@ -110,7 +113,7 @@ export function stepOf(field: Field, from: Cell, direction: Direction): Step {
     return can('doubt') ? { kind: 'blocked', why: under } : { kind, to: cell, falls: true };
   };
   if (stands(to) && ground(to) === 'ice') {
-    const end = glide(to, (cell) => !thing(cell) && isFree(cell))!;
+    const end = glide(to, (cell) => !thing(cell) && isFree(cell) && !isDoor(cell))!;
     return { kind: 'slide', to: end, ...(ground(end) === 'water' && { falls: true }) };
   }
   if (stands(to)) return { ...arrive('walk', to), ...(field.double && { double: shadowOf(field, direction) }) } as Step;

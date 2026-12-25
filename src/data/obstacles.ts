@@ -3,6 +3,7 @@ import type { Cell } from '../core/world.ts';
 import { FIRST_GLASS, GLASSES, SECOND_GLASS, type Glass } from './caves.ts';
 import { KEEPERS, won } from './challengers.ts';
 import { COUNTS, DARK_HOUSE, ENDS, midwayAt } from './houses.ts';
+import { ICEFALL_WITH_BOULDERS } from './gorge.ts';
 import { AT_FIRST, MILL, WORKS } from './mill.ts';
 import { exitAt, isWalkable, landingOf, LEDGE, ledgeAt, MAPS, placeId, postOf, tileAt, type Flags, type MapId, type Place } from './map.ts';
 import { laurels, type Flag, type StoryState } from './story.ts';
@@ -59,6 +60,7 @@ export const OBSTACLES: readonly Obstacle[] = [
   // The holes stay. Everything else goes as soon as the two of you have met.
   ...laid('firstGlass', FIRST_GLASS, 'firstGlassDone'),
   ...laid('secondGlass', SECOND_GLASS, 'secondGlassDone'),
+  ...laid('icefall', ICEFALL_WITH_BOULDERS),
   ...MILL.flatMap((row, y) => [...row].flatMap((letter, x): Obstacle[] => (WORKS[letter] ? [{ map: 'mill', kind: WORKS[letter][0], number: WORKS[letter][1], cell: { x, y } }] : []))),
 ];
 
@@ -112,6 +114,9 @@ export function metAt(trail: Trail, cell: Cell): Flag | undefined {
 /** Which channel the river is in. 0 once somebody has let it out, and undefined wherever nobody has ever dug a channel. */
 export const waterIn = ({ map, flags, board }: Pick<Trail, 'map' | 'flags' | 'board'>): number | undefined => (map !== 'mill' ? undefined : flags.millDrained ? 0 : board.full ?? AT_FIRST);
 
+/** Ground that nobody would call ground. */
+const BARE: Readonly<Record<string, Ground>> = { '~': 'water', '-': 'ice' };
+
 /** The map you are on, the way the rules want to see it. */
 export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => true): Field {
   const { map, flags, board } = trail;
@@ -132,11 +137,12 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
   const rope = ropeOn(map, flags);
   if (rope) things.set(key(rope), 'rope');
   return {
-    ground: (cell) => (isFilled(trail, cell) ? 'land' : stones.get(key(cell)) ?? (isWalkable(map, cell, flags) ? 'land' : tileAt(map, cell, flags) === '~' ? 'water' : 'none')),
+    ground: (cell) => (isFilled(trail, cell) ? 'land' : stones.get(key(cell)) ?? (isWalkable(map, cell, flags) ? 'land' : BARE[tileAt(map, cell, flags)] ?? 'none')),
     thing: (cell) => things.get(key(cell)),
     isFree,
     isLevel: (cell) => !exitAt(map, cell, flags) && tileAt(map, cell, flags) !== 't' && !KEEPERS.some((id) => map === 'waterfall' && key(postOf(id).cell) === key(cell))
       && !TREASURES.some((treasure) => treasure.map === map && key(treasure.cell) === key(cell)),
+    isDoor: (cell) => exitAt(map, cell, flags) !== undefined,
     // One more or one less, and nothing else. From the ground you begin at the beginning, or at the end if you are on your way back.
     holds: (from, to) => {
       const [last, next] = [numbers.get(key(from)), numbers.get(key(to))!];

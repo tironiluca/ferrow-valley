@@ -8,6 +8,7 @@ import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
 import { CAVES } from './caves.ts';
 import { HOUSES } from './houses.ts';
+import { GORGES } from './gorge.ts';
 import { MILL_FLOOR } from './mill.ts';
 import { groundOf, TRIALS } from './trials.ts';
 
@@ -23,7 +24,7 @@ import { groundOf, TRIALS } from './trials.ts';
  *   n town house, N its door      j Josper's house, J its door      H town hall, I its door
  *   f smithy, F its fire          l anvil     B barrel     X crate
  *   z creature house, Z its door  L lantern   % cliff      | falling water   t stairs
- *   + the dam    ! a notice   & the noon cart
+ *   + the dam    ! a notice   & the noon cart   - ice
  *   What is in your way on purpose is not in here, see obstacles.ts. Water without a bridge is.
  *
  * Indoors
@@ -363,7 +364,7 @@ const DAM = [
 
 export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
   /** Under the mountain, on the way up. See caves.ts. */
-  | 'mill' | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
+  | 'gorge' | 'icefall' | 'mill' | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
   /** Inside of the pyramid, from the ground up. See houses.ts. */
   | 'lords' | 'counting' | 'darkHouse' | 'jaguars' | 'roof';
 export type Flags = Readonly<Record<Flag, boolean>>;
@@ -399,6 +400,10 @@ export interface GameMap {
   /** Lights that are always on, besides the kettle. */
   lights?: readonly Light[];
   autumn?: boolean;
+  /** The sun doesn't come down here before June. */
+  frozen?: boolean;
+  /** Half of it is somewhere else than you are, so you get to see all of it at once. */
+  whole?: boolean;
   /** Cobbles instead of a dirt road. */
   paved?: boolean;
   /** Lancelynx stays outside. It has its reasons. */
@@ -420,6 +425,7 @@ export interface GameMap {
 /** One year, told by the ground. It is always the story that turns the page, and never the clock. */
 export type Season = 'summer' | 'autumn' | 'winter' | 'spring';
 export function seasonOf(map: MapId, flags: Flags): Season {
+  if (MAPS[map].frozen) return 'winter';
   if (flags.damMended) return 'spring';
   if (flags.catLeft) return 'winter';
   // Up the hill it has been autumn since you got there.
@@ -484,6 +490,7 @@ export const MAPS: Record<MapId, GameMap> = {
   // Under the mill, as long as the river is in there. Afterwards it is a dry cellar with a nice echo, and a drain.
   mill: {
     tiles: MILL_FLOOR,
+    whole: true,
     indoor: true,
     vault: true,
     darkness: 0.35,
@@ -570,6 +577,7 @@ export const MAPS: Record<MapId, GameMap> = {
   },
   firstGlass: {
     ...CAVE,
+    whole: true,
     tiles: CAVES.firstGlass,
     lights: [{ cell: { x: 7, y: 4 }, radius: 9 }],
     exits: [
@@ -579,6 +587,7 @@ export const MAPS: Record<MapId, GameMap> = {
   },
   secondGlass: {
     ...CAVE,
+    whole: true,
     tiles: CAVES.secondGlass,
     lights: [{ cell: { x: 5, y: 6 }, radius: 9 }],
     exits: [
@@ -603,7 +612,7 @@ export const MAPS: Record<MapId, GameMap> = {
     autumn: true,
     gate: 'adelaAnswered',
     exits: [
-      { at: { x: 18, y: 0 }, to: 'dam', arrive: { x: 12, y: 17 }, facing: 'up' },
+      { at: { x: 18, y: 0 }, to: 'gorge', arrive: { x: 6, y: 9 }, facing: 'up' },
       { at: { x: 10, y: 19 }, to: 'echoCave', arrive: { x: 12, y: 1 }, facing: 'down', rest: STOVE },
       { at: { x: 27, y: 8 }, to: 'waterfall', arrive: { x: 1, y: 2 }, facing: 'right', rest: { map: 'waterfall', cell: { x: 2, y: 3 } } },
     ],
@@ -619,7 +628,33 @@ export const MAPS: Record<MapId, GameMap> = {
     tiles: DAM,
     indoor: false,
     autumn: true,
-    exits: [{ at: { x: 12, y: 18 }, to: 'highMeadow', arrive: { x: 18, y: 3 }, facing: 'down' }],
+    exits: [{ at: { x: 12, y: 18 }, to: 'gorge', arrive: { x: 11, y: 9 }, facing: 'left' }],
+  },
+  // Where the river comes down. The first time you go over the ice, and from then on past it.
+  gorge: {
+    tiles: GORGES.gorge,
+    later: [{ since: 'damSeen', tiles: GORGES.trodden }],
+    indoor: false,
+    frozen: true,
+    whole: true,
+    exits: [
+      { at: { x: 6, y: 10 }, to: 'highMeadow', arrive: { x: 18, y: 3 }, facing: 'down' },
+      { at: { x: 11, y: 0 }, to: 'icefall', arrive: { x: 5, y: 10 }, facing: 'up' },
+      { at: { x: 12, y: 9 }, to: 'dam', arrive: { x: 12, y: 17 }, facing: 'up', needs: 'damSeen' },
+    ],
+  },
+  icefall: {
+    tiles: GORGES.icefall,
+    later: [{ since: 'stepsFound', tiles: GORGES.steps }],
+    indoor: false,
+    frozen: true,
+    whole: true,
+    exits: [
+      { at: { x: 5, y: 11 }, to: 'gorge', arrive: { x: 11, y: 1 }, facing: 'down' },
+      // First, so that the arrow knows about them as soon as you do.
+      { at: { x: 12, y: 10 }, to: 'dam', arrive: { x: 12, y: 17 }, facing: 'up', needs: 'stepsFound' },
+      { at: { x: 9, y: 0 }, to: 'dam', arrive: { x: 12, y: 17 }, facing: 'up' },
+    ],
   },
 
   // The pyramid. You go in at the bottom, and the only way out that anybody recommends is at the top.
@@ -682,7 +717,7 @@ export const MAPS: Record<MapId, GameMap> = {
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | '-' | ' ';
 
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R', 'K']);
 
