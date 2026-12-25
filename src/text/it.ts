@@ -6,6 +6,7 @@ import { BEASTS } from '../data/legends.ts';
 import type { Messages } from './en.ts';
 import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
+import { caves } from './caves.it.ts';
 import { pyramid } from './pyramid.it.ts';
 
 /*
@@ -564,6 +565,7 @@ export const it: Messages = {
       legend: 'Erba alta, per chi ha pazienza',
       grown: 'Qualcuno, crescendo, diventa così',
       heights: 'Alto Prato, in piazza',
+      echo: 'La Grotta dell’Eco, in riva al lago',
       fafnirvana: `Alto Prato, tra le due case. In primavera, con ${BEASTS.fafnirvana.laurels} allori`,
       krakendelabra: `Poco più in là, accanto all’isola. In primavera, con ${BEASTS.krakendelabra.laurels} allori`,
       river: 'La piramide, al buio',
@@ -1241,6 +1243,8 @@ export const it: Messages = {
       seeAdela: 'Vai dalla Custode dei Sigilli, su al cancello',
       uphill: 'Porta la profezia su per la collina',
       followTracks: 'Segui le impronte su per la collina, dal cancello nord di Tallow',
+      throughTheCave: 'Trova un passaggio attraverso la montagna',
+      meetYourself: 'L’ultima porta è occupata. Da qualcuno con il tuo elmo',
       meetTollwether: 'Quassù guardano tutti il vecchio montone. Vai a presentarti',
       labours: (laurels) => `La Cascata: ${laurels} allori su 10`,
       complete: 'È primavera. Per una volta non c’è scritto niente',
@@ -1499,8 +1503,8 @@ export const it: Messages = {
       title: 'Fine del capitolo due',
       lines: [
         'Nel quale l’Eroe vince un duello, e nessuno si sente meglio.',
-        'Sopra Tallow la strada diventa un prato, e il fango è pieno di impronte. Zampe, artigli, zoccoli. A centinaia.',
-        'Vanno tutte verso l’alto. Nessuna torna indietro.',
+        'Sopra Tallow la strada entra nella montagna, e il fango è pieno di impronte. Zampe, artigli, zoccoli. A centinaia.',
+        'Entrano tutte. Nessuna ne esce.',
         'Nella borsa hai due fogli. Uno loro non sanno leggerlo. L’altro non vuoi leggerlo tu.',
       ],
       button: 'Segui le impronte',
@@ -1510,11 +1514,11 @@ export const it: Messages = {
       lines: [
         'Nel quale l’Eroe accorre in soccorso, e gli viene offerta una sedia.',
         'Metà autunno. Nello zaino hai una corda, delle bende e un discorso.',
-        'Ti aspetti la fame, e la disperazione. C’è odore di cannella.',
+        'Ti aspetti la fame, e la disperazione. Prima, però, c’è di mezzo una montagna.',
       ],
       button: 'Avanti',
     },
-    highMeadow: ['(Tetti. Lanterne. Qualcuno sta cuocendo il pane. È il villaggio più bello della valle, e non c’è nemmeno una persona.)', '(Avevi preparato un salvataggio. Non si sa bene dove appoggiarlo.)'],
+    highMeadow: ['(Tetti. Lanterne. Odore di cannella. È il villaggio più bello della valle, e non c’è nemmeno una persona.)', '(Avevi preparato un salvataggio. Non si sa bene dove appoggiarlo.)'],
     chapterThreeEnd: {
       title: 'Fine del capitolo tre',
       lines: [
@@ -1557,6 +1561,9 @@ export const it: Messages = {
       plate: '(Accanto a te qualcuno si schiarisce la voce. Non è il numero che viene dopo.)',
       rope: '(Una corda davanti alle scale, e un biglietto: TORNO DOPO LA FINE DEL MONDO.)',
       stele: '(Una vecchia stele.)',
+      glass: '(Acqua, in piedi. Dall’altra parte c’è qualcuno che cerca di passare come te.)',
+      pit: '(Un buco. Tu guardi dove metti i piedi. In questa stanza non tutti possono dirlo.)',
+      race: '(Qui passa l’acqua, piena fino all’orlo.)',
     },
     wayOut: '(Se hai finito le idee: «Prodigi», nel menu, ti riporta al punto di partenza, e i massi al loro posto.)',
     notYet: (where) => `(C’è un modo di chiedere aiuto a una creatura, per questo. ${where})`,
@@ -1597,5 +1604,6 @@ export const it: Messages = {
 
   later,
   legends,
+  caves,
   pyramid,
 };

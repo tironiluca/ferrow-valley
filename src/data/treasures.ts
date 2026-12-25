@@ -8,7 +8,7 @@ import type { Flag } from './story.ts';
  * find is a key. They are in corners, because "is there anything in that corner?" is the cheapest question a map can ask, and it
  * only stays a question if the answer is sometimes yes.
  *
- * Some you can see from far away, and you wonder how to get there. Six of those take a wonder, and the one on the island in the Commons
+ * Some you can see from far away, and you wonder how to get there. Seven of those take a wonder, and the one on the island in the Commons
  * has been there since the first day. The others are buried, and it takes a nose to find them. There is
  * one nose in your party. For a few chapters there isn't, and that is the only place in the rules where you can feel it is gone.
  *
@@ -65,6 +65,15 @@ export const TREASURES: readonly Treasure[] = [
   at('tallow', 22, 6, { items: { porridge: 2 } }),
   at('tallow', 16, 15, { items: { nectar: 2 }, since: 'catLeft' }),
   at('jospers', 1, 1, { items: { spark: 1 }, since: 'homeAgain' }),
+
+  // Under the mountain. The one on the island needs somebody who swims, and it is the first water after the stele that says so.
+  at('echoCave', 5, 8, { items: { fig: 1 } }),
+  at('echoCave', 1, 4, { items: { salts: 1 }, nails: 10 }),
+  at('echoCave', 15, 4, { items: { bolt: 2 } }),
+  at('echoCave', 7, 2, { items: { nectar: 1 }, buried: true }),
+  at('firstGlass', 13, 1, { items: { nectar: 1 }, nails: 15 }),
+  at('secondGlass', 1, 1, { items: { spark: 1 } }),
+  at('pool', 1, 4, { items: { feather: 1 } }),
 
   at('highMeadow', 25, 3, { items: { fig: 1 } }),
   at('highMeadow', 2, 15, { items: { spark: 1 }, buried: true }),

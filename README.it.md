@@ -24,12 +24,13 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
   sopra di tutti gli altri, e un uccello con un'urna elettorale. Portano la corona, così nessuno potrà dire che non era stato avvisato.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
-- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e sessantatré posti nella valle in cui qualcuno ne ha
+- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e settanta posti nella valle in cui qualcuno ne ha
   lasciato uno. Quelli sepolti li fiuta il tuo gatto.
 - **Chiedi un prodigio.** Rovi, massi, fiumi e vuoti ti sbarrano la strada, e per la creatura giusta nessuno è un problema. Impara a chiedere da quattro
   vecchie steli, poi prova i dieci enigmi lungo la cascata. Puoi sempre ricominciarne uno da capo.
 - **Entra nella piramide.** È lì da sempre. In primavera si apre, e dietro ogni porta c’è un’altra idea: sei signori, un pavimento che conta, una casa senza luce.
-- **Ventuno sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
+- **Incontra il tuo riflesso.** La strada per l’Alto Prato attraversa una montagna in cui tutto ti torna indietro: prima la voce, poi qualcuno con il tuo elmo che fa tutto quello che fai tu, al contrario.
+- **Ventidue sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
 - **Una storia con un finale.** Sei capitoli, quattro stagioni e un'ultima battaglia senza nemici.

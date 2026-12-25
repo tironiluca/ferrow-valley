@@ -85,6 +85,9 @@ export const CHALLENGERS = {
   // On the stairs of the pyramid. You can also just give it something to eat.
   jaguar: { foe: 'rival', team: team(['jaguarnache', 34], ['crockodile', 34], ['quetzalcoatlas', 35], ['balamocha', 37]), prize: { points: 3, nails: 60, items: { apple: 1, candle: 1 } } },
 
+  // In the pool under the mountain. The names in here are only for the look of it: see teamOf().
+  narcissus: { foe: 'rival', team: team(['lancelynx', 14]), prize: { points: 3, nails: 0, vows: { gold: 1 }, items: { spark: 1 } } },
+
   oracle: { foe: 'rival', team: team(['tickadee', 12], ['clockatoo', 14], ['squirrency', 15]), prize: { points: 1, nails: 20 } },
   sphinx: { foe: 'rival', team: team(['arachknit', 18], ['ironmongrel', 18], ['calamarchive', 19], ['owlmanac', 20]), prize: { points: 1, nails: 25, vows: { solemn: 1 }, items: { fig: 1 } } },
   norn: { foe: 'rival', team: team(['umbrellyfish', 24], ['oboa', 25], ['barracurer', 25], ['quetzalcoat', 26]), prize: { points: 1, nails: 30, items: { trumpet: 2 } } },

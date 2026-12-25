@@ -11,6 +11,7 @@ import type { TaughtId, WonderId } from '../data/wonders.ts';
 import type { GearId } from '../data/smithy.ts';
 import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
+import { caves } from './caves.en.ts';
 import { pyramid } from './pyramid.en.ts';
 
 /*
@@ -566,6 +567,7 @@ export const en = {
       legend: 'Tall grass, for the patient',
       grown: 'Somebody grows into this',
       heights: 'High Meadow, in the square',
+      echo: 'The Echo Cave, by the lake',
       fafnirvana: `High Meadow, between the houses. In spring, with ${BEASTS.fafnirvana.laurels} laurels`,
       river: 'The pyramid, in the dark',
       courtyard: 'The pyramid, among the jaguars',
@@ -1284,6 +1286,8 @@ export const en = {
       seeAdela: 'See the Keeper of the Seals, up by the gate',
       uphill: 'Take the prophecy up the hill',
       followTracks: 'Follow the tracks up the hill, through Tallow’s north gate',
+      throughTheCave: 'Find a way through the mountain',
+      meetYourself: 'The last door is taken. By somebody in your helmet',
       meetTollwether: 'Everybody up here keeps looking at the old ram. Go and introduce yourself',
       labours: (laurels: number) => `The Waterfall: ${laurels} of 10 laurels`,
       complete: 'It’s spring. For once, nothing is written',
@@ -1551,8 +1555,8 @@ export const en = {
       title: 'End of chapter two',
       lines: [
         'In which the Hero wins a duel, and nobody feels any better.',
-        'Above Tallow the road turns into a meadow, and the mud is full of tracks. Paws, claws, hooves. Hundreds of them.',
-        'They all go up. None of them come back.',
+        'Above Tallow the road goes into the mountain, and the mud is full of tracks. Paws, claws, hooves. Hundreds of them.',
+        'They all go in. None of them come back out.',
         'There are two papers in your bag. One they can’t read. One you won’t.',
       ],
       button: 'Follow the tracks',
@@ -1562,11 +1566,11 @@ export const en = {
       lines: [
         'In which the Hero comes to the rescue, and is offered a chair.',
         'Mid autumn. You’ve packed a rope, bandages and a speech.',
-        'You are ready for hunger, and for despair. It smells of cinnamon.',
+        'You are ready for hunger, and for despair. First, though, there is a mountain in the way.',
       ],
       button: 'Go on',
     },
-    highMeadow: ['(Roofs. Lanterns. Somebody is baking. It’s the nicest village in the valley, and there isn’t a single person in it.)', '(You had a rescue prepared. There doesn’t seem to be anywhere to put it.)'],
+    highMeadow: ['(Roofs. Lanterns. A smell of cinnamon. It’s the nicest village in the valley, and there isn’t a single person in it.)', '(You had a rescue prepared. There doesn’t seem to be anywhere to put it.)'],
     chapterThreeEnd: {
       title: 'End of chapter three',
       lines: [
@@ -1615,6 +1619,9 @@ export const en = {
       plate: '(Somebody next to you clears their throat. That isn’t the number that comes next.)',
       rope: '(A rope across the stairs, and a note: BACK AFTER THE END OF THE WORLD.)',
       stele: '(An old stele.)',
+      glass: '(Water, standing up. Somebody on the other side is trying to get through as well.)',
+      pit: '(A hole. You look where you’re going. Not everybody in this room can say that.)',
+      race: '(The water is running through here, right up to the edge.)',
     },
     wayOut: '(If you have run out of ideas: “Wonders” in the menu takes you back to where you came in, and the boulders to where they were.)',
     notYet: (where: string) => `(There is a way to ask a creature for help with this. ${where})`,
@@ -1659,6 +1666,7 @@ export const en = {
 
   later,
   legends,
+  caves,
   pyramid,
 };
 

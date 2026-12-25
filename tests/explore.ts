@@ -18,9 +18,14 @@ export const key = ({ x, y }: Cell): string => `${x},${y}`;
 
 /** What the pyramid is hiding. It has a test of its own, because hardly anybody gets in there by walking straight on. */
 export const PYRAMID: readonly MapId[] = ['lords', 'counting', 'darkHouse', 'jaguars', 'roof'];
+/** Rooms under the mountain that you don't get into by walking straight on either. */
+export const GLASS: readonly MapId[] = ['firstGlass', 'secondGlass', 'pool'];
+
+/** What the mountain has added to the story. Saves from before that have never heard of it. */
+export const MOUNTAIN: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus'];
 
 /** Things that happen if you go looking for them. The story doesn't wait for any of these. */
-export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen'].includes(flag);
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown'].includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];
@@ -73,7 +78,7 @@ export function rummage(trail: Trail, from: Cell, limit = 100_000): Set<string> 
   const queue = [{ cell: from, board: trail.board }];
   for (let next = queue.pop(); next; next = queue.pop()) {
     const { cell, board } = next;
-    const name = [key(cell), ...bouldersOn({ ...trail, board }).map(({ cell: at }) => key(at)).sort(), '|', ...[...board.filled].sort(), '|', ...[...board.sunk].sort()].join(' ');
+    const name = [key(cell), board.double ? key(board.double) : '', board.full ?? '', ...bouldersOn({ ...trail, board }).map(({ cell: at }) => key(at)).sort(), '|', ...[...board.filled].sort(), '|', ...[...board.sunk].sort()].join(' ');
     if (seen.has(name)) continue;
     if (seen.size > limit) break;
     seen.add(name);
@@ -83,15 +88,17 @@ export function rummage(trail: Trail, from: Cell, limit = 100_000): Set<string> 
     for (const direction of DIRECTIONS) {
       const step = stepOf(field, cell, direction);
       if (step.kind === 'blocked' || step.kind === 'cut' || ('falls' in step && step.falls)) continue;
-      const home = step.kind === 'push' ? bouldersOn(now).find(({ cell: at }) => key(at) === key(step.to))!.home : undefined;
-      queue.push({ cell: step.to, board: after(board, field, cell, step, home) });
+      if ('double' in step && step.double?.falls) continue;
+      const moved = step.kind === 'push' ? step.to : step.kind === 'shove' ? step.at : undefined;
+      const home = moved && bouldersOn(now).find(({ cell: at }) => key(at) === key(moved))!.home;
+      queue.push({ cell: 'to' in step ? step.to : cell, board: after(board, field, cell, step, home) });
     }
   }
   return cells;
 }
 
 export interface Solution {
-  /** One letter per step: capitals push, "!" is a leap, "#" cuts, "~" rides. */
+  /** One letter per step: capitals push, "!" is a leap, "#" cuts, "~" rides, "*" pulls a lever. */
   path: string;
   moves: readonly Direction[];
   /** The puzzle as you leave it. */
@@ -102,18 +109,18 @@ export interface Solution {
   lost: number;
 }
 
-/** Tries everything. `within` keeps it from wandering off. */
-export function solve(trail: Trail, from: Cell, isGoal: (cell: Cell) => boolean, within: (cell: Cell) => boolean = () => true, limit = 40_000): Solution | undefined {
+/** Tries everything. `within` keeps it from wandering off. Where there is a reflection, it is part of the question. */
+export function solve(trail: Trail, from: Cell, isGoal: (cell: Cell, trail: Trail) => boolean, within: (cell: Cell) => boolean = () => true, limit = 40_000): Solution | undefined {
   interface Node { cell: Cell; board: Board; opened: readonly string[]; path: string; moves: readonly Direction[] }
   const nameOf = ({ cell, board, opened }: Node) =>
-    [key(cell), Object.entries(board.moved).map(([home, at]) => `${home}>${key(at)}`).sort(), [...board.filled].sort(), [...board.sunk].sort(), opened.length].join('|');
+    [key(cell), Object.entries(board.moved).map(([home, at]) => `${home}>${key(at)}`).sort(), [...board.filled].sort(), [...board.sunk].sort(), opened.length, board.double ? key(board.double) : '', board.full ?? ''].join('|');
   const nodes: Node[] = [{ cell: from, board: trail.board, opened: trail.opened, path: '', moves: [] }];
   const seen = new Map([[nameOf(nodes[0]!), 0]]);
   const before: number[][] = [[]];
   const goals: number[] = [];
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i]!;
-    if (isGoal(node.cell)) {
+    if (isGoal(node.cell, { ...trail, board: node.board, opened: node.opened })) {
       goals.push(i);
       continue;
     }
@@ -122,20 +129,21 @@ export function solve(trail: Trail, from: Cell, isGoal: (cell: Cell) => boolean,
     const field = fieldOf(now, within);
     for (const direction of DIRECTIONS) {
       const step = stepOf(field, node.cell, direction);
-      if (step.kind === 'blocked' || ('falls' in step && step.falls)) continue;
+      if (step.kind === 'blocked' || ('falls' in step && step.falls) || ('double' in step && step.double?.falls)) continue;
       const letter = direction[0]!;
       const moves = [...node.moves, direction];
       let next: Node;
       if (step.kind === 'cut') next = { ...node, opened: [...node.opened, placeId(trail.map, step.at)], path: `${node.path}#`, moves };
       else {
-        const home = step.kind === 'push' ? bouldersOn(now).find(({ cell }) => key(cell) === key(step.to))!.home : undefined;
+        const boulder = step.kind === 'push' ? step.to : step.kind === 'shove' ? step.at : undefined;
+        const home = boulder && bouldersOn(now).find(({ cell }) => key(cell) === key(boulder))!.home;
         const forGood = step.kind === 'push' && step.splash && staysFilled(trail.map, step.lands);
         next = {
-          cell: step.to,
+          cell: 'to' in step ? step.to : node.cell,
           board: after(node.board, field, node.cell, step, home),
           opened: forGood ? [...node.opened, placeId(trail.map, step.lands), `${trail.map}:${home}`] : node.opened,
           moves,
-          path: node.path + { push: letter.toUpperCase(), leap: `${letter}!`, ride: '~', walk: letter }[step.kind],
+          path: node.path + { push: letter.toUpperCase(), shove: letter.toUpperCase(), leap: `${letter}!`, ride: '~', walk: letter, slide: letter, pull: '*' }[step.kind],
         };
       }
       const name = nameOf(next);

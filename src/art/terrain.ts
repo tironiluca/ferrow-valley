@@ -14,7 +14,7 @@ import { T, type Shade } from './voxels.ts';
  */
 
 export type Material =
-  | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone'
+  | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone' | 'cave'
   | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'scree' | 'nothing';
 
 /** What the painter needs to know about a map. The scene fills this in, so nothing here has to know what a hut is. */
@@ -213,6 +213,15 @@ const SHADERS: Record<Paintable, Shader> = {
     if (u === 0 || v === 0) return int('#3d3a4a');
     if (hash(Math.floor(from / 34), row, 66) > 0.82 && Math.abs(hills(x, y, 13, 67) - 0.5) < 0.02) return int('#4a4657');
     return times(int('#8a8493'), tone * (u === 1 || v === 1 ? 1.1 : u === 33 || v === 23 ? 0.88 : 1) * (edge < 6 ? 0.72 + edge * 0.045 : 1));
+  },
+  /** Nobody has made this floor. It has been walked on by water, and lately by a few hundred others. */
+  cave: (x, y, edge) => {
+    const lie = hills(x, y, 34, 71) * 0.55 + hills(x, y, 9, 72) * 0.45;
+    const stone = pebble(x, y, 0.24, 73);
+    const crack = Math.abs(hills(x, y, 21, 74) - 0.5) < 0.012;
+    const tone = times(int('#6f6a86'), 0.74 + lie * 0.44 + (grain(x, y) - 0.5) * 0.1);
+    if (stone > 0) return times(int('#8c87a0'), stone === 2 ? 1.14 : 0.9);
+    return crack ? times(tone, 0.72) : stone < 0 || edge < 3 ? times(tone, 0.8) : tone;
   },
   /** Planks that lift out, a frame, and stairs. Every step is a little darker than the one before. */
   hole: (x, y) => {

@@ -4,8 +4,9 @@ import { building, texture } from '../art/textures.ts';
 import type { Plate } from '../art/temple.ts';
 import { ART } from '../art/voxels.ts';
 import type { Cell } from '../core/world.ts';
-import { bouldersOn, isFilled, obstaclesOn, ropeOn, type ObstacleKind, type Trail } from '../data/obstacles.ts';
-import { projectionOf } from '../data/map.ts';
+import { bouldersOn, doubleOn, isFilled, obstaclesOn, ropeOn, type ObstacleKind, type Trail } from '../data/obstacles.ts';
+import { GLASSES } from '../data/caves.ts';
+import { projectionOf, type MapId } from '../data/map.ts';
 import { canDo } from '../data/wonders.ts';
 import type { Session } from '../state.ts';
 import { calm } from './screen.ts';
@@ -18,16 +19,21 @@ import { calm } from './screen.ts';
 const FINE = 1 / ART;
 /** Things you stand on are part of the ground, wherever you are on the screen. */
 const FLAT = -9_990;
-const MODELS: Partial<Record<ObstacleKind, Building>> = { thorns: 'thorns', stone: 'stone', sinking: 'sinking', fake: 'stone' };
+const MODELS: Partial<Record<ObstacleKind, Building>> = { thorns: 'thorns', stone: 'stone', sinking: 'sinking', fake: 'stone', mark: 'mark', pit: 'pit' };
+/** They stand up. Everything else is something you can stand on, or in. */
+const UPRIGHT: readonly ObstacleKind[] = ['thorns', 'stele', 'glass', 'lever'];
 const STELES = { knot: 'steleKnot', boulder: 'steleBoulder', ferry: 'steleFerry', leap: 'steleLeap' } as const satisfies Record<string, Building>;
+
+/** Which way it runs. A reflection that swaps left and right needs it standing between left and right. */
+const glassAt = (map: MapId): Building => (GLASSES[map]?.turn('left') === 'right' ? 'glassAlong' : 'glassAcross');
 
 const key = ({ x, y }: Cell): string => `${x},${y}`;
 type Track = <T extends Phaser.GameObjects.GameObject>(object: T) => T;
 
 /** Everything about them that isn't in the story's flags. */
 export const trailOf = (trail: Trail): string => {
-  const { opened, board: { moved, filled, sunk }, map, flags } = trail;
-  return [opened.length, Object.entries(moved).map(([home, cell]) => home + key(cell)), filled, sunk, canDo('doubt', trail), ropeOn(map, flags)?.x].join('|');
+  const { opened, board: { moved, filled, sunk, full }, map, flags } = trail;
+  return [opened.length, Object.entries(moved).map(([home, cell]) => home + key(cell)), filled, sunk, full, doubleOn(trail) !== undefined, canDo('doubt', trail), ropeOn(map, flags)?.x].join('|');
 };
 
 export class Obstacles {
@@ -53,8 +59,9 @@ export class Obstacles {
     const doubt = canDo('doubt', session);
     for (const { kind, cell, teaches, number } of obstaclesOn(map, session)) {
       if (kind === 'boulder' || (kind === 'sinking' && board.sunk.includes(key(cell)))) continue;
-      const flat = kind !== 'thorns' && kind !== 'stele';
-      const picture = this.put(teaches ? STELES[teaches as keyof typeof STELES] : number !== undefined ? `plate${number}` as Plate : MODELS[kind]!, cell, flat);
+      const flat = !UPRIGHT.includes(kind);
+      const picture = this.put(teaches ? STELES[teaches as keyof typeof STELES] : number !== undefined ? `plate${number}` as Plate : kind === 'glass' ? glassAt(map) : MODELS[kind]!, cell, flat);
+      if (kind === 'glass') this.shimmer(picture, cell);
       // Whoever has read enough can see right through it.
       if (kind === 'fake' && doubt) picture.setAlpha(0.32).setTint(0x9fd8ff);
     }
@@ -67,6 +74,24 @@ export class Obstacles {
     }
     const rope = ropeOn(map, flags);
     if (rope) this.put('rope', rope);
+  }
+
+  /** It moves a little, or you would think that it was a wall. */
+  private shimmer(picture: Phaser.GameObjects.Image, { x, y }: Cell): void {
+    picture.setAlpha(0.72);
+    if (!calm()) this.scene.tweens.add({ targets: picture, alpha: 0.5, duration: 900, yoyo: true, repeat: -1, delay: ((x + y) % 5) * 180, ease: 'Sine.inOut' });
+  }
+
+  /** All of it comes down at once, now that there is nobody left to keep apart. */
+  shatter(): void {
+    for (const { kind, cell } of obstaclesOn(this.session.map, this.session)) {
+      if (kind !== 'glass') continue;
+      this.splash(cell, 0.9);
+      const picture = this.pictures.get(key(cell));
+      if (!picture) continue;
+      this.scene.tweens.killTweensOf(picture);
+      this.scene.tweens.add({ targets: picture, alpha: 0, y: '+=6', duration: 320, ease: 'Quad.in' });
+    }
   }
 
   /** One tile further, and possibly down. */

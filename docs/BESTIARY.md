@@ -250,7 +250,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Stewt, Axoladle, Gourmander
 
-*Brew.* Commons, pond.
+*Brew.* Commons, pond. The Echo Cave, by the lake.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -348,7 +348,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Potmole, Tarmole, Moletorway
 
-*Stone.* North road, in the dark. The pyramid, in the dark.
+*Stone.* North road, in the dark. The Echo Cave, by the lake. The pyramid, in the dark.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -362,7 +362,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Dingbat, Belfright, Cathedracula
 
-*Dusk.* North road, in the dark. The pyramid, in the dark.
+*Dusk.* North road, in the dark. The Echo Cave, by the lake. The pyramid, in the dark.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -460,7 +460,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Recordadder, Oboa, Symphython
 
-*Gale.* Slightly Further, tall grass. The pyramid, among the jaguars.
+*Gale.* Slightly Further, tall grass. The Echo Cave, by the lake. The pyramid, among the jaguars.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -474,7 +474,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Squidoodle, Calamarchive, Manuskraken
 
-*Lore.* Slightly Further, lagoon.
+*Lore.* Slightly Further, lagoon. The Echo Cave, by the lake.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |

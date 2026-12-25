@@ -1,3 +1,4 @@
+import { CAVES } from './caves.ts';
 import { isLit, type Light } from '../core/light.ts';
 import { PROJECTIONS, stepped, type Projection, type View } from '../core/projection.ts';
 import type { SpeciesId } from '../core/types.ts';
@@ -360,6 +361,8 @@ const DAM = [
 ] as const;
 
 export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
+  /** Under the mountain, on the way up. See caves.ts. */
+  | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
   /** Inside of the pyramid, from the ground up. See houses.ts. */
   | 'lords' | 'counting' | 'darkHouse' | 'jaguars' | 'roof';
 export type Flags = Readonly<Record<Flag, boolean>>;
@@ -407,6 +410,8 @@ export interface GameMap {
   vault?: boolean;
   /** Built by people who liked numbers, a very long time before anybody built the valley. */
   carved?: boolean;
+  /** Bare rock, and somebody who repeats everything. */
+  cave?: boolean;
   /** The water is falling, or about to. Nobody carries you across that. */
   rapids?: boolean;
 }
@@ -426,7 +431,7 @@ export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights
 export type Omen = 'summit' | 'equinox' | 'abyss' | 'eclipse';
 export type Sky = Scenery | Omen;
 export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
-  if (map === 'road' || map === 'darkHouse') return 'night';
+  if (map === 'road' || map === 'darkHouse' || MAPS[map].cave) return 'night';
   if (MAPS[map].carved) return 'jungle';
   const season = seasonOf(map, flags);
   if (season === 'winter') return 'winter';
@@ -443,6 +448,7 @@ const CAMP: Place = { map: 'road', cell: { x: 11, y: 22 } };
 const STOVE: Place = { map: 'jospers', cell: { x: 5, y: 2 } };
 
 const UNDER_THE_TREES: Place = { map: 'further', cell: { x: 11, y: 10 } };
+const CAVE = { indoor: true, cave: true, darkness: 0.45 } as const;
 const INSIDE = { indoor: true, vault: true, carved: true, catWaits: false } as const;
 
 export const MAPS: Record<MapId, GameMap> = {
@@ -526,8 +532,8 @@ export const MAPS: Record<MapId, GameMap> = {
     exits: [
       { at: { x: 9, y: 16 }, to: 'road', arrive: { x: 14, y: 1 }, facing: 'down' },
       { at: { x: 19, y: 7 }, to: 'jospers', arrive: { x: 3, y: 4 }, facing: 'up' },
-      { at: { x: 17, y: 0 }, to: 'highMeadow', arrive: { x: 10, y: 18 }, facing: 'up', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } },
-      { at: { x: 18, y: 0 }, to: 'highMeadow', arrive: { x: 10, y: 18 }, facing: 'up', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } },
+      { at: { x: 18, y: 0 }, to: 'echoCave', arrive: { x: 8, y: 15 }, facing: 'up' },
+      { at: { x: 19, y: 0 }, to: 'echoCave', arrive: { x: 8, y: 15 }, facing: 'up' },
     ],
   },
   jospers: {
@@ -536,6 +542,48 @@ export const MAPS: Record<MapId, GameMap> = {
     catWaits: true,
     exits: [{ at: { x: 3, y: 5 }, to: 'tallow', arrive: { x: 19, y: 8 }, facing: 'down' }],
   },
+
+  // Up through the mountain. The first time you have to go the long way round, and after that somebody has tidied up.
+  echoCave: {
+    ...CAVE,
+    tiles: CAVES.echoCave,
+    later: [{ since: 'highSeen', tiles: CAVES.cleared }],
+    lights: [{ cell: { x: 8, y: 16 }, radius: 4 }, { cell: { x: 12, y: 0 }, radius: 3.5 }, { cell: { x: 5, y: 7 }, radius: 4.5 }],
+    keepsUp: 45,
+    exits: [
+      { at: { x: 8, y: 16 }, to: 'tallow', arrive: { x: 18, y: 2 }, facing: 'down' },
+      { at: { x: 6, y: 0 }, to: 'firstGlass', arrive: { x: 3, y: 7 }, facing: 'up' },
+      { at: { x: 12, y: 0 }, to: 'highMeadow', arrive: { x: 10, y: 18 }, facing: 'up', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } },
+    ],
+  },
+  firstGlass: {
+    ...CAVE,
+    tiles: CAVES.firstGlass,
+    lights: [{ cell: { x: 7, y: 4 }, radius: 9 }],
+    exits: [
+      { at: { x: 3, y: 8 }, to: 'echoCave', arrive: { x: 6, y: 1 }, facing: 'down' },
+      { at: { x: 11, y: 8 }, to: 'secondGlass', arrive: { x: 5, y: 11 }, facing: 'up' },
+    ],
+  },
+  secondGlass: {
+    ...CAVE,
+    tiles: CAVES.secondGlass,
+    lights: [{ cell: { x: 5, y: 6 }, radius: 9 }],
+    exits: [
+      { at: { x: 5, y: 12 }, to: 'firstGlass', arrive: { x: 11, y: 7 }, facing: 'up' },
+      { at: { x: 5, y: 0 }, to: 'pool', arrive: { x: 5, y: 7 }, facing: 'up', rest: { map: 'pool', cell: { x: 5, y: 6 } } },
+    ],
+  },
+  pool: {
+    ...CAVE,
+    tiles: CAVES.pool,
+    lights: [{ cell: { x: 5, y: 4 }, radius: 5.5 }, { cell: { x: 5, y: 0 }, radius: 3 }],
+    exits: [
+      { at: { x: 5, y: 8 }, to: 'secondGlass', arrive: { x: 5, y: 1 }, facing: 'down' },
+      { at: { x: 5, y: 0 }, to: 'highMeadow', arrive: { x: 10, y: 18 }, facing: 'up', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } },
+    ],
+  },
+
   highMeadow: {
     tiles: HIGH_WATER,
     later: [{ since: 'laboursSeen', tiles: HIGH_MEADOW }],
@@ -544,7 +592,7 @@ export const MAPS: Record<MapId, GameMap> = {
     gate: 'adelaAnswered',
     exits: [
       { at: { x: 18, y: 0 }, to: 'dam', arrive: { x: 12, y: 17 }, facing: 'up' },
-      { at: { x: 10, y: 19 }, to: 'tallow', arrive: { x: 17, y: 2 }, facing: 'down', rest: STOVE },
+      { at: { x: 10, y: 19 }, to: 'echoCave', arrive: { x: 12, y: 1 }, facing: 'down', rest: STOVE },
       { at: { x: 27, y: 8 }, to: 'waterfall', arrive: { x: 1, y: 2 }, facing: 'right', rest: { map: 'waterfall', cell: { x: 2, y: 3 } } },
     ],
   },
@@ -738,7 +786,7 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 // ---------------------------------------------------------------- who lives where
 
 /** Names for the places where somebody lives, and for the other ways to meet somebody. The Roll of Honour uses them as hints. */
-export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | 'river' | 'courtyard' | BeastId;
+export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | 'echo' | 'river' | 'courtyard' | BeastId;
 
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
@@ -799,6 +847,17 @@ const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> 
       rows: [
         row('squidoodle', 9, 11, 26), row('dripphin', 9, 11, 26), row('drizzelly', 8, 10, 14), row('claygator', 9, 11, 12),
         row('umbrellyfish', 10, 12, 8), row('lobstyler', 10, 12, 7), row('croakabinet', 11, 12, 7),
+      ],
+    },
+  },
+  // Everybody who likes to hear it twice.
+  echoCave: {
+    r: {
+      haunt: 'echo',
+      saving: true,
+      rows: [
+        row('recordadder', 11, 13, 26), row('dingbat', 11, 13, 22), row('squidoodle', 11, 13, 16), row('stewt', 11, 13, 12),
+        row('potmole', 11, 13, 10), row('clockatoo', 12, 14, 8), row('umbrellyfish', 12, 14, 6),
       ],
     },
   },

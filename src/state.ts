@@ -16,7 +16,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 16;
+  version: 17;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -74,7 +74,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 16,
+    version: 17,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -277,6 +277,9 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
     const later = ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'beatJaguar', 'heardItzamnesia', 'joinedItzamnesia'].map((flag) => [flag, false]);
     return { ...save, version: 16, flags: { ...flags, ...Object.fromEntries([...later, ...beasts]) } };
   },
+  // Until version 16 there was a meadow above Tallow, and now there is a mountain in front of it. Whoever is up there already doesn't have to
+  // come back down: the rocks in the cave are out of the way as soon as you have seen the High Meadow. The rest of it is there to be found.
+  16: (save) => ({ ...save, version: 17, flags: { ...save.flags, echoSeen: false, firstGlassDone: false, secondGlassDone: false, pebbleThrown: false, beatNarcissus: false } }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

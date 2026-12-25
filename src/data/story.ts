@@ -25,7 +25,7 @@ export const FLAGS = [
   'roadSeen', 'savingExplained', 'lampExplained', 'inTallow', 'metJosper', 'metTobin',
   'sootkitAsked', 'sootkitLeft', 'lampsThanked', 'orderRead', 'chapterTwoDone',
   // Chapter three
-  'highSeen', 'metTollwether', 'prophecyTold', 'laboursSeen',
+  'echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'highSeen', 'metTollwether', 'prophecyTold', 'laboursSeen',
   // Chapter four
   'homeAgain', 'cellarOpen', 'josperTold', 'catLeft',
   // Chapter five
@@ -64,7 +64,7 @@ export const isAwake = (id: BeastId, s: Pick<StoryState, 'flags'>): boolean => s
 
 /** How strong they get out there, by how far you are. The first line is the first day. */
 const WILDER: readonly (readonly [level: number, since?: Flag])[] = [
-  [8], [10, 'millRunning'], [12, 'chapterDone'], [14, 'beatTobin'], [16, 'highSeen'], [19, 'beatTollwether'], [22, 'catLeft'], [26, 'damMended'],
+  [8], [10, 'millRunning'], [12, 'chapterDone'], [14, 'beatTobin'], [15, 'echoSeen'], [16, 'highSeen'], [19, 'beatTollwether'], [22, 'catLeft'], [26, 'damMended'],
 ];
 /**
  * They follow the story, and after that the laurels: always up to the level of the next keeper, never past it. This is the brake.
@@ -111,8 +111,9 @@ export function objective(s: StoryState): Objective {
   const { goals } = t().story;
   if (flags.beatTollwether) return lateObjective(s);
   if (flags.highSeen) return { text: goals.meetTollwether, npc: 'tollwether' };
-  if (flags.chapterTwoDone) return { text: goals.followTracks };
-  if (flags.orderRead) return { text: goals.uphill };
+  if (flags.echoSeen) return { text: flags.secondGlassDone ? goals.meetYourself : goals.throughTheCave };
+  if (flags.chapterTwoDone) return { text: goals.followTracks, at: { map: 'echoCave' } };
+  if (flags.orderRead) return { text: goals.uphill, at: { map: 'echoCave' } };
   if (flags.inTallow && !flags.metJosper) return { text: goals.getWarm, npc: 'josper' };
   if (flags.beatTobin) return { text: goals.seeAdela, npc: 'adela' };
   if (flags.inTallow) return { text: goals.meetTobin, npc: 'tobin' };

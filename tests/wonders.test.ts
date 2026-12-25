@@ -321,9 +321,9 @@ describe('the whole valley', () => {
     const reach = flood(session);
     const outside = TREASURES.filter(({ map }) => !PYRAMID.includes(map));
     for (const treasure of outside) expect(reach.get(treasure.map)?.has(key(treasure.cell)), treasureId(treasure)).toBe(true);
-    // Six of them are for people who have learned something on the way.
+    // Seven of them are for people who have learned something on the way.
     const alone = flood({ ...session, party: [], opened: openedBy(session.flags) });
-    expect(outside.filter(({ map, cell }) => !alone.get(map)?.has(key(cell))).map(treasureId).length).toBe(6);
+    expect(outside.filter(({ map, cell }) => !alone.get(map)?.has(key(cell))).map(treasureId).length).toBe(7);
   });
 
   it('puts nothing into a wall, and nothing into a doorway', () => {
@@ -373,7 +373,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 16, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 17, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

@@ -31,12 +31,13 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
   with a ballot box. They wear a crown, so you can't say that nobody warned you.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
-- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and sixty-three places in the valley where somebody has left one. Your cat
+- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and seventy places in the valley where somebody has left one. Your cat
   can smell the buried ones.
 - **Ask for a wonder.** Thorns, boulders, rivers and gaps are in your way, and none of them is a problem for the right creature. Learn how to ask from four old stones, then try the
   ten puzzles on the way down the waterfall. You can always start one over.
 - **Go into the pyramid.** It has been standing there the whole time. In spring it opens, and behind every door there is another idea: six lords, a floor that counts, a house without light.
-- **Twenty-one challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
+- **Meet yourself.** The way to the High Meadow goes through a mountain in which everything comes back to you: first your voice, then somebody in your helmet who does whatever you do, the wrong way round.
+- **Twenty-two challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
 - **A story with an ending.** Six chapters, four seasons, and a last battle without an enemy.

@@ -56,7 +56,7 @@ function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number
 
 export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined {
   const tile = tileAt(map, cell, s.flags);
-  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : undefined;
+  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && tile === '^' ? shouting() : undefined;
   if (talk) return withoutCat(talk, s);
   const { homeAgain, adelaAnswered } = s.flags;
   // Somebody else's table, somebody else's desk. They all let you write on them.
@@ -106,6 +106,12 @@ function inTheCellar(tile: Tile, cell: Cell, s: StoryState): Talk | undefined {
   if (tile === 'E') return { lines: [cellar.drawings[rank('cellar', 'E', cell, s) % cellar.drawings.length]!] };
   if (s.flags.damMended) return tile === 'Y' ? { lines: springtime.cellar } : tile === 'U' ? { lines: springtime.nextOne } : undefined;
   return tile === 'Y' ? { lines: [cellar.pleas[rank('cellar', 'Y', cell, s) % cellar.pleas.length]!] } : undefined;
+}
+
+/** Whichever wall you try. She always answers, and she never starts. */
+function shouting(): Talk {
+  const { prompt, calls, quiet } = t().caves.echo;
+  return { lines: [], choice: { prompt, options: [...calls, quiet] } };
 }
 
 /** Five of them are made of wood, and one of them is enjoying this. */

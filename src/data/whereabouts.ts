@@ -10,7 +10,7 @@ import { isAwake, type StoryState } from './story.ts';
  * so it can't get out of step with it. Everybody has one place for most of the year, and the end of the story moves them.
  */
 
-export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'wilmot' | 'ottoline' | 'corvin' | KeeperId;
+export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'wilmot' | 'ottoline' | 'corvin' | 'narcissus' | KeeperId;
 export type Volunteer = 'gableback' | 'bruinoche' | 'lampyre' | 'scarecrew' | 'weirwolf';
 export type NpcId =
   | PersonNpc | 'boundThatchling' | 'boundWeirling' | 'boundWickit' | 'sootkit'
@@ -73,6 +73,9 @@ export const NPCS: Record<NpcId, Npc> = {
   oxbough: { name: '', map: 'dam', cell: { x: 9, y: 6 }, size: [5, 2] },
   lancelynx: atTheDam('lancelynx', 10, 8),
 
+  /** Looks familiar. */
+  narcissus: { name: '', map: 'pool', cell: { x: 5, y: 1 }, aside: { x: 8, y: 4 } },
+
   /** Doesn't live here. It has simply never been asked to leave. */
   jaguar: { ...creatureAt('jaguars')('balamocha', 6, 1), aside: { x: 9, y: 1 } },
 
@@ -131,7 +134,7 @@ export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc |
   if (npc === 'josper' && spring) return { ...now, map: 'guild', cell: { x: 2, y: 2 } };
   if (npc === 'josper' && flags.homeAgain) return { ...now, map: 'cellar', cell: { x: 4, y: 3 } };
   if (npc === 'adela' && spring) return { ...now, map: 'commons', cell: { x: 17, y: 11 }, looksAway: false };
-  if (npc === 'jaguar' && flags.jaguarFed) return { ...now, cell: now.aside! };
+  if ((npc === 'jaguar' && flags.jaguarFed) || (npc === 'narcissus' && flags.pebbleThrown)) return { ...now, cell: now.aside! };
   // A keeper you have beaten has no reason to stand on the stairs any more.
   return now.aside && flags[won(npc as KeeperId)] ? { ...now, cell: now.aside } : now;
 }

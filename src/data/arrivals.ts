@@ -28,14 +28,19 @@ const hasCat = ({ party }: StoryState) => party.some((c) => c.species === 'lance
 
 export const ARRIVALS: readonly Arrival[] = [
   { to: ['road'], when: ({ flags }) => !flags.chapterDone, farewell: () => t().story.chapterEnd, sets: 'chapterDone' },
-  { to: ['highMeadow'], when: ({ flags }) => !flags.chapterTwoDone, farewell: () => t().story.chapterTwoEnd, sets: 'chapterTwoDone' },
+  { to: ['echoCave', 'highMeadow'], when: ({ flags }) => !flags.chapterTwoDone, farewell: () => t().story.chapterTwoEnd, sets: 'chapterTwoDone' },
 
   { to: ['village'], when: ({ flags }) => !flags.steppedOut, sets: 'steppedOut' },
   { to: ['further'], when: ({ flags }) => !flags.furtherSeen, lines: () => t().world.further, sets: 'furtherSeen' },
   { to: ['road'], when: ({ flags }) => !flags.roadSeen, card: () => t().story.chapterTwo, sets: 'roadSeen' },
   { to: ['tallow'], when: ({ flags }) => !flags.inTallow, lines: () => t().story.tallow, sets: 'inTallow' },
   { to: ['jospers'], when: (s) => !s.flags.metJosper && hasCat(s), lines: () => t().world.catWaits },
-  { to: ['highMeadow'], when: ({ flags }) => !flags.highSeen, card: () => t().story.chapterThree, lines: () => t().story.highMeadow, sets: 'highSeen' },
+  // Whoever was up there before there was a cave has read the card already, and gets to see the cave anyway.
+  { to: ['echoCave'], when: ({ flags }) => !flags.echoSeen && !flags.highSeen, card: () => t().story.chapterThree },
+  { to: ['echoCave'], when: ({ flags }) => !flags.echoSeen, lines: () => t().caves.echo.arrive, sets: 'echoSeen' },
+  { to: ['firstGlass'], when: ({ flags }) => !flags.firstGlassDone, lines: () => t().caves.glass.first },
+  { to: ['secondGlass'], when: ({ flags }) => !flags.secondGlassDone, lines: () => t().caves.glass.second },
+  { to: ['highMeadow'], when: ({ flags }) => !flags.highSeen, lines: () => t().story.highMeadow, sets: 'highSeen' },
   { to: ['waterfall'], when: ({ flags }) => !flags.laboursSeen, lines: () => t().story.labours.arrive, sets: 'laboursSeen' },
 
   // Chapter four starts when you go home, whenever that is.

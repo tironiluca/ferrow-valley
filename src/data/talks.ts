@@ -1,7 +1,7 @@
-import { levelOf } from '../core/team.ts';
+import { teamOf } from '../core/team.ts';
 import type { ItemId, SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
-import { challenger, KEEPERS, won, type ChallengerId } from './challengers.ts';
+import { KEEPERS, won, type ChallengerId } from './challengers.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
@@ -103,6 +103,7 @@ export function dareOf(id: ChallengerId): Dare {
     tobin: { ...tobin, dare: tobin.demonstration },
     tollwether: { ...tollwether, dare: tollwether.waits },
     jaguar,
+    narcissus: t().caves.pool,
   };
   return dares[id];
 }
@@ -117,7 +118,10 @@ export function concede(id: ChallengerId, s: StoryState): readonly string[] {
   return beaten.flatMap((line) => (!line.includes('Lancelynx') ? [line] : instead ? [instead] : []));
 }
 /** What you are letting yourself in for. You always get told, because losing is only a lesson if you could have known. */
-const sizeOf = (id: ChallengerId, { party }: StoryState): string => t().story.duel.yes.detail(challenger(id).team.length, levelOf(id, party));
+const sizeOf = (id: ChallengerId, { party }: StoryState): string => {
+  const team = teamOf(id, party);
+  return t().story.duel.yes.detail(team.length, Math.max(...team.map(({ level }) => level)));
+};
 /** `today`: what they have to say at the moment, if the story has given them something better. */
 function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Talk {
   const { hello, dare, later } = dareOf(id);
@@ -251,6 +255,13 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
     const [fight, no] = talk.choice!.options;
     const stew: Choice = (s.items?.stew ?? 0) > 0 ? { ...feed, costs: { stew: 1 }, sets: 'jaguarFed' } : nothing;
     return { ...talk, choice: { ...talk.choice!, options: [fight!, stew, no!] } };
+  },
+  // The prophecy said that Narcissus would live to a great age, as long as he never got to know himself. You have two ways of finding out.
+  narcissus: (s) => {
+    const talk = daring('narcissus', s, s.flags.pebbleThrown ? t().caves.pool.later : undefined);
+    if (s.flags.pebbleThrown || s.flags.beatNarcissus) return talk;
+    const [fight, no] = talk.choice!.options;
+    return { ...talk, choice: { ...talk.choice!, options: [fight!, { ...t().caves.pool.pebble, sets: 'pebbleThrown' }, no!] } };
   },
   ...(Object.fromEntries((['wilmot', 'ottoline', 'corvin', 'gableback', 'bruinoche', 'lampyre', 'scarecrew', 'weirwolf', ...KEEPERS] as const).map((id) => [id, (s: StoryState) => daring(id, s)])) as Record<
     'wilmot' | 'ottoline' | 'corvin' | Volunteer | (typeof KEEPERS)[number], (s: StoryState) => Talk>),

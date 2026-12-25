@@ -1,5 +1,6 @@
 import { freshBoard, type Board, type Field, type Ground, type Thing } from '../core/field.ts';
 import type { Cell } from '../core/world.ts';
+import { FIRST_GLASS, GLASSES, SECOND_GLASS, type Glass } from './caves.ts';
 import { KEEPERS, won } from './challengers.ts';
 import { COUNTS, DARK_HOUSE, ENDS, midwayAt } from './houses.ts';
 import { exitAt, isWalkable, landingOf, LEDGE, ledgeAt, MAPS, placeId, postOf, tileAt, type Flags, type MapId, type Place } from './map.ts';
@@ -15,7 +16,7 @@ import { canDo, type WonderId } from './wonders.ts';
  * stele that is about thorns is on the far bank, where nobody has sent you.
  */
 
-export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate';
+export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'mark' | 'pit';
 export interface Obstacle extends Place {
   kind: ObstacleKind;
   /** For steles. */
@@ -29,15 +30,15 @@ export interface Obstacle extends Place {
 const on = (map: MapId, kind: ObstacleKind, ...cells: readonly (readonly [x: number, y: number])[]): Obstacle[] => cells.map(([x, y]) => ({ map, kind, cell: { x, y } }));
 const stele = (map: MapId, x: number, y: number, teaches: WonderId): Obstacle => ({ map, kind: 'stele', cell: { x, y }, teaches });
 
-const LETTERS: Record<string, ObstacleKind> = { 1: 'stone', 2: 'sinking', 3: 'fake', '@': 'boulder', '#': 'thorns' };
+const LETTERS: Record<string, ObstacleKind> = { 1: 'stone', 2: 'sinking', 3: 'fake', '@': 'boulder', '#': 'thorns', M: 'mark', O: 'pit', '/': 'glass' };
 const FALLS = TRIALS.flatMap((rows, ledge) => rows.flatMap((row, y) => [...row].flatMap((letter, x): Obstacle[] => {
   const kind = LETTERS[letter];
   return kind ? [{ map: 'waterfall', kind, cell: { x, y: ledge * LEDGE + 1 + y }, until: won(KEEPERS[ledge]!) }] : [];
 })));
 
 /** Letters on a trial, wherever it starts. Everything that isn't in here belongs to the ground. */
-const laid = (map: MapId, rows: readonly string[], top = 0): Obstacle[] =>
-  rows.flatMap((row, y) => [...row].flatMap((letter, x) => (LETTERS[letter] ? [{ map, kind: LETTERS[letter], cell: { x, y: top + y } }] : [])));
+const laid = (map: MapId, rows: readonly string[], until?: Flag): Obstacle[] =>
+  rows.flatMap((row, y) => [...row].flatMap((letter, x) => (LETTERS[letter] ? [{ map, kind: LETTERS[letter], cell: { x, y }, ...(until && letter !== 'O' && { until }) }] : [])));
 const PLATES = COUNTS.flatMap(({ x: left, y: top, rows }) => rows.flatMap((row, y) => row.map((number, x): Obstacle => ({ map: 'counting', kind: 'plate', number, cell: { x: left + x, y: top + y } }))));
 
 export const OBSTACLES: readonly Obstacle[] = [
@@ -54,6 +55,9 @@ export const OBSTACLES: readonly Obstacle[] = [
   ...FALLS,
   ...PLATES,
   ...laid('darkHouse', DARK_HOUSE),
+  // The holes stay. Everything else goes as soon as the two of you have met.
+  ...laid('firstGlass', FIRST_GLASS, 'firstGlassDone'),
+  ...laid('secondGlass', SECOND_GLASS, 'secondGlassDone'),
 ];
 
 /** Holes that stay filled: the one in the bridge, and the one next to it, which the solver found before we did. Everywhere else, the boulders roll back as soon as you turn around: he never got it to stay either. */
@@ -91,6 +95,18 @@ export function ropeOn(map: MapId, flags: Flags): Cell | undefined {
   return map === 'waterfall' && next && flags.adelaAnswered && !flags.damMended ? postOf(next).cell : undefined;
 }
 
+/** Whoever is on the other side of the glass, and where they have got to. */
+export function doubleOn({ map, flags, board }: Pick<Trail, 'map' | 'flags' | 'board'>): (Pick<Glass, 'turn'> & { cell: Cell }) | undefined {
+  const glass = GLASSES[map];
+  return glass && !flags[glass.until] ? { cell: board.double ?? glass.start, turn: glass.turn } : undefined;
+}
+/** Each of you on a mark, and both at once. Says what that is good for. */
+export function metAt(trail: Trail, cell: Cell): Flag | undefined {
+  const double = doubleOn(trail);
+  const isMark = (at: Cell) => obstaclesOn(trail.map, trail).some((one) => one.kind === 'mark' && key(one.cell) === key(at));
+  return double && isMark(cell) && isMark(double.cell) ? GLASSES[trail.map]!.until : undefined;
+}
+
 /** The map you are on, the way the rules want to see it. */
 export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => true): Field {
   const { map, flags, board } = trail;
@@ -98,9 +114,9 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
   const stones = new Map<string, Ground>();
   const numbers = new Map<string, number>();
   for (const { kind, cell, number } of obstaclesOn(map, trail)) {
-    if (kind === 'thorns' || kind === 'stele') things.set(key(cell), kind);
+    if (kind === 'thorns' || kind === 'stele' || kind === 'glass') things.set(key(cell), kind);
     else if (kind === 'sinking') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'water' : 'sinking');
-    else if (kind === 'stone' || kind === 'fake' || kind === 'plate') stones.set(key(cell), kind);
+    else if (kind === 'stone' || kind === 'fake' || kind === 'plate' || kind === 'pit') stones.set(key(cell), kind);
     if (number !== undefined) numbers.set(key(cell), number);
   }
   for (const { cell } of bouldersOn(trail)) things.set(key(cell), 'boulder');
@@ -118,6 +134,7 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
       return last === undefined ? ENDS.has(next) : Math.abs(next - last) === 1;
     },
     rapids: !!MAPS[map].rapids,
+    double: doubleOn(trail),
     can: (wonder) => canDo(wonder, trail),
   };
 }

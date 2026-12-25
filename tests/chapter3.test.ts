@@ -80,7 +80,7 @@ describe('challengers', () => {
     expect(teamOf('atlas')).toEqual(teamOf('atlas'));
     for (const language of Object.keys(LANGUAGES) as Language[]) {
       setLanguage(language);
-      for (const id of CHALLENGER_IDS.filter((one) => one !== 'tobin')) {
+      for (const id of CHALLENGER_IDS.filter((one) => one !== 'tobin' && one !== 'narcissus')) {
         const fight = talkTo(id, after(...everyFlagBefore('beatWilmot'), 'metTollwether')).choice!.options.find((option) => option.then === 'duel');
         expect(fight?.detail, id).toContain(String(top(id)));
       }
@@ -94,7 +94,7 @@ describe('the High Meadow and the Waterfall', () => {
   const arrive = (from: MapId, to: MapId) => MAPS[from].exits.find((exit) => exit.to === to)!.arrive;
 
   it('let you walk up to everybody, and home again', () => {
-    const square = arrive('tallow', 'highMeadow');
+    const square = arrive('echoCave', 'highMeadow');
     for (const id of NPC_IDS) {
       if (NPCS[id].map === 'highMeadow') expect(findPath(square, NPCS[id].cell, at('highMeadow', ['sootkitLeft', 'laboursSeen'])), id).toBeDefined();
     }

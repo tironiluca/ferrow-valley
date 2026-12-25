@@ -51,7 +51,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Offerings | After the dam, points buy things: a spark for 2, a candle or a golden vow for 3, a fig for 4, a lantern for 6. The badge on the menu only counts points while there is a skill left to learn | A reward that you can't spend is not a reward |
 | The smith | Nails from every battle buy better gear and things for your satchel. New things turn up on her shelf as the story goes on | Every fight pays, even a boring one |
 | The satchel | Eighteen kinds of things, for a fight, for the road, or both. Every one answers a different question, and the strong ones have a catch: they work once on everybody, stop when you switch, or are very rare | "Which one is best?" has no answer until you look at the fight |
-| Treasures | Sixty-three, on every map with a corner. Some lie around, twelve are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
+| Treasures | Seventy, on every map with a corner. Some lie around, twelve are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
 | Wonders | Six things that creatures can do on the road. Four of them you learn from old stones: cut thorns (ember, iron), push boulders (stone, moss), carry you over quiet water (tide, brew), leap over a gap (gale, plain). Two need no lesson: light, and knowing which stones aren't there (lore, dusk). They don't take up a move, and one helper in the party is enough | A key that is somebody you like |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
@@ -75,7 +75,7 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 
 | System | How it works | Why it is there |
 | --- | --- | --- |
-| Challengers | Twenty people and creatures who want a duel. Each brings a team, says how big it is before you agree, and pays once. After that it is practice | Something to be good at |
+| Challengers | Twenty-two people and creatures who want a duel. Each brings a team, says how big it is before you agree, and pays once. After that it is practice | Something to be good at |
 | Rivals | They look for the best move, save up glory and spend it. Tobin's four never do | A better opponent isn't only a bigger number |
 | The one that stands alone | The Tollwether has nearly three times the usual HP, and fights all six of you | The numbers say who is in the wrong |
 | No tall grass | Up on the meadow, nobody is there to be found. They come to you | The rule you know, turned round |
@@ -108,6 +108,7 @@ Names, art, music and text are not, so everything of that kind here has to be ou
 | System | How it works | Why it is there |
 | --- | --- | --- |
 | Beasts | Four legends with 190 to 200 in total, where nobody else gets past 147. No family, no evolution, three moves each that nobody else has. In spring they stand on the map: three of them after 4, 7 and 10 laurels, at level 45, 75 and 100, and one at level 60 for whoever makes it to the roof of the pyramid. They can be won over with a vow like anybody else, only much less easily. They stay until you manage | *Am I ready?* instead of *am I lucky?* |
+| The Echo Cave | Two rooms with a reflection in them. It moves when you do, mirrored, and it doesn't look where it is going. Only walls can change the distance between you. Both of you have to stand on a mark at once: 12 steps for the first room, 23 for the second, where there are holes on the other side. Then a duel against your own team, or a pebble | Chapter three used to begin with a card. Now it begins with a place |
 | The pyramid | Five rooms with one idea each: look, count, push and jump, fight or feed, remember. Opens in spring, can be left at any time, and has a lift once you have been to the top | An endgame that asks for something other than levels. See [lesson 11](lessons/11-rooms-that-teach.md) |
 | Riddles | Every beast wants to know three things before it fights. The answers are in a book on the Guild's shelf, or on things you have walked past, and one of them isn't a word but a candle. A wrong one costs nothing but the ones before it | Strength says how long you have played. This says whether you were there |
 | Awe | For every beast in your team, a keeper's team is 10% better at everything. The game says so before the fight | With a single beast, a team eight levels too low used to win five out of six of the last Labours |

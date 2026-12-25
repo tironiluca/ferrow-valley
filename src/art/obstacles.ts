@@ -122,7 +122,47 @@ const rope: Model = {
   },
 };
 
+/** A sheet of water that has forgotten to fall down. Low enough to see over, because who is behind it is the whole point. */
+const glass = (across: boolean): Model => ({
+  size: [1, 1], high: 17, margin: 0, joins: true, bright: new Set([1]),
+  solid: (x, y, z) => {
+    const off = Math.abs((across ? y : x) + 0.5 - 16);
+    return off < 3 && z < 14 + hills((across ? x : y) * 1.4, 3, 8, 241) * 3 ? 1 : 0;
+  },
+  paint: (_what, x, y, z, face) => {
+    const along = across ? x : y;
+    if (face === 'top') return int('#f2fffb');
+    const streak = hills(along * 2.4, z * 0.5, 7, 242);
+    return times(int(streak > 0.62 ? '#e6fbf6' : streak < 0.3 ? '#7cc3d6' : '#a9dfe6'), 0.9 + z / 90);
+  },
+});
+/** Two footprints in a ring. Somebody has been expecting two people. */
+const markModel: Model = {
+  size: [1, 1], high: 2, margin: 0, bright: new Set([2]),
+  solid: (x, y, z) => {
+    if (z > 0) return 0;
+    const [dx, dy] = [x + 0.5 - 16, y + 0.5 - 16];
+    const r = Math.hypot(dx, dy);
+    if (r > 12.5) return 0;
+    const foot = Math.hypot((Math.abs(dx) - 3.4) * 1.5, dy * 0.8 + 0.6) < 3.1 || Math.hypot((Math.abs(dx) - 3.2) * 1.4, dy - 5.4) < 1.9;
+    return r > 10 || foot ? 2 : 1;
+  },
+  paint: (what, x, y) => (what === 2 ? times(int('#ffd976'), 0.94 + grain(x, y) * 0.1) : times(int('#5a5a7c'), 0.94 + grain(x, y) * 0.12)),
+};
+/** Very round, and nobody has ever heard the bottom. */
+const pit: Model = {
+  size: [1, 1], high: 1, margin: 0,
+  solid: (x, y) => (Math.hypot(x + 0.5 - 16, (y + 0.5 - 16) * 1.12) < 12.2 + hills(x, y, 6, 243) * 2 ? 1 : 0),
+  paint: (_what, x, y) => {
+    const [r, down] = [Math.hypot(x + 0.5 - 16, (y + 0.5 - 16) * 1.12), y - 16];
+    // The far side catches a little light, and the near side is already gone.
+    if (r > 9.6) return times(int('#6c6580'), down < 0 ? 0.62 - down * 0.006 : 1.16);
+    return times(int('#1a1626'), 1 + Math.max(0, -down - 3) * 0.13);
+  },
+};
+
 export const OBSTACLE_MODELS = {
+  glassAcross: glass(true), glassAlong: glass(false), mark: markModel, pit,
   boulder, filled, stone: disc(false), sinking: disc(true), thorns, rope,
   steleKnot: stele(SIGNS.knot), steleBoulder: stele(SIGNS.boulder), steleFerry: stele(SIGNS.ferry), steleLeap: stele(SIGNS.leap),
 };

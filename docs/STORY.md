@@ -86,8 +86,8 @@ no refusal and a hero without a flaw. Comparing it with these twelve stages is h
 ## The world
 
 Ferrow Valley is long and narrow, with one river running through it. At the bottom is the **village**: a mill, a gate,
-and the smallest branch of the Heroes' Guild. Halfway up is **Tallow**, a hillside town of lamps and chimneys. Above that is the **High Meadow**,
-where nobody has had a reason to go for years. Next to it, the river comes down the **Waterfall** in ten steps, with somebody on every
+and the smallest branch of the Heroes' Guild. Halfway up is **Tallow**, a hillside town of lamps and chimneys. Above that the road goes
+through the **Echo Cave** and comes out on the **High Meadow**, where nobody has had a reason to go for years. Next to it, the river comes down the **Waterfall** in ten steps, with somebody on every
 one of them. At the very top stands the **Ferrow Dam**, which people think of as scenery.
 
 People and creatures have worked side by side here for about a hundred years. It began as a friendship and slowly turned
@@ -291,12 +291,29 @@ And if you go back to Josper with it:
 > **Josper:** There are two seals in that box. That's the one that says QUEST.
 > *(He doesn't tell you what the other one says.)*
 
-**Hook:** above the gate, the mud is full of tracks. They all go up. None of them come back. And you are carrying two papers:
+**Hook:** above the gate, the mud is full of tracks. They all go into the mountain. None of them come back out. And you are carrying two papers:
 one they can't read, and one you won't.
 
 ## Chapter three: The High Meadow
 
 *Tests, allies, enemies. Mid autumn. Where everybody went.*
+
+### The Echo Cave
+
+The road up goes through a mountain, and somebody lives in there who always has the last word. You say *“You can't be in two places at once!”*, and
+the cave says *“… be in two places at once!”* It sounds like an order. It is one.
+
+Behind the lake there are two rooms with a sheet of water standing upright in the middle, and on the other side there is a hero in a helmet that is a
+size too big. It does what you do, the wrong way round, and it doesn't look where it is going. You only get past it by both being in the
+right place at the same time.
+
+At the last door the reflection is standing on this side. It has your team behind it. You can beat yourself, or you can throw a pebble into the pool.
+Then there is daylight, and a smell of cinnamon.
+
+*What it is for: the next person you meet up there will ask what you are doing here. This is the last hour in which nobody but you has asked.
+The rocks that block the short way are gone once you have been to the meadow.*
+
+### The nicest village in the valley
 
 You have packed a rope, bandages and a speech. You expect a miserable camp, and you find the nicest village in the valley. Thatchlings
 are putting a second roof on a house that already has one. Wickits light lanterns in patterns, for fun. Someone has made a mill wheel

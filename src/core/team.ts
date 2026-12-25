@@ -2,7 +2,7 @@ import { challenger, KEEPERS, type ChallengerId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { AWE } from '../data/legends.ts';
 import type { Flags } from '../data/map.ts';
-import { awake, createCreature, grownAt, MAX_LEVEL, promiseOf, strengthOf } from './formulas.ts';
+import { awake, createCreature, grownAt, MAX_LEVEL, promiseOf, statsOf, strengthOf } from './formulas.ts';
 import { seasoned } from './practice.ts';
 import { evenGifts, gradeOf, GRADES, type Grade } from './gifts.ts';
 import { seededRng } from './rng.ts';
@@ -46,8 +46,16 @@ export const aweOf = (rival: ChallengerId, party: readonly Creature[]): number =
   (KEEPERS as readonly ChallengerId[]).includes(rival) ? party.filter(({ species, level }) => SPECIES[species].legendary && awake(species, level) === 1).length : 0;
 const braced = (gifts: Gifts, awe: number): Gifts => Object.fromEntries(Object.entries(gifts).map(([stat, gift]) => [stat, gift + awe * AWE])) as Gifts;
 
+/** The same friends, down to the last lesson. Only they have been looking at themselves while yours were out, so they are one level behind. */
+const reflected = (party: readonly Creature[]): Creature[] => party.map((c) => {
+  const level = Math.max(1, c.level - 1);
+  const double = { ...c, level, moves: [...c.moves], offered: [] };
+  return { ...double, hp: statsOf(double).hp };
+});
+
 /** Whoever a challenger brings. They grew up at random like everybody else, but it is the same people every time: a second try is worth something. */
 export function teamOf(rival: ChallengerId, party: readonly Creature[] = []): Creature[] {
+  if (rival === 'narcissus' && party.length > 0) return reflected(party);
   const more = levelOf(rival, party) - topOf(rival);
   const awe = aweOf(rival, party);
   return challenger(rival).team.map(({ species, level, gifts }, i) => {
