@@ -12,7 +12,7 @@ import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } fr
 import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { same } from '../core/world.ts';
 import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/creatures.ts';
-import { isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
+import { betters, isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
 import { AWE, BEAST_IDS, type LegendId } from '../data/legends.ts';
 import { hauntsOf, MAPS } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, WINS_PER_POINT, type SkillId } from '../data/skills.ts';
@@ -164,7 +164,7 @@ export class Menus {
     for (const before of who) {
       const { creature, learned } = treat(item, before, Math.random);
       this.replace(before, creature);
-      if (effect.kind === 'gifts') await this.ui.say('', [t().satchel.kindled(creature.species, gradeOf(before), gradeOf(creature))]);
+      if (betters(item)) await this.ui.say('', [t().satchel.kindled(creature.species, gradeOf(before), gradeOf(creature))]);
       if (effect.kind === 'level') await this.ui.say('', [t().battle.levelUp(creature.species, creature.level), ...learned.map((id) => t().battle.learns(creature.species, id))]);
     }
     this.host.refresh();
@@ -179,7 +179,7 @@ export class Menus {
     const text = t().satchel;
     // The same button as on the team page. What it says under the name is what is about to change.
     const now = (creature: Creature) =>
-      kind === 'level' && creature.level < MAX_LEVEL ? text.level(creature.level, creature.level + 1) : kind === 'gifts' ? t().info.grade(gradeOf(creature)) : t().common.hp(creature.hp, statsOf(creature).hp);
+      kind === 'level' && creature.level < MAX_LEVEL ? text.level(creature.level, creature.level + 1) : betters(item) ? t().info.grade(gradeOf(creature)) : t().common.hp(creature.hp, statsOf(creature).hp);
     const chosen = await this.ui.choose<Creature | undefined>(text.who(item), [
       ...party.map((creature) => ({
         label: t().common.creature(creature.species, creature.level),

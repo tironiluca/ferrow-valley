@@ -245,7 +245,7 @@ describe('an old save', () => {
     const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !/^(heard|joined)/.test(flag)));
     const now = migrate({ ...rest, version: 12, flags: old })!;
     expect(Object.keys(now.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
-    expect(now).toMatchObject({ version: 14, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [joined(id), false]])) } });
+    expect(now).toMatchObject({ version: 15, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [joined(id), false]])) } });
     expect(objective(now)).toMatchObject({ npc: 'fafnirvana' });
   });
 });

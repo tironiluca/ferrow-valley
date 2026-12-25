@@ -2,7 +2,7 @@
 
 *Harmless, apart from one sentence about chapter four.*
 
-The satchel used to hold four things, and nobody ever opened it. Now there are sixteen kinds, and forty-six places in the valley where something is lying around. This lesson is about
+The satchel used to hold four things, and nobody ever opened it. Now there are eighteen kinds, and fifty-four places in the valley where something is lying around. This lesson is about
 the difference between an item and a number, about corners, and about a mill wheel that was wrong from every side.
 
 ## 1. An item is an answer
@@ -47,7 +47,7 @@ uses up something precious to find out what it does.
 - **Some you can see and not reach.** Not yet, anyway. That is what [lesson 9](09-slower-and-over-the-wall.md) is about.
 - **None of them is needed.** A treasure you have to find is a key, and a key that is hidden in a corner is just mean.
 
-There is a test for the last thing that can go wrong: it walks to all forty-six of them, and complains if there is one it cannot reach.
+There is a test for the last thing that can go wrong: it walks to all fifty-four of them, and complains if there is one it cannot reach.
 
 ## 4. The wheel
 

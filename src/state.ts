@@ -16,7 +16,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 14;
+  version: 15;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -74,7 +74,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 14,
+    version: 15,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -268,6 +268,8 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
     const away = save.away as Creature | null;
     return { ...save, version: 14, party: save.party.map(schooled), lodge: save.lodge.map(schooled), away: away && schooled(away) };
   },
+  // Until version 14 the only way to a better grade was a spark, and that was always one grade.
+  14: (save) => ({ ...save, version: 15, items: { ...save.items, candle: 0, lantern: 0 } }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

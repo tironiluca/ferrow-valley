@@ -86,12 +86,12 @@ export const CHALLENGERS = {
   sphinx: { foe: 'rival', team: team(['arachknit', 18], ['ironmongrel', 18], ['calamarchive', 19], ['owlmanac', 20]), prize: { points: 1, nails: 25, vows: { solemn: 1 }, items: { fig: 1 } } },
   norn: { foe: 'rival', team: team(['umbrellyfish', 24], ['oboa', 25], ['barracurer', 25], ['quetzalcoat', 26]), prize: { points: 1, nails: 30, items: { trumpet: 2 } } },
   labyrinth: { foe: 'rival', team: team(['gourmander', 30], ['sturgeneral', 31], ['moletorway', 31], ['balamocha', 32]), prize: { points: 2, nails: 40, vows: { gold: 1 }, items: { sandal: 2 } } },
-  loki: { foe: 'rival', team: team(['treasurrel', 40], ['moletorway', 41], ['drawbristle', 41], ['kilnosaur', 42]), prize: { points: 2, nails: 50, vows: { solemn: 2 }, items: { net: 2 } } },
+  loki: { foe: 'rival', team: team(['treasurrel', 40], ['moletorway', 41], ['drawbristle', 41], ['kilnosaur', 42]), prize: { points: 2, nails: 50, vows: { solemn: 2 }, items: { net: 2, candle: 1 } } },
   cyclops: { foe: 'rival', team: team(['mansaurd', 47], ['toadthrone', 47], ['fenriver', 48], ['drawbristle', 48], ['cerburnace', 50]), prize: { points: 2, nails: 60, items: { bolt: 3 } } },
   rainbow: { foe: 'rival', team: team(['dreadnoodle', 58], ['crabarossa', 58], ['swinferno', 59], ['leviatap', 59], ['fenriver', 61]), prize: { points: 2, nails: 70, vows: { gold: 1 }, items: { stew: 3 } } },
-  heel: { foe: 'rival', team: team(['peacrackatoa', 69], ['ibexplosion', 69], ['symphython', 70], ['waxcalibur', 71], ['owlmighty', 72]), prize: { points: 2, nails: 80, vows: { solemn: 3 }, items: { aegis: 3 } } },
+  heel: { foe: 'rival', team: team(['peacrackatoa', 69], ['ibexplosion', 69], ['symphython', 70], ['waxcalibur', 71], ['owlmighty', 72]), prize: { points: 2, nails: 80, vows: { solemn: 3 }, items: { aegis: 3, candle: 2 } } },
   pandora: { foe: 'rival', team: team(['scarecrowd', 81], ['beamoth', 81], ['moosoleum', 82], ['ursourdough', 82], ['cathedracula', 84]), prize: { points: 3, nails: 90, vows: { gold: 1 }, items: { spark: 2 } } },
-  atlas: { foe: 'rival', team: team(['mulchiraptor', 93], ['sturgeneral', 93], ['toadthrone', 94], ['cerburnace', 94], ['jackalantern', 95], ['mansaurd', 96]), prize: { points: 5, nails: 150, vows: { gold: 3 }, items: { apple: 3 } } },
+  atlas: { foe: 'rival', team: team(['mulchiraptor', 93], ['sturgeneral', 93], ['toadthrone', 94], ['cerburnace', 94], ['jackalantern', 95], ['mansaurd', 96]), prize: { points: 5, nails: 150, vows: { gold: 3 }, items: { apple: 3, lantern: 1 } } },
 } satisfies Record<string, Challenger> & Record<KeeperId, Challenger>;
 
 export type ChallengerId = keyof typeof CHALLENGERS;

@@ -22,8 +22,10 @@ export type ItemEffect =
   /** How much more convincing the next vow is. Infinity is a yes. */
   | { kind: 'sway'; factor: number }
   | { kind: 'level' }
-  /** Everything somebody was born with, in percent. */
-  | { kind: 'gifts'; amount: number }
+  /** Everything somebody was born with, in percent. With `upTo`, the dice decide, and nobody knows how many grades it will be. */
+  | { kind: 'gifts'; amount: number; upTo?: number }
+  /** That many of its weakest gifts become as good as they can be. */
+  | { kind: 'mend'; gifts: number }
   | { kind: 'hide'; steps: number }
   | { kind: 'home' };
 
@@ -42,21 +44,26 @@ export const ITEM_EFFECTS: Record<ItemId, ItemEffect> = {
   biscuit: { kind: 'sway', factor: 2 },
   apple: { kind: 'sway', factor: Infinity },
   fig: { kind: 'level' },
+  // Three ways to a better grade. One is certain, one is a gamble, and one does most for whoever is worst at something.
   spark: { kind: 'gifts', amount: 3 },
+  candle: { kind: 'gifts', amount: 1, upTo: 9 },
+  lantern: { kind: 'mend', gifts: 2 },
   cap: { kind: 'hide', steps: 150 },
   sandal: { kind: 'home' },
 };
 
 type Kind = ItemEffect['kind'];
 const FIGHTING: readonly Kind[] = ['heal', 'revive', 'glory', 'strength', 'cover', 'hold', 'halve', 'sway'];
-const WALKING: readonly Kind[] = ['heal', 'revive', 'level', 'gifts', 'hide', 'home'];
+const WALKING: readonly Kind[] = ['heal', 'revive', 'level', 'gifts', 'mend', 'hide', 'home'];
 /** Things you can take out in a fight, and things you can take out while nobody is looking. Some are both. */
 export const inFight = (item: ItemId): boolean => FIGHTING.includes(ITEM_EFFECTS[item].kind);
 export const onTheRoad = (item: ItemId): boolean => WALKING.includes(ITEM_EFFECTS[item].kind);
+/** Changes the grade. */
+export const betters = (item: ItemId): boolean => ['gifts', 'mend'].includes(ITEM_EFFECTS[item].kind);
 /** Somebody has to say who gets it. */
 export const isForOne = (item: ItemId): boolean => {
   const effect = ITEM_EFFECTS[item];
-  return effect.kind === 'level' || effect.kind === 'gifts' || ((effect.kind === 'heal' || effect.kind === 'revive') && !effect.party);
+  return effect.kind === 'level' || betters(item) || ((effect.kind === 'heal' || effect.kind === 'revive') && !effect.party);
 };
 /** Whoever has seen one of these coming will see the next one, too. */
 export const isOncePerFoe = (item: ItemId): boolean => ['hold', 'halve'].includes(ITEM_EFFECTS[item].kind);
@@ -66,7 +73,7 @@ export const nothing = (): Record<ItemId, number> => Object.fromEntries(ITEMS.ma
 /** A kettle fills your flask. */
 export const KETTLE_TEA = 3;
 
-/** What turns up in the grass after a win. Figs, sparks and golden apples don't: somebody has put those somewhere. */
+/** What turns up in the grass after a win. Figs, sparks and golden apples don't: somebody has put those somewhere. A candle does, once in a while. */
 export const FINDS: readonly { item: ItemId; weight: number }[] = [
   { item: 'tea', weight: 24 },
   { item: 'biscuit', weight: 16 },
@@ -80,4 +87,5 @@ export const FINDS: readonly { item: ItemId; weight: number }[] = [
   { item: 'bolt', weight: 4 },
   { item: 'net', weight: 3 },
   { item: 'nectar', weight: 2 },
+  { item: 'candle', weight: 2 },
 ];

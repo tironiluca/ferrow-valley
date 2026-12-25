@@ -160,6 +160,28 @@ const PAINT: Record<ItemId, (b: Brush) => void> = {
     b.line([[-8, -5.4], [0, -4.8], [8, -5.4]], '#c9a45c', 1);
     for (const x of [-4, 0, 4]) b.fill(oval(x, -7.7, 0.8), INK, { shade: false, line: 0 });
   },
+  candle: (b) => {
+    b.glow(0, -7, 12, '#ffd76a', 0.7);
+    b.fill(oval(0, 10.4, 10.6, 2.6), GOLD, { shade: [1, 0.8] });
+    b.trace(oval(11.4, 9.4, 2.2, 2), '#c98a2c', 1.4);
+    b.fill(curve([[-4.4, -3, 1], [-1.6, -4], [2, -2.6], [4.4, -3.4, 1], [4.8, 9.6], [0, 10.8], [-4.8, 9.6]]), '#f7ecd2', { shade: [1.6, 0.6] });
+    b.fill(curve([[-4.4, -3, 1], [-2.6, -2.6], [-2.6, 3], [-3.8, 4.4], [-5, 3]]), '#fffaf0', { shade: false, line: 0.3 });
+    b.fill(curve([[1.4, -2.8, 1], [4.4, -3.4, 1], [4.8, 0], [3.6, 1.4], [2.4, 0]]), '#fffaf0', { shade: false, line: 0.3 });
+    b.line([[0, -3], [0.2, -5.6]], INK, 0.9);
+    b.fill(curve([[0.6, -14, 1], [3, -9.4], [2.4, -5.8], [0, -4.8], [-2.4, -6], [-2.4, -9]]), '#ff9a3c', { shade: false, line: 0 });
+    b.fill(curve([[0.4, -10, 1], [1.4, -7.6], [0, -5.6], [-1.2, -7.4]]), '#ffe98a', { shade: false, line: 0 });
+  },
+  lantern: (b) => {
+    b.glow(0, 2, 14, '#ffd76a', 0.75);
+    b.trace(curve([[-5, -7], [0, -14], [5, -7]], false), '#6b7285', 1.4);
+    b.fill(curve([[-7, -5, 1], [-3.4, -9.4, 1], [3.4, -9.4, 1], [7, -5, 1]]), '#59627a', { shade: [1, 0.6] });
+    b.fill(box(-5.8, -5, 11.6, 14), '#ffe9a8', { shade: false });
+    b.fill(curve([[0.2, -2.6, 1], [3, 2], [2.4, 6.4], [0, 7.8], [-2.6, 6.4], [-2.8, 2.6]]), '#ff9a3c', { shade: false, line: 0 });
+    b.fill(curve([[0, 2, 1], [1.4, 5], [0, 7.2], [-1.4, 5]]), '#fff6cf', { shade: false, line: 0 });
+    for (const x of [-5.8, 0, 5.8]) b.line([[x, -5], [x, 9]], '#59627a', 1.1);
+    b.fill(box(-7.4, 9, 14.8, 3.2), '#59627a', { shade: [1.2, 0.5] });
+    shine(b, [[-4.4, -3], [-4.4, 2]]);
+  },
   cap: (b) => {
     // You can see it here because it would be a very short list of things otherwise.
     b.ctx.globalAlpha = 0.62;

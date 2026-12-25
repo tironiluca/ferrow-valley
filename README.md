@@ -31,7 +31,7 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
   with a ballot box. They wear a crown, so you can't say that nobody warned you.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
-- **Look behind things.** Sixteen kinds of items, from a flask of tea to a second-hand thunderbolt, and forty-six places in the valley where somebody has left one. Your cat
+- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and fifty-four places in the valley where somebody has left one. Your cat
   can smell the buried ones.
 - **Ask for a wonder.** Thorns, boulders, rivers and gaps are in your way, and none of them is a problem for the right creature. Learn how to ask from four old stones, then try the
   ten puzzles on the way down the waterfall. You can always start one over.

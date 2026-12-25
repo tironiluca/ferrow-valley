@@ -24,7 +24,7 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
   sopra di tutti gli altri, e un uccello con un'urna elettorale. Portano la corona, così nessuno potrà dire che non era stato avvisato.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
-- **Guarda dietro le cose.** Sedici tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e quarantasei posti nella valle in cui qualcuno ne ha
+- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e cinquantaquattro posti nella valle in cui qualcuno ne ha
   lasciato uno. Quelli sepolti li fiuta il tuo gatto.
 - **Chiedi un prodigio.** Rovi, massi, fiumi e vuoti ti sbarrano la strada, e per la creatura giusta nessuno è un problema. Impara a chiedere da quattro
   vecchie steli, poi prova i dieci enigmi lungo la cascata. Puoi sempre ricominciarne uno da capo.

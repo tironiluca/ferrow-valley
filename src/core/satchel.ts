@@ -15,9 +15,17 @@ export function helps(item: ItemId, creature: Creature): boolean {
     case 'heal': return creature.hp > 0 && creature.hp < statsOf(creature).hp;
     case 'revive': return creature.hp <= 0;
     case 'level': return creature.level < MAX_LEVEL;
-    case 'gifts': return Object.values(creature.gifts).some((gift) => gift < MOST);
+    case 'gifts':
+    case 'mend': return Object.values(creature.gifts).some((gift) => gift < MOST);
     default: return false;
   }
+}
+
+/** As if it had been born like this. Nobody ever gets worse, and nobody gets hurt. */
+function born(creature: Creature, better: (gift: [stat: string, gift: number]) => number): Creature {
+  const gifts = Object.fromEntries(Object.entries(creature.gifts).map(([stat, gift]) => [stat, Math.max(gift, Math.min(MOST, better([stat, gift])))])) as Gifts;
+  const next = { ...creature, gifts };
+  return { ...next, hp: creature.hp > 0 ? creature.hp + statsOf(next).hp - statsOf(creature).hp : 0 };
 }
 
 /** The same creature afterwards, and what it learned on the way. */
@@ -34,9 +42,12 @@ export function treat(item: ItemId, creature: Creature, rng: Rng): { creature: C
       return { creature: grown.level < MAX_LEVEL ? { ...grown, xp: Math.min(creature.xp, xpToNext(grown.level) - 1) } : grown, learned };
     }
     case 'gifts': {
-      const gifts = Object.fromEntries(Object.entries(creature.gifts).map(([stat, gift]) => [stat, Math.max(gift, Math.min(MOST, gift + effect.amount))])) as Gifts;
-      const next = { ...creature, gifts };
-      return { creature: { ...next, hp: creature.hp > 0 ? creature.hp + statsOf(next).hp - max : 0 }, learned: [] };
+      const more = effect.amount + Math.floor(rng() * ((effect.upTo ?? effect.amount) - effect.amount + 1));
+      return { creature: born(creature, ([, gift]) => gift + more), learned: [] };
+    }
+    case 'mend': {
+      const weakest = Object.entries(creature.gifts).sort(([, a], [, b]) => a - b).slice(0, effect.gifts).map(([stat]) => stat);
+      return { creature: born(creature, ([stat, gift]) => (weakest.includes(stat) ? MOST : gift)), learned: [] };
     }
     default: return { creature, learned: [] };
   }

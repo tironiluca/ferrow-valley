@@ -106,7 +106,7 @@ export type Want = (typeof WANTS)[number];
 export const ITEMS = [
   'tea', 'nectar', 'stew', 'salts', 'feather', 'trumpet', 'porridge', 'aegis', 'net', 'bolt', 'biscuit', 'apple',
   // Not for a fight
-  'fig', 'spark', 'cap', 'sandal',
+  'fig', 'spark', 'candle', 'lantern', 'cap', 'sandal',
 ] as const;
 export type ItemId = (typeof ITEMS)[number];
 

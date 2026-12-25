@@ -334,7 +334,7 @@ export const SPECIES: Record<SpeciesId, Species> = {
       { id: 'coldShower', level: ANSWER_LEVEL },
       { id: 'unanimous', level: 40 },
       ...curriculum('plain'),
-    ],
+    ].sort((a, b) => a.level - b.level) as Species['moves'],
     recruitRate: 0.6,
     legendary: true,
   },

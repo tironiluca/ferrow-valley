@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { canDo, forecast, MAX_GLORY, startBattle, step, type BattleState } from '../src/core/battle.ts';
 import { createCreature, MAX_LEVEL, statsOf, xpToNext } from '../src/core/formulas.ts';
-import { evenGifts, gradeOf, MOST } from '../src/core/gifts.ts';
+import { evenGifts, gradeOf, GRADES, MOST, powerOf } from '../src/core/gifts.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { movesOf, repertoire } from '../src/core/moves.ts';
 import { seededRng } from '../src/core/rng.ts';
@@ -183,17 +183,31 @@ describe('things to take out on the road', () => {
     expect(helps('spark', best)).toBe(false);
     expect(treat('spark', { ...before, hp: 0 }, rng).creature.hp).toBe(0);
   });
+
+  it('a candle is worth anything from nothing to three grades, and never less than that', () => {
+    const plain = createCreature('wickit', 20, 'rest', evenGifts());
+    const jumps = Array.from({ length: 200 }, () => GRADES.indexOf(gradeOf(treat('candle', plain, rng).creature)) - GRADES.indexOf(gradeOf(plain)));
+    expect([...new Set(jumps)].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('a lantern does most for whoever needs it most', () => {
+    const uneven = createCreature('wickit', 20, 'rest', { ...evenGifts(), speed: 82, charm: 85 });
+    const { creature } = treat('lantern', uneven, rng);
+    expect(creature.gifts).toEqual({ ...evenGifts(), speed: MOST, charm: MOST });
+    const better = (gifts: Gifts) => powerOf(treat('lantern', createCreature('wickit', 20, 'rest', gifts), rng).creature) - powerOf({ gifts });
+    expect(better(uneven.gifts)).toBeGreaterThan(better(evenGifts()));
+  });
 });
 
 describe('where things come from', () => {
-  it('the shop gets odder as you go, and never sells what makes somebody better', () => {
+  it('the shop gets odder as you go, and never sells what is certain to make somebody better', () => {
     const at = (...raised: Flag[]) => stockOf({ ...newSession().flags, ...Object.fromEntries(raised.map((flag) => [flag, true])) });
     expect(at()).toEqual(expect.arrayContaining(['tea', 'biscuit', 'salts', 'trumpet']));
     const [first, then, last] = [at(), at('inTallow'), at('inTallow', 'highSeen', 'laboursSeen')];
     expect(then.length).toBeGreaterThan(first.length);
     expect(last.length).toBeGreaterThan(then.length);
     const priceless = ITEMS.filter((id) => !last.includes(id));
-    expect(priceless.sort()).toEqual(['apple', 'fig', 'spark']);
+    expect(priceless.sort()).toEqual(['apple', 'fig', 'lantern', 'spark']);
     for (const item of priceless) {
       expect(priceOfItem(item)).toBeUndefined();
       expect(refusal({ nails: 9999, items: nothing(), gear: {} }, item, 9)).toBe('nails');
@@ -281,7 +295,7 @@ describe('an old save', () => {
     const { found: _found, unseen: _unseen, ...rest } = newSession();
     const old = JSON.parse(JSON.stringify({ ...rest, version: 9, items: { tea: 4, salts: 2, biscuit: 0, trumpet: 7 } }));
     const now = migrate(old)!;
-    expect(now).toMatchObject({ version: 14, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
+    expect(now).toMatchObject({ version: 15, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
     expect(Object.keys(now.items).sort()).toEqual([...ITEMS].sort());
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());
   });
@@ -300,7 +314,8 @@ describe('what it says on the label', () => {
         if (effect.kind === 'revive' && !effect.party) said(effect.ratio * 100);
         if (effect.kind === 'strength') said((effect.factor - 1) * 100);
         if (effect.kind === 'cover') said(effect.hits);
-        if (effect.kind === 'gifts') { said(effect.amount); said(MOST); }
+        if (effect.kind === 'gifts') { said(effect.amount); said(effect.upTo ?? effect.amount); said(MOST); }
+        if (effect.kind === 'mend') said(MOST);
         if (effect.kind === 'hide') said(effect.steps);
         // It goes on a button on a phone.
         expect(name.length, name).toBeLessThanOrEqual(26);
@@ -311,7 +326,7 @@ describe('what it says on the label', () => {
   });
 
   it('and nobody has to be asked who gets it if everybody does', () => {
-    expect(ITEMS.filter(isForOne)).toEqual(['tea', 'nectar', 'salts', 'fig', 'spark']);
+    expect(ITEMS.filter(isForOne)).toEqual(['tea', 'nectar', 'salts', 'fig', 'spark', 'candle', 'lantern']);
     expect(ITEMS.filter(isOncePerFoe)).toEqual(['net', 'bolt']);
   });
 });

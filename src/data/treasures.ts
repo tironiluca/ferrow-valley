@@ -84,6 +84,17 @@ export const TREASURES: readonly Treasure[] = [
   at('waterfall', 1, 46, { items: { apple: 1 }, buried: true }),
 
   at('dam', 2, 15, { items: { spark: 1 }, nails: 30, since: 'damMended' }),
+
+  // The first evening after the dam, everybody put a candle outside. Nobody had told them to.
+  at('village', 15, 18, { items: { candle: 1 }, since: 'damMended' }),
+  at('commons', 10, 14, { items: { candle: 1 }, since: 'damMended' }),
+  at('further', 4, 16, { items: { candle: 1 }, since: 'damMended' }),
+  at('road', 3, 22, { items: { candle: 1 }, since: 'damMended' }),
+  at('tallow', 3, 10, { items: { candle: 1 }, since: 'damMended' }),
+  at('highMeadow', 3, 13, { items: { candle: 1 }, since: 'damMended' }),
+  at('dam', 18, 15, { items: { candle: 1 }, since: 'damMended' }),
+  // It went looking for an honest man, and stopped at the house of the only one who had said what he did.
+  at('jospers', 6, 4, { items: { lantern: 1 }, since: 'damMended' }),
 ];
 
 /** Remembered in the save by this name, like a lamp. */
@@ -97,7 +108,7 @@ export const treasuresOn = (map: MapId, hoard: Hoard): Treasure[] => TREASURES.f
 export const treasureAt = (map: MapId, { x, y }: Cell, hoard: Hoard): Treasure | undefined => treasuresOn(map, hoard).find(({ cell }) => cell.x === x && cell.y === y);
 
 /** There is only a handful of these in the whole valley, so they get a chest. */
-const RARE: readonly ItemId[] = ['fig', 'spark', 'apple', 'feather'];
+const RARE: readonly ItemId[] = ['fig', 'spark', 'candle', 'lantern', 'apple', 'feather'];
 export const isRare = ({ items = {} }: Treasure): boolean => RARE.some((item) => items[item]);
 
 /** How far away something buried begins to glitter: with a cat next to you, and without. */

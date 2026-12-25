@@ -40,6 +40,18 @@ This is also why **you may have as many of a kind as you like**. There used to b
 all Thatchlings were equal. Once they weren't, the same rule only stood between the player and a better Thatchling, so it went.
 Rules have a job. When the job is gone, let the rule go too.
 
+### Three kinds of better
+
+For a long time there was one thing that made a grade better, a spark, and it was always worth exactly one grade. A player noticed, and
+was bored by it. They were right: if you know the result before you press the button, the button is only paperwork.
+
+Now there are three, and the difference is not the size:
+
+- **A spark is certain.** 3% on everything. Keep it for somebody who is one step away from an S.
+- **A candle is a gamble.** Between 1% and 9%. Sometimes nothing happens, sometimes it is three grades, and both make a better story than one.
+- **A lantern is a question.** It takes the two weakest gifts to the top. On somebody who is good at everything it does little. On
+  somebody with one terrible flaw it does more than anything else in the game. So you have to go and look at your people first.
+
 And once you can have many, you need a way to have fewer. On the Guild page you say which grade you are looking for. Anybody below it can be let
 go, one at a time or all at once, and nobody is ever gone without a question first.
 
