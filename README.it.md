@@ -34,6 +34,7 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Scivola con dignità.** L’ultima salita passa sul ghiaccio. Non scegli dove arrivi, solo in che direzione parti, e a fermarti ci devi pensare tu.
 - **Ventitré sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
+- **Segreti.** Ce ne sono. Questo file non ha altro da dire in proposito.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
 - **Una storia con un finale.** Sei capitoli, quattro stagioni e un'ultima battaglia senza nemici.
 - **Due viste.** Dall'alto o isometrica, quando vuoi.

@@ -13,6 +13,7 @@ import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
 import { caves } from './caves.en.ts';
 import { gorge } from './gorge.en.ts';
+import { secrets } from './secrets.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
 
@@ -1410,7 +1411,7 @@ export const en = {
         hello: ['(You know that hat. It used to hang on a pole in the Commons, with one scarecrow underneath.)', '(Now there are three of them, holding hands, and nobody up here is scared of any of them.)'],
         dare: 'They take off their hats, all three, and put up their fists.',
         beaten: ['(They lose very gracefully. Then they teach you how to stand still. You turn out to have a gift for it.)'],
-        later: ['(All three are sitting down. Lancelynx says it’s the same as standing, but for yourself.)'],
+        later: ['(All three are sitting down. Lancelynx says it’s the same as standing, but for yourself.)', '(Next to them there’s a fourth hat. They’re keeping a place.)'],
       },
       weirwolf: {
         hello: ['(The Weirwolf is watching the wheel go round.)', '(You mention that there’s a mill in the valley that could use a wheel like that. It looks at you until you’ve stopped.)'],
@@ -1673,6 +1674,7 @@ export const en = {
   caves,
   mill,
   gorge,
+  secrets,
   pyramid,
 };
 

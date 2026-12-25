@@ -23,6 +23,8 @@ import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from 
 import { after, freshBoard, stepOf, type Field, type Step } from '../core/field.ts';
 import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
 import { arrivalsAt } from '../data/arrivals.ts';
+import { HOLIDAYS, holidayOn, onceA } from '../data/almanac.ts';
+import { befriended, BISCUIT_AT, DANCE, FOR_DANCING, FRIENDS, isDance, levelOfFriend } from '../data/secrets.ts';
 import { GLASSES } from '../data/caves.ts';
 import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
 import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
@@ -62,6 +64,8 @@ const PACE = { walk: 1, push: 1.7, ride: 1.25, leap: 2.1, slide: 0.62 } as const
 const HOP = { walk: 2, push: 0.6, ride: 1, leap: 15, slide: 0 } as const;
 /** Nobody pushes a boulder into the river by accident. If you walk into it, you have to mean it for a moment. If you press the key, you mean it. */
 const LEAN_MS = 140;
+/** Whoever presses the button once too often at the end of a conversation doesn't mean the cat. */
+const A_MOMENT = 700;
 /** How many holes a reflection puts up with. */
 const PATIENCE = 5;
 /** Where the hero's feet are in their own picture, and how much higher that is on somebody's back. */
@@ -140,6 +144,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private passenger!: Cat;
   /** Whoever does everything that you do, on the other side of some water. */
   private double: Double | undefined;
+  private freeSince = 0;
+  /** The last few steps, in case they turn out to be a dance. */
+  private steps: Direction[] = [];
   /** How often it has been down a hole. It is only made of water, but it does add up. */
   private losses = 0;
   private leaning: { on: string; since: number } | undefined;
@@ -167,7 +174,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const keyboard = this.input.keyboard!;
     // Held keys are polled every frame. Single presses use events: a quick tap can begin and end between two frames.
     this.keys = keyboard.addKeys({ up: UP, down: DOWN, left: LEFT, right: RIGHT, w: W, a: A, s: S, d: D }) as OverworldScene['keys'];
-    for (const key of ['SPACE', 'ENTER', 'E']) keyboard.on(`keydown-${key}`, () => this.whenFree(() => void this.interact()));
+    for (const key of ['SPACE', 'ENTER', 'E']) keyboard.on(`keydown-${key}`, () => this.whenFree(() => void this.interact(true)));
     keyboard.on('keydown-V', () => this.whenFree(() => this.toggleView()));
     keyboard.on('keydown-K', () => this.whenFree(() => void this.pause(() => this.menus.openSkills())));
     keyboard.on('keydown-T', () => this.whenFree(() => void this.pause(() => this.menus.openTeam())));
@@ -549,6 +556,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (treasure) return void this.pause(() => this.pickUp(treasure));
     const met = metAt(session, cell);
     if (met) return void this.pause(() => this.meet(met));
+    this.steps = [...this.steps, this.facing].slice(-DANCE.length);
+    if (isDance(this.steps) && !session.surprises.includes('dance')) {
+      session.surprises.push('dance');
+      this.collect(FOR_DANCING);
+      return void this.pause(() => this.ui.say('', t().secrets.dance));
+    }
     if (hidden && session.unseen === 0) return void this.pause(() => this.ui.say('', [t().satchel.capOff]));
     if (this.sniff()) return void this.pause(() => this.ui.say('', [t().satchel.nose]));
     // Nobody jumps out at you in the middle of a river. They have seen you count the stones.
@@ -642,6 +655,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       }
       if (then) await this.perform(then);
     }
+    if (exit.to === 'guild' && events.length === 0) await this.celebrate();
   }
 
   private showCard({ title, lines, button }: { title: string; lines: readonly string[]; button: string }): Promise<void> {
@@ -711,7 +725,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return Math.abs(point.x - sprite.x) < TILE * wide && point.y < sprite.y && point.y > sprite.y - TILE * high;
     });
     const goal = person ? nearestCell(this.spotOf(person[0]), this.session.cell) : this.projection.toGrid(point);
-    if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact());
+    if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact(true));
     const { field } = this;
     this.route = this.routeTo(goal, field);
     // From far away, you only walk up to it. A boulder wants to be told from close by.
@@ -742,7 +756,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   // ---------------------------------------------------------------- talking
 
-  private async interact(): Promise<void> {
+  /** `idly`: you pressed the button, instead of tapping something and walking up to it. */
+  private async interact(idly = false): Promise<void> {
     const cell = neighbour(this.session.cell, this.facing);
     const npc = this.whoIsAt(cell);
     if (npc) return this.talk(npc);
@@ -767,7 +782,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       if (staysFilled(map, cell)) return this.pause(() => this.ui.say('', [t().wonders.gap]));
       return step.why && this.pause(() => this.explain(step));
     }
-    if (!'ke'.includes(tile)) return;
+    if (!'ke'.includes(tile)) return idly && this.time.now - this.freeSince > A_MOMENT ? this.pause(() => this.pat()) : undefined;
     this.healParty();
     const { items } = this.session;
     const refill = items.tea < KETTLE_TEA;
@@ -867,6 +882,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     if (talk.after) await this.ui.say(name, talk.after, face);
     if (sets) this.raise(sets);
+    if (talk.visit) await this.visited(talk.visit);
     if (talk.card) await this.showCard(talk.card);
     this.redraw();
     return then && this.perform(then, npc);
@@ -977,6 +993,39 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (lodge.includes(creature)) await this.ui.say('', [t().team.sentHome(creature.species)]);
   }
 
+  /** Somebody has noticed that you were here. On one of those days it is reason enough. */
+  private async visited({ friend, joins }: NonNullable<Talk['visit']>): Promise<void> {
+    const { visits, party, lodge } = this.session;
+    visits[friend] = (visits[friend] ?? 0) + 1;
+    if (!joins) return;
+    this.raise(befriended(friend));
+    const { species, want, gifts } = FRIENDS[friend];
+    await this.join(createCreature(species, levelOfFriend(friend, Math.max(...[...party, ...lodge].map(({ level }) => level))), want, gifts));
+  }
+
+  /** There is nothing in front of you, and somebody next to you. */
+  private async pat(): Promise<void> {
+    const { cat, session } = this;
+    if (!this.catIsHere || cat.carried || MAPS[session.map].catWaits || !directionTo(session.cell, cat.cell)) return;
+    const { visits } = session;
+    const time = (visits.cat = (visits.cat ?? 0) + 1);
+    const says = t().secrets.cat;
+    // Everything once, and after that the last three in turn.
+    await this.ui.say('', [says[time <= says.length ? time - 1 : says.length - 3 + ((time - says.length - 1) % 3)]!]);
+    if (time === BISCUIT_AT) this.collect({ items: { biscuit: 1 } });
+  }
+
+  /** What day it is where you are. Asked once, at the door of the Guild, and only if nobody else has something to say there. */
+  private async celebrate(today = new Date()): Promise<void> {
+    const day = holidayOn(today);
+    const { surprises } = this.session;
+    if (!day || surprises.includes(onceA(day, today))) return;
+    surprises.push(onceA(day, today));
+    this.collect(HOLIDAYS[day].gift);
+    await this.wait(400);
+    await this.ui.say('', t().secrets.days[day]);
+  }
+
   /** What somebody is worth is a secret until they are on your side. */
   private async reveal(creature: Creature): Promise<void> {
     await this.ui.say('', [t().info.revealed(creature.species)]);
@@ -999,6 +1048,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       await this.startOver();
     }
     this.busy = false;
+    this.freeSince = this.time.now;
     this.refresh();
   }
 

@@ -41,6 +41,7 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 - **Fall over with dignity.** The last way up is over the ice. You don't choose where you go, only in which direction, and what stops you is up to you.
 - **Twenty-three challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
+- **Secrets.** There are some. That is all this file has to say about it.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
 - **A story with an ending.** Six chapters, four seasons, and a last battle without an enemy.
 - **Two views.** Switch between top-down and isometric whenever you like.
@@ -111,6 +112,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 10: legends](docs/lessons/10-legends.md): how strong is strong, what that does to everybody else, and one sign for everything (gives away three of the beasts)
 - [Lesson 11: rooms that teach](docs/lessons/11-rooms-that-teach.md): one idea per room, floors that count, and keys on the right side of the door (gives away the pyramid)
 - [Lesson 12: three new rules](docs/lessons/12-three-new-rules.md): how to fill a thin chapter, rooms made by a program, and a second answer for whoever is stuck (gives away the cave, the mill and the gorge)
+- [Lesson 13: things nobody has to find](docs/lessons/13-secrets.md): why you should never give the same answer twice, and what a secret is allowed to be worth (gives away one of them)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)

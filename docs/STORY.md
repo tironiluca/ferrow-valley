@@ -277,7 +277,7 @@ creature in the game that the player can lose by assuming, and there are two kin
 | What would you like? | A long silence. It gives you one half of the pact, and keeps the other. It stays |
 
 No Sootkit lives anywhere else in the valley. One that you lost can be found again in chapter three. It has no number on it any more, and it
-moves over to make room for you. It doesn't get up.
+moves over to make room for you. It doesn't get up. Not the first time.
 
 **Adela Ferrow** stands by the top gate, with her back to you. She has a prophecy: with the first snow,
 every creature returns to its post. Signed, A. Ferrow. Prophecies don't usually come signed. She keeps looking up the hill, towards the dam. "You're the hero. That makes it a quest." She

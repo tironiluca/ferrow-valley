@@ -4,8 +4,9 @@ import { t } from '../text/index.ts';
 import { KEEPERS, won, type ChallengerId } from './challengers.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
+import { befriended, type FriendId } from './secrets.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
-import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
+import { friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
 /*
  * When things are said. The words themselves are in src/text, one file per language.
@@ -61,6 +62,8 @@ export interface Talk {
   onlyOnce?: true;
   /** Written for the time without Lancelynx, or for the moment it comes back. See withoutCat(). */
   knows?: true;
+  /** Somebody who notices how often you come by. */
+  visit?: { friend: FriendId; joins: boolean };
 }
 
 /** Who is talking, and on the Waterfall also what for. */
@@ -205,6 +208,7 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   boundWickit: (s) => ({ lines: townIsLit(s) ? t().story.pacts.wickitLit : t().story.pacts.wickit }),
   /**
    * The one creature you can lose by assuming, whether you assume it wants to stay or assume it wants to go.
+   * You can make up for that, but not in one sentence. See secrets.ts.
    * The first option does nothing, so nobody loses it by pressing Space once too often.
    */
   sootkit: (s) => {
@@ -242,6 +246,8 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
     const prophecy = { ...says.prophecy, sets: 'prophecyTold' as const, then: 'more' as const };
     return { lines: says.again, choice: { prompt: says.waits, options: [{ ...says.spar, detail: sizeOf('tollwether', s), then: 'duel' }, ...(s.flags.prophecyTold ? [] : [prophecy]), says.notNow] } };
   },
+  // It says nothing. See visit().
+  strawman: () => ({ lines: [] }),
   roofer: () => ({ lines: t().story.upHere.roofer }),
   lighter: () => ({ lines: t().story.upHere.lighter }),
   sootkitHome: () => ({ lines: t().story.upHere.sootkit }),
@@ -400,11 +406,26 @@ function beforeA(id: BeastId, { flags }: StoryState): Talk {
   return { lines: beasts[id].hello, choice: { prompt, options: [{ ...yes, detail: yes.detail(beast(id).level), then: 'beast' }, no] }, onlyOnce: true };
 }
 
+/** One more time. Whatever is usually said there stays possible, right up to the visit on which there is something better to do. */
+export function visit(friend: FriendId, s: StoryState, usual: Talk): Talk {
+  if (s.flags[befriended(friend)]) return usual;
+  const talks: readonly (readonly string[])[] = t().secrets.friends[friend];
+  const time = Math.min(s.visits?.[friend] ?? 0, talks.length - 1);
+  const lines = talks[time]!;
+  if (time === talks.length - 1) return { lines, visit: { friend, joins: true } };
+  return { ...usual, lines: lines.length > 0 ? lines : usual.lines, visit: { friend, joins: false } };
+}
+/** The one with the bell has a job to do until spring. After that it has time, and doesn't know yet what people do with it. */
+const isFree = (friend: FriendId, { flags }: StoryState): boolean => friend !== 'tollwether' || flags.damMended;
+
 export function talkTo(npc: NpcId, s: StoryState): Talk {
   if (isBeast(npc)) return beforeA(npc, s);
-  const talk = whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s));
-  return withoutCat(talk, s);
+  const talk = usually(npc, s);
+  const friend = friendAt(npc);
+  return withoutCat(friend && isFree(friend, s) && whereIs(npc, s)?.map !== 'dam' ? visit(friend, s, talk) : talk, s);
 }
+const usually = (npc: Exclude<NpcId, BeastId>, s: StoryState): Talk =>
+  whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s));
 
 /** Whoever is in the picture next to the words. */
 export const looksLike = (npc: NpcId, s: StoryState): SpeciesId | undefined => whereIs(npc, s)?.creature ?? NPCS[npc].creature;

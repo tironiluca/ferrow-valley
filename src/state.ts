@@ -9,6 +9,7 @@ import type { Creature, Gifts, ItemId, SpeciesId, Training, VowKind } from './co
 import type { Cell } from './core/world.ts';
 import { nothing } from './data/items.ts';
 import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
+import type { Visits } from './data/secrets.ts';
 import type { SkillBook } from './data/skills.ts';
 import type { Outfit } from './data/smithy.ts';
 import { FLAGS, type Flag } from './data/story.ts';
@@ -16,7 +17,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 19;
+  version: 20;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -55,6 +56,10 @@ export interface Session {
   board: Board;
   /** Where you came in. This is where you end up if you fall into the water. */
   entry: Cell;
+  /** Who you have been to see, and how often. */
+  visits: Visits;
+  /** What only happens once, or once a year. */
+  surprises: string[];
 }
 
 /** Lucky and quick, and no talent for flattery. It adds up to exactly average, which nobody has told it. */
@@ -74,7 +79,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 19,
+    version: 20,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -99,6 +104,8 @@ export function newSession(): Session {
     opened: [],
     board: freshBoard(),
     entry: { ...START.cell },
+    visits: {},
+    surprises: [],
   };
 }
 
@@ -284,6 +291,8 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   17: (save) => ({ ...save, version: 18, flags: { ...save.flags, millAsked: !!save.flags?.homeAgain, hiccupsGone: false, millDrained: false, beatCharybdis: false } }),
   // Nobody has to go back over the ice to get to a dam that they have already mended.
   18: (save) => ({ ...save, version: 19, flags: { ...save.flags, gorgeSeen: false, gorgeCrossed: false, stepsFound: false } }),
+  // Nobody has been counting until now.
+  19: (save) => ({ ...save, version: 20, visits: {}, surprises: [], flags: { ...save.flags, befriendedStrawman: false, befriendedBarrel: false, befriendedEcho: false, befriendedSootkit: false, befriendedTollwether: false } }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

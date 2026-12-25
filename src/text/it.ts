@@ -8,6 +8,7 @@ import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
 import { caves } from './caves.it.ts';
 import { gorge } from './gorge.it.ts';
+import { secrets } from './secrets.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
 
@@ -1364,7 +1365,7 @@ export const it: Messages = {
         hello: ['(Conosci quel cappello. Stava su un palo nelle Terre Comuni, con sotto un solo spaventapasseri.)', '(Adesso sono in tre e si tengono per mano, e quassù non fanno paura a nessuno.)'],
         dare: 'Si tolgono il cappello, tutti e tre, e alzano i pugni.',
         beaten: ['(Perdono con molta grazia. Poi ti insegnano a stare immobile in un campo. Pare che tu abbia talento.)'],
-        later: ['(Sono seduti, tutti e tre. Lancelynx dice che è come stare in piedi, ma per conto proprio.)'],
+        later: ['(Sono seduti, tutti e tre. Lancelynx dice che è come stare in piedi, ma per conto proprio.)', '(Accanto c’è un quarto cappello. Tengono il posto a qualcuno.)'],
       },
       weirwolf: {
         hello: ['(Il Weirwolf guarda girare la ruota.)', '(Accenni a un mulino, giù nella valle, a cui una ruota così farebbe comodo. Ti guarda finché non smetti.)'],
@@ -1611,5 +1612,6 @@ export const it: Messages = {
   caves,
   mill,
   gorge,
+  secrets,
   pyramid,
 };

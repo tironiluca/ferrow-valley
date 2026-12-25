@@ -5,6 +5,7 @@ import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
 import { rootOf } from './creatures.ts';
+import { befriended, FRIEND_IDS, type Visits } from './secrets.ts';
 import { BEAST_IDS, BEASTS, heard, joined, solved, type BeastId } from './legends.ts';
 import type { MapId } from './map.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
@@ -34,6 +35,8 @@ export const FLAGS = [
   'gorgeSeen', 'gorgeCrossed', 'stepsFound', 'damSeen', 'voted', 'oxboughAsked', 'damMended',
   // The second drawer
   'catAsked', 'letterOpened',
+  // Whoever came along because you kept coming by
+  ...FRIEND_IDS.map(befriended),
   // The pyramid
   'lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen',
   // Everybody you have beaten in a duel
@@ -51,6 +54,8 @@ export interface StoryState {
   lamps: readonly string[];
   /** What is in the satchel. Only a few people ask. */
   items?: Readonly<Partial<Record<ItemId, number>>>;
+  /** Who you have been to see, and how often. */
+  visits?: Readonly<Visits>;
 }
 
 /** Grown-up creatures count as what they were, and it doesn't matter who stayed at home. */

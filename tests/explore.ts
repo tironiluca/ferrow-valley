@@ -25,10 +25,11 @@ export const GLASS: readonly MapId[] = ['firstGlass', 'secondGlass', 'pool'];
 export const ICE: readonly MapId[] = ['gorge', 'icefall'];
 
 /** What has been built into the story since. Saves from before that have never heard of it. */
-export const NEW_PLACES: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis', 'gorgeSeen', 'gorgeCrossed', 'stepsFound'];
+export const NEW_PLACES: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis', 'gorgeSeen', 'gorgeCrossed', 'stepsFound',
+  'befriendedStrawman', 'befriendedBarrel', 'befriendedEcho', 'befriendedSootkit', 'befriendedTollwether'];
 
 /** Things that happen if you go looking for them. The story doesn't wait for any of these. */
-export const isAside = (flag: Flag): boolean => /^(heard|solved|joined)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag);
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined|befriended)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];

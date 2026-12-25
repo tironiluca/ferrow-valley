@@ -5,7 +5,7 @@ import { AWAKE } from './houses.ts';
 import { BEAST_IDS, solved } from './legends.ts';
 import { MAPS, tileAt, tilesOf, type MapId, type Tile } from './map.ts';
 import { isAwake, type StoryState } from './story.ts';
-import { withoutCat, type Choice, type Talk } from './talks.ts';
+import { visit, withoutCat, type Choice, type Talk } from './talks.ts';
 
 /*
  * What you find when you look at something. The same thing can mean something else in another place, and later in the year.
@@ -59,7 +59,7 @@ function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number
 
 export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined {
   const tile = tileAt(map, cell, s.flags);
-  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && tile === '^' ? shouting() : undefined;
+  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && tile === '^' ? visit('echo', s, shouting()) : undefined;
   if (talk) return withoutCat(talk, s);
   const { homeAgain, adelaAnswered } = s.flags;
   // Somebody else's table, somebody else's desk. They all let you write on them.
@@ -68,6 +68,7 @@ export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined
     const { note, prompt, steps, ice } = t().gorge;
     return { lines: note, choice: { prompt, options: [{ ...steps, sets: 'stepsFound' }, ice] } };
   }
+  if (map === 'tallow' && tile === 'B') return visit('barrel', s, { lines: t().secrets.barrelLeft });
   if (map === 'village' && tile === 'M' && homeAgain && !s.flags.millAsked) return { lines: t().mill.padlock };
   if (map === 'highMeadow' && tile === 'G' && !adelaAnswered) return { lines: t().later.pleas.sealedGate };
   const lines = since(map, tile, s) ?? always(map, tile);
@@ -117,7 +118,7 @@ function inTheCellar(tile: Tile, cell: Cell, s: StoryState): Talk | undefined {
   return tile === 'Y' ? { lines: [cellar.pleas[rank('cellar', 'Y', cell, s) % cellar.pleas.length]!] } : undefined;
 }
 
-/** Whichever wall you try. She always answers, and she never starts. */
+/** Whichever wall you try. She always answers, and she never starts. If somebody does, it isn't her. */
 function shouting(): Talk {
   const { prompt, calls, quiet } = t().caves.echo;
   return { lines: [], choice: { prompt, options: [...calls, quiet] } };

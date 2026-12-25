@@ -3,6 +3,7 @@ import type { Cell } from '../core/world.ts';
 import { KEEPERS, won, type KeeperId } from './challengers.ts';
 import { BEASTS, isBeast, type BeastId } from './legends.ts';
 import { postOf, type MapId, type Place } from './map.ts';
+import { befriended, type FriendId } from './secrets.ts';
 import { isAwake, type StoryState } from './story.ts';
 
 /*
@@ -18,6 +19,8 @@ export type NpcId =
   /** Those who asked for something, and got an answer. */
   | 'oldWeirling' | 'gateLifter' | 'singer'
   | 'ballotross' | 'oxbough' | 'lancelynx' | 'jaguar' | 'charybdis'
+  /** A scarecrow. */
+  | 'strawman'
   | BeastId;
 
 export interface Npc extends Place {
@@ -54,6 +57,8 @@ export const NPCS: Record<NpcId, Npc> = {
   wilmot: { name: 'Wilmot', map: 'commons', cell: { x: 15, y: 10 } },
   ottoline: { name: 'Ottoline Thwack', map: 'road', cell: { x: 9, y: 23 } },
   corvin: { name: 'Corvin', map: 'further', cell: { x: 17, y: 11 } },
+
+  strawman: creatureAt('further')('scaredycrow', 8, 11),
 
   tollwether: upHere('tollwether', 13, 11),
   gableback: upHere('gableback', 6, 7),
@@ -112,6 +117,9 @@ const EVERYBODY_AT_THE_DAM: Partial<Record<NpcId, readonly [x: number, y: number
 
 const NEWCOMERS = { oldWeirling: 'oddaAnswered', gateLifter: 'bramAnswered', singer: 'pimAnswered' } as const;
 
+/** Who might come along one day. The other two aren't anybody you can see from here. */
+export const friendAt = (npc: NpcId): FriendId | undefined => (npc === 'sootkitHome' ? 'sootkit' : npc === 'strawman' || npc === 'tollwether' ? npc : undefined);
+
 /** Where they are now. Undefined if they are nowhere you could go. */
 export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc | undefined {
   const home = NPCS[npc];
@@ -128,6 +136,9 @@ export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc |
     // The first of them to run, the way you run when school is over.
     case 'boundWickit': if (flags.tobinAnswered) return undefined;
   }
+  // Those who are with you by now, because you kept coming by.
+  const friend = friendAt(npc);
+  if (friend && flags[befriended(friend)]) return undefined;
   if (npc === 'sootkitHome' && !flags.sootkitLeft) return undefined;
   if (npc in NEWCOMERS && !flags[NEWCOMERS[npc as keyof typeof NEWCOMERS]]) return undefined;
 
