@@ -395,6 +395,63 @@ const hook = wallWith((a, z) => {
   return down > 5 && down < 31 && dx < 3.5 + (down - 5) * 0.34 ? int(dx > 2.4 + (down - 5) * 0.34 ? '#f3e9d2' : '#fdf6e6') : undefined;
 });
 
+/** Nobody ever meant to show this one to anybody. */
+const DAMP = stonesOf('#7d7787', '#454152');
+const vault: Model = { ...wallWith(), paint: (_what, x, y, z, face) => (face === 'top' ? times(CAPS, 0.94 + hills(x, y * 4, 20, 64) * 0.16) : shaded(DAMP(face === 'east' ? y : x, z, 0), z < 9 ? 0.2 : 0)) };
+
+/**
+ * The wall. It is twenty-four tiles long, and everybody in the valley knows the crack in it: it looks like a tree.
+ * Nobody has ever wondered why there is a branch wherever something has been pushing back.
+ */
+const LONG = 24 * T;
+const CRACK: readonly (readonly [x0: number, z0: number, x1: number, z1: number, wide: number])[] = (() => {
+  const lines: [number, number, number, number, number][] = [];
+  const grow = (x: number, z: number, angle: number, long: number, wide: number, seed: number) => {
+    if (long < 7 || lines.length > 70) return;
+    const [x1, z1] = [x + Math.cos(angle) * long * 2.1, z + Math.sin(angle) * long * 0.62];
+    lines.push([x, z, x1, z1, wide]);
+    const turn = 0.32 + hash(seed, 1, 157) * 0.42;
+    grow(x1, z1, angle + turn, long * 0.8, wide * 0.72, seed * 2 + 1);
+    grow(x1, z1, angle - turn * 0.9, long * 0.76, wide * 0.7, seed * 2 + 2);
+  };
+  const middle = LONG / 2 - 16;
+  grow(middle, 0, Math.PI / 2, 15, 2.4, 1);
+  grow(middle, 9, 0.42, 34, 1.9, 5);
+  grow(middle, 9, Math.PI - 0.42, 34, 1.9, 9);
+  return lines;
+})();
+const crackAt = (a: number, z: number): number => {
+  let near = 99;
+  for (const [x0, z0, x1, z1, wide] of CRACK) {
+    if (a < Math.min(x0, x1) - 8 || a > Math.max(x0, x1) + 8) continue;
+    const [dx, dz] = [x1 - x0, z1 - z0];
+    const s = Math.max(0, Math.min(1, ((a - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz)));
+    near = Math.min(near, Math.hypot(a - x0 - dx * s, z - z0 - dz * s) + (hills(a, z, 5, 158) - 0.5) * 1.6 - wide);
+  }
+  return near;
+};
+const BLOCKS = stonesOf('#a49ca2', '#696270');
+const damWall = (mended: boolean): Model => ({
+  size: [24, 1], high: 54, margin: 0,
+  solid: (x, y, z) => {
+    if (x < 0 || x >= LONG || y < 0 || y >= T) return 0;
+    // Buttresses, and a walk along the top with a low wall on both sides.
+    if (y > 25) return x % 128 > 104 && x % 128 < 122 && z < 44 - (y - 25) * 2 ? 1 : 0;
+    return z < 44 || (y > 19 && z < 54 && !(x % 16 < 5 && z > 49)) || (y < 4 && z < 50) ? 1 : 0;
+  },
+  paint: (_what, x, y, z, face) => {
+    if (face === 'top') return times(int('#b5adb0'), 0.86 + hills(x, y, 9, 159) * 0.24 + (x % 32 === 0 ? -0.2 : 0));
+    const a = face === 'east' ? y : x;
+    const stone = BLOCKS(a, z, 0);
+    const near = face === 'south' ? crackAt(a, z) : 99;
+    if (mended) return near < 1.6 ? times(tone(palette('#e9dcc0', '#d9a873', '#c98a6a', '#e2c98f'), hash(Math.floor(a / 9), z >> 3, 160)), 0.94 + grain(a, z) * 0.12) : near < 2.6 ? int('#8a7f86') : stone;
+    if (near < 0) return int('#231d2c');
+    if (near < 1.2) return int('#4a4356');
+    // It isn't dry behind there, and it hasn't been for a while.
+    return near < 9 - z * 0.08 ? shaded(stone, 0.36 - near * 0.03) : hills(a, z * 0.3, 11, 161) > 0.76 ? times(int('#6f8f5c'), 0.86 + grain(a, z) * 0.2) : stone;
+  },
+});
+
 /** `open` says on which sides there is no more rock. Only there it gets a round shoulder, so ten rocks in a row make one cliff. */
 export interface Open { north: boolean; south: boolean; west: boolean; east: boolean }
 const rock = (variant: number, open: Open): Model => {
@@ -508,6 +565,39 @@ const ballads = shelvesWith((a, row, v) => {
   const spine = SPINES[Math.floor(hash(book, row, 32) * 6)]!;
   return a % 4 === 0 ? times(spine, 0.62) : v === 5 || v === 2 ? int('#f2c95e') : times(spine, a % 4 === 1 ? 1.12 : 1);
 });
+/** Every plea that was never answered, rolled up, with a ribbon around it. Nobody ever threw one away, and nobody ever read one. */
+const RIBBONS = palette('#b5433c', '#3f6b8c', '#8a6a3a', '#6b5a7c');
+const pleas = shelvesWith((a, row, v) => {
+  const [column, u, layer] = [Math.floor(a / 5), a % 5, Math.floor(v / 4)];
+  if (layer > 2 || (layer === 2 && hash(column, row, 154) > 0.55)) return undefined;
+  const w = v % 4;
+  if ((u === 0 || u === 4) && (w === 0 || w === 3)) return undefined;
+  if (u === 2 && (w === 1 || w === 2)) return RIBBONS[Math.floor(hash(column, row + layer * 3, 155) * 4)]!;
+  return times(int('#e9dcbb'), (0.78 + hash(column, row * 3 + layer, 156) * 0.24) * (w === 0 ? 0.8 : 1));
+});
+/** One of them is on top, unrolled, because somebody has been looking at it. It is a house, the sun, and four people holding hands. */
+const drawing: Model = {
+  ...pleas,
+  high: 66,
+  solid: (x, y, z) => (z > 45 ? (x > 5 && x < 27 && y === 16 && z < 65 ? 3 : 0) : pleas.solid(x, y, z)),
+  paint: (what, x, y, z, face) => {
+    if (what !== 3) return pleas.paint(what, x, y, z, face);
+    const [u, v] = [x - 6, 64 - z];
+    if (u === 0 || u === 20 || v === 0 || v === 18) return int('#d9cba6');
+    if (Math.hypot(u - 16.5, v - 4) < 2.3) return int('#f0b429');
+    if (u > 2 && u < 9 && ((v > 6 && v < 12 && (u === 3 || u === 8 || v === 11)) || Math.abs(u - 5.5) + 3 === v || (v === 7 && Math.abs(u - 5.5) < 4))) return int('#c0392f');
+    if (u > 9 && u < 19 && v > 9 && v < 17) {
+      const [who, w] = [Math.floor((u - 10) / 2.3), (u - 10) % 2.3 < 1];
+      const tall = [10, 11, 13, 14][who] ?? 99;
+      if (w && v === tall) return int('#e08a4a');
+      if (w && v > tall) return int(['#3f6b8c', '#5b7a52', '#8a4a7a', '#c0392f'][who]!);
+      if (v === 14 && !w) return int('#5a5048');
+    }
+    return int(v > 16 ? '#8fb56a' : '#fdf6e3');
+  },
+};
+/** The only one that anybody ever took anything from. */
+const empty = shelvesWith(() => undefined);
 /** Oil jars. They are all empty, and all of them are clean. */
 const jars = shelvesWith((a, row, v) => {
   const [jar, u] = [Math.floor(a / 9), a % 9];
@@ -516,6 +606,19 @@ const jars = shelvesWith((a, row, v) => {
   if (Math.abs(u - 4) > wide) return undefined;
   return v === 8 ? int('#7a5238') : times(int('#9fc4c4'), u < 3 ? 1.25 : u > 5 ? 0.72 : 0.95);
 });
+/** Somebody comes down here to work. A lamp, a stool pushed in, and one plea he hasn't put back yet. */
+const bench: Model = {
+  ...table,
+  high: 44,
+  bright: new Set([7]),
+  solid: (x, y, z) => {
+    if (box(x, y, z, [6, 18], [12, 22], [19, 19])) return 8;
+    const r = Math.hypot(x - 25, y - 12);
+    if (z > 18) return z < 21 ? (r < 4 ? 6 : 0) : z < 30 ? (r < 3.4 - Math.abs(z - 25) * 0.16 ? 7 : 0) : z < 33 && r < 3.4 - (z - 30) ? 6 : 0;
+    return z > 14 || (x < 5 || x > 26) ? table.solid(x, y, z) : 0;
+  },
+  paint: (what, x, y, z, face) => (what === 7 ? int(z < 27 ? '#fff3c0' : '#ffc65a') : what === 6 ? int('#8a6a3a') : what === 8 ? int(y % 3 === 0 && x > 7 && x < 17 ? '#8a7f8c' : '#f7ecd2') : table.paint(what, x, y, z, face)),
+};
 const desk: Model = {
   size: [1, 1], high: 30, margin: 0,
   solid: (x, y, z) => {
@@ -605,7 +708,7 @@ export const BUILDINGS = {
   burrow0: burrow('#e0b45a', PETALS), burrow1: burrow('#c98a4a', PETALS), burrow2: burrow('#a3b45e', PETALS),
   hut, mill, warm, hall, forge, pyramid,
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
-  wall: wallWith(), corner, call, hook, gate, table, stove, ballads, jars, desk, anvil,
+  wall: wallWith(), vault, dam: damWall(false), damMended: damWall(true), corner, call, hook, gate, table, stove, ballads, jars, pleas, drawing, empty, bench, desk, anvil,
 } satisfies Record<string, Model>;
 export type Building = keyof typeof BUILDINGS;
 export const ROCKS = 3;

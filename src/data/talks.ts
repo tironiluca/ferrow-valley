@@ -1,0 +1,361 @@
+import type { SpeciesId, Want } from '../core/types.ts';
+import { t } from '../text/index.ts';
+import { challenger, KEEPERS, won, type ChallengerId } from './challengers.ts';
+import { lampId, lampsOf } from './map.ts';
+import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
+import { isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
+
+/*
+ * When things are said. The words themselves are in src/text, one file per language.
+ * One function per person, and it only ever asks what has happened so far.
+ */
+
+/** What happens after the talking. `more`: there is more to say, so the same talk starts again with whatever has changed. */
+export type Outcome =
+  | 'duel' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
+  /** Somebody in your party reads a plea to you, in the only way it can. */
+  | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins';
+
+export interface Card {
+  title: string;
+  lines: readonly string[];
+  button: string;
+}
+
+/** Something you are holding. What is drawn on it, and what it says once somebody has read it to you. */
+export interface Paper {
+  mark: 'paws' | 'hoof' | 'call' | 'letter';
+  lines: readonly string[];
+  seals?: { over: string; under: string };
+  button: string;
+}
+
+export interface Choice {
+  label: string;
+  detail: string;
+  /** How the world answers. */
+  lines: readonly string[];
+  sets?: Flag;
+  /** What you see once the flag is up. */
+  after?: readonly string[];
+  then?: Outcome;
+}
+
+/** Played in order: lines, the paper and what comes of it, the choice and its answer, then `after`. A line in (brackets) is nobody's voice. */
+export interface Talk {
+  lines: readonly string[];
+  paper?: Paper;
+  read?: readonly string[];
+  choice?: { prompt: string; options: readonly Choice[] };
+  after?: readonly string[];
+  /** The end of a chapter. */
+  card?: Card;
+  then?: Outcome;
+  /** Flag to raise once everything has been read. */
+  sets?: Flag;
+  /** Nobody wants to hear the whole introduction again after losing. */
+  onlyOnce?: true;
+  /** Written for the time without Lancelynx, or for the moment it comes back. See withoutCat(). */
+  knows?: true;
+}
+
+/** Who is talking, and on the Waterfall also what for. */
+export const speaker = (npc: NpcId): string => (isKeeper(npc) ? `${NPCS[npc].name}, ${t().story.labours.trials[npc]}` : NPCS[npc].name);
+
+const townIsLit = (s: StoryState) => lampsOf('tallow').every((cell) => s.lamps.includes(lampId('tallow', cell)));
+
+// ---------------------------------------------------------------- without somebody to read to you
+
+const catIsHere = (s: StoryState): boolean => s.party.some((c) => c.species === 'lancelynx');
+/** You notice how much of this story was read to you by a cat when there is nobody to read it. */
+const unread = (lines: readonly string[]): readonly string[] => {
+  const left = lines.filter((line) => !line.includes('Lancelynx'));
+  return left.length > 0 || lines.length === 0 ? left : [t().later.nobodyReads];
+};
+export function withoutCat(talk: Talk, s: StoryState): Talk {
+  if (talk.knows || catIsHere(s)) return talk;
+  return {
+    ...talk,
+    lines: unread(talk.lines),
+    ...(talk.after && { after: talk.after.filter((line) => !line.includes('Lancelynx')) }),
+    ...(talk.choice && { choice: { ...talk.choice, options: talk.choice.options.map((option) => ({ ...option, lines: unread(option.lines) })) } }),
+  };
+}
+
+// ---------------------------------------------------------------- duels
+
+/** Everybody who only wants a duel works the same way: what they say first, what they say when they lose, and what they say from then on. */
+export interface Dare {
+  hello: readonly string[];
+  dare: string;
+  beaten: readonly string[];
+  later: readonly string[];
+}
+export function dareOf(id: ChallengerId): Dare {
+  const { chosenOnes, volunteers, labours, tobin, tollwether } = t().story;
+  const dares: Record<ChallengerId, Dare> = {
+    ...chosenOnes, ...volunteers, ...labours.keepers,
+    tobin: { ...tobin, dare: tobin.demonstration },
+    tollwether: { ...tollwether, dare: tollwether.waits },
+  };
+  return dares[id];
+}
+/** What somebody says when you have won. Two of them hand you something with paw prints on it, and somebody has to deal with that. */
+export function concede(id: ChallengerId, s: StoryState): readonly string[] {
+  const { beaten } = dareOf(id);
+  if (catIsHere(s)) return beaten;
+  const { oracleSlip, atlasSlip } = t().later.withoutCat;
+  const instead = id === 'oracle' ? oracleSlip : id === 'atlas' ? atlasSlip(s.party[0]!.species) : undefined;
+  return beaten.flatMap((line) => (!line.includes('Lancelynx') ? [line] : instead ? [instead] : []));
+}
+/** What you are letting yourself in for. You always get told, because losing is only a lesson if you could have known. */
+function sizeOf(id: ChallengerId): string {
+  const { team } = challenger(id);
+  return t().story.duel.yes.detail(team.length, Math.max(...team.map(({ level }) => level)));
+}
+/** `today`: what they have to say at the moment, if the story has given them something better. */
+function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Talk {
+  const { hello, dare, later } = dareOf(id);
+  const { yes, no, again } = t().story.duel;
+  const fight = { ...yes, detail: sizeOf(id), then: 'duel' as const };
+  if (!s.flags[won(id)]) return { lines: isKeeper(id) && today ? today : hello, choice: { prompt: dare, options: [fight, no] }, onlyOnce: true };
+  // "No" comes first here, so nobody ends up in a fight by pressing Space once too often.
+  return { lines: today ?? later, choice: { prompt: again.prompt, options: [no, { ...fight, label: again.label }] } };
+}
+
+// ---------------------------------------------------------------- everybody, on an ordinary day
+
+/** Not in here: whoever only turns up at the end. */
+type Regular = Exclude<NpcId, 'ballotross' | 'oxbough' | 'lancelynx'>;
+const TALKS: Record<Regular, (s: StoryState) => Talk> = {
+  odda: (s) => {
+    const says = t().story.odda;
+    if (s.flags.millRunning) return { lines: says.breakfast };
+    if (s.flags.metOdda && hasWeirling(s)) return { lines: says.millTurns, sets: 'millRunning' };
+    // Call, refusal, mentor. Refusing is allowed, and the answer to it is a clue.
+    return {
+      sets: 'metOdda',
+      lines: says.hello,
+      choice: { prompt: says.cart, options: [says.stay, { ...says.leave, sets: 'tookCart' }] },
+      after: [...(hasWeirling(s) ? says.alreadyWeirling : says.findWeirling), ...says.advice],
+    };
+  },
+  pim: (s) => {
+    const says = t().story.pim;
+    if (has(s, 'ballotross')) return { lines: says.metHer };
+    if (s.flags.millRunning) return { lines: says.rumour };
+    return { lines: has(s, 'thatchling') ? says.thatchling : says.song };
+  },
+  bram: (s) => {
+    const says = t().story.bram;
+    if (s.flags.gateOpen) return { lines: says.open };
+    // Threshold guardian: he doesn't want to fight you, he wants to know if you mean it.
+    if (s.flags.millRunning) return { lines: says.bread, sets: 'gateOpen' };
+    return { lines: [...(s.flags.tookCart ? says.tookCart : []), ...says.closed] };
+  },
+
+  // Not needed for the quest either, but every fight brings something she wants.
+  smith: (s) => {
+    const says = t().story.smith;
+    return s.flags.metSmith ? { lines: says.again, then: 'shop' } : { lines: says.hello, sets: 'metSmith', then: 'shop' };
+  },
+
+  // Not needed for the quest. She is how you learn that lighting a lamp matters to somebody.
+  nell: (s) => {
+    const says = t().story.nell;
+    if (s.flags.lampsThanked) return { lines: says.later };
+    if (townIsLit(s)) return { lines: says.thanks, sets: 'lampsThanked' };
+    return { lines: says.hello };
+  },
+  josper: (s) => {
+    const says = t().story.josper;
+    if (s.flags.homeAgain) return inTheCellar(s);
+    if (s.flags.orderRead) return { lines: says.order };
+    if (s.flags.metJosper) return { lines: says.later };
+    return {
+      sets: 'metJosper',
+      lines: says.hello,
+      choice: { prompt: says.drawer, options: [says.itDoes, says.howDoYouKnow] },
+      after: says.goodbye,
+    };
+  },
+  tobin: (s) => {
+    const says = t().story.tobin;
+    if (s.flags.beatTobin) return { lines: says.later };
+    return {
+      lines: s.flags.metTobin ? says.again : says.hello,
+      choice: { prompt: says.demonstration, options: [{ ...says.show, then: 'duel' }, says.notNow] },
+      sets: 'metTobin',
+    };
+  },
+  boundThatchling: ({ flags }) => ({ lines: flags.tobinAnswered ? t().later.dam.crowd.boundThatchling : t().story.pacts.thatchling }),
+  boundWeirling: ({ flags }) => ({ lines: flags.tobinAnswered ? t().later.dam.crowd.boundWeirling : t().story.pacts.weirling }),
+  boundWickit: () => ({ lines: t().story.pacts.wickit }),
+  /**
+   * The one creature you can lose by assuming, whether you assume it wants to stay or assume it wants to go.
+   * The first option does nothing, so nobody loses it by pressing Space once too often.
+   */
+  sootkit: (s) => {
+    const says = t().story.pacts;
+    if (!s.flags.beatTobin) return { lines: says.sootkit };
+    return {
+      lines: says.waiting,
+      choice: {
+        prompt: says.itIsWaiting,
+        options: [
+          says.wait,
+          { ...says.welcome, sets: 'sootkitLeft' },
+          { ...says.free, sets: 'sootkitLeft' },
+          { ...says.ask, sets: 'sootkitAsked', then: 'sootkitJoins' },
+        ],
+      },
+    };
+  },
+  adela: (s) => {
+    const says = t().story.adela;
+    if (s.flags.orderRead) return { lines: says.later };
+    if (!s.flags.beatTobin) return { lines: says.busy };
+    // She isn't cruel. It also means that nobody can miss what Josper says about the drawer.
+    if (!s.flags.metJosper) return { lines: says.goAndGetWarm };
+    return { lines: says.order, choice: { prompt: says.holdsItOut, options: [says.take, says.cantRead] }, after: says.goodbye, sets: 'orderRead' };
+  },
+
+  // There is a paper in your bag that is about all of them. The game doesn't mention it. It only keeps the button there.
+  tollwether: (s) => {
+    const says = t().story.tollwether;
+    if (s.flags.beatTollwether) return { lines: says.later };
+    if (!s.flags.metTollwether) {
+      return { lines: says.hello, choice: { prompt: says.slate, options: [says.whatAnswer, says.missed] }, after: says.sizesUp, sets: 'metTollwether', then: 'more' };
+    }
+    const prophecy = { ...says.prophecy, sets: 'prophecyTold' as const, then: 'more' as const };
+    return { lines: says.again, choice: { prompt: says.waits, options: [{ ...says.spar, detail: sizeOf('tollwether'), then: 'duel' }, ...(s.flags.prophecyTold ? [] : [prophecy]), says.notNow] } };
+  },
+  roofer: () => ({ lines: t().story.upHere.roofer }),
+  lighter: () => ({ lines: t().story.upHere.lighter }),
+  sootkitHome: () => ({ lines: t().story.upHere.sootkit }),
+  oldWeirling: () => ({ lines: t().later.winter.oldWeirling }),
+  gateLifter: () => ({ lines: t().later.winter.gateLifter }),
+  singer: () => ({ lines: t().later.winter.singer }),
+  ...(Object.fromEntries((['wilmot', 'ottoline', 'corvin', 'gableback', 'bruinoche', 'lampyre', 'scarecrew', 'weirwolf', ...KEEPERS] as const).map((id) => [id, (s: StoryState) => daring(id, s)])) as Record<
+    'wilmot' | 'ottoline' | 'corvin' | Volunteer | (typeof KEEPERS)[number], (s: StoryState) => Talk>),
+};
+
+// ---------------------------------------------------------------- chapters four and five
+
+/** What Josper kept, and why that isn't the same as answering it. */
+function inTheCellar({ flags }: StoryState): Talk {
+  const { cellar, pleas } = t().later;
+  if (flags.catLeft) return flags.pleasTaken ? { lines: pleas.josper.later } : { lines: pleas.josper.gives, sets: 'pleasTaken' };
+  if (flags.josperTold) return { lines: cellar.josper.again };
+  const { hello, shows, learning, quiet, after } = cellar.josper;
+  return { lines: hello, choice: { prompt: shows, options: [learning, quiet] }, after, sets: 'josperTold', knows: true };
+}
+
+/** What people say since you came home. Undefined for everybody who hasn't noticed anything. */
+function lately(npc: Regular, s: StoryState): Talk | undefined {
+  const { flags } = s;
+  const { autumn, winter, pleas } = t().later;
+  if (!flags.homeAgain) return undefined;
+  if (isAddressee(npc)) {
+    if (flags[PLEAS[npc]]) return npc === 'adela' ? { lines: pleas.adela.gate } : { lines: pleas[npc].later };
+    if (flags.sealed) return npc === 'adela' ? hers(s) : { lines: pleas[npc].brings, then: 'plea' };
+    if (flags.catLeft) return { lines: winter[npc] };
+    return npc === 'odda' || npc === 'pim' || npc === 'bram' ? { lines: autumn[npc] } : undefined;
+  }
+  // First things first: she has been waiting for that light since chapter two.
+  if (npc === 'nell' && flags.catLeft && (flags.lampsThanked || !townIsLit(s))) return { lines: winter.nell };
+  return undefined;
+}
+
+/** The oldest one, and the only one that nobody can read to you. */
+function hers(s: StoryState): Talk {
+  const says = t().later.pleas.adela;
+  if (unanswered(s).length > 1) return { lines: says.others };
+  return {
+    lines: says.brings,
+    paper: { mark: 'hoof', lines: [], button: t().later.pleas.showHer },
+    // Whoever has been to the bottom of the Waterfall knows this hoof.
+    read: [...(s.flags.beatAtlas ? [says.seenBefore] : []), ...says.acts(s.party[0]!.species), ...says.after],
+    choice: { prompt: says.question, options: [says.oneWord, says.dontKnow] },
+    after: says.gate,
+    card: t().later.chapterFiveEnd,
+    sets: 'adelaAnswered',
+  };
+}
+
+export type Reader = Exclude<Addressee, 'adela'>;
+export interface Plea {
+  acts: readonly string[];
+  /** Three ways to understand it. Somebody has thought about the wrong ones as well. */
+  readings: readonly { label: string; lines?: readonly string[] }[];
+  right: number;
+  paper: Paper;
+  after: readonly string[];
+}
+/** Never in the same place, and never told: if you have been watching them for three seasons, you know. */
+const RIGHT_PLACE: Record<Reader, number> = { odda: 1, pim: 2, bram: 0, tobin: 1 };
+export function pleaTo(npc: Reader): Plea {
+  const { pleas } = t().later;
+  const { acts, wrong, right, paper, after } = pleas[npc];
+  const readings: { label: string; lines?: readonly string[] }[] = [...wrong];
+  readings.splice(RIGHT_PLACE[npc], 0, { label: right });
+  return { acts, readings, right: RIGHT_PLACE[npc], paper: { mark: 'paws', lines: paper, seals: pleas.seals, button: pleas.fold }, after };
+}
+
+// ---------------------------------------------------------------- chapter six
+
+/** The first time in a hundred years that anybody waits for the answer. */
+const nightfall = ({ party, lodge }: StoryState): Talk['choice'] => {
+  const { sunset, ready, notYet } = t().later.dam;
+  return { prompt: sunset, options: [{ ...ready, detail: ready.detail(party.length + lodge.length), lines: [], then: 'night' }, { ...notYet, lines: [] }] };
+};
+
+function atTheDam(npc: NpcId, s: StoryState): Talk {
+  const { flags } = s;
+  const { dam } = t().later;
+  const { crowd } = dam;
+  switch (npc) {
+    case 'ballotross':
+      if (flags.voted) return { lines: dam.later };
+      return {
+        lines: [...dam.count, ...(has(s, 'ballotross') ? [dam.flewAhead] : [])],
+        choice: { prompt: dam.write, options: [dam.sorry, dam.thanks, dam.morning] },
+        after: dam.counted,
+        sets: 'voted',
+      };
+    case 'oxbough': {
+      if (flags.oxboughAsked) return { lines: dam.waits, choice: nightfall(s) };
+      if (!flags.voted) return { lines: dam.oxbough };
+      // Three vows that have worked on everybody else, and the one thing that nobody has tried.
+      const vow = (want: Want): Choice => ({ label: t().offers[want].label, detail: t().offers[want].detail, lines: dam.vows[want], then: 'more' });
+      return {
+        lines: dam.oxbough,
+        choice: { prompt: dam.hands, options: [vow('meal'), vow('rest'), vow('company'), { ...dam.ask, lines: dam.asked, sets: 'oxboughAsked', after: dam.readOut, then: 'more' }] },
+        onlyOnce: true,
+        knows: true,
+      };
+    }
+    case 'lancelynx': return { lines: dam.cat, knows: true };
+    case 'adela': return flags.oxboughAsked ? { lines: [], choice: nightfall(s) } : { lines: crowd.adela };
+    default: return { lines: npc in crowd ? crowd[npc as keyof typeof crowd] : [] };
+  }
+}
+
+// ---------------------------------------------------------------- spring
+
+function inSpring(npc: NpcId, s: StoryState): Talk | undefined {
+  const { springtime, ending } = t().later;
+  if (npc === 'lancelynx') return { lines: ending.never, choice: { prompt: ending.hands, options: [{ ...ending.ask, lines: ending.asked, then: 'catWakes' }] }, knows: true };
+  if (npc === 'smith') return { lines: springtime.smith, sets: 'metSmith', then: 'shop' };
+  if (isKeeper(npc)) return daring(npc, s, springtime.keepers[npc]);
+  if (npc === 'wilmot' || npc === 'ottoline' || npc === 'corvin' || npc === 'tollwether') return s.flags[won(npc)] ? daring(npc, s, springtime[npc]) : undefined;
+  return npc in springtime ? { lines: springtime[npc as 'odda'] } : undefined;
+}
+
+export function talkTo(npc: NpcId, s: StoryState): Talk {
+  const talk = whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s));
+  return withoutCat(talk, s);
+}
+
+/** Whoever is in the picture next to the words. */
+export const looksLike = (npc: NpcId, s: StoryState): SpeciesId | undefined => whereIs(npc, s)?.creature ?? NPCS[npc].creature;

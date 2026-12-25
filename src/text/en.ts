@@ -6,6 +6,7 @@ import type { StepId } from '../core/progress.ts';
 import type { Sort } from '../core/team.ts';
 import type { SkillId } from '../data/skills.ts';
 import type { GearId } from '../data/smithy.ts';
+import { later } from './later.en.ts';
 
 /*
  * Every word the player can read, in English. This file also decides which texts exist: the other languages have the type
@@ -1088,8 +1089,8 @@ export const en = {
       uphill: 'Take the prophecy up the hill',
       followTracks: 'Follow the tracks up the hill, through Tallow’s north gate',
       meetTollwether: 'Everybody up here keeps looking at the old ram. Go and introduce yourself',
-      labours: (laurels: number) => `Chapter three complete. The Waterfall: ${laurels} of 10 laurels`,
-      complete: 'Chapter three complete. It’s getting colder.',
+      labours: (laurels: number) => `The Waterfall: ${laurels} of 10 laurels`,
+      complete: 'It’s spring. For once, nothing is written',
     },
 
     duel: {
@@ -1379,6 +1380,8 @@ export const en = {
       button: 'Back to the meadow',
     },
   },
+
+  later,
 };
 
 export type Messages = typeof en;

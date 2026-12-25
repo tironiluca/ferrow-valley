@@ -2,8 +2,8 @@
 
 > **Spoilers from the first line.** This is the writer's copy: it gives away every secret, including the ending.
 >
-> **Status:** chapters one, two and three are in the game. Chapters four to six are a proposal. They will be built together, because
-> Lancelynx walks out in chapter four and only comes back in chapter six. Nobody should have to wait for an update in between.
+> **Status:** all six chapters and the ending are in the game. The last three were built and released together, because Lancelynx walks
+> out in chapter four and only comes back in chapter six. Nobody should have had to wait for an update in between.
 
 ## The story in one paragraph
 
@@ -285,7 +285,7 @@ one they can't read, and one you won't.
 
 ## Chapter three: The High Meadow
 
-*Tests, allies, enemies. Mid autumn. Where everybody went. Playable now, exactly as described here.*
+*Tests, allies, enemies. Mid autumn. Where everybody went.*
 
 You have packed a rope, bandages and a speech. You expect a miserable camp, and you find the nicest village in the valley. Thatchlings
 are putting a second roof on a house that already has one. Wickits light lanterns in patterns, for fun. Someone has made a mill wheel
@@ -349,13 +349,19 @@ That is chapter five, in one plea.
 *The inmost cave and the ordeal. Late autumn. Back where you started.*
 
 The road leads home. Adela Ferrow's people have locked up the mill, the reeds are flooded, and the river is higher than it has ever
-been. The Guild has a trapdoor under the rug. You have walked over it since the first minute of the game, and Lancelynx never has.
+been. For once, her prophecy about it is quite a good one.
+
+One corner of the ugliest rug in the valley is folded back. The Guild has a trapdoor under it. You have walked over it since the first
+minute of the game, and Lancelynx never has. Nobody makes you look. You can say that it is only a rug, and fold the corner down. It folds itself
+back again.
 
 Lancelynx will not go down. You have seen that before, on a doorstep in Tallow. Josper is at the bottom of these stairs, too.
 
 The cellar is one long room with shelves to the ceiling, and on them are **hundreds of pleas**, all in paw
-prints, each one sealed **NOT A QUEST**. Upstairs, somebody's gutter was a quest. The player walks through them in silence. There is no battle here and no music. Now and then there is a drawing instead
-of paw prints, and those anybody can understand: a roof, a sun, two figures, one large and one small.
+prints, each one sealed **NOT A QUEST**. Upstairs, somebody's gutter was a quest. The only light is at the far end, so you have to walk past
+all of them. There is no battle here, no arrow, and not one joke. Now and then there is a drawing instead
+of paw prints, and those anybody can understand: a roof, a sun, two figures, one large and one small. The first five you pass are the five pleas
+that you will carry out of here in chapter five, if you look at them closely.
 
 He came to see them one last time.
 
@@ -371,13 +377,14 @@ And then, gently:
 
 One shelf is empty. It has a label in Josper's handwriting: *The next one.* It is exactly as wide as the letter in your bag.
 
-You come back up. Lancelynx is sitting by the door. It does not defend itself. It puts its shield down in front of you, and it
-walks out.
+You come back up. Lancelynx is sitting where you left it. It does not defend itself. It looks at your bag, where the letter is, and doesn't
+mention it. Then it takes off its shield, and it walks straight across the rug, and out.
 
 This is the lowest point of the journey, and it hurts because you can't be angry. It hid something out of shame. So do you.
 
-**The player loses their starter.** The slot in the party stays open, with its name crossed out. Whatever team they have
-now, they have because they asked for it.
+**The player loses their starter.** The slot in the party stays open, crossed out, and nobody else can have it. Whatever team they have
+now, they have because they asked for it. (If they never asked anybody, there is a Thatchling on the doorstep, with a very small suitcase. It heard
+that there was a place free.) The shield stays on the floor, exactly where you have to walk around it.
 
 **Hook:** the first snowflake. In the distance, a bell that isn't the Tollwether's.
 
@@ -385,15 +392,19 @@ now, they have because they asked for it.
 
 *The reward and the road back. Early winter. The whole valley.*
 
-At noon, the cart is waiting at the bend again. This time nobody offers it to you, and nobody is sitting in the road. You
-stand there for a moment. Then you go down to the cellar and fetch the first plea. You find the other seal, and you use it.
+The noon cart is standing in the village again. This time nobody offers it to you, and nobody is sitting in the road. You
+stand there for a moment. The line that has always told you what to do says that nobody tells you what to do any more, and there is no arrow.
+
+If you go back down to the cellar, Josper gives you five pleas. He doesn't have to look for them. There is another seal in the box on your desk, and
+you press it on top of the first one, so that you can still see both. It takes about four seconds.
 
 At last you do your actual job. These are the smallest quests in the history of heroism, and they are years too late. Most of
 them only need one thing: to be read out to the right person.
 
 This chapter is open: any door, any order. Lancelynx is gone, so nobody translates for you any more. Instead, a creature from
 your party acts each plea out, and you find that you can follow. You have spent four chapters watching what creatures do.
-You don't need a translator now. Every quest is a small scene. Some are funny, some hurt.
+You don't need a translator now. There are three ways to understand it, and the wrong ones end with a very good bandage on a foot that doesn't
+hurt. The creature starts again, for as long as it takes. Every quest is a small scene. Some are funny, some hurt.
 
 | For | From | The plea |
 | --- | --- | --- |
@@ -407,15 +418,18 @@ Bram takes his standing up. Then he sits down in the snow and says good morning,
 somebody answers.
 
 Tobin asks to see his twice. He unrolls his pacts and hands every one of them back. He expects to be left alone in the snow.
-Five of the eight stay.
+Five of the eight stay. Number four, a Thatchling that has been level eleven for as long as anybody can remember, takes the number off its
+chest and grows.
 
-No creature you have can make out Adela Ferrow's plea. It is too old. She takes it from your hands and goes pale,
+Adela Ferrow's plea comes last, because Josper asked for that. Nobody acts it out. She takes it from your hands and goes pale,
 because she does recognise the hoof. She has known for years. She tells you about the dam, and about the one creature
 nobody dares to ask:
 
 > "If I ask, it can say no. If it says no, there is no valley. So tell me, hero, how do I *ask*?"
 
 She was never fighting the creatures. She was hiding a question.
+
+She takes the lock off the last gate herself.
 
 **Hook:** a crack runs up the dam like a branch.
 
@@ -453,9 +467,11 @@ hill behind everyone, reads out the rest:
 > *(It says it can wait until you've mended the wall.)*
 > *(It says: thank you for asking.)*
 
-**The last battle is not against anyone.** The wall has to hold through one night. Every creature you have recruited takes
-a turn. Weirlings turn the water, Thatchlings pack the gaps, Wickits keep the light. Creatures who refused you earlier turn
-up anyway. People work beside them. The ten keepers finally know what "it" is, and they turn out to be very good at it. By morning the dam is mended, a hundred years late.
+**The last battle is not against anyone.** The wall has to hold through one night. Every hour the river tries something else: high water, storm,
+rockfall, darkness, ice, fire. Every creature you ever recruited takes a turn, the ones from the Guild included, and nobody gets a second one
+before all the others have had their first. Creatures who refused you earlier turn
+up anyway. People work beside them. The ten keepers finally know what "it" is, and they turn out to be very good at it. If the wall gives, the
+Oxbough leans in once more. It can still do that. It would just rather not. By morning the dam is mended, a hundred years late.
 
 The Oxbough steps back. The wall holds. It walks down the hill, slowly, and lies down in a field.
 
@@ -524,14 +540,15 @@ A twist is only fair if the player could have seen it coming.
 | The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone. Ch. 3: "Only until we mend it", and ten people who have forgotten what "it" is | Ch. 5, Adela Ferrow |
 | Who is holding everything up | "Even Atlas gets Sundays off", on the button for a vow of rest. Ch. 3: Constance's "Somebody else is", and a shelf full of the same hoofprint | Ch. 6 |
 | Why Adela Ferrow will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
+| How the ending starts | Ch. 4: a shelf labelled *The next one*, exactly as wide as the letter in your bag | The ending |
 | Lancelynx put out the call | Ch. 1: crooked letters, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road. Wilmot's copy says NO CAT REQUIRED, underlined | The ending |
 | Why Lancelynx won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
 | You never asked Lancelynx | It is beside you from the first second | The ending |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
-**All of the clues for chapters one to three are in the game.** They live in `src/text` (what things say, in every language) and
+**All of the clues are in the game.** They live in `src/text` (what things say, in every language) and
 `src/data/map.ts` (where they are). The rug is a rule, not a text: the cat's path simply excludes it, and a test checks that it always
-will. Another test walks through every room to make sure you can get to everything there is to look at. If a clue ever gets lost in an edit or a translation, a test fails.
+will, until the day it walks out over it. Another test walks through every room to make sure you can get to everything there is to look at. If a clue ever gets lost in an edit or a translation, a test fails.
 
 ## How story and rules work together
 
@@ -543,12 +560,15 @@ The strongest moments are the ones where a rule the player already knows suddenl
 | Recruiting works in the end, if you keep trying | The Oxbough says no, and that is the right ending |
 | A "no, thanks" button does nothing in most games | Take the cart, and the world answers |
 | Your creatures evolve when they hit a level | They ask you first. You can say "not yet", and they wait |
-| The cat follows you everywhere | Except over one rug, and into one house. In chapter four, it stops following |
+| The cat follows you everywhere | Except over one rug, and into one house. In chapter four, it walks across that rug, and it isn't following you |
+| A line at the bottom tells you what to do | In chapter five it says that nobody does |
+| Six creatures travel with you | From chapter four to six it is five, and a crossed-out place that nobody else can have |
 | You talk to a creature, and it joins | The Sootkit goes, unless you ask it |
 | You need Lancelynx to understand creatures | In chapter five, you find that you don't |
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |
 | Creatures save up glory and boost | Creatures under a pact never do. Their row of stars is there, and it stays empty |
 | You use your best six against whoever you meet | The Tollwether stands there alone. You are the one who brought a crowd |
+| Whoever waits at the Guild sits out the story | On the dam, everybody counts. It is the one evening on which it matters how many you asked |
 | The final battle is against the strongest enemy | There is no enemy, and everyone you were kind to turns up |
 
 ## Writing rules
@@ -558,12 +578,19 @@ The strongest moments are the ones where a rule the player already knows suddenl
 3. **Jokes first, then the knife.** Bram is funny for four chapters so that his plea can hurt.
 4. **Creatures never speak.** Brackets are for what Lancelynx passes on, and Lancelynx is not always telling the whole truth.
 5. **Never explain the theme.** No character says "asking only counts if the answer can be no". They show it.
-6. **"Please" is precious.** Outside pleas and ballots nobody uses the word casually, so it stays worth something.
+6. **"Please" is precious.** Outside pleas and ballots nobody uses the word casually, so it stays worth something. A test keeps count: in the
+   whole game it is written down seven times.
+7. **No "you were right".** When the player understands something on their own, nobody praises them. They know.
+
+## Decided
+
+- **Lancelynx always comes up the hill.** It would be braver if it could say no for good, and sadder. But what it does afterwards is its own decision: it
+  sleeps in the drawer, and it joins you when you ask, except on the mornings when it doesn't.
+- **Nobody finds out who wrote your letter.** The game shows it from behind. Each player will have somebody in mind.
+- **The night can't be lost.** A game that ends on "thank you for asking" can't follow that with *try again*.
 
 ## Still to decide
 
-- **Can the player fail with Lancelynx?** In this version it always comes back in the end. It would be braver if it could
-  say no for good, and sadder.
-- **Who wrote your letter?** The game should probably never say. Each player will have somebody in mind.
-- **How long is the game?** Six chapters is a complete arc. At the moment it is three, and a very long flight of stairs.
+- **How long is the game?** Six chapters are a complete arc. After the credits there are laurels, a hundred and two creatures, and a very long
+  flight of stairs.
 - **Names.** Tollwether, Oxbough and all the people are working names. Search for each one before any commercial release.

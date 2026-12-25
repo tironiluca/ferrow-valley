@@ -1,6 +1,6 @@
 import type { View } from '../core/projection.ts';
 import type { Cell } from '../core/world.ts';
-import { grain, hash, hills, int, palette, shaded, times, tone as pickTone } from './colour.ts';
+import { blend, grain, hash, hills, int, palette, shaded, snow, times, tone as pickTone } from './colour.ts';
 import { T } from './voxels.ts';
 
 /*
@@ -15,7 +15,7 @@ import { T } from './voxels.ts';
 
 export type Material =
   | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone'
-  | 'floor' | 'rug' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'nothing';
+  | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'nothing';
 
 /** What the painter needs to know about a map. The scene fills this in, so nothing here has to know what a hut is. */
 export interface Land {
@@ -26,6 +26,7 @@ export interface Land {
   /** Trunks, in tiles. Trees throw a round shadow. */
   trees: readonly Cell[];
   flowers: (cell: Cell) => boolean;
+  snowy?: boolean;
 }
 
 export interface Plane {
@@ -143,7 +144,8 @@ const field: Shader = (x, y) => {
   return furrow < 2 ? times(tone, 0.72) : furrow === 2 ? times(tone, 0.88) : tone;
 };
 
-const SHADERS: Record<Exclude<Material, 'nothing' | 'rug'>, Shader> = {
+type Paintable = Exclude<Material, 'nothing' | 'rug' | 'rugCorner'>;
+const SHADERS: Record<Paintable, Shader> = {
   grass: meadow(GRASS, 1),
   dry: (x, y, edge, land) => {
     const leaf = pebble(x, y, 0.2, 41);
@@ -209,6 +211,32 @@ const SHADERS: Record<Exclude<Material, 'nothing' | 'rug'>, Shader> = {
     const tone = pickTone(PLANKS, 0.15 + hash(board, row, 63) * 0.5 + (streak > 0.66 ? -0.18 : streak < 0.3 ? 0.14 : 0) + (across === 0 ? 0.2 : 0));
     return edge < 7 ? shaded(tone, 0.34 - edge * 0.045) : tone;
   },
+  /** Down there it is always the same temperature. The stones have settled, each one a little differently. */
+  slabs: (x, y, edge) => {
+    const row = Math.floor(y / 24);
+    const from = x + (row % 2) * 17;
+    const [u, v] = [from % 34, y % 24];
+    const tone = 0.8 + hash(Math.floor(from / 34), row, 64) * 0.2 + (hills(x, y, 9, 65) - 0.5) * 0.18;
+    if (u === 0 || v === 0) return int('#3d3a4a');
+    if (hash(Math.floor(from / 34), row, 66) > 0.82 && Math.abs(hills(x, y, 13, 67) - 0.5) < 0.02) return int('#4a4657');
+    return times(int('#8a8493'), tone * (u === 1 || v === 1 ? 1.1 : u === 33 || v === 23 ? 0.88 : 1) * (edge < 6 ? 0.72 + edge * 0.045 : 1));
+  },
+  /** Planks that lift out, a frame, and stairs. Every step is a little darker than the one before. */
+  hole: (x, y) => {
+    const [u, v] = [x % T, y % T];
+    const rim = Math.min(u, v, T - 1 - u, T - 1 - v);
+    if (rim < 3) return int(rim === 0 ? '#4b3226' : rim === 1 ? '#a9764f' : '#7a5238');
+    const [step, along] = [Math.floor((v - 3) / 5), (v - 3) % 5];
+    const deep = 1 - (4 - step) * 0.17;
+    return times(int(along === 0 ? '#b8b2bd' : along === 4 ? '#35313f' : '#7d7787'), Math.max(0.16, deep) * (u < 6 ? 0.7 : 1));
+  },
+  /** The same stairs from the other end, and this time there is daylight on them. */
+  upstairs: (x, y) => {
+    const [u, v] = [x % T, y % T];
+    if (u < 3 || u > T - 4) return int('#3d3a4a');
+    const [step, along] = [Math.floor(v / 6), v % 6];
+    return times(blend(int(along === 0 ? '#6a6475' : '#9a93a2'), int('#ffe9b0'), 0.12 + step * 0.13), along === 5 ? 1.14 : 1);
+  },
   mat: (x, y) => {
     const [u, v] = [x % T, y % T];
     if (u < 3 || u > T - 4) return SHADERS.floor(x, y, 9, NOWHERE);
@@ -251,7 +279,8 @@ function rug(u: number, v: number, width: number, height: number): number {
 // ---------------------------------------------------------------- putting it together
 
 /** Things people built keep their straight edges. Only nature wobbles. */
-const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['cliff', 'falls', 'steps', 'bridge', 'floor', 'rug', 'mat', 'wallTop', 'stone', 'nothing']);
+const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['cliff', 'falls', 'steps', 'bridge', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat', 'wallTop', 'stone', 'nothing']);
+const INSIDE: ReadonlySet<Material> = new Set<Material>(['path', 'steps', 'cobbles', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat']);
 
 /** Water doesn't have a shore where it goes under a bridge or over an edge. */
 const WET: ReadonlySet<Material> = new Set<Material>(['water', 'bridge', 'falls']);
@@ -310,9 +339,10 @@ export function paintLand(land: Land, view: View): Plane {
   }
 
   const wet = distances(width, height, (at) => WET.has(what[at]!));
-  const trodden = distances(width, height, (at) => what[at] === 'path' || what[at] === 'steps' || what[at] === 'cobbles' || what[at] === 'floor' || what[at] === 'rug' || what[at] === 'mat');
+  const trodden = distances(width, height, (at) => INSIDE.has(what[at]!));
   const shadow = shadows(land, view, width, height);
-  const carpet = boxOf(cells, 'rug');
+  const carpet = boxOf(cells, ['rug', 'rugCorner']);
+  const isCarpet = (cx: number, cy: number) => cx >= carpet.x && cy >= carpet.y && cx < carpet.x + carpet.width && cy < carpet.y + carpet.height;
   // The far banks are the ones you can see: from above that is north, in isometric it is north and west.
   const [north, west] = view === 'iso' ? [7, 7] : [10, 3];
 
@@ -322,9 +352,21 @@ export function paintLand(land: Land, view: View): Plane {
       const at = y * width + x;
       const material = what[at]!;
       if (material === 'nothing') continue;
-      if (material === 'rug') {
-        pixels[at] = rug(x - carpet.x * T, y - carpet.y * T, carpet.width * T, carpet.height * T);
-        continue;
+      const [cx, cy] = [Math.floor(x / T), Math.floor(y / T)];
+      if (carpet.width > 0 && isCarpet(cx, cy)) {
+        // A corner somebody has folded back, a little or all the way.
+        const fold = material === 'rug' ? 0 : material === 'rugCorner' ? 13 : T;
+        const far = x - cx * T + (y - cy * T);
+        if (far >= fold) {
+          const woven = rug(x - carpet.x * T, y - carpet.y * T, carpet.width * T, carpet.height * T);
+          pixels[at] = fold === 0 || far > fold * 2 ? (fold > 0 && far < fold * 2 + 4 ? shaded(woven, 0.35) : woven) : times(int((x + y * 3) % 7 < 1 ? '#b39a72' : '#cbb48a'), far < fold + 2 ? 1.12 : 1 - ((far - fold) / fold) * 0.2);
+          continue;
+        }
+        if (material === 'rugCorner') {
+          // Not much to see. A straight line where the boards should go on.
+          pixels[at] = far > fold - 5 ? int('#2e2430') : SHADERS.floor(x, y, 9, land);
+          continue;
+        }
       }
       let colour: number | undefined;
       if (material === 'water') {
@@ -334,15 +376,40 @@ export function paintLand(land: Land, view: View): Plane {
           // The bank itself: a strip of earth with roots in it.
           let down = 1;
           while (down < north && !dry(0, down) && !dry(Math.min(west, down), 0)) down++;
-          colour = down === 1 ? int('#3d6b3a') : times(int('#7a5f45'), 1.05 - (down / north) * 0.45 - (hash(x >> 1, 3, 27) > 0.8 ? 0.12 : 0));
+          colour = down === 1 ? (land.snowy ? snow(x, y, 0.2) : int('#3d6b3a')) : times(int('#7a5f45'), 1.05 - (down / north) * 0.45 - (hash(x >> 1, 3, 27) > 0.8 ? 0.12 : 0));
         } else if (dry(0, north + 3) || dry(west + 3, 0)) colour = int(hills(x, y, 7, 8) > 0.35 ? '#d8f3ec' : '#8fd2d6');
       }
-      colour ??= SHADERS[material](x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
-      if ((material === 'grass' || material === 'dry') && !shadow[at]) colour = blossom(x, y, land) ?? colour;
+      if (land.snowy) colour ??= winter(material as Paintable, x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
+      colour ??= SHADERS[material as Paintable](x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
+      if ((material === 'grass' || material === 'dry') && !shadow[at] && !land.snowy) colour = blossom(x, y, land) ?? colour;
       pixels[at] = shadow[at] ? shaded(colour, shadow[at]!) : colour;
     }
   }
   return { width, height, pixels, isDeep: (x, y) => x >= 0 && y >= 0 && x < width && y < height && what[Math.floor(y) * width + Math.floor(x)] === 'water' && wet[Math.floor(y) * width + Math.floor(x)]! > 9 };
+}
+
+/** How much of it is white. Where people walk it isn't, and that is how you can tell that somebody still does. */
+const COVERED: Partial<Record<Material, number>> = { grass: 1, dry: 1, rock: 0.8, woods: 0.62, tall: 0.6, reeds: 0.42, wheat: 0.66, path: 0.4, cobbles: 0.42, bridge: 0.34, steps: 0.4 };
+function winter(material: Paintable, x: number, y: number, edge: number, land: Land): number | undefined {
+  if (material === 'water') {
+    // It starts at the bank, and it hasn't made it to the middle yet.
+    const reach = 5 + hills(x, y, 12, 144) * 9;
+    if (edge < reach) return times(int(edge > reach - 1.4 ? '#f1f8fc' : Math.abs(hills(x, y, 9, 145) - 0.5) < 0.03 ? '#f4fbff' : '#bcd6e6'), 0.95 + (grain(x, y) - 0.5) * 0.06);
+    return times(SHADERS.water(x, y, 9 + edge, land), 0.84);
+  }
+  const share = COVERED[material];
+  if (share === undefined) return undefined;
+  if (share < 1) {
+    // Next to the edge of a path nobody has walked.
+    const drift = hills(x, y, 14, 146) * 0.6 + hills(x, y, 5, 147) * 0.4 + (material === 'path' || material === 'cobbles' ? Math.max(0, 7 - edge) * 0.06 : 0);
+    if (drift < 1 - share) return blend(SHADERS[material](x, y, edge, land), int('#5a6484'), 0.26);
+    if (drift < 1 - share + 0.03) return snow(x, y, -0.34);
+    return snow(x, y);
+  }
+  // Somebody small was here before you.
+  const [column, row] = [Math.floor(x / 9), Math.floor(y / 9)];
+  const print = hash(column >> 1, row >> 3, 148) > 0.965 && (column + row) % 2 === 0 && Math.hypot((x % 9) - 4, ((y % 9) - 4) * 1.3) < 1.7;
+  return print ? snow(x, y, -0.46) : snow(x, y);
 }
 
 /** Many where the map says so, and one here and there anywhere else. */
@@ -394,11 +461,12 @@ function shadows(land: Land, view: View, width: number, height: number): Float32
   return dark;
 }
 
-function boxOf(cells: readonly (readonly Material[])[], material: Material) {
-  const found = cells.flatMap((row, y) => row.flatMap((what, x) => (what === material ? [{ x, y }] : [])));
+function boxOf(cells: readonly (readonly Material[])[], materials: readonly Material[]) {
+  const found = cells.flatMap((row, y) => row.flatMap((what, x) => (materials.includes(what) ? [{ x, y }] : [])));
+  if (found.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   const [xs, ys] = [found.map((c) => c.x), found.map((c) => c.y)];
-  const [x, y] = [Math.min(...xs, 1e3), Math.min(...ys, 1e3)];
-  return { x, y, width: Math.max(...xs, 0) - x + 1, height: Math.max(...ys, 0) - y + 1 };
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return { x, y, width: Math.max(...xs) - x + 1, height: Math.max(...ys) - y + 1 };
 }
 
 /** The same ground from the corner: every pixel of the diamond looks up its place on the plane. */

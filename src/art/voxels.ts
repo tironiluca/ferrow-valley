@@ -1,5 +1,5 @@
 import { TILE, type View } from '../core/projection.ts';
-import { blend, int, shaded, times } from './colour.ts';
+import { blend, hills, int, shaded, snow, times } from './colour.ts';
 
 /*
  * Buildings, described once and seen from two sides. A model answers one question: "is there anything at this point in space, and what?"
@@ -43,7 +43,8 @@ const LIGHT: Record<View, Record<Face, number>> = {
 };
 const LINE = int('#241c2e');
 
-export function shoot({ size: [wide, deep], high, margin, solid, paint, bright, joins }: Model, view: View): Shot {
+/** `snowy`: it lies wherever nothing is above it, except where it would slide off. */
+export function shoot({ size: [wide, deep], high, margin, solid, paint, bright, joins }: Model, view: View, snowy = false): Shot {
   const [W, D] = [wide * T, deep * T];
   const iso = view === 'iso';
   const width = iso ? W + D + 4 * margin : W + 2 * margin;
@@ -53,6 +54,12 @@ export function shoot({ size: [wide, deep], high, margin, solid, paint, bright, 
   /** How close to the camera each pixel is. A jump means one thing ends in front of another, and that is where lines go. */
   const near = new Float32Array(width * height).fill(-1e4);
   const flat = new Uint8Array(width * height);
+
+  const white = (x: number, y: number, z: number): boolean => {
+    if (hills(x, y, 6, 143) > 0.8 || solid(x, y + 3, Math.max(0, z - 5)) === 0 || solid(x + 3, y, Math.max(0, z - 5)) === 0) return false;
+    for (let up = z + 2; up <= high; up += 3) if (solid(x, y, up) !== 0) return false;
+    return true;
+  };
 
   for (let sy = 0; sy < height; sy++) {
     for (let sx = 0; sx < width; sx++) {
@@ -69,7 +76,9 @@ export function shoot({ size: [wide, deep], high, margin, solid, paint, bright, 
         const face: Face = solid(x, y, z + 1) === 0 ? 'top' : !iso || solid(x, y + 1, z) === 0 ? 'south' : 'east';
         const at = sy * width + sx;
         const lit = bright?.has(what);
-        const colour = paint(what, x, y, z, face);
+        // A slope is a lot of small steps, and it lies on the front of those as well.
+        const covered = snowy && z > 0 && (face === 'top' || solid(x, y, z + 2) === 0) && white(x, y, z);
+        const colour = covered ? snow(x, y + z * 0.4, -0.06) : paint(what, x, y, z, face);
         // Everything gets a little darker near the ground.
         pixels[at] = lit ? colour : times(z < 4 && face !== 'top' ? shaded(colour, 0.3 - z * 0.07) : colour, LIGHT[view][face]);
         near[at] = (iso ? x + y : y) + z;

@@ -1,7 +1,7 @@
 import type { Gifts, ItemId, SpeciesId, VowKind } from '../core/types.ts';
 
 /*
- * Everybody who wants to fight you on purpose. A challenger stands somewhere on a map (see NPCS in story.ts), brings a team, and
+ * Everybody who wants to fight you on purpose. A challenger stands somewhere on a map (see whereabouts.ts), brings a team, and
  * pays once. After that it is practice.
  *
  * Teams are written with whole names and levels, so a glance tells you how hard somebody is. The tests check the rest: that every

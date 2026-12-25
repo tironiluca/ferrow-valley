@@ -67,6 +67,9 @@ export function blend(a: number, b: number, share: number): number {
   const part = (shift: number) => ((((a >>> shift) & 255) * (1 - share) + ((b >>> shift) & 255) * share) & 255) << shift;
   return ((a & 0xff000000) | part(16) | part(8) | part(0)) >>> 0;
 }
+const SNOW = palette('#b7c6e0', '#cfdbee', '#e2eaf6', '#f1f5fb', '#ffffff');
+/** Never quite white. There is always a bit of sky in it. */
+export const snow = (x: number, y: number, light = 0): number => tone(SNOW, 0.42 + light + hills(x, y, 21, 141) * 0.34 + (grain(x, y, 5) - 0.5) * 0.14);
 const DUSK = int('#1a2642');
 /** Shadows lean towards blue. Plain black ones look like dirt. */
 export const shaded = (colour: number, amount: number): number => blend(colour, DUSK, amount);

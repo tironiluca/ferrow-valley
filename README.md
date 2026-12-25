@@ -21,6 +21,7 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 | --- | --- |
 | ![Making a vow to a wild creature](docs/images/offer.png) | ![The mountain road at night, lit by lamps](docs/images/road.png) |
 | ![Ten ledges down a waterfall, with a keeper on each](docs/images/labours.png) | ![The progress page: a waterfall chart and ten labours](docs/images/progress.png) |
+| ![A mountain village in autumn, built by the creatures themselves](docs/images/meadow.png) | ![The first village again, under the first snow](docs/images/winter.png) |
 
 - **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
 - **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
@@ -31,9 +32,10 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 - **Twenty challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
+- **A story with an ending.** Six chapters, three seasons, and a last battle without an enemy.
 - **Two views.** Switch between top-down and isometric whenever you like.
 
-This is a work in progress: chapters one to three of six are playable, from start to finish. It is also a learning project, so the
+All six chapters are playable, from the first letter to the last. It is also a learning project, so the
 design decisions are written down as [lessons](#learn-from-it).
 
 ## Controls
@@ -88,7 +90,8 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 4: changing the costume](docs/lessons/04-changing-the-costume.md): what a theme is for, and who the joke is on (spoilers for chapter four)
 - [Lesson 5: more, and better](docs/lessons/05-more-and-better.md): points, grades, ten elements, and attacks in three beats
 - [Lesson 6: rivals, stairs and faces](docs/lessons/06-rivals-and-stairs.md): opponents who think, honest progress bars, and eyebrows (some chapter three spoilers)
-- [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret)
+- [Lesson 7: endings, and rules that break](docs/lessons/07-endings.md): taking something away, silence, a battle without an enemy (**spoilers**, ending included)
+- [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 
 These documents are in English only.

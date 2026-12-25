@@ -13,6 +13,7 @@ export const DRIFT: Record<Scenery, { colours: readonly number[]; glows?: true }
   town: { colours: [0xffb060, 0xffd9a0, 0xe88a5a] },
   heights: { colours: [0xffb868, 0xf08a5a, 0xfff0c8, 0xe0609a] },
   falls: { colours: [0xffffff, 0xd8f6ff, 0xb8e8f4] },
+  winter: { colours: [0xffffff, 0xf2f6ff, 0xe4ecfa] },
   night: { colours: [0x9af5d8, 0xe8ffa8, 0xaee6ff], glows: true },
 };
 const PETALS = 22;

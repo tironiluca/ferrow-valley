@@ -11,7 +11,7 @@ const PETALS = 20;
 const OVER_TREES = 900_000;
 const OVER_NIGHT = 1_100_000;
 /** The colour of the light, and how much of it. A town at sunset is mostly light. */
-const SUN: Record<Scenery, readonly [colour: number, alpha: number]> = { meadow: [0xffeeb0, 0.2], gold: [0xffe08a, 0.26], jungle: [0xfff0a4, 0.2], town: [0xffa870, 0.34], heights: [0xffc890, 0.28], falls: [0xeaffff, 0.18], night: [0, 0] };
+const SUN: Record<Scenery, readonly [colour: number, alpha: number]> = { meadow: [0xffeeb0, 0.2], gold: [0xffe08a, 0.26], jungle: [0xfff0a4, 0.2], town: [0xffa870, 0.34], heights: [0xffc890, 0.28], falls: [0xeaffff, 0.18], winter: [0xffe6d2, 0.16], night: [0, 0] };
 
 /**
  * Weather for the map: shadows of clouds you can't see, whatever the wind has picked up, and light from one side.

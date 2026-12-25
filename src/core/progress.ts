@@ -27,6 +27,9 @@ export const CHAPTERS: readonly (readonly Flag[])[] = [
   ['tookCart', 'metOdda', 'millRunning', 'chapterDone'],
   ['roadSeen', 'metJosper', 'beatTobin', 'chapterTwoDone'],
   ['highSeen', 'metTollwether', 'laboursSeen', 'beatTollwether'],
+  ['homeAgain', 'cellarOpen', 'josperTold', 'catLeft'],
+  ['pleasTaken', 'oddaAnswered', 'tobinAnswered', 'adelaAnswered'],
+  ['damSeen', 'damMended', 'catAsked', 'letterOpened'],
 ];
 
 export interface Step {
@@ -55,10 +58,11 @@ export interface Progress {
 
 const sum = (numbers: readonly number[]): number => numbers.reduce((a, b) => a + b, 0);
 
-export function progressOf({ flags, party, lodge, met, lamps, gear, skills }: Session): Progress {
+export function progressOf({ flags, party, lodge, away, met, lamps, gear, skills }: Session): Progress {
   const laurels = KEEPERS.filter((id) => flags[won(id)]).length;
   const others = CHALLENGER_IDS.filter((id) => !(KEEPERS as readonly string[]).includes(id));
-  const best = [...party, ...lodge].map((c) => c.level).sort((a, b) => b - a).slice(0, PARTY_LIMIT);
+  // Whoever is away for a while still counts. Losing a friend is bad enough without losing a percentage.
+  const best = [...party, ...lodge, ...(away ? [away] : [])].map((c) => c.level).sort((a, b) => b - a).slice(0, PARTY_LIMIT);
   // Beating the end of a chapter counts as having been there, even in a save from before we wrote down the rest.
   const moments = CHAPTERS.map((chapter) => (flags[chapter[chapter.length - 1]!] ? chapter.length : chapter.filter((flag) => flags[flag]).length));
 

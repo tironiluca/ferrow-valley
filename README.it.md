@@ -26,9 +26,10 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Venti sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
+- **Una storia con un finale.** Sei capitoli, tre stagioni e un'ultima battaglia senza nemici.
 - **Due viste.** Dall'alto o isometrica, quando vuoi.
 
-Il gioco è in lavorazione: i primi tre capitoli di sei si possono giocare dall'inizio alla fine.
+I sei capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 
 ## Comandi
 

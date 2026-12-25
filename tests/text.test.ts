@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { examine, FLAGS, NPCS, objective, talkTo, type Flag, type NpcId } from '../src/data/story.ts';
+import { examine } from '../src/data/finds.ts';
+import { MAPS, type MapId } from '../src/data/map.ts';
+import { FLAGS, objective, type Flag } from '../src/data/story.ts';
+import { talkTo } from '../src/data/talks.ts';
+import { NPC_IDS, whereIs } from '../src/data/whereabouts.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { GEAR_IDS, improvements, wearing, type GearId } from '../src/data/smithy.ts';
 import { maxRank, modifiersOf, SKILL_IDS, type SkillId } from '../src/data/skills.ts';
@@ -21,6 +25,12 @@ function entries(value: unknown, path = ''): Entry[] {
 }
 
 afterEach(() => setLanguage('en'));
+
+/** What it says when you look at the first one of these on the first day. */
+function read(map: MapId, tile: string): readonly string[] {
+  const y = MAPS[map].tiles.findIndex((row) => row.includes(tile));
+  return examine(map, { x: MAPS[map].tiles[y]!.indexOf(tile), y }, newSession())!.lines;
+}
 
 describe('Italian', () => {
   const english = new Map(entries(en));
@@ -67,12 +77,12 @@ describe('the clues for the ending', () => {
   it.each(Object.keys(LANGUAGES) as Language[])('are all there in "%s"', (language) => {
     setLanguage(language);
     const { call, drawer, odda, letter, quest } = clues[language];
-    expect(examine('guild', 'A')!.join(' ')).toMatch(call);
-    expect(examine('guild', 'R')).toHaveLength(2);
-    expect(examine('guild', 'D')!.join(' ')).toMatch(drawer);
+    expect(read('guild', 'A').join(' ')).toMatch(call);
+    expect(read('guild', 'R')).toHaveLength(2);
+    expect(read('guild', 'D').join(' ')).toMatch(drawer);
     expect(talkTo('odda', newSession()).lines[0]).toMatch(odda);
     expect(t().story.intro.join(' ')).toMatch(letter);
-    expect(examine('guild', 'p')!.join(' ')).toMatch(quest);
+    expect(read('guild', 'p').join(' ')).toMatch(quest);
   });
 });
 
@@ -94,9 +104,9 @@ describe('the clues in chapter two', () => {
     expect(josper.lines.join(' ')).toMatch(clue.drawer);
     expect(josper.after!.join(' ')).toMatch(clue.doorstep);
     expect(talkTo('nell', newSession()).lines.join(' ')).toMatch(new RegExp(clue.oil, 'i'));
-    expect(examine('jospers', 'S')!.join(' ')).toMatch(clue.oil);
-    expect(examine('jospers', 'C')!.join(' ')).toMatch(clue.hook);
-    expect(examine('road', 'q')!.join(' ')).toMatch(clue.flood);
+    expect(read('jospers', 'S').join(' ')).toMatch(clue.oil);
+    expect(read('jospers', 'C').join(' ')).toMatch(clue.hook);
+    expect(read('road', 'q').join(' ')).toMatch(clue.flood);
     expect(talkTo('tobin', newSession()).lines.join(' ')).toMatch(clue.upsideDown);
     expect(talkTo('adela', after('beatTobin', 'metJosper')).lines.join(' ')).toMatch(clue.hill);
     expect(talkTo('josper', after('beatTobin', 'metJosper', 'orderRead')).lines.join(' ')).toMatch(clue.seals);
@@ -105,7 +115,9 @@ describe('the clues in chapter two', () => {
   it('keep "please" for letters and ballots, so it stays worth something', () => {
     for (const [messages, word] of [[en, /please/i], [italian, /per favore/i]] as const) {
       const used = entries(messages).filter(([, text]) => typeof text === 'string' && word.test(text)).map(([path]) => path);
-      expect(used).toEqual(['story.legendaryJoined.2']);
+      // A ballot, five pleas nobody had read, the call on the wall, and the letter. That is all of them.
+      for (const path of used) expect(path).toMatch(/^(story\.legendaryJoined\.2|later\.pleas\.\w+\.paper\.\d|later\.ending\.(call\.\d|lastWord))$/);
+      expect(used).toHaveLength(7);
     }
   });
 
@@ -114,7 +126,11 @@ describe('the clues in chapter two', () => {
       setLanguage(language);
       for (let i = 0; i <= FLAGS.length; i++) {
         const session = after(...FLAGS.slice(0, i));
-        for (const npc of Object.keys(NPCS) as NpcId[]) expect(talkTo(npc, session).lines.length, npc).toBeGreaterThan(0);
+        for (const npc of NPC_IDS) {
+          if (!whereIs(npc, session)) continue;
+          const { lines, choice } = talkTo(npc, session);
+          expect(lines.length + (choice ? 1 : 0), `${npc} after ${FLAGS[i - 1]}`).toBeGreaterThan(0);
+        }
         expect(objective(session).text).not.toBe('');
       }
     }

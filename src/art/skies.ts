@@ -39,6 +39,7 @@ const WEATHER: Record<Scenery, Weather> = {
   town: weather(['#4a4a94', '#8a68aa', '#d98a9c', '#ffb98a', '#ffd99a'], ['#ffe6d4', '#9a78a8'], ['#a583b0', '#7c6796', '#5b5178'], ['#8fae68', '#5c7f62', '#3f5f55'], '#ffd9a0', ['#fff0d0', '#ffc25a', '#d8a0e8', '#ff9a8a'], '#b09a7a'),
   heights: weather(['#3a70b8', '#7aa8da', '#bcd4e6', '#ffe0c8', '#ffc9a4'], ['#fff4ea', '#bfa9cc'], ['#a9b4dc', '#8a92bc', '#7c7f8e'], ['#d3b45c', '#a98648', '#7d5f3e'], '#ffe4b0', ['#e0609a', '#fff0d0', '#ff9a4a', '#a88af0'], '#b8905e'),
   falls: weather(['#3f8fb8', '#6fbad2', '#a9dcdc', '#e6f3dc', '#ffeec0'], ['#ffffff', '#a4c6d2'], ['#8fb8cc', '#62909a', '#4a6f66'], ['#8fc06a', '#4f8f68', '#2f6656'], '#fff4c4', ['#ffffff', '#8fd8f0', '#ffd75a', '#f0a0c0'], '#a09a86'),
+  winter: weather(['#5f7fae', '#8fa9cc', '#c0cde0', '#ecdfe0', '#ffd9bd'], ['#f6f6fb', '#a9b2cc'], ['#b9c5dc', '#a0aec9', '#8793ae'], ['#eef3fa', '#c3d0e6', '#a3b3d0'], '#fff0dc', ['#ffffff', '#dbe6f5', '#c9d6ec', '#fff6e8'], '#b9c4d8'),
   night: weather(['#0c1436', '#1a2a5c', '#30508a', '#5a80aa', '#8fb0bc'], ['#8fa6cc', '#26356a'], ['#2c4470', '#213658', '#192a44'], ['#3a6a66', '#254a50', '#18303c'], '#bfe8e0', ['#8af0d8', '#c8f0ff', '#f0e8a0', '#8ab8ff'], '#6a6a5e'),
 };
 

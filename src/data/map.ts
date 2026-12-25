@@ -17,12 +17,19 @@ import type { Flag } from './story.ts';
  *   n town house, N its door      j Josper's house, J its door      H town hall, I its door
  *   f smithy, F its fire          l anvil     B barrel     X crate
  *   z creature house, Z its door  L lantern   % cliff      | falling water   t stairs
+ *   + the dam    ! a notice   & the noon cart
  *
  * Indoors
  *   W wall      A wall with the call     _ floor     R rug       x doormat
  *   S shelves   D desk      p pile of pleas  C wall with a hook   u table   e stove
  *   V wall towards the camera: drawn from above, left out in isometric so you can see into the room
+ *   Q what was under the rug     v the way back up     Y shelf of pleas   E the same, with a drawing on top   U empty shelf
+ *   K rug with a corner folded back             $ a small shield             O a rug, rolled up
  */
+
+/** The same place with a few tiles changed. Whatever isn't listed stays exactly where it was. */
+const change = (rows: readonly string[], ...changes: readonly (readonly [x: number, y: number, tile: string])[]): readonly string[] =>
+  rows.map((row, y) => changes.reduce((now, [x, at, tile]) => (at === y ? now.slice(0, x) + tile + now.slice(x + tile.length) : now), row));
 
 const VILLAGE = [
   'TTTTTTTTTTT::TTTTT~~TTTT',
@@ -48,6 +55,22 @@ const VILLAGE = [
   'TTTTTTTTTTTTTTTTTT~~TTTT',
 ] as const;
 
+/** Late in the year. The river has come over the far bank, and most of the reeds are standing in it. */
+const FLOODED = change([
+  ...VILLAGE.slice(0, 8),
+  'T.,........::::::.~~~rrT',
+  'T..hhh.....::..*..~~~~rT',
+  'T..hdh..k..::..,..~~~~rT',
+  'TTi.:......::.....~~.~rT',
+  VILLAGE[12],
+  'T.....,....:*.....~~.r~T',
+  'TT..T....,.:......~~~r~T',
+  'T...,......:..fff.~~~~rT',
+  ...VILLAGE.slice(16),
+], [14, 6, '!']);
+/** The cart from the first day. This time there is nobody in its way. */
+const SNOWED_IN = change(FLOODED, [14, 11, '&']);
+
 /** The straight line from the call to the door runs over the rug, so everybody crosses it in the first minute. */
 const GUILD = [
   'WWWWAWWWWW',
@@ -57,6 +80,37 @@ const GUILD = [
   'W__RR__D_V',
   'W________V',
   'VVVVxVVVVV',
+] as const;
+
+/** The rug, from the day somebody has been underneath it. */
+const GUILD_CORNER = change(GUILD, [3, 3, 'K']);
+const GUILD_OPEN = change(GUILD, [3, 3, 'Q_R'], [3, 4, '_RR']);
+/** Something is lying exactly where you have to walk around it every time. */
+const GUILD_LEFT = change(GUILD_OPEN, [4, 4, '$']);
+const GUILD_SPRING = change(GUILD, [3, 3, 'Q_'], [3, 4, '__'], [1, 4, 'O'], [8, 4, '$']);
+const GUILD_AFTER = change(GUILD_SPRING, [8, 4, '_']);
+
+/** One long room, so that you have to walk past all of them to get to the only light. */
+const CELLAR = [
+  'WWWWWWWWWWW',
+  'WYYYUYYEYYV',
+  'W_________V',
+  'W____u____V',
+  'W_________V',
+  'WYEY___YYYV',
+  'W_________V',
+  'WYYY___YYEV',
+  'W_________V',
+  'WYYY___YYYV',
+  'W_________V',
+  'WYYE___YYYV',
+  'W_________V',
+  'WYYY___EYYV',
+  'W_________V',
+  'WYYY___YEYV',
+  'W_________V',
+  'W_________V',
+  'VVVVVvVVVVV',
 ] as const;
 
 /**
@@ -141,6 +195,9 @@ const COMMONS = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTT',
 ] as const;
 
+/** One field of wheat less, and one neighbour more. */
+const COMMONS_SPRING = change(COMMONS, [16, 9, '.,......'], [16, 10, '........'], [16, 11, ',.......'], [16, 12, '....,...']);
+
 /** Where the map of the valley ends. You never have to come here either, but whoever lives here has never seen a hero before. */
 const FURTHER = [
   'TTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -169,9 +226,9 @@ const FURTHER = [
  * There is tall grass, and nothing jumps out of it: up here, they come to you.
  */
 const HIGH_MEADOW = [
-  '^^^^^^^^^^^^^^^^^^^^~~^^^^^^',
-  '^^^^TTT^^^^TT^^^^^^^~~^^^^^^',
-  '^^TT...TTTT..TTT^^^~~^^^TT^^',
+  '^^^^^^^^^^^^^^^^^^:^~~^^^^^^',
+  '^^^^TTT^^^^TT^^^^^:^~~^^^^^^',
+  '^^TT...TTTT..TTT^^G~~^^^TT^^',
   '^TT..,......,...TT.~~.TT..T^',
   '^T.zzz....,....zzz.~~.,....^',
   '^..zZz..L...L..zZz.w~..zzz.^',
@@ -263,7 +320,31 @@ const WATERFALL = [
   '^^^^^^^~~~~^^^^^^^',
 ] as const;
 
-export type MapId = 'village' | 'guild' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall';
+/** Where the river starts, or stops, depending on whom you ask. Everybody in the valley has a place to stand here, and only one of them has ever used it. */
+const DAM = [
+  '^^~~~~~~~~~~~~~~~~~~~~~~~~^^',
+  '^^~~~~~~~~~~~~~~~~~~~~~~~~^^',
+  '^^~~~~~~~~~~~~~~~~~~~~~~~~^^',
+  '^^~~~~~~~~~~~~~~~~~~~~~~~~^^',
+  '^^~~~~~~~~~~~~~~~~~~~~~~~~^^',
+  '^^++++++++++++++++++++++++^^',
+  '^...................~~.....^',
+  '^...................~~.....^',
+  '^...................~~.....^',
+  '^T..................~~.....^',
+  '^...........:.......~~....T^',
+  '^...........:.......~~.....^',
+  '^...........:.......~~...TT^',
+  '^T..........:.......~~....T^',
+  '^...........:.......~~..T.T^',
+  '^T..........:.......~~.TTTT^',
+  '^TT.T.......:.....T.~~TTT^^^',
+  '^^TTTT.T....:..T.TT.~~^^^^^^',
+  '^^^^^^^^^^^^:^^^^^^^~~^^^^^^',
+] as const;
+
+export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam';
+export type Flags = Readonly<Record<Flag, boolean>>;
 
 export interface Place {
   map: MapId;
@@ -278,10 +359,15 @@ export interface Exit {
   facing: Direction;
   /** If you lose from here on, this is where you wake up. */
   rest?: Place;
+  /** Until this flag is up, it is only a rug. */
+  needs?: Flag;
 }
 
 export interface GameMap {
+  /** On the first day. Ask tilesOf() what it looks like now. */
   tiles: readonly string[];
+  /** What has changed since. The last one whose flag is up counts. */
+  later?: readonly { since: Flag; tiles: readonly string[] }[];
   indoor: boolean;
   exits: readonly Exit[];
   /** The flag that opens its gate. */
@@ -297,16 +383,31 @@ export interface GameMap {
   catWaits?: boolean;
   /** Whoever lives here grows along with your team, up to this level. Everywhere else, a second visit is a walk in the park. */
   keepsUp?: number;
+  /** No list of names and no line that tells you what to do. Some rooms you walk through without any help. */
+  silent?: boolean;
+  /** Stone walls and flagstones, and no window anywhere. */
+  vault?: boolean;
+}
+
+/** One year, told by the ground. It is always the story that turns the page, and never the clock. */
+export type Season = 'summer' | 'autumn' | 'winter' | 'spring';
+export function seasonOf(map: MapId, flags: Flags): Season {
+  if (flags.damMended) return 'spring';
+  if (flags.catLeft) return 'winter';
+  // Up the hill it has been autumn since you got there.
+  return MAPS[map].autumn || flags.homeAgain ? 'autumn' : 'summer';
 }
 
 /** What is behind a fight. */
-export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights' | 'falls';
-export function sceneryAt(map: MapId, cell: Cell): Scenery {
+export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights' | 'falls' | 'winter';
+export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
   if (map === 'road') return 'night';
+  const season = seasonOf(map, flags);
+  if (season === 'winter') return 'winter';
   if (map === 'tallow' || map === 'jospers') return 'town';
-  if (map === 'highMeadow') return 'heights';
+  if (map === 'highMeadow') return season === 'spring' ? 'meadow' : 'heights';
   if (map === 'waterfall') return 'falls';
-  if (tileAt(map, cell) === 'c') return 'gold';
+  if (tileAt(map, cell, flags) === 'c') return 'gold';
   return map === 'further' ? 'jungle' : 'meadow';
 }
 
@@ -318,6 +419,7 @@ const STOVE: Place = { map: 'jospers', cell: { x: 5, y: 2 } };
 export const MAPS: Record<MapId, GameMap> = {
   village: {
     tiles: VILLAGE,
+    later: [{ since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'damMended', tiles: VILLAGE }],
     indoor: false,
     gate: 'gateOpen',
     exits: [
@@ -329,11 +431,33 @@ export const MAPS: Record<MapId, GameMap> = {
   },
   guild: {
     tiles: GUILD,
+    later: [
+      { since: 'homeAgain', tiles: GUILD_CORNER },
+      { since: 'cellarOpen', tiles: GUILD_OPEN },
+      { since: 'catLeft', tiles: GUILD_LEFT },
+      { since: 'damMended', tiles: GUILD_SPRING },
+      { since: 'catAsked', tiles: GUILD_AFTER },
+    ],
     indoor: true,
-    exits: [{ at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' }],
+    exits: [
+      { at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' },
+      { at: { x: 3, y: 3 }, to: 'cellar', arrive: { x: 5, y: 17 }, facing: 'up', needs: 'cellarOpen' },
+    ],
+  },
+  cellar: {
+    tiles: CELLAR,
+    indoor: true,
+    darkness: 0.8,
+    // The lamp, and what comes down the stairs.
+    lights: [{ cell: { x: 5, y: 3 }, radius: 3 }, { cell: { x: 5, y: 18 }, radius: 1.7 }],
+    catWaits: true,
+    silent: true,
+    vault: true,
+    exits: [{ at: { x: 5, y: 18 }, to: 'guild', arrive: { x: 3, y: 4 }, facing: 'right' }],
   },
   commons: {
     tiles: COMMONS,
+    later: [{ since: 'damMended', tiles: COMMONS_SPRING }],
     indoor: false,
     keepsUp: 30,
     exits: [
@@ -383,7 +507,9 @@ export const MAPS: Record<MapId, GameMap> = {
     tiles: HIGH_MEADOW,
     indoor: false,
     autumn: true,
+    gate: 'adelaAnswered',
     exits: [
+      { at: { x: 18, y: 0 }, to: 'dam', arrive: { x: 12, y: 17 }, facing: 'up' },
       { at: { x: 10, y: 19 }, to: 'tallow', arrive: { x: 17, y: 2 }, facing: 'down', rest: STOVE },
       { at: { x: 27, y: 8 }, to: 'waterfall', arrive: { x: 1, y: 2 }, facing: 'right', rest: { map: 'waterfall', cell: { x: 2, y: 3 } } },
     ],
@@ -393,32 +519,65 @@ export const MAPS: Record<MapId, GameMap> = {
     indoor: false,
     exits: [{ at: { x: 0, y: 2 }, to: 'highMeadow', arrive: { x: 26, y: 8 }, facing: 'left', rest: { map: 'highMeadow', cell: { x: 10, y: 10 } } }],
   },
+  dam: {
+    tiles: DAM,
+    indoor: false,
+    autumn: true,
+    exits: [{ at: { x: 12, y: 18 }, to: 'highMeadow', arrive: { x: 18, y: 3 }, facing: 'down' }],
+  },
 };
 
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | ' ';
 
-const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R']);
+const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R', 'K']);
 
 /** Where a new game begins, and where the cat is waiting. */
 export const START = { map: 'guild', cell: { x: 4, y: 2 }, cat: { x: 6, y: 3 } } as const satisfies { map: MapId; cell: Cell; cat: Cell };
 /** Next to you, normally. If you saved while standing on the rug, the cat is not going to join you there. */
-export const catCell = (map: MapId, you: Cell): Cell => (tileAt(map, you) === 'R' ? START.cat : you);
+export const catCell = (map: MapId, you: Cell, flags: Flags): Cell => ('RK'.includes(tileAt(map, you, flags)) ? START.cat : you);
+
+/** Which version of a map you are in: 0 on the first day. */
+export function editionOf(map: MapId, flags: Flags): number {
+  return (MAPS[map].later?.findLastIndex(({ since }) => flags[since]) ?? -1) + 1;
+}
+/** The only right way to look at a map. The story digs holes in some of them. */
+export function tilesOf(map: MapId, flags: Flags): readonly string[] {
+  const { tiles, later } = MAPS[map];
+  return later?.[editionOf(map, flags) - 1]?.tiles ?? tiles;
+}
 /** Outside the map counts as trees or nothing, so nobody can walk off the edge. */
-export function tileAt(map: MapId, { x, y }: Cell): Tile {
-  const { tiles, indoor } = MAPS[map];
-  return (tiles[y]?.[x] ?? (indoor ? ' ' : 'T')) as Tile;
+export function tileAt(map: MapId, { x, y }: Cell, flags: Flags): Tile {
+  return (tilesOf(map, flags)[y]?.[x] ?? (MAPS[map].indoor ? ' ' : 'T')) as Tile;
 }
 
-export function isWalkable(map: MapId, cell: Cell, gateOpen: boolean): boolean {
-  const tile = tileAt(map, cell);
-  return WALKABLE.has(tile) || (tile === 'G' && gateOpen);
+export const isGateOpen = (map: MapId, flags: Flags): boolean => {
+  const { gate } = MAPS[map];
+  return !!gate && flags[gate];
+};
+export function isWalkable(map: MapId, cell: Cell, flags: Flags): boolean {
+  const tile = tileAt(map, cell, flags);
+  return WALKABLE.has(tile) || (tile === 'G' && isGateOpen(map, flags));
 }
 
-export function exitAt(map: MapId, cell: Cell): Exit | undefined {
-  return MAPS[map].exits.find(({ at }) => at.x === cell.x && at.y === cell.y);
+export function exitAt(map: MapId, cell: Cell, flags: Flags): Exit | undefined {
+  return MAPS[map].exits.find(({ at, needs }) => at.x === cell.x && at.y === cell.y && (!needs || flags[needs]));
+}
+
+/** The first door on the shortest way there. Closed gates count as well: knowing where to go is half of it. */
+export function wayTo(from: MapId, to: MapId, flags: Flags): Exit | undefined {
+  const seen = new Set([from]);
+  let ways = MAPS[from].exits.map((first) => ({ first, last: first }));
+  while (ways.length > 0) {
+    ways = ways.filter(({ last }) => !seen.has(last.to) && (!last.needs || flags[last.needs]));
+    const found = ways.find(({ last }) => last.to === to);
+    if (found) return found.first;
+    for (const { last } of ways) seen.add(last.to);
+    ways = ways.flatMap(({ first, last }) => MAPS[last.to].exits.map((next) => ({ first, last: next })));
+  }
+  return undefined;
 }
 
 export interface EncounterRow {
@@ -451,6 +610,7 @@ const LAMP_LIGHT = 3.5;
 /** Lamps are remembered in the save by this name. */
 export const lampId = (map: MapId, { x, y }: Cell): string => `${map}:${x},${y}`;
 
+/** Lamps and kettles stay where they are, whatever happens. A test makes sure of that. */
 export const lampsOf = (map: MapId): Cell[] =>
   MAPS[map].tiles.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === '*' ? [{ x, y }] : [])));
 
@@ -546,6 +706,6 @@ export function hauntsOf(species: SpeciesId): Haunt[] {
 }
 
 /** On a dark road the light decides, not the ground: a lit path is as safe as a street. */
-export function habitatAt(map: MapId, cell: Cell, burning: readonly string[]): Habitat | undefined {
-  return HABITATS[map]?.[isPitchDark(map, cell, burning) ? 'dark' : tileAt(map, cell)];
+export function habitatAt(map: MapId, cell: Cell, burning: readonly string[], flags: Flags): Habitat | undefined {
+  return HABITATS[map]?.[isPitchDark(map, cell, burning) ? 'dark' : tileAt(map, cell, flags)];
 }

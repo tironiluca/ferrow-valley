@@ -324,6 +324,54 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .card button { min-height: 48px; margin-top: 8px; padding: 6px 24px; border-radius: 999px; background: #c23a33; color: var(--paper); font-weight: 600; }
 .card button:focus-visible { outline-color: #2f5f9e; }
 
+/* Paper you hold in your hand. No bunting: these were never meant to be looked at by many people. */
+.paper { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; padding: 26px 26px 20px; background: linear-gradient(100deg, #0000 48%, #7c6a4a1c 49.5%, #0000 51%), linear-gradient(#fdf6e3, #f3e7c8); }
+.paper svg { fill: #3a3148; }
+.paper .paw { width: 22px; height: 22px; vertical-align: middle; }
+.paper .prints { margin: 4px 0 16px; line-height: 1.5; opacity: 0.85; }
+.paper .please { margin: 6px 0 14px; font-size: calc(var(--text) * 1.35); font-weight: 700; }
+.paper .seals { position: relative; height: 62px; margin-bottom: 10px; }
+.paper .seals b { position: absolute; left: 50%; top: 50%; padding: 2px 12px; border: 3px solid; border-radius: 6px; white-space: nowrap; letter-spacing: 0.06em; }
+.paper .under { color: #77718a; opacity: 0.55; translate: -50% -50%; rotate: 5deg; }
+.paper .over { color: #c2352d; translate: -50% -50%; rotate: -9deg; font-size: calc(var(--text) * 1.3); mix-blend-mode: multiply; }
+.paper .hoof { width: min(300px, 74vw); height: auto; margin: 0 auto 6px; display: block; opacity: 0.8; }
+.paper .stamped { margin-bottom: 8px; font-size: calc(var(--text) * 1.25); font-weight: 800; letter-spacing: 0.05em; color: #a83a30; line-height: 1.25; }
+.paper .stamped span { display: inline-block; }
+.paper .stamped .word { white-space: nowrap; }
+.paper .corner { display: block; width: 46px; height: 46px; margin: 10px 0 0 auto; rotate: 14deg; opacity: 0.75; }
+.paper.letter { background: linear-gradient(100deg, #0000 48%, #7c6a4a26 49.5%, #0000 51%), linear-gradient(#0000 49.6%, #7c6a4a26 50%, #0000 50.4%), linear-gradient(#efe4c9, #e6d8b6); }
+/* The ink shows through, back to front. */
+.behind { scale: -1 1; padding: 8px 6px 4px; opacity: 0.5; filter: blur(0.4px); text-align: left; }
+.behind i { display: block; height: 5px; margin-bottom: 15px; border-radius: 3px; background: repeating-linear-gradient(90deg, #3a314899 0 26px, #0000 26px 33px, #3a314899 33px 47px, #0000 47px 54px); }
+.behind .please { margin: 22px 0 4px; font-size: calc(var(--text) * 1.6); font-style: italic; color: #2c2540; }
+.credits { text-align: center; }
+.credits h2 { margin: 18px 0 4px; font-size: var(--note); font-weight: 600; color: #8a5a2c; }
+.credits p { margin-bottom: 4px; }
+.credits .subtitle, .credits .verse { font-style: italic; }
+.credits .names { font-size: var(--note); line-height: 1.45; text-wrap: balance; }
+.credits .you { margin: 22px 0 8px; font-weight: 700; }
+/* It stays in sight, so nobody thinks they have to read all the names. */
+.panel.credits { padding-bottom: 0; }
+.credits .foot { position: sticky; bottom: 0; margin: 0 -14px; padding: 20px 0 14px; background: linear-gradient(#f3e7c800, #f3e7c8 18px); }
+
+/* What to do next can wait until you have decided what to do now. */
+#ui:has(> .menu, > .card) .goal { visibility: hidden; }
+
+/* A place that nobody else can take. */
+.member.gone { display: grid; place-items: center; background: linear-gradient(to top right, #0000 48.5%, #ffffff80 49.5% 50.5%, #0000 51.5%), #151f4f99; box-shadow: inset 0 0 0 2px #ffffff59; color: var(--faint); text-align: center; pointer-events: none; }
+
+/* One night on the dam. */
+.plate.watch { left: 50%; top: 10px; translate: -50% 0; width: min(520px, calc(100% - 16px)); padding: 9px 16px 11px; }
+.plate.watch .saved { margin: 0; }
+.plate.watch .meter { display: grid; grid-template-columns: 6em minmax(0, 1fr) 2em; align-items: center; gap: 10px; }
+.plate.watch .meter .bar { margin: 0; }
+.plate.watch .meter b { text-align: right; font-variant-numeric: tabular-nums; }
+.plate.watch .mended .bar i { background: linear-gradient(#fff0b0, #e8a92e); }
+.plate.watch .coming { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-top: 4px; }
+.plate.watch .trouble { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.plate.watch .trouble:last-child { opacity: 0.8; }
+#ui:has(.watch:not([hidden])) .menu { max-height: calc(100% - var(--watch, 0px) - 20px); }
+
 @media (max-width: 560px) {
   :root { --text: 18px; --round: 12px; }
   /* Six cards have to leave some room for the valley: two columns, and only the leader shows how far the next level is. */

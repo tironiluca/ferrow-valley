@@ -18,7 +18,10 @@ import { BATTLERS } from '../src/art/battlers.ts';
 import { auraOf, render } from '../src/art/sculpt.ts';
 import { evenGifts, gradeOf, GRADES, LEAST, MOST, powerOf, rollGifts, type Grade } from '../src/core/gifts.ts';
 import { CHALLENGERS } from '../src/data/challengers.ts';
-import { examine, isAround, NPCS, objective, talkTo, type Flag, type NpcId } from '../src/data/story.ts';
+import { examine } from '../src/data/finds.ts';
+import { objective, type Flag } from '../src/data/story.ts';
+import { talkTo } from '../src/data/talks.ts';
+import { NPC_IDS, NPCS, standsOn, whereIs } from '../src/data/whereabouts.ts';
 import { migrate, newSession } from '../src/state.ts';
 import { canLeave, glowOf, PARTY_LIMIT, sorted } from '../src/core/team.ts';
 import { ELEMENTS, TRAINED_STATS, type Gifts, type MoveId, type SpeciesId } from '../src/core/types.ts';
@@ -29,11 +32,14 @@ import { ELEMENTS, TRAINED_STATS, type Gifts, type MoveId, type SpeciesId } from
  */
 
 const ALL = Object.keys(SPECIES) as SpeciesId[];
+/** The first morning, before anything has happened. */
+const FIRST_DAY = newSession().flags;
+const withFlags = (flags: Partial<Record<Flag, boolean>>) => ({ ...FIRST_DAY, ...flags });
 /** Everything that can walk out of the grass somewhere, with the levels it does that at. */
 const FOUND = (Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]).flatMap(([map, { tiles }]) =>
-  tiles.flatMap((row, y) => [...row].flatMap((_, x) => habitatAt(map, { x, y }, [])?.rows ?? [])),
+  tiles.flatMap((row, y) => [...row].flatMap((_, x) => habitatAt(map, { x, y }, [], FIRST_DAY)?.rows ?? [])),
 );
-const FURTHER_GRASS = MAPS.further.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).find((cell) => habitatAt('further', cell, []))!;
+const FURTHER_GRASS = MAPS.further.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y }))).find((cell) => habitatAt('further', cell, [], FIRST_DAY))!;
 /** Skills at a certain rank, already in use. */
 const using = (ranks: Ranks) => modifiersOf({ ranks, equipped: Object.keys(ranks) as SkillId[] });
 
@@ -41,7 +47,7 @@ describe('balance', () => {
   const rate = (a: Parameters<typeof simulate>[0], b: Parameters<typeof simulate>[1]) => simulate(a, b).winRate;
 
   it('makes the first meadow safe for the starter', () => {
-    for (const row of habitatAt('village', { x: 6, y: 5 }, [])!.rows) {
+    for (const row of habitatAt('village', { x: 6, y: 5 }, [], FIRST_DAY)!.rows) {
       expect(rate({ species: 'lancelynx', level: 5 }, { species: row.species, level: row.max })).toBeGreaterThan(0.9);
     }
   });
@@ -112,7 +118,7 @@ describe('gifts', () => {
     const rng = seededRng(4);
     const cat = newSession().party[0]!;
     expect(powerOf(cat)).toBe(1);
-    for (const row of habitatAt('village', { x: 6, y: 5 }, [])!.rows) {
+    for (const row of habitatAt('village', { x: 6, y: 5 }, [], FIRST_DAY)!.rows) {
       const wins = Array.from({ length: 60 }, () => simulateTeams([cat], [{ species: row.species, level: row.max, gifts: rollGifts(rng) }], {}, 20).winRate);
       expect(wins.reduce((a, b) => a + b, 0) / wins.length, row.species).toBeGreaterThan(0.85);
     }
@@ -285,7 +291,7 @@ describe('growth', () => {
   });
 
   it('lets old places keep up with you, up to a point, and never the first meadow', () => {
-    const rows = habitatAt('further', FURTHER_GRASS, [])!.rows;
+    const rows = habitatAt('further', FURTHER_GRASS, [], FIRST_DAY)!.rows;
     const upTo = MAPS.further.keepsUp!;
     const levels = (best: number) => {
       const rng = seededRng(6);
@@ -467,7 +473,7 @@ describe('map', () => {
   const MAP = MAPS.village.tiles;
   const DOORSTEP = MAPS.guild.exits[0]!.arrive;
   const open = (gateOpen: boolean) => (c: Cell) =>
-    isWalkable('village', c, gateOpen) && !people.some((p) => p.x === c.x && p.y === c.y);
+    isWalkable('village', c, withFlags({ gateOpen })) && !people.some((p) => p.x === c.x && p.y === c.y);
   const find = (tile: string): Cell => {
     const y = MAP.findIndex((row) => row.includes(tile));
     return { x: MAP[y]!.indexOf(tile), y };
@@ -478,27 +484,28 @@ describe('map', () => {
   });
 
   it('puts people and spawn points on walkable ground', () => {
-    for (const cell of [SAFE_SPOT, ...people]) expect(isWalkable('village', cell, false), JSON.stringify(cell)).toBe(true);
-    for (const cell of [START.cell, START.cat]) expect(isWalkable(START.map, cell, false)).toBe(true);
+    for (const cell of [SAFE_SPOT, ...people]) expect(isWalkable('village', cell, FIRST_DAY), JSON.stringify(cell)).toBe(true);
+    for (const cell of [START.cell, START.cat]) expect(isWalkable(START.map, cell, FIRST_DAY)).toBe(true);
   });
 
   it('has doors that lead somewhere you can stand, and back again', () => {
     for (const [id, map] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
       for (const exit of map.exits) {
-        if (exit.rest) expect(isWalkable(exit.rest.map, exit.rest.cell, false)).toBe(true);
-        expect(isWalkable(exit.to, exit.arrive, false)).toBe(true);
+        if (exit.rest) expect(isWalkable(exit.rest.map, exit.rest.cell, FIRST_DAY)).toBe(true);
+        expect(isWalkable(exit.to, exit.arrive, FIRST_DAY)).toBe(true);
         expect(MAPS[exit.to].exits.some((back) => back.to === id)).toBe(true);
       }
     }
   });
 
   it('has nothing to look at that you cannot walk up to', () => {
+    const flags = withFlags({ gateOpen: true, orderRead: true });
     for (const [id, map] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
       const from = Object.values(MAPS).flatMap((m) => m.exits).find((exit) => exit.to === id)!.arrive;
       const cells = map.tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
-      const reached = cells.filter((c) => isWalkable(id, c, true) && (same(c, from) || findPath(from, c, (to) => isWalkable(id, to, true))));
-      const beside = new Set(reached.flatMap((c) => [c, ...(['up', 'down', 'left', 'right'] as const).map((dir) => neighbour(c, dir))]).map((c) => tileAt(id, c)));
-      for (const tile of new Set(cells.map((c) => tileAt(id, c)))) if (examine(id, tile)) expect([...beside], `${tile} in ${id}`).toContain(tile);
+      const reached = cells.filter((c) => isWalkable(id, c, flags) && (same(c, from) || findPath(from, c, (to) => isWalkable(id, to, flags))));
+      const beside = new Set(reached.flatMap((c) => [c, ...(['up', 'down', 'left', 'right'] as const).map((dir) => neighbour(c, dir))]).map((c) => tileAt(id, c, flags)));
+      for (const c of cells) if (examine(id, c, { ...newSession(), flags })) expect([...beside], `${tileAt(id, c, flags)} in ${id}`).toContain(tileAt(id, c, flags));
     }
   });
 
@@ -506,15 +513,15 @@ describe('map', () => {
     for (const goal of [...people, find('o'), find('r'), find('k')]) {
       expect(findPath(DOORSTEP, goal, open(false)), JSON.stringify(goal)).toBeDefined();
     }
-    expect(tileAt('village', { x: 11, y: 0 })).toBe(':');
+    expect(tileAt('village', { x: 11, y: 0 }, FIRST_DAY)).toBe(':');
     expect(findPath(DOORSTEP, { x: 11, y: 0 }, open(false))).toBeUndefined();
     expect(findPath(DOORSTEP, { x: 11, y: 0 }, open(true))).toBeDefined();
   });
 });
 
 describe('clues in chapter one', () => {
-  const inRoom = (c: Cell) => isWalkable('guild', c, false);
-  const rug = (c: Cell) => tileAt('guild', c) === 'R';
+  const inRoom = (c: Cell) => isWalkable('guild', c, FIRST_DAY);
+  const rug = (c: Cell) => tileAt('guild', c, FIRST_DAY) === 'R';
 
   it('sends everybody over the rug on the way out', () => {
     const door = MAPS.guild.exits[0]!.at;
@@ -539,8 +546,8 @@ describe('clues in chapter one', () => {
   });
 
   it('keeps the cat off the rug even if you save and load while standing on it', () => {
-    expect(rug(catCell('guild', { x: 4, y: 4 }))).toBe(false);
-    expect(catCell('guild', { x: 4, y: 2 })).toEqual({ x: 4, y: 2 });
+    expect(rug(catCell('guild', { x: 4, y: 4 }, FIRST_DAY))).toBe(false);
+    expect(catCell('guild', { x: 4, y: 2 }, FIRST_DAY)).toEqual({ x: 4, y: 2 });
   });
 
   it('let you refuse the call without closing the story', () => {
@@ -552,10 +559,9 @@ describe('clues in chapter one', () => {
 
 describe('chapter two', () => {
   const at = (map: MapId, flags: Partial<Record<Flag, boolean>> = {}) => (c: Cell) => {
-    const all = { ...newSession().flags, ...flags };
-    const { gate } = MAPS[map];
-    const taken = (Object.keys(NPCS) as NpcId[]).some((id) => NPCS[id].map === map && isAround(id, { flags: all }) && same(NPCS[id].cell, c));
-    return isWalkable(map, c, !!gate && all[gate]) && !taken;
+    const all = withFlags(flags);
+    const taken = NPC_IDS.map((id) => whereIs(id, { flags: all })).some((npc) => npc && standsOn(npc, map, c));
+    return isWalkable(map, c, all) && !taken;
   };
   const walk = (from: Cell, to: Cell, open: (c: Cell) => boolean): Cell[] => {
     let cell = from;
@@ -580,7 +586,7 @@ describe('chapter two', () => {
     const grass = MAPS.road.tiles.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === 'o' ? [{ x, y }] : [])));
     const inTheLight = (c: Cell) => at('road')(c) && !isPitchDark('road', c, []);
     for (const cell of grass) expect(findPath(start, cell, inTheLight), JSON.stringify(cell)).toBeDefined();
-    expect(habitatAt('road', grass[0]!, [])!.rows[0]!.species).toBe('wickit');
+    expect(habitatAt('road', grass[0]!, [], FIRST_DAY)!.rows[0]!.species).toBe('wickit');
     expect(findPath(start, toTallow!.at, inTheLight)).toBeUndefined();
   });
 
@@ -591,7 +597,7 @@ describe('chapter two', () => {
     expect(dark(everyLamp)).toBeLessThan(8);
     for (const lamp of everyLamp) expect(dark([lamp]), lamp).toBeLessThan(dark([]) - 4);
     // Lit ground is safe, whatever it is made of.
-    for (const c of steps) expect(!!habitatAt('road', c, everyLamp)).toBe(isPitchDark('road', c, everyLamp));
+    for (const c of steps) expect(!!habitatAt('road', c, everyLamp, FIRST_DAY)).toBe(isPitchDark('road', c, everyLamp));
   });
 
   it('gives Wickits, small and grown, a job nobody else can do', () => {
@@ -657,11 +663,11 @@ describe('chapter two', () => {
     expect(options[0]!.sets).toBeUndefined();
     expect(options.filter((o) => o.sets === 'sootkitLeft')).toHaveLength(2);
     expect(options.filter((o) => o.then === 'sootkitJoins')).toHaveLength(1);
-    expect(isAround('sootkit', { flags: { ...s.flags, sootkitLeft: true } })).toBe(false);
+    expect(whereIs('sootkit', { flags: { ...s.flags, sootkitLeft: true } })).toBeUndefined();
     // Nobody else in the game can replace it, or losing it would mean nothing.
     for (const [map, { tiles }] of Object.entries(MAPS) as [MapId, (typeof MAPS)[MapId]][]) {
       tiles.forEach((row, y) => [...row].forEach((_, x) => {
-        for (const { species } of habitatAt(map, { x, y }, [])?.rows ?? []) expect(rootOf(species)).not.toBe('sootkit');
+        for (const { species } of habitatAt(map, { x, y }, [], FIRST_DAY)?.rows ?? []) expect(rootOf(species)).not.toBe('sootkit');
       }));
     }
   });
@@ -698,7 +704,7 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 8, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
+    expect(next).toMatchObject({ version: 9, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
     expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
@@ -736,7 +742,7 @@ describe('saves', () => {
 
   it('turns a courier into a hero, with everything they were carrying', () => {
     const next = migrate(courierSave())!;
-    expect(next).toMatchObject({ version: 8, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next).toMatchObject({ version: 9, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
     expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
     expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
     expect(next.flags.lancelynxRefused).toBe(true);
@@ -763,7 +769,7 @@ describe('saves', () => {
       expect(Object.values(creature.gifts).every((gift) => gift >= 100 && gift <= 110)).toBe(true);
     });
     expect(migrate(save)).toEqual(next);
-    expect(next).toMatchObject({ version: 8, nails: 20, gear: {} });
+    expect(next).toMatchObject({ version: 9, nails: 20, gear: {} });
     expect(next.flags.metSmith).toBe(false);
   });
 

@@ -1,4 +1,4 @@
-import { blend, hash, int, times } from './colour.ts';
+import { blend, hash, hills, int, snow, times } from './colour.ts';
 import { ball, blob, cut, limb, mark, spikes, surfaceOf, boundsOf, TEXTURES, type Solid } from './sculpt.ts';
 
 /*
@@ -10,7 +10,10 @@ export interface Figure {
   width: number;
   height: number;
   parts: readonly Solid[];
+  /** It has been snowing since you came back up the stairs. */
+  snowy?: boolean;
 }
+export const snowed = (figure: Figure): Figure => ({ ...figure, snowy: true });
 export interface Drawing {
   width: number;
   height: number;
@@ -24,7 +27,7 @@ const daylight = (colour: number, tone: number): number =>
   tone <= 0 ? blend(colour, SKY, 0.52) : tone === 1 ? blend(colour, SKY, 0.27) : tone === 2 ? colour : blend(colour, SUN, tone === 3 ? 0.22 : 0.5);
 
 /** Whatever sticks out gets more paper: at the top, and the same on both sides, so that the feet stay where they are. */
-export function draw({ width: sheet, height: tall, parts: given }: Figure): Drawing {
+export function draw({ width: sheet, height: tall, parts: given, snowy }: Figure): Drawing {
   const boxes = given.filter((part) => !part.mark).map((part) => boundsOf(part.form));
   const up = Math.max(0, Math.ceil(1.5 - Math.min(...boxes.map((box) => box[1]))));
   const out = Math.max(0, Math.ceil(1.5 - Math.min(...boxes.map((box) => box[0]))), Math.ceil(Math.max(...boxes.map((box) => box[2])) + 1.5 - sheet));
@@ -51,6 +54,11 @@ export function draw({ width: sheet, height: tall, parts: given }: Figure): Draw
         }
         colours[at] = colour;
         flat[at] = part.flat || part.glow ? 1 : 0;
+        // Snow stays on whatever looks up. That is the whole rule, and it works for lamp posts and for trees.
+        if (snowy && !part.glow && !part.mark && normal[1] < -0.34 - (hills(x, y, 5, 142) - 0.5) * 0.7) {
+          colours[at] = snow(x, y, 0.2);
+          tones[at] = Math.max(2, tones[at]!);
+        }
       }
     }
   });
@@ -82,11 +90,13 @@ function moved(form: Solid['form'], dx: number, dy: number, k = 1): Solid['form'
 }
 // ---------------------------------------------------------------- trees
 
-const LEAFY: Record<'oak' | 'birch' | 'gold' | 'rust', readonly [string, string, string]> = {
+const LEAFY: Record<'oak' | 'birch' | 'gold' | 'rust' | 'rose' | 'may', readonly [string, string, string]> = {
   oak: ['#3f7d48', '#4f9450', '#6db05a'],
   birch: ['#5a9447', '#74ab4c', '#96c55c'],
   gold: ['#b9802c', '#d79c38', '#efbd58'],
   rust: ['#9c4a2a', '#bf6330', '#dc8540'],
+  rose: ['#c9788f', '#eba6b4', '#fbd3d6'],
+  may: ['#9fb47a', '#dfe3bd', '#fdf9ec'],
 };
 /** A crown is a heap of clumps, darker at the back and lighter in front, and no two trees throw the same dice. */
 function broadleaf(kind: keyof typeof LEAFY, seed: number): Figure {
@@ -116,6 +126,27 @@ function broadleaf(kind: keyof typeof LEAFY, seed: number): Figure {
     ],
   };
 }
+/** All the leaves are on the road by now, so you can finally see how a tree does it. */
+function bare(seed: number, bark: string): Figure {
+  const r = (i: number, from: number, to: number) => from + hash(i, seed, 97) * (to - from);
+  const boughs = Array.from({ length: 6 }, (_, i): Solid[] => {
+    const side = i % 2 ? 1 : -1;
+    const from = 40 - i * 4.4;
+    const [x, y] = [24 + side * r(i, 10, 17) * (1 - i * 0.07), from - r(i + 10, 9, 15)];
+    const [mx, my] = [24 + side * 6, from - 4];
+    const twig = (k: number, up: number): Solid => limb(bark, [[mx + (x - mx) * k, my + (y - my) * k, 1.1], [mx + (x - mx) * k + side * r(i + 20, 1, 5), my + (y - my) * k - up, 0.6]], { soft: true });
+    return [limb(bark, [[24, from, 2 - i * 0.12], [mx, my, 1.7 - i * 0.12], [x, y, 0.7]], { soft: true }), twig(0.35, r(i + 30, 6, 10)), twig(0.7, r(i + 40, 5, 8))];
+  }).flat();
+  return {
+    width: 48,
+    height: 64,
+    snowy: true,
+    parts: [
+      limb(bark, [[23, 58, 3], [17, 61, 1.4]], { soft: true }), limb(bark, [[25, 58, 3], [31, 61, 1.4]], { soft: true }),
+      limb(bark, [[24, 10, 0.8], [23.6, 24, 2], [24, 40, 3], [24, 52, 3.5], [24.5, 59, 4.8]], { tex: 'fur' }), ...boughs,
+    ],
+  };
+}
 function fir(seed: number, colours: readonly [string, string]): Figure {
   const skirt = (y: number, wide: number, tall: number, colour: string): Solid => {
     const teeth = 7;
@@ -136,6 +167,9 @@ export const TREES: readonly Figure[] = [
   broadleaf('oak', 1), broadleaf('oak', 2), broadleaf('birch', 3), fir(4, ['#2f6248', '#3f7a55']),
   // On the far side of the hills it is already autumn.
   broadleaf('gold', 5), broadleaf('rust', 6), broadleaf('gold', 7), fir(8, ['#33564a', '#466f58']),
+  bare(9, '#7a5540'), bare(10, '#6d4f40'), bare(11, '#cfc6b8'), snowed(fir(4, ['#2f5a48', '#3a6e52'])),
+  // And then all of them at once, as if they had talked about it.
+  broadleaf('rose', 12), broadleaf('oak', 13), broadleaf('may', 14), fir(4, ['#35704f', '#4b8e62']),
 ];
 
 /** Small things that grow where nobody walks. */
@@ -152,11 +186,12 @@ const BLADES: Record<Tuft, { dark: string; light: string; tip: string }> = {
   reeds: { dark: '#5f8146', light: '#a0b866', tip: '#8a5a3a' },
   wheat: { dark: '#a0782f', light: '#d9b04e', tip: '#f6dc92' },
 };
+const FROZEN = { dark: '#7f8a86', light: '#c2cfd6', tip: '#ffffff' };
 /** Drawn in front of your feet, which is what makes you look like you are *in* the grass. */
-export function tuft(kind: Tuft, variant: number): Drawing {
+export function tuft(kind: Tuft, variant: number, snowy = false): Drawing {
   const [width, height] = [24, 24];
   const pixels = new Uint32Array(width * height);
-  const { dark, light, tip } = BLADES[kind];
+  const { dark, light, tip } = snowy ? FROZEN : BLADES[kind];
   const put = (x: number, y: number, colour: string, factor = 1) => {
     if (x >= 0 && y >= 0 && x < width && y < height) pixels[Math.floor(y) * width + Math.floor(x)] = times(int(colour), factor);
   };
@@ -273,6 +308,41 @@ export const PROPS = {
       mark(limb('#4fabc8', [[5, 13, 0.9], [27, 13, 0.9]])), mark(limb('#6fa8bc', [[5, 20, 0.7], [27, 20, 0.7]])), mark(limb('#6fa8bc', [[5, 26, 0.7], [27, 26, 0.7]])),
       ...letters([[10, 10, 12], [10, 17, 9], [10, 23, 12]], '#565060'), mark(ball('#7d9450', 7, 31, 4, 3)), mark(ball('#7d9450', 24, 30, 3, 4)),
     ],
+  },
+  /** On a board outside the smithy, where nobody can say later that they didn't see it. */
+  notice: {
+    width: 32,
+    height: 38,
+    parts: [
+      limb('#7a5238', [[7, 8, 1.9], [7, 36, 2.2]], { tex: 'fur' }), limb('#7a5238', [[25, 8, 1.9], [25, 36, 2.2]], { tex: 'fur' }), cut('#a9764f', [[2, 6], [30, 6], [30, 25], [2, 25]], { tex: 'planks' }), cut('#7a5238', [[0, 6], [16, 0.5], [32, 6], [32, 8], [0, 8]], { tex: 'planks' }),
+      cut('#fdf6e6', [[7, 9.5], [21, 9], [21.6, 23], [7.4, 23.6]], { flat: true }), ...letters([[9, 12.6, 10], [9, 15.4, 8], [9, 18.2, 10]], '#4a4658'), mark(ball('#c0392f', 18.4, 20.6, 1.9)), cut('#ecdcb8', [[23, 11], [28, 11.6], [27.6, 18], [23, 17.6]], { flat: true }),
+    ],
+  },
+  /** The noon cart. One donkey, two wheels, and no particular hurry. */
+  cart: {
+    width: 62,
+    height: 44,
+    parts: [
+      limb('#6f6672', [[46, 32, 2.2], [45.6, 41, 1.8]]), limb('#6f6672', [[56, 32, 2.2], [56.4, 41, 1.8]]), blob('#8f8692', [[43, 26], [48, 22], [56, 22.6], [60, 27], [58, 33], [47, 34], [43, 31]], { tex: 'fur' }), limb('#8f8692', [[56, 26, 3.6], [59, 18, 3]], { tex: 'fur' }),
+      limb('#8f8692', [[57, 13, 1.2], [55.6, 5.6, 0.7]]), limb('#8f8692', [[60, 13, 1.2], [61, 5.8, 0.7]]), ball('#9f96a2', 60, 16, 4.4, 3.6, 18, { tex: 'fur' }), ball('#d9d0d2', 62.6, 18, 2.2, 1.9), mark(ball('#2b2430', 60.6, 15, 0.8, 0.9)), limb('#8f8692', [[48, 40, 1.9], [48, 41.6, 2]]), limb('#8f8692', [[43, 27, 1], [41, 34, 0.7]]),
+      limb('#6b4631', [[36, 29, 1.3], [52, 28, 1.1]]), ball('#c9b48a', 13, 17, 7.4, 7), ball('#e3d3b0', 24, 16, 8, 7.4), limb('#9c3b46', [[21, 10, 0.8], [27, 10, 0.8]]), ball('#a9764f', 32, 18, 5, 6, 0, { tex: 'planks' }), mark(limb('#5a6375', [[27, 16, 0.9], [37, 16, 0.9]])),
+      cut('#a9764f', [[2, 20], [39, 20], [37, 32], [5, 32]], { tex: 'planks' }), limb('#7a5238', [[1, 20, 1.5], [40, 20, 1.5]]),
+      ...Array.from({ length: 6 }, (_, i) => limb('#8f6244', [[18, 33, 0.9], [18 + Math.cos(i * 1.047) * 8, 33 + Math.sin(i * 1.047) * 8, 0.9]])), ...Array.from({ length: 18 }, (_, i) => limb('#6b4631', [[18 + Math.cos(i * 0.349) * 8.6, 33 + Math.sin(i * 0.349) * 8.6, 1.4], [18 + Math.cos((i + 1) * 0.349) * 8.6, 33 + Math.sin((i + 1) * 0.349) * 8.6, 1.4]], { soft: true })), ball('#5a6375', 18, 33, 2.2),
+    ],
+  },
+  /** About as big as a plate. It has been scratched by exactly one kind of claw. */
+  shield: {
+    width: 22,
+    height: 22,
+    parts: [
+      ball('#7c5238', 11, 12, 9, 8.6), ball('#c0392f', 11, 11.6, 7.6, 7.2, 0, { soft: true }), mark(cut('#f3e6cc', [[11, 3], [13.6, 3], [13.6, 21], [11, 21]])), mark(cut('#f3e6cc', [[2, 10.4], [20, 10.4], [20, 13], [2, 13]])),
+      ball('#e0b04a', 12, 11.6, 2.7, 2.6, 0, { tex: 'metal' }), mark(limb('#7c2c28', [[5, 7, 0.4], [8.6, 9.6, 0.4]])), mark(limb('#7c2c28', [[5, 9, 0.4], [8, 11, 0.4]])),
+    ],
+  },
+  rolledRug: {
+    width: 34,
+    height: 24,
+    parts: [limb('#7c2c38', [[5, 16, 6.4], [28, 15, 6.4]]), mark(limb('#e0a94f', [[9, 8, 1], [9, 23, 1]])), mark(limb('#2f4a6e', [[12.5, 8, 1.6], [12.5, 23, 1.6]])), mark(limb('#e0a94f', [[24, 8, 1], [24, 23, 1]])), ball('#9c3b46', 28.6, 15, 4.6, 6.2), mark(ball('#e8d6ae', 28.6, 15, 3, 4.2)), mark(ball('#7c2c38', 28.6, 15, 1.9, 2.8)), mark(ball('#e8d6ae', 28.6, 15, 0.8, 1.2)), mark(limb('#d9c08a', [[18, 8, 0.8], [18, 23, 0.8]]))],
   },
   barrel: { width: 24, height: 30, parts: [blob('#a9764f', [[4, 6], [12, 4], [20, 6], [22, 16], [20, 26], [12, 28], [4, 26], [2, 16]], { tex: 'planks' }), mark(limb('#5a6375', [[1, 10, 1.1], [23, 10, 1.1]])), mark(limb('#5a6375', [[1, 21, 1.1], [23, 21, 1.1]])), ball('#c99a6c', 12, 6, 8, 2.6), mark(ball('#4fabc8', 12, 6, 6, 1.7, 0, { flat: true }))] },
   sacks: { width: 34, height: 26, parts: [blob('#d3c09a', [[3, 23], [4, 11], [9, 8], [14, 11], [16, 23]], { tex: 'crumbs' }), blob('#e3d3b0', [[15, 24], [16, 10], [22, 6], [28, 10], [31, 24]], { tex: 'crumbs' }), ball('#c4ae84', 22, 6.6, 3.6, 2), limb('#9c3b46', [[19, 9, 0.8], [25, 9, 0.8]]), mark(ball('#c9973a', 23, 17, 3, 3))] },

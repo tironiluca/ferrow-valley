@@ -5,6 +5,7 @@ import type { Cell } from '../core/world.ts';
 const KEY = 'darkness';
 const NIGHT = '#0c0f22';
 const GLOW = 'rgba(255, 176, 72, 0.09)';
+const EMBERS = 'rgba(255, 164, 70, 0.13)';
 /** The camera can move a little between drawing this and showing it. */
 const MARGIN = 24;
 
@@ -33,8 +34,9 @@ export class Darkness {
     this.sheet.setVisible(false);
   }
 
-  /** `size` is that of the map, in tiles. `glints` are things you can just about make out from far away: the next lamp post, for example. */
-  draw(view: View, size: Cell, darkness: number, glows: readonly Glow[], glints: readonly Glow[]): void {
+  /** `size` is that of the map, in tiles. `glints` are things you can just about make out from far away: the next lamp post,
+   * for example. Snow would be blinding under a lamp, so there it stays darker, and takes on more of the colour. */
+  draw(view: View, size: Cell, darkness: number, glows: readonly Glow[], glints: readonly Glow[], onSnow = false): void {
     const camera = this.scene.cameras.main;
     const width = Math.ceil(camera.displayWidth) + MARGIN * 2;
     const height = Math.ceil(camera.displayHeight) + MARGIN * 2;
@@ -43,7 +45,7 @@ export class Darkness {
     const left = Math.floor(scrollX + (camera.width - camera.displayWidth) / 2) - MARGIN;
     const top = Math.floor(scrollY + (camera.height - camera.displayHeight) / 2) - MARGIN;
 
-    const now = JSON.stringify([view, size, darkness, glows, glints, left, top, width, height]);
+    const now = JSON.stringify([view, size, darkness, glows, glints, onSnow, left, top, width, height]);
     this.sheet.setPosition(left, top).setVisible(true);
     if (now === this.drawn) return;
     this.drawn = now;
@@ -67,7 +69,7 @@ export class Darkness {
     ctx.globalCompositeOperation = 'destination-out';
     for (const glow of glows) {
       for (const [extra, alpha] of [[0.95, 0.4], [0.5, 0.6], [0, 1]] as const) {
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = alpha * (onSnow ? 0.42 : 1);
         spot(glow, glow.radius + extra);
       }
     }
@@ -75,7 +77,7 @@ export class Darkness {
     for (const glint of glints) spot(glint, glint.radius);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.fillStyle = GLOW;
+    ctx.fillStyle = onSnow ? EMBERS : GLOW;
     // Lamplight colours the ground, not the nothing next to it.
     ctx.save();
     ctx.beginPath();

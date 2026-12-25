@@ -1,0 +1,86 @@
+import type { Cell } from '../core/world.ts';
+import { t } from '../text/index.ts';
+import { tileAt, tilesOf, type MapId, type Tile } from './map.ts';
+import type { StoryState } from './story.ts';
+import { withoutCat, type Choice, type Talk } from './talks.ts';
+
+/*
+ * What you find when you look at something. The same thing can mean something else in another place, and later in the year.
+ */
+
+type Finds = Partial<Record<Tile, readonly string[]>>;
+
+/** What is written on something, whenever you read it. */
+function always(map: MapId, tile: Tile): readonly string[] | undefined {
+  const {
+    forge, anvil, crate, barrel, call, rug, desk, shelves, pleas, sign, commonsSign, commonsRules, furtherSign, pyramid, stairs, emptyPole,
+    floodStone, townDoor, hall, oil, hook, table, lantern, smallDoor, longTable, looseWheel, meadowSign, labours,
+  } = t().story.examine;
+  const { autumn, winter, leaving, cellar, springtime } = t().later;
+  const here: Partial<Record<MapId, Finds>> = {
+    village: { i: commonsSign },
+    commons: { i: commonsRules },
+    further: { i: furtherSign },
+    jospers: { S: oil },
+    highMeadow: { i: meadowSign, u: longTable, w: looseWheel },
+    waterfall: { i: labours.sign, p: labours.papers, D: labours.desk, X: labours.crate, B: labours.barrel, l: labours.bench, N: labours.hut },
+    cellar: { u: cellar.table, U: cellar.nextOne },
+  };
+  const found: Finds = {
+    F: forge, l: anvil, X: crate, B: barrel, A: call, R: rug, D: desk, S: shelves, p: pleas,
+    i: sign, a: pyramid, s: stairs, y: emptyPole, q: floodStone, N: townDoor, I: hall, H: hall, C: hook, u: table, L: lantern, Z: smallDoor,
+    '!': autumn.notice, '&': winter.cart, $: leaving.shield, O: springtime.rug,
+  };
+  return here[map]?.[tile] ?? found[tile];
+}
+
+/** The how-manieth of its kind, from the stairs to the lamp. That is the order in which you walk past them. */
+function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number {
+  const all = tilesOf(map, flags).flatMap((row, y) => [...row].flatMap((at, x) => (at === tile ? [{ x, y }] : [])));
+  return all.reverse().findIndex(({ x, y }) => x === cell.x && y === cell.y);
+}
+
+export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined {
+  const tile = tileAt(map, cell, s.flags);
+  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : undefined;
+  if (talk) return withoutCat(talk, s);
+  const { homeAgain, adelaAnswered } = s.flags;
+  // Somebody else's table, somebody else's desk. They all let you write on them.
+  if (map === 'jospers' && tile === 'u') return { lines: homeAgain ? t().later.autumn.emptyTable : always(map, tile)!, then: 'vows' };
+  if (map === 'highMeadow' && tile === 'G' && !adelaAnswered) return { lines: t().later.pleas.sealedGate };
+  const lines = always(map, tile);
+  return lines && withoutCat({ lines, ...(tile === 'D' && { then: 'vows' as const }) }, s);
+}
+
+function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined {
+  const { autumn, pleas, ending, springtime } = t().later;
+  if ('KR'.includes(tile) && flags.homeAgain && !flags.cellarOpen) {
+    return { lines: autumn.rug, choice: { prompt: autumn.draught, options: [{ ...autumn.look, sets: 'cellarOpen', after: autumn.openStairs }, autumn.leave] } };
+  }
+  if (tile === 'D' && flags.pleasTaken && !flags.sealed) return { lines: pleas.seal, sets: 'sealed' };
+  if (!flags.damMended) return undefined;
+  if (tile !== 'D') {
+    const now: Finds = { A: springtime.call, S: springtime.shelves, p: springtime.pleas, $: springtime.shield };
+    return now[tile] && { lines: now[tile] };
+  }
+  if (!flags.catAsked) return undefined;
+  // Two letters, one desk. The second one was never for the valley.
+  const vows: Choice = { ...ending.vows, lines: [], then: 'vows' };
+  if (!flags.letterOpened) {
+    return { lines: ending.letter, choice: { prompt: ending.handwriting, options: [{ ...ending.open, lines: [], then: 'letter' }, ending.notNow, vows] }, onlyOnce: true, knows: true };
+  }
+  const cat = party.some((c) => c.species === 'lancelynx');
+  const letter: Choice = { ...ending.letterAgain, lines: [], then: 'letter' };
+  const options: Choice[] = cat
+    ? [{ ...ending.leave, lines: [] }, vows, letter]
+    : [{ ...ending.sleep, lines: [] }, { ...ending.come, lines: [], then: 'catJoins' }, vows, letter];
+  return { lines: cat ? ending.emptyDrawer : ending.asleep, choice: { prompt: ending.what, options }, knows: true };
+}
+
+/** Nobody is making fun of anybody down here. */
+function inTheCellar(tile: Tile, cell: Cell, s: StoryState): Talk | undefined {
+  const { cellar, springtime } = t().later;
+  if (tile === 'E') return { lines: [cellar.drawings[rank('cellar', 'E', cell, s) % cellar.drawings.length]!] };
+  if (s.flags.damMended) return tile === 'Y' ? { lines: springtime.cellar } : tile === 'U' ? { lines: springtime.nextOne } : undefined;
+  return tile === 'Y' ? { lines: [cellar.pleas[rank('cellar', 'Y', cell, s) % cellar.pleas.length]!] } : undefined;
+}

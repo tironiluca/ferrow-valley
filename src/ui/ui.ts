@@ -1,4 +1,3 @@
-import { ELEMENT_COLOURS } from '../art/colour.ts';
 import { catFace, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
 import type { Progress } from '../core/progress.ts';
@@ -8,6 +7,11 @@ import type { Creature, ElementId, VowKind, SpeciesId } from '../core/types.ts';
 import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
+import { MENDED, WALL, type Night, type Trouble } from '../core/night.ts';
+import type { Paper } from '../data/talks.ts';
+import { NPCS } from '../data/whereabouts.ts';
+import { el, tint } from './dom.ts';
+import { drawPaper } from './papers.ts';
 
 /*
  * Menus and text are plain DOM on top of the canvas: sharp text, CSS layout and focus handling for free.
@@ -132,20 +136,6 @@ export interface HudHandlers {
   onMenu(): void;
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
-
-/** Gives something the colour of its element. What that looks like is up to the stylesheet. */
-function tint<T extends HTMLElement>(node: T, element: ElementId): T {
-  node.classList.add('element');
-  node.style.setProperty('--element', ELEMENT_COLOURS[element]);
-  return node;
-}
-
 /** A page can only show a canvas in one place. Two of a kind on the same page need two of them. */
 function unshared(canvas: HTMLCanvasElement): HTMLCanvasElement {
   if (!canvas.isConnected) return canvas;
@@ -227,6 +217,8 @@ export class Ui {
   private readonly viewButton = el('button');
   private readonly menuButton = el('button');
   private readonly plates: Record<Side, HTMLElement> = { ally: el('div', 'plate ally'), wild: el('div', 'plate wild') };
+  /** The plate for the one night on the dam. */
+  private readonly watch = el('div', 'plate watch');
   /** What the confirm keys do right now. Set only while some text is waiting for the player. */
   private advance: (() => void) | undefined;
 
@@ -239,7 +231,8 @@ export class Ui {
     this.hud.append(this.partyList, tools);
     this.goal.setAttribute('role', 'status');
     this.hideBattle();
-    root.append(this.hud, this.goal, this.plates.wild, this.plates.ally);
+    root.append(this.hud, this.goal, this.plates.wild, this.plates.ally, this.watch);
+    this.watch.hidden = true;
     // Capture phase: a key used by a menu must not reach the game underneath.
     window.addEventListener('keydown', (event) => this.onKey(event), { capture: true });
   }
@@ -255,7 +248,8 @@ export class Ui {
     });
   }
 
-  renderHud(party: readonly Creature[], goal: string, view: View, toSpend: number): void {
+  /** `gap`: somebody is missing, and this is what it says on their place. */
+  renderHud(party: readonly Creature[], goal: string, view: View, toSpend: number, gap?: string): void {
     const text = t().hud;
     this.partyList.replaceChildren(
       ...party.map((creature, index) => {
@@ -268,6 +262,7 @@ export class Ui {
         button.append(line, hpBar(creature.hp, statsOf(creature).hp), xpBar(creature));
         return button;
       }),
+      ...(gap ? [el('span', 'member gone', gap)] : []),
     );
     this.goal.textContent = goal;
     this.viewButton.textContent = text.view[view];
@@ -662,6 +657,70 @@ export class Ui {
       this.root.append(panel);
       button.focus({ preventScroll: true });
     });
+  }
+
+  /** Something to hold, and to look at for as long as you like. */
+  paper(paper: Paper): Promise<void> {
+    return this.sheetOf(`panel card paper ${paper.mark}`, drawPaper(paper), paper.button);
+  }
+
+  /** Everybody. In a game about asking, the credits are a list of answers. */
+  credits(met: readonly SpeciesId[]): Promise<void> {
+    const text = t().later.credits;
+    const names = (all: readonly string[]) => el('p', 'names', all.join('\u00a0· '));
+    const people = Object.values(NPCS).flatMap(({ name }) => (name ? [name] : []));
+    return this.sheetOf('panel card paper credits', [
+      el('h1', '', text.title), el('p', 'subtitle', text.subtitle),
+      el('h2', '', text.verseTitle), ...text.verse.map((line) => el('p', 'verse', line)),
+      el('h2', '', text.people), names(people),
+      el('h2', '', text.yes), names(met.filter((id) => id !== 'lancelynx').map((id) => SPECIES[id].name)),
+      el('h2', '', text.no), el('p', '', text.oxbough),
+      el('h2', '', text.chosen), el('p', '', text.cat),
+      el('p', 'you', text.you),
+    ], text.button);
+  }
+
+  private sheetOf(className: string, content: readonly Element[], action: string): Promise<void> {
+    return new Promise((resolve) => {
+      const panel = el('div', className);
+      const button = el('button', '', action);
+      const foot = el('div', 'foot');
+      foot.append(button);
+      panel.append(...content, foot);
+      button.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+      this.root.append(panel);
+      button.focus({ preventScroll: true });
+    });
+  }
+
+  /** How the wall is doing. Both troubles are always in sight: knowing what comes next is the whole game. */
+  showNight(night: Night | undefined): void {
+    this.watch.hidden = !night;
+    if (!night) return;
+    const text = t().later.night;
+    const meter = (label: string, now: number, max: number, className: string) => {
+      const row = el('div', `meter ${className}`);
+      const bar = hpBar(now, max);
+      row.append(el('span', '', label), bar, el('b', '', String(now)));
+      return row;
+    };
+    const trouble = (label: string, id: Trouble) => {
+      const row = el('div', 'trouble');
+      row.append(el('small', '', label), tint(el('b', 'gem', text.troubles[id].name), id));
+      return row;
+    };
+    const head = el('div', 'head');
+    const stars = el('span', 'saved');
+    for (let i = 0; i < MAX_GLORY; i++) stars.append(el('i', i < night.glory ? '' : 'empty'));
+    head.append(el('b', '', text.hour(night.hour)), stars);
+    const coming = el('div', 'coming');
+    coming.append(trouble(text.now, night.now), trouble(text.next, night.next));
+    this.watch.replaceChildren(head, meter(text.wall, night.wall, WALL, 'wall'), meter(text.mended, night.mended, MENDED, 'mended'), coming);
+    // The list of everybody can be long, and it isn't allowed to cover up what they are needed for.
+    this.root.style.setProperty('--watch', `${this.watch.offsetHeight + 14}px`);
   }
 
   showPlate(side: Side, creature: Creature): void {

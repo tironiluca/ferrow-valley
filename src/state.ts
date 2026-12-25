@@ -13,10 +13,12 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 8;
-  /** Up to PARTY_LIMIT creatures (src/core/team.ts). The rest live in the lodge. */
+  version: 9;
+  /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
+  /** Lancelynx, while it is somewhere else. It keeps everything it has learned. */
+  away: Creature | null;
   /** The lowest grade you want. Below it, the game asks whether somebody should stay. */
   wanted: Grade;
   vows: Record<VowKind, number>;
@@ -51,9 +53,10 @@ const LANGUAGE_KEY = 'ferrow-valley.language';
 
 export function newSession(): Session {
   return {
-    version: 8,
+    version: 9,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
+    away: null,
     wanted: 'F',
     vows: { plain: 5, solemn: 0, gold: 0 },
     items: { tea: 2, salts: 0, biscuit: 1, trumpet: 0 },
@@ -189,6 +192,14 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       wanted: 'F',
       flags: { ...save.flags, ...Object.fromEntries(later.map((flag) => [flag, false])) },
     };
+  },
+  // Version 8 ended with a bell, and with Lancelynx still in every party.
+  8: (save) => {
+    const later = [
+      'homeAgain', 'cellarOpen', 'josperTold', 'catLeft', 'snowSeen', 'pleasTaken', 'sealed', 'oddaAnswered', 'bramAnswered', 'pimAnswered',
+      'tobinAnswered', 'adelaAnswered', 'damSeen', 'voted', 'oxboughAsked', 'damMended', 'catAsked', 'letterOpened',
+    ];
+    return { ...save, version: 9, away: null, flags: { ...save.flags, ...Object.fromEntries(later.map((flag) => [flag, false])) } };
   },
 };
 

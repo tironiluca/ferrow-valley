@@ -1,0 +1,136 @@
+import type { SpeciesId } from '../core/types.ts';
+import type { Cell } from '../core/world.ts';
+import { KEEPERS, won, type KeeperId } from './challengers.ts';
+import { postOf, type MapId, type Place } from './map.ts';
+import type { StoryState } from './story.ts';
+
+/*
+ * Who lives in the valley, and where they are today. Nobody has a timetable: where people stand follows from what has happened,
+ * so it can't get out of step with it. Everybody has one place for most of the year, and the end of the story moves them.
+ */
+
+export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'wilmot' | 'ottoline' | 'corvin' | KeeperId;
+export type Volunteer = 'gableback' | 'bruinoche' | 'lampyre' | 'scarecrew' | 'weirwolf';
+export type NpcId =
+  | PersonNpc | 'boundThatchling' | 'boundWeirling' | 'boundWickit' | 'sootkit'
+  | Volunteer | 'tollwether' | 'sootkitHome' | 'roofer' | 'lighter'
+  /** Those who asked for something, and got an answer. */
+  | 'oldWeirling' | 'gateLifter' | 'singer'
+  | 'ballotross' | 'oxbough' | 'lancelynx';
+
+export interface Npc extends Place {
+  /** Creatures don't speak, so they have no name on the box. */
+  name: string;
+  creature?: SpeciesId;
+  /** Has their back to you until you talk to them. */
+  looksAway?: boolean;
+  /** Where they go once you have beaten them. Until then, they are in the way. */
+  aside?: Cell;
+  /** In tiles, from `cell` to the right and down. Only one of them needs more than one. */
+  size?: readonly [wide: number, deep: number];
+}
+
+const keeper = (id: KeeperId, name: string): Npc => ({ name, map: 'waterfall', ...postOf(id) });
+const creatureAt = (map: MapId) => (creature: SpeciesId, x: number, y: number): Npc => ({ name: '', map, cell: { x, y }, creature });
+const [inTheVillage, inTallow, upHere, atTheDam] = [creatureAt('village'), creatureAt('tallow'), creatureAt('highMeadow'), creatureAt('dam')];
+
+export const NPCS: Record<NpcId, Npc> = {
+  odda: { name: 'Odda', map: 'village', cell: { x: 17, y: 7 } },
+  pim: { name: 'Pim', map: 'village', cell: { x: 10, y: 6 } },
+  bram: { name: 'Bram', map: 'village', cell: { x: 13, y: 2 } },
+  smith: { name: 'Hild', map: 'village', cell: { x: 16, y: 17 } },
+  nell: { name: 'Nell', map: 'tallow', cell: { x: 6, y: 13 } },
+  josper: { name: 'Josper', map: 'jospers', cell: { x: 5, y: 3 } },
+  tobin: { name: 'Tobin', map: 'tallow', cell: { x: 11, y: 10 } },
+  boundThatchling: inTallow('thatchling', 12, 10),
+  boundWeirling: inTallow('weirling', 13, 10),
+  boundWickit: inTallow('wickit', 14, 10),
+  sootkit: inTallow('sootkit', 15, 10),
+  adela: { name: 'Adela Ferrow', map: 'tallow', cell: { x: 17, y: 3 }, looksAway: true },
+
+  wilmot: { name: 'Wilmot', map: 'commons', cell: { x: 15, y: 10 } },
+  ottoline: { name: 'Ottoline Thwack', map: 'road', cell: { x: 9, y: 23 } },
+  corvin: { name: 'Corvin', map: 'further', cell: { x: 17, y: 11 } },
+
+  tollwether: upHere('tollwether', 13, 11),
+  gableback: upHere('gableback', 6, 7),
+  bruinoche: upHere('bruinoche', 10, 12),
+  lampyre: upHere('lampyre', 10, 6),
+  scarecrew: upHere('scarecrew', 22, 9),
+  weirwolf: upHere('weirwolf', 17, 6),
+  roofer: upHere('thatchling', 4, 13),
+  lighter: upHere('wickit', 12, 4),
+  sootkitHome: upHere('sootkit', 25, 4),
+
+  oldWeirling: inTheVillage('weirling', 15, 7),
+  gateLifter: inTheVillage('portcupine', 14, 2),
+  singer: inTheVillage('thatchling', 9, 6),
+
+  ballotross: atTheDam('ballotross', 16, 7),
+  oxbough: { name: '', map: 'dam', cell: { x: 9, y: 6 }, size: [5, 2] },
+  lancelynx: atTheDam('lancelynx', 10, 8),
+
+  // An order with a tradition: whoever joins gets a virtue instead of a name.
+  oracle: keeper('oracle', 'Eve'),
+  sphinx: keeper('sphinx', 'Prudence'),
+  norn: keeper('norn', 'Faith'),
+  labyrinth: keeper('labyrinth', 'Grace'),
+  loki: keeper('loki', 'Charity'),
+  cyclops: keeper('cyclops', 'Ernest'),
+  rainbow: keeper('rainbow', 'Unity'),
+  heel: keeper('heel', 'Patience'),
+  // The jar is supposed to have hope at the bottom of it.
+  pandora: keeper('pandora', 'Hope'),
+  atlas: keeper('atlas', 'Constance'),
+};
+export const NPC_IDS = Object.keys(NPCS) as NpcId[];
+
+/** The one evening on which everybody is in the same place, and nobody was told to come. */
+const EVERYBODY_AT_THE_DAM: Partial<Record<NpcId, readonly [x: number, y: number]>> = {
+  adela: [14, 8], josper: [8, 8], tollwether: [6, 8], odda: [9, 10], oldWeirling: [8, 10], pim: [10, 11], singer: [9, 11], bram: [15, 10], gateLifter: [16, 10],
+  tobin: [17, 9], boundThatchling: [18, 9], boundWeirling: [19, 10], smith: [6, 10], nell: [5, 11], wilmot: [7, 12], ottoline: [8, 13], corvin: [16, 12],
+  gableback: [3, 8], bruinoche: [4, 9], lampyre: [10, 15], scarecrew: [14, 12], weirwolf: [5, 6], roofer: [2, 11], lighter: [10, 13], sootkitHome: [14, 16],
+  oracle: [4, 12], sphinx: [5, 13], norn: [3, 14], labyrinth: [6, 14], loki: [7, 15], cyclops: [15, 14], rainbow: [16, 15], heel: [18, 12], pandora: [17, 13], atlas: [18, 14],
+};
+
+const NEWCOMERS = { oldWeirling: 'oddaAnswered', gateLifter: 'bramAnswered', singer: 'pimAnswered' } as const;
+
+/** Where they are now. Undefined if they are nowhere you could go. */
+export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc | undefined {
+  const home = NPCS[npc];
+  const [atDam, spring] = [flags.adelaAnswered && !flags.damMended, flags.damMended];
+  switch (npc) {
+    // Everybody stays put, except the one who gets to decide. If you told it to go, you can see where it went.
+    case 'sootkit': return flags.sootkitAsked || flags.sootkitLeft ? undefined : home;
+    case 'ballotross': return atDam ? home : undefined;
+    case 'oxbough': return spring ? { ...home, map: 'commons', cell: { x: 18, y: 10 }, size: [5, 2] } : atDam ? home : undefined;
+    case 'lancelynx':
+      if (spring) return flags.catAsked ? undefined : { ...home, map: 'guild', cell: { x: 7, y: 4 } };
+      return flags.oxboughAsked ? home : undefined;
+    // The first of them to run, the way you run when school is over.
+    case 'boundWickit': if (flags.tobinAnswered) return undefined;
+  }
+  if (npc === 'sootkitHome' && !flags.sootkitLeft) return undefined;
+  if (npc in NEWCOMERS && !flags[NEWCOMERS[npc as keyof typeof NEWCOMERS]]) return undefined;
+
+  const now: Npc = npc === 'boundThatchling' && flags.tobinAnswered ? { ...home, creature: 'gableback' } : home;
+  const there = atDam && EVERYBODY_AT_THE_DAM[npc];
+  if (there) return { ...now, map: 'dam', cell: { x: there[0], y: there[1] }, looksAway: false };
+  if (npc === 'josper' && spring) return { ...now, map: 'guild', cell: { x: 2, y: 2 } };
+  if (npc === 'josper' && flags.homeAgain) return { ...now, map: 'cellar', cell: { x: 4, y: 3 } };
+  if (npc === 'adela' && spring) return { ...now, map: 'commons', cell: { x: 17, y: 11 }, looksAway: false };
+  // A keeper you have beaten has no reason to stand on the stairs any more.
+  return now.aside && flags[won(npc as KeeperId)] ? { ...now, cell: now.aside } : now;
+}
+
+/** The nearest of the tiles somebody stands on. For almost everybody there is only one. */
+export function nearestCell({ cell, size: [wide, deep] = [1, 1] }: Npc, to: Cell): Cell {
+  const between = (from: number, length: number, at: number) => Math.min(from + length - 1, Math.max(from, at));
+  return { x: between(cell.x, wide, to.x), y: between(cell.y, deep, to.y) };
+}
+export const standsOn = (npc: Npc, map: MapId, cell: Cell): boolean => {
+  const { x, y } = nearestCell(npc, cell);
+  return npc.map === map && x === cell.x && y === cell.y;
+};
+
+export const isKeeper = (npc: NpcId): npc is KeeperId => (KEEPERS as readonly string[]).includes(npc);

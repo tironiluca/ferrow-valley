@@ -1,0 +1,50 @@
+import { t } from '../text/index.ts';
+import type { MapId } from './map.ts';
+import type { Flag, StoryState } from './story.ts';
+import type { Card, Outcome } from './talks.ts';
+
+/*
+ * What happens because you went somewhere. A list and not a pile of ifs in the scene, so a test can walk through all of it.
+ */
+
+export interface Arrival {
+  to: readonly MapId[];
+  when: (s: StoryState) => boolean;
+  /** Read before the picture changes: the end of what you are leaving. */
+  farewell?: () => Card;
+  /** Read in the dark, before you see where you are. */
+  card?: () => Card;
+  lines?: (to: MapId) => readonly string[];
+  /** Without a flag, it happens again after a night's sleep. */
+  sets?: Flag;
+  then?: Outcome;
+}
+
+const hasCat = ({ party }: StoryState) => party.some((c) => c.species === 'lancelynx');
+
+export const ARRIVALS: readonly Arrival[] = [
+  { to: ['road'], when: ({ flags }) => !flags.chapterDone, farewell: () => t().story.chapterEnd, sets: 'chapterDone' },
+  { to: ['highMeadow'], when: ({ flags }) => !flags.chapterTwoDone, farewell: () => t().story.chapterTwoEnd, sets: 'chapterTwoDone' },
+
+  { to: ['village'], when: ({ flags }) => !flags.steppedOut, sets: 'steppedOut' },
+  { to: ['further'], when: ({ flags }) => !flags.furtherSeen, lines: () => t().world.further, sets: 'furtherSeen' },
+  { to: ['road'], when: ({ flags }) => !flags.roadSeen, card: () => t().story.chapterTwo, sets: 'roadSeen' },
+  { to: ['tallow'], when: ({ flags }) => !flags.inTallow, lines: () => t().story.tallow, sets: 'inTallow' },
+  { to: ['jospers'], when: (s) => !s.flags.metJosper && hasCat(s), lines: () => t().world.catWaits },
+  { to: ['highMeadow'], when: ({ flags }) => !flags.highSeen, card: () => t().story.chapterThree, lines: () => t().story.highMeadow, sets: 'highSeen' },
+  { to: ['waterfall'], when: ({ flags }) => !flags.laboursSeen, lines: () => t().story.labours.arrive, sets: 'laboursSeen' },
+
+  // Chapter four starts when you go home, whenever that is.
+  { to: ['village', 'guild'], when: ({ flags }) => flags.beatTollwether && !flags.homeAgain, card: () => t().later.chapterFour, lines: (to) => (to === 'village' ? t().later.autumn.flooded : []), sets: 'homeAgain' },
+  { to: ['guild'], when: ({ flags }) => flags.homeAgain && !flags.cellarOpen, lines: () => t().later.autumn.corner },
+  { to: ['cellar'], when: ({ flags }) => !flags.josperTold, lines: () => t().later.cellar.arrive },
+  { to: ['guild'], when: ({ flags }) => flags.josperTold && !flags.catLeft, then: 'catLeaves' },
+
+  { to: ['village'], when: ({ flags }) => flags.catLeft && !flags.snowSeen, card: () => t().later.chapterFive, lines: () => t().later.winter.snow, sets: 'snowSeen' },
+  { to: ['highMeadow'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyMeadow },
+  { to: ['waterfall'], when: ({ flags }) => flags.adelaAnswered && !flags.damMended, lines: () => t().later.winter.emptyFalls },
+  { to: ['dam'], when: ({ flags }) => !flags.damSeen, card: () => t().later.chapterSix, lines: () => t().later.dam.arrive, sets: 'damSeen' },
+];
+
+/** Everything that is about to happen. Asked once, before the first of them changes the answer for the others. */
+export const arrivalsAt = (to: MapId, s: StoryState): Arrival[] => ARRIVALS.filter((arrival) => arrival.to.includes(to) && arrival.when(s));

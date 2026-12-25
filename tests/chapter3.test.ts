@@ -5,14 +5,16 @@ import { CHAPTERS, progressOf, WORTH } from '../src/core/progress.ts';
 import { seededRng } from '../src/core/rng.ts';
 import { simulateTeams, type Player } from '../src/core/simulate.ts';
 import { canLeave, isBelow, PARTY_LIMIT, teamOf } from '../src/core/team.ts';
-import { findPath, same, type Cell } from '../src/core/world.ts';
+import { findPath, type Cell } from '../src/core/world.ts';
 import type { Creature, Gifts, SpeciesId } from '../src/core/types.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type ChallengerId } from '../src/data/challengers.ts';
 import { SPECIES } from '../src/data/creatures.ts';
-import { isWalkable, lampId, lampsOf, LEGENDARY, ledgeAt, MAPS, type MapId } from '../src/data/map.ts';
+import { isWalkable, lampId, lampsOf, LEGENDARY, ledgeAt, MAPS, type Flags, type MapId } from '../src/data/map.ts';
 import { maxRank, SKILL_IDS, SLOTS } from '../src/data/skills.ts';
 import { GEAR_IDS, improvements } from '../src/data/smithy.ts';
-import { FLAGS, isAround, NPCS, objective, talkTo, whereIs, type Flag, type NpcId } from '../src/data/story.ts';
+import { FLAGS, objective, type Flag } from '../src/data/story.ts';
+import { talkTo } from '../src/data/talks.ts';
+import { NPC_IDS, NPCS, standsOn, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
@@ -28,6 +30,7 @@ const after = (...raised: Flag[]) => {
   return session;
 };
 const everyFlagBefore = (flag: Flag) => FLAGS.slice(0, FLAGS.indexOf(flag));
+const isHere = (id: NpcId, state: { flags: Flags }) => !!whereIs(id, state);
 const top = (id: ChallengerId) => Math.max(...challenger(id).team.map(({ level }) => level));
 
 describe('challengers', () => {
@@ -85,17 +88,19 @@ describe('challengers', () => {
 describe('the High Meadow and the Waterfall', () => {
   const at = (map: MapId, flags: readonly Flag[] = []) => (c: Cell) => {
     const state = after(...flags);
-    const taken = (Object.keys(NPCS) as NpcId[]).some((id) => NPCS[id].map === map && isAround(id, state) && same(whereIs(id, state), c));
-    return isWalkable(map, c, true) && !taken;
+    const taken = NPC_IDS.map((id) => whereIs(id, state)).some((npc) => npc && standsOn(npc, map, c));
+    return isWalkable(map, c, state.flags) && !taken;
   };
   const arrive = (from: MapId, to: MapId) => MAPS[from].exits.find((exit) => exit.to === to)!.arrive;
 
   it('let you walk up to everybody, and home again', () => {
     const square = arrive('tallow', 'highMeadow');
-    for (const id of Object.keys(NPCS) as NpcId[]) {
+    for (const id of NPC_IDS) {
       if (NPCS[id].map === 'highMeadow') expect(findPath(square, NPCS[id].cell, at('highMeadow', ['sootkitLeft'])), id).toBeDefined();
     }
-    for (const exit of MAPS.highMeadow.exits) expect(findPath(square, exit.at, at('highMeadow', ['sootkitLeft'])), exit.to).toBeDefined();
+    // The last gate waits for the last answer.
+    for (const exit of MAPS.highMeadow.exits) expect(!!findPath(square, exit.at, at('highMeadow', ['sootkitLeft'])), exit.to).toBe(exit.to !== 'dam');
+    expect(findPath(square, MAPS.highMeadow.exits.find((exit) => exit.to === 'dam')!.at, at('highMeadow', everyFlagBefore('damSeen')))).toBeDefined();
     for (const lamp of lampsOf('highMeadow')) expect(findPath(square, lamp, at('highMeadow'))).toBeDefined();
   });
 
@@ -108,19 +113,20 @@ describe('the High Meadow and the Waterfall', () => {
       expect(findPath(start, NPCS[id].cell, at('waterfall', before)), id).toBeDefined();
       const next = KEEPERS[i + 1];
       if (next) expect(findPath(start, NPCS[next].cell, at('waterfall', before)), next).toBeUndefined();
-      expect(findPath(whereIs(id, after(...before)), MAPS.waterfall.exits[0]!.at, at('waterfall', before)), `${id} and back`).toBeDefined();
+      expect(findPath(whereIs(id, after(...before))!.cell, MAPS.waterfall.exits[0]!.at, at('waterfall', before)), `${id} and back`).toBeDefined();
     });
     const all = KEEPERS.map(won);
-    for (const id of KEEPERS) expect(findPath(start, whereIs(id, after(...all)), at('waterfall', all)), id).toBeDefined();
+    for (const id of KEEPERS) expect(findPath(start, whereIs(id, after(...all))!.cell, at('waterfall', all)), id).toBeDefined();
   });
 
-  it('always know where to go next, from the first hoofprint to the last laurel', () => {
+  it('wait until the story is over, and then show you the way from the first laurel to the last', () => {
     const session = after(...everyFlagBefore('highSeen'));
     expect(objective(session).npc).toBeUndefined();
     session.flags.highSeen = true;
     expect(objective(session).npc).toBe('tollwether');
-    session.flags.metTollwether = true;
     session.flags.beatTollwether = true;
+    expect(objective(session)).toMatchObject({ at: { map: 'guild' } });
+    for (const flag of everyFlagBefore(won(CHALLENGER_IDS[0]!))) session.flags[flag] = true;
     for (const id of KEEPERS) {
       expect(objective(session).npc).toBe(id);
       session.flags[won(id)] = true;
@@ -136,9 +142,9 @@ describe('the High Meadow and the Waterfall', () => {
   });
 
   it('show you where the Sootkit went, if you were the one who sent it away', () => {
-    expect(isAround('sootkitHome', after())).toBe(false);
-    expect(isAround('sootkitHome', after('sootkitAsked'))).toBe(false);
-    expect(isAround('sootkitHome', after('sootkitLeft'))).toBe(true);
+    expect(isHere('sootkitHome', after())).toBe(false);
+    expect(isHere('sootkitHome', after('sootkitAsked'))).toBe(false);
+    expect(isHere('sootkitHome', after('sootkitLeft'))).toBe(true);
   });
 
   it('hide the clues in both languages', () => {

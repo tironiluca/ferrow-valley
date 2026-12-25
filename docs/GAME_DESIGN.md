@@ -13,7 +13,7 @@ needs something. People here talk as if Olympus were just over the hill: pacts, 
 costume is explained in [STORY.md](STORY.md#the-tone-a-mock-epic) (spoilers).
 
 **The secret, for us:** they held a vote, and every slip said "Please." They wanted to be asked.
-The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and chapters one to three of six are playable.
+The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and all six chapters are playable.
 
 ## Pillars
 
@@ -71,6 +71,24 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 | The Ten Labours | Ten ledges down a waterfall, level 15 to 96. Each keeper wants to see the laurel of the one before | A long road that you can see to the end of |
 | Progress | A waterfall chart: every bar starts where the one above it stopped. Pick a bar to see what is in it | "How far am I?" always has an answer |
 
+## New in chapters four to six
+
+*This part gives away the ending.*
+
+| System | How it works | Why it is there |
+| --- | --- | --- |
+| Places that change | A map can have later versions, and the flags decide which one you are in. Three seasons, a trapdoor, a flood, a mended wall | You come home, and home has noticed |
+| Losing your starter | It leaves, and its place stays crossed out. Everything it has learned is kept, and it counts towards your progress | It only hurts if nobody can fill the gap |
+| No arrow | For a while the line at the bottom only says that nobody tells you what to do any more | The first thing you do without being told |
+| Reading | A creature acts out a plea, and you say what it means. Three readings, and you can try as often as you like | An exam in the thing you have been practising since the first meadow |
+| No | The Oxbough's vow menu has a fourth button, and the answer to it is no | Pillar 1, for the last time |
+| The night | No enemy. One trouble an hour, and you see the next one coming. Everybody you recruited gets one turn before anybody gets two. Glory is shared | "Who is the strongest?" becomes "who can wait?" |
+| Help you can see | If the wall gives, the Oxbough holds it, and the night goes on | You can do badly. You can't be sent away |
+
+**The night in numbers.** A simulated player who thinks one hour ahead gets six creatures through it without the wall giving way in more than nine nights out of
+ten. One who picks at random manages it about every second time. A level 100 team is no better at it than a level 20 one, because work is measured against your own best
+six. It takes seven to ten hours, whoever is there, and the tests make sure that it always ends.
+
 Boost and equippable skills are inspired by *Octopath Traveler*. Mechanics like these are free to learn from.
 Names, art, music and text are not, so everything of that kind here has to be our own.
 
@@ -86,5 +104,5 @@ whether asking creatures to join you is fun.
 - **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. Here each creature could have
   one: Lancelynx sniffs out hidden vows. Wickit already lights dark places, and that worked.
-- **The gap below the fifth ledge.** The story ends around level 20 for now, and the stairs go on to 96. Chapters four to six have to fill
-  some of that. Until then, the bottom half is for people who like stairs.
+- **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
+  The bottom half is for people who like stairs. It would be nicer if there were something else to do on the way there.

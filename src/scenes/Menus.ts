@@ -4,13 +4,14 @@ import { evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.t
 import type { Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
 import { progressOf } from '../core/progress.ts';
-import { canLeave, canSendHome, isBelow, PARTY_LIMIT, sorted, SORTS, type Sort } from '../core/team.ts';
+import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
 import { ELEMENTS, ITEMS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { BEATS, SPECIES } from '../data/creatures.ts';
 import { hauntsOf, LEGENDARY } from '../data/map.ts';
 import { canImprove, canToggle, improve, maxRank, priceOf, rankOf, SKILL_IDS, SLOTS, toggle, type SkillId } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, ITEM_PRICES, priceOfGear, refusal, type GearId } from '../data/smithy.ts';
-import { laurels, NPCS } from '../data/story.ts';
+import { laurels } from '../data/story.ts';
+import { NPCS } from '../data/whereabouts.ts';
 import { meet, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
@@ -132,7 +133,7 @@ export class Menus {
       });
       const below = lodge.filter((c) => isBelow(c, wanted)).length;
       const options: Option<Creature | 'sort' | 'wanted' | 'clear' | undefined>[] = [
-        ...party.map((c, i) => (i === 0 ? { ...card(c), section: text.party(party.length, PARTY_LIMIT) } : card(c))),
+        ...party.map((c, i) => (i === 0 ? { ...card(c), section: text.party(party.length, placesIn(this.session.flags)) } : card(c))),
         { label: text.wanted(wanted), detail: text.wantedDetail(wanted), section: text.lodge(lodge.length), slim: true, value: 'wanted' },
         ...(below > 0 ? [{ label: text.clear(below), detail: text.clearDetail(wanted), slim: true, value: 'clear' as const }] : []),
         ...(lodge.length > 1 ? [{ label: text.sort(this.sort), detail: text.sortDetail, slim: true, value: 'sort' as const }] : []),
@@ -153,7 +154,7 @@ export class Menus {
   /** Follows one creature around, whatever it turns into on the way. */
   private async openMember(creature: Creature): Promise<void> {
     for (;;) {
-      const { party, lodge } = this.session;
+      const { party, lodge, flags } = this.session;
       const { species, level } = creature;
       const home = lodge.includes(creature);
       const text = t().team;
@@ -164,7 +165,7 @@ export class Menus {
         evolution && level < evolution.level ? text.stirs(evolution.level) : '',
       ];
       const change = changeOf(creature);
-      const full = party.length >= PARTY_LIMIT;
+      const full = party.length >= placesIn(this.session.flags);
       const choice = await this.ui.choose<'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'goodbye' | undefined>(
         about.filter(Boolean).join(' '),
         [
@@ -172,7 +173,7 @@ export class Menus {
           { label: text.moves, detail: text.movesDetail(creature.moves.length, repertoire(creature).length), value: 'moves' },
           home
             ? { label: full ? text.swap : text.bring, detail: full ? text.swapDetail : text.bringDetail, value: 'move' }
-            : { label: text.sendHome, detail: species === 'lancelynx' ? text.squireStays : canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse, disabled: !canSendHome(creature, party), value: 'move' },
+            : { label: text.sendHome, detail: species !== 'lancelynx' ? (canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse) : flags.catAsked ? t().later.ending.toDrawer : text.squireStays, disabled: !canSendHome(creature, party, flags), value: 'move' },
           change?.kind === 'evolve' && !home
             ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
             : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
@@ -194,22 +195,24 @@ export class Menus {
 
   private sendHome(creature: Creature): void {
     this.session.party = this.session.party.filter((c) => c !== creature);
-    this.session.lodge = [...this.session.lodge, creature];
+    // One of them has a bed of its own.
+    if (creature.species === 'lancelynx') this.session.away = creature;
+    else this.session.lodge = [...this.session.lodge, creature];
   }
 
   /** With a full party, somebody has to make room, and takes the other one's bed. */
   private async bring(creature: Creature): Promise<void> {
     const { party } = this.session;
-    if (party.length >= PARTY_LIMIT) {
+    if (party.length >= placesIn(this.session.flags)) {
       const text = t().team;
       const other = await this.ui.choose<Creature | undefined>(text.swapWho(creature.species), [
         ...party.map((c) => ({
           label: t().common.creature(c.species, c.level),
-          detail: c.species === 'lancelynx' ? text.squireStays : t().common.hp(c.hp, statsOf(c).hp),
+          detail: c.species === 'lancelynx' ? (this.session.flags.catAsked ? t().later.ending.toDrawer : text.squireStays) : t().common.hp(c.hp, statsOf(c).hp),
           element: SPECIES[c.species].element,
           grade: gradeOf(c),
           // Whoever comes in may be the only one who can stand, and that is fine.
-          disabled: !canSendHome(c, [...party, creature]),
+          disabled: !canSendHome(c, [...party, creature], this.session.flags),
           value: c,
         })),
         { label: t().common.back, back: true, value: undefined },

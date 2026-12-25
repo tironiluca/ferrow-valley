@@ -1,6 +1,7 @@
 import { ITEMS, type ElementId, type SpeciesId, type VowKind } from '../core/types.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Messages } from './en.ts';
+import { later } from './later.it.ts';
 
 /*
  * Italiano. I nomi delle creature sono nomi propri e non si traducono; tutto il resto è adattato, non tradotto parola per parola.
@@ -1056,8 +1057,8 @@ export const it: Messages = {
       uphill: 'Porta la profezia su per la collina',
       followTracks: 'Segui le impronte su per la collina, dal cancello nord di Tallow',
       meetTollwether: 'Quassù guardano tutti il vecchio montone. Vai a presentarti',
-      labours: (laurels) => `Capitolo tre completato. La Cascata: ${laurels} allori su 10`,
-      complete: 'Capitolo tre completato. Comincia a fare freddo.',
+      labours: (laurels) => `La Cascata: ${laurels} allori su 10`,
+      complete: 'È primavera. Per una volta non c’è scritto niente',
     },
 
     duel: {
@@ -1339,4 +1340,6 @@ export const it: Messages = {
       button: 'Torna al prato',
     },
   },
+
+  later,
 };

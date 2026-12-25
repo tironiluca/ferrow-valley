@@ -2,14 +2,15 @@ import type Phaser from 'phaser';
 import type { Grade } from '../core/gifts.ts';
 import type { View } from '../core/projection.ts';
 import type { SpeciesId } from '../core/types.ts';
-import type { MapId, Scenery } from '../data/map.ts';
+import { editionOf, seasonOf, type Flags, type MapId, type Scenery, type Season } from '../data/map.ts';
 import { BATTLERS } from './battlers.ts';
 import { BUILDINGS, rockModel, ROCKS, type Building, type Open } from './buildings.ts';
 import type { Facing, PersonId } from './cast.ts';
 import { hash, hills } from './colour.ts';
-import { BUSHES, draw, PROPS, SCROLLS, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
+import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
+import { OXBOUGH, OXBOUGH_ASLEEP } from './oxbough.ts';
 import { AURA_FRAMES, AURA_ROOM, AURA_SCALE, auraOf, DETAIL, eyesOf, INK, PAD, render, type Picture } from './sculpt.ts';
 import { paintCloud, paintPatch, paintScene } from './skies.ts';
 import { paintLand, tiltLand, type Plane } from './terrain.ts';
@@ -58,11 +59,16 @@ export const look = {
     hang(scene, `person/${who}/${facing}/${stride}/${blink ? 'blink' : ''}${talking ? 'talk' : ''}`, () => standing(who, facing, { stride, blink, talking }, FINER)),
   cat: (scene: Phaser.Scene, pose: CatPose, tail: number, blink: boolean) => hang(scene, `cat/${pose}/${tail}/${blink}`, () => cat(pose, tail, blink, FINER)),
   creature: (scene: Phaser.Scene, species: SpeciesId) => hang(scene, `creature/${species}`, () => stamp(species)),
-  prop: (scene: Phaser.Scene, name: Prop) => once(scene, `prop/${name}`, () => draw(PROPS[name])),
+  prop: (scene: Phaser.Scene, name: Prop, snowy = false) => once(scene, `prop/${name}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(PROPS[name]) : PROPS[name])),
   scroll: (scene: Phaser.Scene, name: keyof typeof SCROLLS) => once(scene, `scroll/${name}`, () => draw(SCROLLS[name])),
   tree: (scene: Phaser.Scene, variant: number) => once(scene, `tree/${variant}`, () => draw(TREES[variant]!)),
-  bush: (scene: Phaser.Scene, variant: number) => once(scene, `bush/${variant}`, () => draw(BUSHES[variant]!)),
-  tuft: (scene: Phaser.Scene, kind: Tuft, variant: number) => once(scene, `tuft/${kind}/${variant}`, () => tuft(kind, variant)),
+  bush: (scene: Phaser.Scene, variant: number, snowy = false) => once(scene, `bush/${variant}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(BUSHES[variant]!) : BUSHES[variant]!)),
+  tuft: (scene: Phaser.Scene, kind: Tuft, variant: number, snowy = false) => once(scene, `tuft/${kind}/${variant}${snowy ? '/snow' : ''}`, () => tuft(kind, variant, snowy)),
+  oxbough: (scene: Phaser.Scene, asleep: boolean) =>
+    hang(scene, `oxbough/${asleep ? 'asleep' : 'awake'}`, () => {
+      const { size, pixels } = render(asleep ? OXBOUGH_ASLEEP : OXBOUGH, false, DETAIL);
+      return print(size, size, pixels);
+    }),
 };
 
 const anchors = new Map<string, Shot['anchor']>();
@@ -74,17 +80,17 @@ function model(scene: Phaser.Scene, key: string, make: () => Shot) {
   });
   return { key, anchor: anchors.get(key)! };
 }
-export const building = (scene: Phaser.Scene, name: Building, view: View) => model(scene, `building/${view}/${name}`, () => shoot(BUILDINGS[name], view));
-export function rock(scene: Phaser.Scene, view: View, luck: number, open: Open) {
+export const building = (scene: Phaser.Scene, name: Building, view: View, snowy = false) => model(scene, `building/${view}/${name}${snowy ? '/snow' : ''}`, () => shoot(BUILDINGS[name], view, snowy));
+export function rock(scene: Phaser.Scene, view: View, luck: number, open: Open, snowy = false) {
   const variant = Math.floor(luck * ROCKS);
-  return model(scene, `rock/${view}/${variant}/${Object.values(open).map(Number).join('')}`, () => shoot(rockModel(variant, open), view));
+  return model(scene, `rock/${view}/${variant}/${Object.values(open).map(Number).join('')}${snowy ? '/snow' : ''}`, () => shoot(rockModel(variant, open), view, snowy));
 }
 
 /** The ground of a map is one big picture. Three of them are kept: where you are, where you came from, and one for luck. */
 const grounds = new Map<string, Plane>();
-export function ground(scene: Phaser.Scene, map: MapId, view: View): { key: string; plane: Plane } {
-  const key = `ground/${view}/${map}`;
-  const plane = grounds.get(key) ?? paintLand(landOf(map, view), view);
+export function ground(scene: Phaser.Scene, map: MapId, view: View, flags: Flags): { key: string; plane: Plane } {
+  const key = `ground/${view}/${map}/${editionOf(map, flags)}/${seasonOf(map, flags)}`;
+  const plane = grounds.get(key) ?? paintLand(landOf(map, view, flags), view);
   grounds.delete(key);
   grounds.set(key, plane);
   once(scene, key, () => (view === 'iso' ? tiltLand(plane) : { ...plane, pixels: plane.pixels.slice() }));
@@ -96,9 +102,10 @@ export function ground(scene: Phaser.Scene, map: MapId, view: View): { key: stri
 }
 
 /** A piece of forest floor that can be laid next to itself, for everything past the edge of the map. */
-export function forestFloor(scene: Phaser.Scene): string {
+export function forestFloor(scene: Phaser.Scene, season: Season): string {
   const size = { x: 16, y: 8 };
-  return once(scene, 'ground/woods', () => paintLand({ size, material: () => 'woods', tall: () => 0, trees: [], flowers: () => false }, 'topdown'));
+  const snowy = season === 'winter';
+  return once(scene, `woods/${snowy}`, () => paintLand({ size, material: () => 'woods', tall: () => 0, trees: [], flowers: () => false, snowy }, 'topdown'));
 }
 
 export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun', cascade: 'cascade' };
