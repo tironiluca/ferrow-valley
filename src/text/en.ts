@@ -493,6 +493,8 @@ export const en = {
     guide: 'How it works',
     guideDetail: 'Vows, food and rest (H)',
     language: 'Language',
+    copy: 'Copy the save',
+    copyDetail: 'Your whole saga, as text',
     restart: 'New game',
     restartDetail: 'The legend starts over',
   },
@@ -523,6 +525,11 @@ export const en = {
     points: (name: string, count: string, points: number, worth: number) => `${name}: ${count}. That’s ${points} of ${worth} points.`,
   },
 
+  copied: {
+    done: '(The whole saga is on the clipboard, as text. Paste it wherever somebody should read it.)',
+    title: 'Copy it by hand',
+    byHand: 'This browser won’t hand over the clipboard. Your save is below: select all of it and copy it.',
+  },
   restart: { prompt: 'Start again from the first day? This deletes your save.', no: 'Keep playing', yes: 'Start again' },
 
   book: {

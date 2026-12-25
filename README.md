@@ -60,6 +60,7 @@ design decisions are written down as [lessons](#learn-from-it).
 | Switch view | V, outside battle | View button |
 
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
+"Copy the save" in the menu puts all of it on your clipboard as text.
 
 ## Run it yourself
 

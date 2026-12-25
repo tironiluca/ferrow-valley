@@ -286,9 +286,12 @@ export function loadSession(): Session {
   }
 }
 
+/** Exactly what is stored, so that whoever gets a copy of it sees what the game sees. */
+export const asText = (session: Session): string => JSON.stringify(session);
+
 export function saveSession(session: Session): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(session));
+    localStorage.setItem(KEY, asText(session));
   } catch {
     // Playing without saves is better than not playing.
   }

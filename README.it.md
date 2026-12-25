@@ -53,6 +53,7 @@ I sei capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.
+"Copia il salvataggio", nel menu, mette tutto negli appunti come testo.
 
 ## Provalo sul tuo computer
 

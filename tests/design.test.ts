@@ -23,7 +23,7 @@ import { examine } from '../src/data/finds.ts';
 import { FLAGS, objective, wildLimit, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
 import { NPCS, whereIs } from '../src/data/whereabouts.ts';
-import { migrate, newSession } from '../src/state.ts';
+import { asText, migrate, newSession } from '../src/state.ts';
 import { canLeave, glowOf, levelOf, PARTY_LIMIT, sorted, teamOf } from '../src/core/team.ts';
 import { ELEMENTS, TRAINED_STATS, type Gifts, type MoveId, type SpeciesId } from '../src/core/types.ts';
 import { EVERY_LOCK, flood, key, onFoot, teach } from './explore.ts';
@@ -845,6 +845,11 @@ describe('saves', () => {
   it('explains vows to everybody once, however far they are', () => {
     const { vowsExplained: _, ...flags } = newSession().flags;
     expect(migrate({ ...newSession(), version: 11, flags })).toMatchObject({ version: 13, flags: { ...flags, vowsExplained: false } });
+  });
+
+  it('comes back the same from the text you can copy', () => {
+    const session = { ...newSession(), nails: 7, lodge: [createCreature('beamoth', 45)] };
+    expect(migrate(JSON.parse(asText(session)))).toEqual(session);
   });
 
   it('starts over instead of crashing on nonsense', () => {

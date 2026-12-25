@@ -20,9 +20,10 @@ import { laurels, wildLimit } from '../data/story.ts';
 import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
-import { meet, saveLanguage, saveSession, type Session } from '../state.ts';
+import { asText, meet, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
+import { copyText } from '../ui/clipboard.ts';
 
 /** What the menus need from the map underneath them. */
 export interface MenuHost {
@@ -88,6 +89,7 @@ export class Menus {
         { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
         { label: text.guide, detail: text.guideDetail, value: 'guide' as const },
         { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
+        { label: text.copy, detail: text.copyDetail, value: 'copy' as const },
         { label: text.restart, detail: text.restartDetail, value: 'restart' as const },
         { label: t().common.close, back: true, value: undefined },
       ]);
@@ -104,6 +106,7 @@ export class Menus {
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'guide') await this.openGuide();
       else if (choice === 'language') await this.openLanguages();
+      else if (choice === 'copy') await this.copySave();
       else if (choice === 'restart') return this.host.restart();
       else return;
     }
@@ -191,6 +194,14 @@ export class Menus {
       { label: t().common.back, back: true, value: undefined },
     ], { roster: true });
     return chosen && [chosen];
+  }
+
+  /** The save lives in one browser and nowhere else. This is the way out of there. */
+  private async copySave(): Promise<void> {
+    const text = t().copied;
+    const save = asText(this.session);
+    if (await copyText(save)) await this.ui.say('', [text.done]);
+    else await this.ui.handOver(text.title, text.byHand, save, t().common.done);
   }
 
   private async openLanguages(): Promise<void> {

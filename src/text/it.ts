@@ -492,6 +492,8 @@ export const it: Messages = {
     language: 'Lingua',
     guide: 'Come funziona',
     guideDetail: 'Giuramenti, cibo e riposo (H)',
+    copy: 'Copia il salvataggio',
+    copyDetail: 'Tutta la tua saga, come testo',
     restart: 'Nuova partita',
     restartDetail: 'La leggenda ricomincia',
   },
@@ -521,6 +523,11 @@ export const it: Messages = {
     points: (name, count, points, worth) => `${name}: ${count}. Sono ${points} punti su ${worth}.`,
   },
 
+  copied: {
+    done: '(L’intera saga è negli appunti, come testo. Incollala dove qualcuno deve leggerla.)',
+    title: 'Da copiare a mano',
+    byHand: 'Questo browser non concede gli appunti. Il salvataggio è qui sotto: selezionalo tutto e copialo.',
+  },
   restart: { prompt: 'Ricominciare dal primo giorno? Il salvataggio verrà cancellato.', no: 'Continua a giocare', yes: 'Ricomincia' },
 
   book: {

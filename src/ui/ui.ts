@@ -880,6 +880,18 @@ export class Ui {
     });
   }
 
+  /** A text that you have to copy yourself. It is already selected, so that is one press. */
+  handOver(title: string, line: string, text: string, action: string): Promise<void> {
+    const field = el('textarea', 'copy');
+    field.value = text;
+    field.readOnly = true;
+    field.setAttribute('aria-label', title);
+    const closed = this.sheetOf('panel card', [el('h1', '', title), el('p', '', line), field], action);
+    field.focus({ preventScroll: true });
+    field.select();
+    return closed;
+  }
+
   /** Something to hold, and to look at for as long as you like. */
   paper(paper: Paper): Promise<void> {
     return this.sheetOf(`panel card paper ${paper.mark}`, drawPaper(paper), paper.button);
