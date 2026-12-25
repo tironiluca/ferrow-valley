@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { look, PAINTED, texture, type Face } from '../art/textures.ts';
 import { ART } from '../art/voxels.ts';
-import { createCreature, seasoned } from '../core/formulas.ts';
+import { createCreature } from '../core/formulas.ts';
+import { seasoned } from '../core/practice.ts';
 import { rollGifts } from '../core/gifts.ts';
 import { placesIn } from '../core/team.ts';
 import type { SpeciesId } from '../core/types.ts';

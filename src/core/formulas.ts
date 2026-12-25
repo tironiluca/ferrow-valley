@@ -3,7 +3,8 @@ import { evenGifts, MOST, powerOf } from './gifts.ts';
 import { firstMoves, learnAt, movesAfterGrowing } from './moves.ts';
 import { TRAINED_STATS, type Creature, type ElementId, type Gifts, type Move, type MoveId, type SpeciesId, type Stats, type TrainedStat, type Training, type VowKind, type Want } from './types.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
-import { pickWeighted, type Rng } from './rng.ts';
+import { leapChances, leapsAt, MOST_TRAINING, practise, TRAINING, untrained } from './practice.ts';
+import type { Rng } from './rng.ts';
 
 /**
  * Level 5 is 1.0, and each level adds 3% of the base.
@@ -11,13 +12,7 @@ import { pickWeighted, type Rng } from './rng.ts';
  */
 export const growth = (level: number): number => 0.85 + level * 0.03;
 
-/** One leap is worth a bit more than a level, but only in one stat. After twelve, that stat has come as far as it goes. */
-export const TRAINING = 0.04;
-export const MOST_TRAINING = 12;
 export const MAX_LEVEL = 100;
-
-/** How many leaps somebody has taken by a level: one each at first, and later one for every third. It is enough for three stats and a bit, never for all. */
-export const leapsAt = (level: number): number => Math.min(level, 20) - 1 + Math.max(0, Math.floor(level / 3) - 6);
 
 /**
  * HP triples on the way to level 100, but the best moves only get half as strong again. Without this, every fight up there would take
@@ -32,40 +27,27 @@ export function statsOf(creature: Creature): Stats {
   return { ...(Object.fromEntries(trained) as Record<TrainedStat, number>), hp: Math.round(born('hp')) };
 }
 
-/** The most anybody could have of one stat at this level, before training. It is where the bars on the info page end. Legends don't count: they go past it. */
-export const bestOf = (stat: keyof Stats, level: number): number =>
-  Math.max(...Object.values(SPECIES).filter(({ legendary }) => !legendary).map(({ stats }) => stats[stat])) * growth(level) * (MOST / 100);
+/** All of it added up: gifts, level and leaps. The grade only knows about the gifts, so it says what somebody could be, and this says what they are. */
+export const strengthOf = (creature: Creature): number => Math.round(Object.values(statsOf(creature)).reduce((sum, stat) => sum + stat, 0));
 
-export const untrained = (): Training => Object.fromEntries(TRAINED_STATS.map((stat) => [stat, 0])) as Training;
+/** What one of these usually is by now: no gifts either way, and every leap taken, spread the way the dice are loaded. */
+export function usualStrength(species: SpeciesId, level: number): number {
+  const plain = createCreature(species, level);
+  const stats = statsOf(plain);
+  return Math.round(leapChances(plain).reduce((sum, { stat, weight }) => sum + stats[stat] * TRAINING * Math.min(MOST_TRAINING, weight * leapsAt(level)), strengthOf(plain)));
+}
+
+/** As far as each stat could still go at this level, if every leap went there. HP never leaps. */
+export const peakOf = (creature: Creature): Stats => statsOf({ ...creature, training: Object.fromEntries(TRAINED_STATS.map((stat) => [stat, MOST_TRAINING])) as Training });
+
+/** The most anybody could have of one stat at this level. It is where the charts on the info page end. Legends don't count: they go past it. */
+export const bestOf = (stat: keyof Stats, level: number): number =>
+  Math.max(...Object.values(SPECIES).filter(({ legendary }) => !legendary).map(({ stats }) => stats[stat])) * growth(level) * (MOST / 100) * (stat === 'hp' ? 1 : 1 + TRAINING * MOST_TRAINING);
 
 /** Without gifts it is exactly what the species says, which is what the tests want. */
 export function createCreature(species: SpeciesId, level: number, want: Want = 'company', gifts: Gifts = evenGifts()): Creature {
-  const creature: Creature = { species, level, xp: 0, want, gifts: { ...gifts }, moves: firstMoves(species, level), offered: [], hp: 0, training: untrained() };
+  const creature: Creature = { species, level, xp: 0, want, gifts: { ...gifts }, moves: firstMoves(species, level), offered: [], hp: 0, training: untrained(), lessons: untrained() };
   return { ...creature, hp: statsOf(creature).hp };
-}
-
-/**
- * Which stat takes the leap is up to the dice, not up to you. They are loaded towards what the species is good at, or an owl would
- * end up as a wrestler. It is still a roll, so no two that grow up next to each other turn out the same.
- */
-export function practise(creature: Creature, times: number, rng: Rng): { creature: Creature; leaps: TrainedStat[] } {
-  const { stats } = SPECIES[creature.species];
-  const training = { ...creature.training };
-  const leaps: TrainedStat[] = [];
-  for (let i = 0; i < times; i++) {
-    const table = TRAINED_STATS.filter((stat) => training[stat] < MOST_TRAINING).map((stat) => ({ stat, weight: stats[stat] ** 2 }));
-    if (table.length === 0) break;
-    const { stat } = pickWeighted(table, rng);
-    training[stat] += 1;
-    leaps.push(stat);
-  }
-  return { creature: { ...creature, training }, leaps };
-}
-
-/** Out there they grow as well. But nobody is cheering, so it takes them until level 13 before you can tell. */
-const ALONE = 0.6;
-export function seasoned(creature: Creature, rng: Rng): Creature {
-  return practise(creature, Math.round(Math.max(0, leapsAt(creature.level) - leapsAt(12)) * ALONE), rng).creature;
 }
 
 export function effectiveness(attack: ElementId, target: ElementId): number {

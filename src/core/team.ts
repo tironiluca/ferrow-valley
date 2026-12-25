@@ -2,7 +2,8 @@ import { challenger, KEEPERS, type ChallengerId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { AWE, isBeast } from '../data/legends.ts';
 import type { Flags } from '../data/map.ts';
-import { createCreature, MAX_LEVEL, seasoned } from './formulas.ts';
+import { createCreature, MAX_LEVEL, strengthOf } from './formulas.ts';
+import { seasoned } from './practice.ts';
 import { evenGifts, gradeOf, GRADES, type Grade } from './gifts.ts';
 import { seededRng } from './rng.ts';
 import { ELEMENTS, type Creature, type Gifts, type SpeciesId } from './types.ts';
@@ -61,11 +62,11 @@ export function teamOf(rival: ChallengerId, party: readonly Creature[] = []): Cr
 }
 
 /** Ways to put the Guild in order. Taking in the same creature twice is allowed, so sooner or later somebody has to look for the better one. */
-export const SORTS = ['level', 'grade', 'element', 'newest'] as const;
+export const SORTS = ['level', 'strength', 'grade', 'element', 'newest'] as const;
 export type Sort = (typeof SORTS)[number];
 export function sorted(lodge: readonly Creature[], by: Sort): Creature[] {
   const latest = [...lodge].reverse();
   if (by === 'newest') return latest;
-  const score = (c: Creature): number => (by === 'level' ? c.level : by === 'grade' ? GRADES.indexOf(gradeOf(c)) : -ELEMENTS.indexOf(SPECIES[c.species].element));
+  const score = (c: Creature): number => (by === 'level' ? c.level : by === 'strength' ? strengthOf(c) : by === 'grade' ? GRADES.indexOf(gradeOf(c)) : -ELEMENTS.indexOf(SPECIES[c.species].element));
   return latest.sort((a, b) => score(b) - score(a) || b.level - a.level);
 }

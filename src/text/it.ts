@@ -31,6 +31,8 @@ const wonderers: Record<WonderId, string> = {
 
 const vows: Messages['vows'] = { plain: 'Giuramento semplice', solemn: 'Giuramento solenne', gold: 'Giuramento bordato d’oro' };
 /** 1.5 is "1,5 volte": one of the things that a translation has to translate. */
+/** Il 7%, but l’8% and l’11%: it depends on how you say the number. */
+const share = (percent: number): string => `${/^(8|11$|1$)/.test(String(percent)) ? 'l’' : 'il '}${percent}%`;
 const times = (n: number): string => `${String(n).replace('.', ',')} volte`;
 const manyVows = (n: number, kind: VowKind): string => {
   const words = { plain: ['semplice', 'semplici'], solemn: ['solenne', 'solenni'], gold: ['bordato d’oro', 'bordati d’oro'] } as const;
@@ -534,6 +536,7 @@ export const it: Messages = {
     title: (met, all, seen) => `Albo d’onore. Conosci ${met} creature su ${all}, ne hai viste ${seen}.`,
     unknown: '???',
     onlySeen: 'Solo di vista.',
+    teaches: (stat) => `Insegna: ${stats[stat].name}`,
     where: {
       meadow: 'Villaggio, erba alta',
       reeds: 'Villaggio, canneto',
@@ -559,7 +562,7 @@ export const it: Messages = {
     title: 'La squadra al completo. Premi qualcuno per scambiarlo, cambiargli le mosse o fare due chiacchiere.',
     party: (count, limit) => `Con te: ${count} su ${limit}`,
     lodge: (count) => `Alla Gilda: ${count}`,
-    sort: (by) => `In ordine di ${{ level: 'livello', grade: 'grado', element: 'elemento', newest: 'arrivo' }[by]}`,
+    sort: (by) => `In ordine di ${{ level: 'livello', grade: 'grado', strength: 'forza', element: 'elemento', newest: 'arrivo' }[by]}`,
     sortDetail: 'Premi per cambiare ordine',
     swap: 'Scambia',
     swapDetail: 'La squadra è piena: scegli chi fa posto',
@@ -589,7 +592,7 @@ export const it: Messages = {
     fullyGrown: 'Ha finito di crescere.',
     stirs: (level) => `Qualcosa si muove al livello ${level}.`,
     info: 'Scheda',
-    infoDetail: 'Doti e grado',
+    infoDetail: (strength) => `Forza ${strength}, grafici e grado`,
     moves: 'Mosse',
     movesDetail: (ready, known) => `${ready} pronte, ${known} imparate`,
     movesTitle: (id, ready, slots) => `${name(id)} ha ${ready} mosse pronte su ${slots}. Premi una mossa per cambiare. Quello che ha imparato non si perde mai.`,
@@ -674,6 +677,15 @@ export const it: Messages = {
       switch: 'Mandi avanti qualcun altro. Costa un turno, a meno che qualcuno non sia appena finito a terra.',
       run: 'Riesce sempre, e nessuno ci impara niente.',
     },
+    growing: {
+      title: 'Come si cresce',
+      about: 'Nessuno compila moduli. Una creatura diventa quello che le capita, e quello che le capita lo scegli tu.',
+      grade: { name: 'Grado', text: 'Com’è alla nascita. Non cambia mai.' },
+      strength: { name: 'Forza', text: 'Com’è adesso: nascita, livello e balzi, tutto sommato. Due creature si confrontano con questa.' },
+      leap: { name: 'Balzi', text: (percent, most) => `Ogni tanto, salendo di livello, una caratteristica cresce di un altro ${percent}%. Ognuna può farlo ${most} volte.` },
+      lesson: { name: 'Lezioni', text: 'Chi sta davanti impara da chi batte. Dopo dieci pipistrelli è più probabile che il prossimo balzo sia in Velocità. L’Albo d’Onore dice chi insegna che cosa.' },
+      late: { name: 'Chi arriva tardi', text: (wins) => `Da sola, una creatura cresce meno. I balzi che ha perso li recupera combattendo, uno ogni ${wins} vittorie.` },
+    },
     shine: {
       title: 'Chi ha talento',
       about: 'Non ce ne sono due uguali. Quando una creatura si unisce a te, scopri il suo grado, da F a S+. Prima vedi soltanto la luce che ha intorno. E le migliori non riescono a nasconderlo:',
@@ -717,11 +729,16 @@ export const it: Messages = {
       F: 'Il voto più basso che ci sia. Ha chiesto il tuo. Hai cambiato discorso.',
     },
     squire: 'Nella media esatta, tutto sommato. Lo scudiero ha visto i conti, e vorrebbe un secondo parere.',
-    overall: (id, percent) => `Nel complesso: il ${percent}% di ${a(id)} qualsiasi.`,
+    overall: (id, percent) => `Alla nascita: ${share(percent)} di ${a(id)} qualsiasi.`,
+    strength: 'Forza',
+    keys: { born: 'nascita', leaps: 'balzi', peak: 'potenziale', normal: 'specie' },
+    against: (id, level, percent) => `${capital(share(percent))} di ${a(id)} qualsiasi di livello ${level}.`,
+    leaps: (taken, due, wins) => `Balzi: ${taken} su ${due}.${taken < due ? ` Gli altri li recupera combattendo, uno ogni ${wins} vittorie.` : ''}`,
+    next: (stat, percent) => `Il prossimo: ${stats[stat].name}, ${percent} volte su 100.`,
     value: (stat, now) => (stat === 'hp' ? String(now) : now.toFixed(1).replace('.', ',')),
-    note: 'La tacca è il valore normale per la sua specie, la percentuale è innata. Le caratteristiche crescono da sole, e a volte fanno un balzo. Premine una per saperne di più.',
-    about: (stat, gift, leaps) =>
-      `${stats[stat].name}. ${stats[stat].detail}. Alla nascita ${gift === 0 ? 'esattamente nella media' : `il ${Math.abs(gift)}% ${gift > 0 ? 'sopra' : 'sotto'} la media`}${stat === 'hp' ? '.' : `, da allora ${leaps === 0 ? 'nessun balzo' : leaps === 1 ? 'un balzo' : `${leaps} balzi`}.`}`,
+    note: 'La percentuale è innata, il resto è vita vissuta. Premi una caratteristica per saperne di più.',
+    about: (stat, gift, leaps, peak) =>
+      `${stats[stat].name}. ${stats[stat].detail}. Alla nascita ${gift === 0 ? 'esattamente nella media' : `${share(Math.abs(gift))} ${gift > 0 ? 'sopra' : 'sotto'} la media`}${stat === 'hp' ? '.' : `, da allora ${leaps === 0 ? 'nessun balzo' : leaps === 1 ? 'un balzo' : `${leaps} balzi`}. A questo livello può arrivare a ${peak}.`}`,
     revealed: (id) => `(Metti per iscritto tutto quello che sai di ${name(id)}.)`,
     unknown: 'Grado sconosciuto finché non si unisce a te',
   },
@@ -885,6 +902,7 @@ export const it: Messages = {
     wrongOffer: 'Ti restituisce il giuramento. Non è quello che cerca.',
     finds: (kind) => `Lascia qualcosa nell’erba: un ${vows[kind].toLowerCase()}.`,
     levelUp: (id, level) => `${name(id)} sale al livello ${level}!`,
+    leaps: (id, stat) => `${name(id)} recupera un balzo: ${stats[stat].name}!`,
     learns: (id, move) => `${name(id)} impara ${moves[move]}!`,
     findsNails: (n) => `Raccogli ${n} chiod${n === 1 ? 'o' : 'i'} dall’erba.`,
     fled: 'Te ne vai con un gran colpo di mantello. Si impiglia in un cespuglio.',

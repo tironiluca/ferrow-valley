@@ -536,6 +536,8 @@ export const en = {
     title: (met: number, all: number, seen: number) => `Roll of Honour. ${met} of ${all} met, ${seen} seen.`,
     unknown: '???',
     onlySeen: 'Seen, not met.',
+    /** What somebody gets better at by beating one of these. */
+    teaches: (stat: TrainedStat) => `Teaches: ${stats[stat].name}`,
     /** Where to look for somebody you haven't met. An empty page with a hint on it is an invitation. */
     where: {
       meadow: 'Village, tall grass',
@@ -562,7 +564,7 @@ export const en = {
     title: 'The whole team. Press somebody to swap them, change their moves, or have a word.',
     party: (count: number, limit: number) => `With you: ${count} of ${limit}`,
     lodge: (count: number) => `At the Guild: ${count}`,
-    sort: (by: Sort): string => `Sorted by ${{ level: 'level', grade: 'grade', element: 'element', newest: 'arrival' }[by]}`,
+    sort: (by: Sort): string => `Sorted by ${{ level: 'level', grade: 'grade', strength: 'strength', element: 'element', newest: 'arrival' }[by]}`,
     sortDetail: 'Press for another order',
     swap: 'Swap in',
     swapDetail: 'The party is full: pick who makes room',
@@ -593,7 +595,7 @@ export const en = {
     fullyGrown: 'Fully grown.',
     stirs: (level: number) => `Something stirs at level ${level}.`,
     info: 'Profile',
-    infoDetail: 'Stats and grade',
+    infoDetail: (strength: number) => `Strength ${strength}, charts and grade`,
     moves: 'Moves',
     movesDetail: (ready: number, known: number) => `${ready} ready, ${known} learned`,
     movesTitle: (id: SpeciesId, ready: number, slots: number) => `${name(id)} has ${ready} of ${slots} moves ready. Press one to change that. Nothing it has learned is ever lost.`,
@@ -684,6 +686,15 @@ export const en = {
       switch: 'Somebody else goes in. Costs a turn, unless somebody has just been knocked over.',
       run: 'Always works, and nobody learns anything from it.',
     },
+    growing: {
+      title: 'How they grow',
+      about: 'There is no form to fill in. A creature turns into what happens to it, and what happens to it is up to you.',
+      grade: { name: 'Grade', text: 'What it was born with. It never changes.' },
+      strength: { name: 'Strength', text: 'What it is now: birth, level and leaps, all added up. This is the one to compare two creatures by.' },
+      leap: { name: 'Leaps', text: (percent: number, most: number) => `Every now and then, with a new level, one stat grows by another ${percent}%. Each of them can do that ${most} times.` },
+      lesson: { name: 'Lessons', text: 'Whoever stands in front learns from those it beats. After ten bats, the next leap is more likely to be in Speed. The Roll of Honour says who teaches what.' },
+      late: { name: 'Late arrivals', text: (wins: number) => `On its own, a creature grows less. It makes up for the leaps it missed by fighting, one for every ${wins} wins.` },
+    },
     shine: {
       title: 'Who is gifted',
       about: 'No two of them are the same. When one joins you, you find out its grade, from F to S+. Before that you only see the light around it. And the best can’t hide it:',
@@ -730,11 +741,16 @@ export const en = {
       F: 'The lowest grade there is. It asked what yours was. You changed the subject.',
     } satisfies Record<Grade, string> as Record<Grade, string>,
     squire: 'Exactly average, all added up. The squire has seen the sums, and would like a second opinion.',
-    overall: (id: SpeciesId, percent: number) => `Overall: ${percent}% of the usual ${name(id)}.`,
+    overall: (id: SpeciesId, percent: number) => `As it was born: ${percent}% of the usual ${name(id)}.`,
+    strength: 'Strength',
+    keys: { born: 'born with', leaps: 'leaps', peak: 'potential', normal: 'its kind' },
+    against: (id: SpeciesId, level: number, percent: number) => `${percent}% of the usual ${name(id)} at level ${level}.`,
+    leaps: (taken: number, due: number, wins: number): string => `Leaps: ${taken} of ${due}.${taken < due ? ` It makes up for the rest by fighting, one for every ${wins} wins.` : ''}`,
+    next: (stat: TrainedStat, percent: number) => `The next one: ${stats[stat].name}, ${percent} times out of 100.`,
     value: (stat: keyof Stats, now: number) => (stat === 'hp' ? String(now) : now.toFixed(1)),
-    note: 'The mark is what’s usual for its kind, and the percentage is what it was born with. Stats grow by themselves, and some take leaps. Press one to read more.',
-    about: (stat: keyof Stats, gift: number, leaps: number) =>
-      `${stats[stat].name}. ${stats[stat].detail}. Born ${gift === 0 ? 'exactly average' : `${Math.abs(gift)}% ${gift > 0 ? 'above' : 'below'} average`}${stat === 'hp' ? '.' : `, and ${leaps === 0 ? 'no leaps since' : leaps === 1 ? 'one leap since' : `${leaps} leaps since`}.`}`,
+    note: 'The percentage is what it was born with. The rest is experience. Press a stat to read more.',
+    about: (stat: keyof Stats, gift: number, leaps: number, peak: string) =>
+      `${stats[stat].name}. ${stats[stat].detail}. Born ${gift === 0 ? 'exactly average' : `${Math.abs(gift)}% ${gift > 0 ? 'above' : 'below'} average`}${stat === 'hp' ? '.' : `, and ${leaps === 0 ? 'no leaps since' : leaps === 1 ? 'one leap since' : `${leaps} leaps since`}. At this level it can get to ${peak}.`}`,
     /** Right after somebody joined. Until then the letter is a question mark. */
     revealed: (id: SpeciesId) => `(You write down everything you know about ${name(id)}.)`,
     unknown: 'Grade unknown until it joins you',
@@ -916,6 +932,7 @@ export const en = {
     wrongOffer: 'It hands the vow back. That isn’t what it’s after.',
     finds: (kind: VowKind) => `It leaves something in the grass: one ${vows[kind].toLowerCase()}.`,
     levelUp: (id: SpeciesId, level: number) => `${name(id)} is now level ${level}!`,
+    leaps: (id: SpeciesId, stat: TrainedStat) => `${name(id)} makes up for a leap: ${stats[stat].name}!`,
     learns: (id: SpeciesId, move: MoveId) => `${name(id)} learned ${moves[move]}!`,
     findsNails: (n: number) => `You pick up ${n} nail${n === 1 ? '' : 's'} from the grass.`,
     fled: 'You leave with a swirl of your cape. It catches on a bush.',

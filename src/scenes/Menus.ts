@@ -1,7 +1,8 @@
 import { itemPicture, personFace, portrait, scrollPicture, stamp } from '../art/textures.ts';
 import { MAX_SPEND } from '../core/battle.ts';
-import { bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, statsOf } from '../core/formulas.ts';
-import { evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
+import { bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
+import { leapChances, leapsAt, leapsOf, LESSONS_FOR_A_LEAP, MOST_TRAINING, teaches, TRAINING, untrained } from '../core/practice.ts';
+import { MOST, evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
 import { isUntouched } from '../core/field.ts';
 import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
@@ -253,7 +254,7 @@ export class Menus {
   /** Every number on this page comes from the rules, and what an item does comes from the item. */
   openGuide(): Promise<void> {
     const { guide, battle, offers, vows, stats, items, info } = t();
-    const { what, how, helps, rest, fight, shine } = guide;
+    const { what, how, helps, rest, fight, growing, shine } = guide;
     const { guide: legend } = t().legends;
     const beasts = BEAST_IDS.map(totalOf);
     const thing = (id: ItemId) => ({ name: items[id].name, text: `${items[id].detail}.`, picture: () => itemPicture(id) });
@@ -282,6 +283,17 @@ export class Menus {
         rows: [{ name: rest.kettle.name, text: rest.kettle.text(KETTLE_TEA) }, ...FOOD.map(thing)],
       },
       { title: fight.title, rows: (['attack', 'talk', 'items', 'switch', 'run'] as const).map((id) => ({ name: battle[id], text: fight[id] })) },
+      {
+        title: growing.title,
+        about: growing.about,
+        rows: [
+          growing.grade,
+          growing.strength,
+          { name: growing.leap.name, text: growing.leap.text(TRAINING * 100, MOST_TRAINING) },
+          growing.lesson,
+          { name: growing.late.name, text: growing.late.text(LESSONS_FOR_A_LEAP) },
+        ],
+      },
       { title: shine.title, about: shine.about, rows: [{ name: info.grade('S'), text: shine.once, grade: 'S' }, { name: info.grade('S+'), text: shine.twice, grade: 'S+' }] },
       {
         title: legend.title,
@@ -314,6 +326,7 @@ export class Menus {
         return {
           name: SPECIES[id].name,
           note: status === 'met' ? t().jobs[id] : status === 'seen' ? `${onlySeen} ${lead(id)}` : lead(id),
+          ...(status !== 'unknown' && { lesson: t().book.teaches(teaches(id)) }),
           picture: () => stamp(id),
           status,
           // Everybody else is part of a family of three, and three fit in a row.
@@ -332,7 +345,7 @@ export class Menus {
       const text = t().team;
       const card = (creature: Creature): Option<Creature> => ({
         label: t().common.creature(creature.species, creature.level),
-        detail: t().elements[SPECIES[creature.species].element],
+        detail: `${t().info.strength} ${strengthOf(creature)}`,
         element: SPECIES[creature.species].element,
         grade: gradeOf(creature),
         crowned: SPECIES[creature.species].legendary,
@@ -384,7 +397,7 @@ export class Menus {
       const choice = await this.ui.choose<'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'goodbye' | Creature | undefined>(
         about.filter(Boolean).join(' '),
         [
-          { label: text.info, detail: text.infoDetail, grade: gradeOf(creature), value: 'info' },
+          { label: text.info, detail: text.infoDetail(strengthOf(creature)), grade: gradeOf(creature), value: 'info' },
           { label: text.moves, detail: text.movesDetail(creature.moves.length, repertoire(creature).length), value: 'moves' },
           home
             ? { label: full ? text.swap : text.bring, detail: full ? text.swapDetail : text.bringDetail, value: 'move' }
@@ -521,7 +534,11 @@ export class Menus {
     const text = t().info;
     const now = statsOf(creature);
     const normal = statsOf(createCreature(species, level));
+    const born = statsOf({ ...creature, training: untrained() });
+    const peak = peakOf(creature);
     const grade = gradeOf(creature);
+    const strength = strengthOf(creature);
+    const [likely] = leapChances(creature).sort((a, b) => b.weight - a.weight);
     return this.ui.sheet({
       name: t().common.creature(species, level),
       about: `${text.element(SPECIES[species].element)} ${t().jobs[species]}`,
@@ -531,6 +548,17 @@ export class Menus {
       ...(SPECIES[species].legendary && { legend: isBeast(species) ? t().legends.total(totalOf(species), Math.round(mortalBest())) : t().legends.early }),
       verdict: species === 'lancelynx' ? text.squire : text.verdicts[grade],
       overall: text.overall(species, Math.round(powerOf(creature) * 100)),
+      strength: {
+        value: strength,
+        label: text.strength,
+        lines: [
+          text.against(species, level, Math.round((strength / usualStrength(species, level)) * 100)),
+          text.leaps(leapsOf(creature), Math.max(leapsOf(creature), leapsAt(level)), LESSONS_FOR_A_LEAP),
+          ...(likely && level < MAX_LEVEL ? [text.next(likely.stat, Math.round(likely.weight * 100))] : []),
+        ],
+      },
+      rim: Math.max(...(Object.keys(peak) as (keyof Stats)[]).map((stat) => ((peak[stat] / gifts[stat]) * MOST) / bestOf(stat, level))),
+      keys: text.keys,
       rows: (Object.keys(evenGifts()) as (keyof Stats)[]).map((stat) => {
         const best = bestOf(stat, level);
         const gift = gifts[stat] - 100;
@@ -538,9 +566,11 @@ export class Menus {
           name: t().stats[stat].name,
           value: text.value(stat, now[stat]),
           gift,
+          born: born[stat] / best,
           now: now[stat] / best,
+          peak: peak[stat] / best,
           normal: normal[stat] / best,
-          about: text.about(stat, gift, stat === 'hp' ? 0 : creature.training[stat]),
+          about: text.about(stat, gift, stat === 'hp' ? 0 : creature.training[stat], text.value(stat, peak[stat])),
         };
       }),
       note: text.note,

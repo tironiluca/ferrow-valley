@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { growth, MAX_LEVEL } from '../src/core/formulas.ts';
 import type { SpeciesId, Stats } from '../src/core/types.ts';
+import { LESSONS_FOR_A_LEAP, teaches } from '../src/core/practice.ts';
 import { mortalBest, rootOf, SPECIES, stageOf, totalOf } from '../src/data/creatures.ts';
 import { beast, isBeast, type LegendId } from '../src/data/legends.ts';
 import { hauntsOf, LEGENDARY } from '../src/data/map.ts';
@@ -35,9 +36,9 @@ function family(root: SpeciesId): string {
     `### ${members.map(crowned).join(', ')}`,
     `*${element(root)}.* ${root === 'lancelynx' ? 'At the Guild, from the first morning' : hauntsOf(root).map((haunt) => en.book.where[haunt]).join('. ')}.`,
     table(
-      ['', 'Name', ...STATS.map((stat) => SHORT[stat]), '**Total**', 'Grows into'],
-      [':---:', ':---', ...STATS.map(() => '---:'), '---:', ':---'],
-      members.map((id) => [picture(id, 72), `**${SPECIES[id].name}**`, ...STATS.map((stat) => number(SPECIES[id].stats[stat])), `**${number(totalOf(id))}**`, growsInto(id)]),
+      ['', 'Name', ...STATS.map((stat) => SHORT[stat]), '**Total**', 'Teaches', 'Grows into'],
+      [':---:', ':---', ...STATS.map(() => '---:'), '---:', ':---', ':---'],
+      members.map((id) => [picture(id, 72), `**${SPECIES[id].name}**`, ...STATS.map((stat) => number(SPECIES[id].stats[stat])), `**${number(totalOf(id))}**`, en.stats[teaches(id)].name, growsInto(id)]),
     ),
     members.map((id) => `- **${SPECIES[id].name}:** ${en.jobs[id]}`).join('\n'),
   ].join('\n\n');
@@ -81,6 +82,7 @@ export function bestiary(): string {
       '- **Base stats** are what a perfectly average one has at level 5. The game shows the same numbers on a creature\'s page.',
       `- **They grow with the level:** base × (0.85 + 0.03 × level). At level ${MAX_LEVEL} that is ${growth(MAX_LEVEL).toFixed(2)} times the number in the table.`,
       '- **No two are the same.** Each one is born with 80% to 120% of every stat, and that decides its grade, from F to S+. On top of that come the leaps that it takes while levelling up.',
+      `- **Teaches** is what somebody gets better at by beating one of these. Every lesson makes it more likely that the next leap goes there, and every leap wipes the slate. Whoever joined late makes up for a missed leap after ${LESSONS_FOR_A_LEAP} wins.`,
       '- **Total** is all eight stats added up. It says how much somebody has, not how well it fits together: elements, moves and speed decide more fights than ten points of total.',
       `- **Growing up** is worth a lot. The average total is ${number(averages[0]!)} for a first stage, ${number(averages[1]!)} for a second and ${number(averages[2]!)} for a third.`,
     ].join('\n'),

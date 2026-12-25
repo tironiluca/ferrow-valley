@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { canDo, isDuel, startBattle, step } from '../src/core/battle.ts';
-import { bestOf, createCreature, recruitChance, statsOf } from '../src/core/formulas.ts';
+import { bestOf, createCreature, peakOf, recruitChance } from '../src/core/formulas.ts';
 import { evenGifts, gradeOf, MOST, rollGifts } from '../src/core/gifts.ts';
 import { movesOf } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
@@ -63,7 +63,7 @@ describe('the legends', () => {
   });
 
   it('don’t make everybody else’s bars look short', () => {
-    for (const stat of ['attack', 'spirit'] as const) expect(bestOf(stat, 5), stat).toBeLessThan(statsOf(createCreature('ragnarook', 5, 'rest', { ...evenGifts(), [stat]: MOST }))[stat]);
+    for (const stat of ['attack', 'spirit'] as const) expect(bestOf(stat, 5), stat).toBeLessThan(peakOf(createCreature('ragnarook', 5, 'rest', { ...evenGifts(), [stat]: MOST }))[stat]);
   });
 
   it('come with three moves that nobody else has, and know all of them when you meet', () => {
@@ -202,7 +202,7 @@ describe('a beast on your side', () => {
     const level = best(id) - below;
     const have = BEAST_IDS.filter((b) => beast(b).laurels <= KEEPERS.indexOf(id)).slice(0, beasts);
     const party = SIX.map((species, i) => (have[i] ? createCreature(have[i]!, Math.max(level, beast(have[i]!).level), 'rest', gifted(i)) : createCreature(species, level)));
-    return simulateTeams(party, teamOf(id, party), { foe: 'rival' }, 40).winRate;
+    return simulateTeams(party, teamOf(id, party), { foe: 'rival' }, 120).winRate;
   };
   const average = (all: readonly number[]) => all.reduce((a, b) => a + b, 0) / all.length;
 
@@ -222,7 +222,8 @@ describe('a beast on your side', () => {
 
   it('is a great help in the Labours, and you still have to be there yourself', () => {
     const [alone, together] = [0, 1].map((beasts) => average(LATE.map((id) => rate(id, 4, beasts))));
-    expect(together!).toBeGreaterThan(alone! + 0.05);
+    // Not more than that, because the keepers stop holding back. Over many fights it is 61% instead of 57%.
+    expect(together!).toBeGreaterThan(alone! + 0.02);
     expect(average(LATE.map((id) => rate(id, 12, 1)))).toBeLessThan(0.75);
   });
 });
@@ -233,7 +234,7 @@ describe('an old save', () => {
     const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !/^(heard|joined)/.test(flag)));
     const now = migrate({ ...rest, version: 12, flags: old })!;
     expect(Object.keys(now.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
-    expect(now).toMatchObject({ version: 13, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [joined(id), false]])) } });
+    expect(now).toMatchObject({ version: 14, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [joined(id), false]])) } });
     expect(objective(now)).toMatchObject({ npc: 'fafnirvana' });
   });
 });

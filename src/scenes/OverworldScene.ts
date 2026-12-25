@@ -11,7 +11,8 @@ import { building, creatureFace, feetOf, FLOW, flow, forestFloor, ground, itemPi
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
-import { createCreature, statsOf, seasoned } from '../core/formulas.ts';
+import { createCreature, statsOf } from '../core/formulas.ts';
+import { seasoned } from '../core/practice.ts';
 import { rollGifts } from '../core/gifts.ts';
 import type { Light } from '../core/light.ts';
 import type { Modifiers } from '../core/modifiers.ts';

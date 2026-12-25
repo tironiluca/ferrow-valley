@@ -281,7 +281,7 @@ describe('an old save', () => {
     const { found: _found, unseen: _unseen, ...rest } = newSession();
     const old = JSON.parse(JSON.stringify({ ...rest, version: 9, items: { tea: 4, salts: 2, biscuit: 0, trumpet: 7 } }));
     const now = migrate(old)!;
-    expect(now).toMatchObject({ version: 13, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
+    expect(now).toMatchObject({ version: 14, items: { tea: 4, salts: 2, trumpet: 7, fig: 0 }, found: [], unseen: 0 });
     expect(Object.keys(now.items).sort()).toEqual([...ITEMS].sort());
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());
   });

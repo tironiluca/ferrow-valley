@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createCreature, evolve, leapsAt, MAX_LEVEL, practise } from '../src/core/formulas.ts';
+import { createCreature, evolve, MAX_LEVEL } from '../src/core/formulas.ts';
+import { leapsAt, practise } from '../src/core/practice.ts';
 import { evenGifts, GRADES } from '../src/core/gifts.ts';
 import { CHAPTERS, progressOf, WORTH } from '../src/core/progress.ts';
 import { seededRng } from '../src/core/rng.ts';

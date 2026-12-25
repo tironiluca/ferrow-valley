@@ -1,3 +1,4 @@
+import { radar } from './radar.ts';
 import { catFace, stamp, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
 import type { Progress } from '../core/progress.ts';
@@ -85,6 +86,8 @@ export interface GuideSection {
 export interface BookEntry {
   name: string;
   note: string;
+  /** What it teaches, once you have seen it. */
+  lesson?: string;
   /** Called when the page comes into view. A hundred portraits at once would freeze a phone for a long time. */
   picture: () => HTMLCanvasElement;
   status: 'unknown' | 'seen' | 'met';
@@ -105,8 +108,14 @@ export interface Sheet {
   legend?: string;
   verdict: string;
   overall: string;
-  /** `now` and `normal` go from 0 to 1. `gift` is in percent, above or below normal. */
-  rows: readonly { name: string; value: string; gift: number; now: number; normal: number; about: string }[];
+  /** What it is by now, next to what it was born as. */
+  strength: { value: number; label: string; lines: readonly string[] };
+  /** Where the round chart ends. The same for everybody of a kind, so that two of them can be told apart by their shape. */
+  rim: number;
+  /** From 0 to 1: as it was born, as it is, as far as it could go, and as usual for its kind. `gift` is in percent, above or below normal. */
+  rows: readonly { name: string; value: string; gift: number; born: number; now: number; peak: number; normal: number; about: string }[];
+  /** What each of them looks like in the charts. */
+  keys: Record<'born' | 'leaps' | 'peak' | 'normal', string>;
   /** Makes room for a row's `about` as soon as you point at one. */
   note: string;
   /** They have only just joined, so the grade is news. */
@@ -669,9 +678,9 @@ export class Ui {
       const pages = el('div', 'pages');
       const pictures = gallery(panel);
       const text = t().book;
-      for (const { name, note, picture, status, alone, legend } of entries) {
+      for (const { name, note, lesson, picture, status, alone, legend } of entries) {
         const page = el('div', `page ${status}${alone ? ' alone' : ''}${legend ? ' crowned' : ''}`);
-        page.append(pictures.frame(picture), ...(legend ? [crest()] : []), el('b', '', status === 'unknown' ? text.unknown : name), ...(legend ? [el('i', '', legend)] : []), el('small', '', note));
+        page.append(pictures.frame(picture), ...(legend ? [crest()] : []), el('b', '', status === 'unknown' ? text.unknown : name), ...(legend ? [el('i', '', legend)] : []), el('small', '', note), ...(lesson ? [el('small', 'lesson', lesson)] : []));
         pages.append(page);
       }
       const close = el('button', 'back', t().common.close);
@@ -821,7 +830,7 @@ export class Ui {
   }
 
   /** One creature: its portrait, its grade, and every stat next to what is usual for its kind. */
-  sheet<T = never>({ name, about, matchups, picture, grade, verdict, overall, rows, note, legend, fresh = false }: Sheet, crew?: Crew<T>): Promise<T | undefined> {
+  sheet<T = never>({ name, about, matchups, picture, grade, verdict, overall, strength, rim, rows, keys, note, legend, fresh = false }: Sheet, crew?: Crew<T>): Promise<T | undefined> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu sheet${fresh ? ' fresh' : ''}${legend ? ' crowned' : ''}`);
       const frame = el('div', 'frame');
@@ -831,23 +840,40 @@ export class Ui {
       words.append(...(legend ? [crest()] : []), el('b', '', name), ...(legend ? [el('p', 'power', legend)] : []), el('p', '', about), el('p', 'matchups', matchups));
       const judged = el('div', 'verdict');
       judged.append(el('p', '', verdict), el('p', 'overall', overall));
+      const { chart, light } = radar(rows.map(({ name, now, peak }) => ({ name, now: now / rim, peak: peak / rim })), `${strength.label} ${strength.value}. ${rows.map((row) => `${row.name} ${row.value}`).join(', ')}`);
+      const might = el('div', 'might');
+      const total = el('p', 'total');
+      total.append(el('small', '', strength.label), el('b', '', String(strength.value)));
+      const key = el('div', 'legend');
+      for (const [kind, meaning] of Object.entries(keys)) key.append(el('i', kind), el('small', '', meaning));
+      const said = el('div');
+      said.append(total, ...strength.lines.map((line) => el('p', 'line', line)));
+      might.append(chart, said, key);
       const table = el('div', 'stats');
       const more = el('small', 'note', note);
-      for (const row of rows) {
+      rows.forEach((row, index) => {
         const line = el('button', 'stat');
         line.type = 'button';
         line.setAttribute('aria-label', `${row.name} ${row.value}. ${row.about}`);
-        for (const event of ['pointerenter', 'focus', 'click']) line.addEventListener(event, () => (more.textContent = row.about));
+        const tell = () => {
+          more.textContent = row.about;
+          light(index);
+        };
+        for (const event of ['pointerenter', 'focus', 'click']) line.addEventListener(event, tell);
         const bar = el('div', 'bar');
-        const fill = el('i');
+        const piece = (kind: string, from: number, to: number) => {
+          const part = el('i', kind);
+          part.style.left = `${Math.min(100, from * 100)}%`;
+          part.style.width = `${Math.max(0, Math.min(1, to) - from) * 100}%`;
+          return part;
+        };
         const usual = el('u');
-        fill.style.width = `${Math.min(100, row.now * 100)}%`;
         usual.style.left = `${row.normal * 100}%`;
-        bar.append(fill, usual);
+        bar.append(piece('peak', row.now, row.peak), piece('born', 0, row.born), piece('leaps', row.born, row.now), usual);
         const gift = el('span', row.gift > 0 ? 'more' : row.gift < 0 ? 'less' : '', `${row.gift > 0 ? '+' : row.gift < 0 ? '−' : '±'}${Math.abs(row.gift)}%`);
         line.append(el('span', '', row.name), bar, el('b', '', row.value), gift);
         table.append(line);
-      }
+      });
       const close = el('button', 'back', fresh ? t().common.done : t().common.back);
       const choices = el('div', 'choices');
       choices.append(more, close);
@@ -858,7 +884,7 @@ export class Ui {
         resolve(value);
       };
       close.addEventListener('click', () => answer(undefined));
-      panel.append(frame, words, judged, table, choices);
+      panel.append(frame, words, judged, might, table, choices);
       this.root.append(panel);
       if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);

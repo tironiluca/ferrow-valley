@@ -4,6 +4,7 @@ import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { FINDS, inFight, isOncePerFoe, ITEM_EFFECTS, nothing } from '../data/items.ts';
 import { WANTS, type Creature, type ElementId, type ItemId, type Move, type Stats, type TrainedStat, type VowKind, type Want } from './types.ts';
+import { learnFrom } from './practice.ts';
 import { pick, pickWeighted, type Rng } from './rng.ts';
 
 /*
@@ -505,8 +506,10 @@ function grantXp(state: BattleState, events: BattleEvent[], rng: Rng): void {
     if (member.hp <= 0) return member;
     const share = index === state.active ? 1 : state.modifiers.benchShare;
     const amount = Math.max(1, Math.round(full * share * attention(member.level, state.wild.level)));
-    const { creature, levels, leaps, learned } = gainXp(member, amount, rng);
-    events.push({ type: 'xp', index, amount, levels, before: statsOf(member), leaps, creature: { ...creature }, learned: learned.map((id) => moveOf(id, creature.species)) });
+    // Everybody watches, but only whoever stood in front learns from it.
+    const lesson = index === state.active ? learnFrom(member, state.wild.species, rng) : { creature: member, leaps: [] };
+    const { creature, levels, leaps, learned } = gainXp(lesson.creature, amount, rng);
+    events.push({ type: 'xp', index, amount, levels, before: statsOf(member), leaps: [...lesson.leaps, ...leaps], creature: { ...creature }, learned: learned.map((id) => moveOf(id, creature.species)) });
     return creature;
   });
 }

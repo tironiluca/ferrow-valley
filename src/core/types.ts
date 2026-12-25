@@ -195,8 +195,10 @@ export interface Creature {
   moves: MoveId[];
   /** Learned, but there was no room. You are asked about these after the fight. */
   offered: MoveId[];
-  /** How often each stat has taken a leap. Nobody chooses these: see practise() in core/formulas.ts. */
+  /** How often each stat has taken a leap. Nobody chooses these: see core/practice.ts. */
   training: Training;
+  /** What it has picked up from those it has beaten since its last leap. */
+  lessons: Training;
   /** The level at which you last said "not yet" to evolving. It asks again after the next level. */
   waitedAt?: number;
 }

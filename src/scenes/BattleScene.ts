@@ -576,6 +576,7 @@ export class BattleScene extends Phaser.Scene {
         if (event.index === next.active) this.showMine(event.creature, next.glory);
         if (event.levels > 0 && event.index === next.active) void this.magic((s) => s.triumph(this.spot('ally')));
         if (event.levels > 0) await this.ui.announce(text.levelUp(event.creature.species, event.creature.level), gainsOf(event));
+        else for (const stat of event.leaps) await this.ui.announce(text.leaps(event.creature.species, stat));
         for (const move of event.learned) await this.ui.announce(text.learns(event.creature.species, move.id));
         return;
       case 'fled':

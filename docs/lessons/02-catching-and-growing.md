@@ -46,6 +46,8 @@ keeps people paying. It works, and it is a lie. Here a near miss is information:
 - **A level** gives a little of everything, so you never regret one.
 - **A leap** is 4% in one of seven stats, on top. It comes by itself with a level, and dice decide where it goes. The dice are loaded: what a
   creature is good at comes up more often, so a quick one usually gets quicker, and now and then somebody surprises you.
+- **A lesson** loads them a bit more. Whoever stands in front learns from the creature it beats: ten bats, and the next leap is probably in
+  Speed. Pokémon calls these *effort values*. There they are a secret, and here the Roll of Honour says who teaches what.
 - **The bench earns half.** With nothing, you would only ever use one creature. With everything, it wouldn't matter who fights.
 
 The danger is the **grind**: repeating something that stopped being interesting because the number has to go up. A test
@@ -54,7 +56,20 @@ guards against it, *gives you the first evolution within chapter one, without gr
 Leaps used to be points that you handed out yourself. It looked like a decision. But with six in the party that was a form to fill in after
 every battle, and nearly always with the same answer. **A choice that is always the same isn't a choice, it's a chore.** Now it is a small
 surprise instead, and two Thatchlings still grow up differently. The choices that were interesting are still yours: who comes along, which five
-moves, which skills.
+moves, which skills, and who fights whom.
+
+### The grade that lied
+
+A player had two Beamoths. The one with an S looked worse than the one with a B, only three levels apart. Nothing was broken. The grade is what
+somebody was *born* with, and a leap is worth almost as much as the whole distance between a B and an S. The B had taken twelve of them in the one stat it
+fights with. There were two real mistakes behind that question, and neither was in the numbers:
+
+1. **The page showed the birth in big letters, and the life in small ones.** Now there is a second number next to the grade: Strength, all eight
+   stats added up. The bars have three parts: born with, leaps, and what is still possible.
+2. **Late arrivals never caught up.** Creatures in the wild take fewer leaps, and nothing gave them back. So the best grade in the game was worth less than
+   an early start. Now three wins make up for one missed leap.
+
+**When a player says a number is wrong, first find out what they expected it to mean.**
 
 ## 5. Evolution
 

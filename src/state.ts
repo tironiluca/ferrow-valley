@@ -1,4 +1,5 @@
-import { createCreature, practise, untrained } from './core/formulas.ts';
+import { createCreature } from './core/formulas.ts';
+import { practise, untrained } from './core/practice.ts';
 import { freshBoard, type Board } from './core/field.ts';
 import { firstMoves } from './core/moves.ts';
 import { evenGifts, type Grade } from './core/gifts.ts';
@@ -15,7 +16,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 13;
+  version: 14;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -73,7 +74,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 13,
+    version: 14,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -208,7 +209,7 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       'beatRainbow', 'beatHeel', 'beatPandora', 'beatAtlas',
     ];
     const grown = (creatures: Trainee[], shelf: number) =>
-      creatures.map(({ points, ...c }, i) => practise(c, points, seededRng(c.level * 100 + shelf + i)).creature);
+      creatures.map(({ points, ...c }, i) => practise({ ...c, lessons: untrained() }, points, seededRng(c.level * 100 + shelf + i)).creature);
     return {
       ...save,
       version: 8,
@@ -260,6 +261,12 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   12: (save) => {
     const beasts = ['Fafnirvana', 'Krakendelabra', 'Ragnarook'].flatMap((name) => [[`heard${name}`, false], [`joined${name}`, false]]);
     return { ...save, version: 13, flags: { ...save.flags, ...Object.fromEntries(beasts) } };
+  },
+  // Until version 13 nobody learned anything from anybody. The slate starts clean, and whoever has leaps to make up for can begin with the next fight.
+  13: (save) => {
+    const schooled = (creature: Creature): Creature => ({ ...creature, lessons: untrained() });
+    const away = save.away as Creature | null;
+    return { ...save, version: 14, party: save.party.map(schooled), lodge: save.lodge.map(schooled), away: away && schooled(away) };
   },
 };
 
