@@ -340,6 +340,21 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .page.unknown, .page.seen { background: #0a113066; }
 .page.unknown canvas, .page.seen canvas { filter: brightness(0) drop-shadow(0 0 3px #b9ccff99); }
 .page.unknown canvas { opacity: 0.55; }
+/* The register is a book: known creatures are painted on warm paper, and the empty places wait in ink. */
+.book { background: linear-gradient(160deg, #47443d, #292e34 65%, #1c2834); }
+.book > p { padding-bottom: 10px; border-bottom: 1px solid #c9ab7066; font-weight: 700; }
+.book .page:not(.crowned) {
+  color: #2e2933;
+  text-shadow: none;
+  background: linear-gradient(145deg, #fff5dc, #e6d5aa);
+  box-shadow: inset 0 0 0 1px #b19a6f, inset 0 0 0 3px #f6e8c1, 0 3px 8px #1119;
+  border-radius: 6px;
+}
+.book .page:not(.crowned) small, .book .page:not(.crowned) .lesson { color: #594733; }
+.book .page:not(.crowned) .frame { background: radial-gradient(ellipse at 50% 70%, #b9955644, transparent 70%); }
+.book .page:not(.crowned):is(.unknown, .seen) { background: linear-gradient(145deg, #e4d4b0, #c8b791); }
+.book .page:not(.crowned):is(.unknown, .seen) canvas { filter: brightness(0) drop-shadow(0 1px 2px #6c584466); }
+.book .page:not(.crowned).unknown canvas { opacity: 0.38; }
 
 /* You may know that they exist. That is what makes them legends. */
 .page.crowned { background: linear-gradient(168deg, #a8762f80, #3a2350cc); box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 26px #ffcf5a40; }
@@ -455,10 +470,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .sheet .might { grid-column: 1 / -1; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0 14px; padding: 4px 10px; border-radius: 10px; background: #0a113059; }
 .sheet .might .radar { grid-row: 1 / 3; width: 100%; }
 .sheet .might > div:not(.legend) { align-self: center; }
-.sheet .might .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.sheet .might .total b + small { margin-left: 8px; }
-.sheet .might .total small { color: var(--faint); }
-.sheet .might .total b { font-size: calc(var(--text) * 1.9); line-height: 1.1; }
+.sheet .profile-summary .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.sheet .profile-summary .total b + small { margin-left: 8px; }
+.sheet .profile-summary .total small { color: var(--faint); }
+.sheet .profile-summary .total b { font-size: calc(var(--text) * 1.9); line-height: 1.1; }
 .sheet .might .line { font-size: var(--note); }
 .radar .ring { fill: none; stroke: #ffffff26; }
 .radar .peak { fill: #ffffff14; stroke: #e6ecff; stroke-width: 1.5; stroke-dasharray: 4 3; }
@@ -473,10 +488,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .sheet .stat b, .sheet .stat span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .sheet .stats .more { color: var(--good); }
 .sheet .stats .less { color: var(--bad); }
+.sheet .profile-summary { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid #c9ab7055; background: #0a162b60; }
+.sheet .profile-summary .total { margin: 0; min-height: 0; }
+.sheet .profile-toggle { min-height: 44px; padding: 8px 12px; border-radius: 7px; color: var(--gold); background: #ffffff10; box-shadow: inset 0 0 0 1px #c9ab7073; font-size: var(--note); text-align: left; }
+.sheet .profile-toggle::after { content: '▸'; margin-left: 9px; }
+.sheet .profile-toggle[aria-expanded=true]::after { content: '▾'; }
+.sheet .profile-toggle:hover { background: #ffffff1a; }
+.sheet .profile-details { grid-column: 1 / -1; display: grid; gap: 10px; }
 .sheet .note, .sheet .choices { grid-column: 1 / -1; margin: 0; }
-/* What a stat is for has to be in sight while you press them, so it stays at the bottom, together with the way out. */
+/* The explanation sits with the statistics; the way out is always visible. */
 .sheet .note { min-height: 2.6em; color: var(--faint); font-size: var(--note); }
-.sheet .choices { padding-top: 6px; background: #17245a; box-shadow: 0 -8px 10px #17245a; }
+.sheet .choices { padding-top: 6px; background: #172a3d; box-shadow: 0 -8px 10px #172a3d; }
 
 /* A new level. Whatever took a leap gets a star. A name never gives way to a number: if the text is too large for two columns, there is one. */
 .panel p:has(+ .gains) { min-height: 0; }

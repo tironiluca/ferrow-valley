@@ -806,6 +806,8 @@ export const en = {
 
   /** The page about one creature. */
   info: {
+    showDetails: 'Show detailed statistics',
+    hideDetails: 'Hide detailed statistics',
     element: (element: ElementId) => `${elements[element][0]!.toUpperCase()}${elements[element].slice(1)}.`,
     /** What to look out for, on both sides. Plain has no enemies and no opinions. */
     matchups: (beats: readonly ElementId[], fears: readonly ElementId[]) =>

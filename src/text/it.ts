@@ -793,6 +793,8 @@ export const it: Messages = {
   },
 
   info: {
+    showDetails: 'Mostra le statistiche dettagliate',
+    hideDetails: 'Nascondi le statistiche dettagliate',
     element: (element) => `${capital(elements[element])}.`,
     matchups: (beats, fears) =>
       beats.length === 0 ? 'Nessun elemento ci guadagna o ci perde.' : `Batte ${beats.map((id) => theElement[id]).join(' e ')}. Teme ${fears.map((id) => theElement[id]).join(' e ')}.`,

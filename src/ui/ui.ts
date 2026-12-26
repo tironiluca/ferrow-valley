@@ -972,8 +972,8 @@ export class Ui {
       for (const each of [strength, strength.then]) if (each) total.append(el('small', '', each.label), el('b', '', String(each.value)));
       const key = el('div', 'legend');
       for (const [kind, meaning] of Object.entries(keys)) key.append(el('i', kind), el('small', '', meaning));
-      const said = el('div');
-      said.append(total, ...strength.lines.map((line) => el('p', 'line', line)));
+      const said = el('div', 'training');
+      said.append(...strength.lines.map((line) => el('p', 'line', line)));
       might.append(chart, said, key);
       const table = el('div', 'stats');
       const more = el('small', 'note', note);
@@ -1002,7 +1002,24 @@ export class Ui {
       });
       const close = el('button', 'back', fresh ? t().common.done : t().common.back);
       const choices = el('div', 'choices');
-      choices.append(more, close);
+      choices.append(close);
+      const summary = el('div', 'profile-summary');
+      const detailButton = el('button', 'profile-toggle', t().info.showDetails);
+      detailButton.type = 'button';
+      detailButton.setAttribute('aria-expanded', 'false');
+      detailButton.setAttribute('aria-controls', 'profile-details');
+      summary.append(total, detailButton);
+      const details = el('div', 'profile-details');
+      details.id = 'profile-details';
+      details.hidden = true;
+      details.append(might, table, more);
+      const toggle = () => {
+        details.hidden = !details.hidden;
+        detailButton.setAttribute('aria-expanded', String(!details.hidden));
+        detailButton.textContent = details.hidden ? t().info.showDetails : t().info.hideDetails;
+        this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
+      };
+      detailButton.addEventListener('click', toggle);
       let dismiss = () => {};
       const answer = (value: T | undefined) => {
         dismiss();
@@ -1010,7 +1027,7 @@ export class Ui {
         resolve(value);
       };
       close.addEventListener('click', () => answer(undefined));
-      panel.append(frame, words, judged, might, table, choices);
+      panel.append(frame, words, judged, summary, details, choices);
       this.root.append(panel);
       if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
@@ -1234,7 +1251,8 @@ export class Ui {
     event.preventDefault();
     event.stopImmediatePropagation();
     const [dx, dy] = way as [number, number];
-    const buttons = [...(menu.querySelector('.choices') ?? menu).querySelectorAll('button')].filter((b) => !b.disabled);
+    const buttons = [...(menu.matches('.sheet') ? menu : (menu.querySelector('.choices') ?? menu)).querySelectorAll('button')]
+      .filter((b) => !b.disabled && b.getClientRects().length > 0);
     const now = document.activeElement as HTMLButtonElement;
     if (!buttons.includes(now)) return buttons[0]?.focus();
     // Rows are not all equally long, so this goes by what you see and not by counting. Off the end of a row, on to the next.

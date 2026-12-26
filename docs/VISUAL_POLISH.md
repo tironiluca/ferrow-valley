@@ -15,7 +15,18 @@ not add another thing to learn.
 
 Implementation: `src/ui/ui.ts`, `src/ui/ui.css`, `src/scenes/Menus.ts`.
 
+## 2. Illustrated registers and readable profiles
+
+The Roll of Honour uses warm illustrated pages for ordinary creatures; unknown and seen entries remain silhouettes,
+and legends retain their distinctive gold treatment. Portrait generation is still deferred until a page is near the viewport.
+
+Creature profiles now keep the portrait, identity, grade, elemental matchups and strength in view, with the radar chart,
+training information and all eight detailed stats in an explicitly labelled disclosure. Nothing is removed from the profile.
+The disclosure works with a keyboard and updates the crew's layout when opened. Both languages have matching labels.
+
+Implementation: `src/ui/ui.ts`, `src/ui/ui.css`, `src/text/en.ts`, `src/text/it.ts`.
+
 ## Next visual passes
 
-Creature presentation and readable profiles, room framing, animation and combat feedback. Implement and verify each
+Room framing, animation and combat feedback. Implement and verify each
 pass separately; retain existing accessibility and reduced-motion behaviour.
