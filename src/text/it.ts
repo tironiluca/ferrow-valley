@@ -757,7 +757,7 @@ export const it: Messages = {
     },
     growing: {
       title: 'Come si cresce',
-      about: 'Nessuno compila moduli. Una creatura diventa quello che le capita, e quello che le capita lo scegli tu.',
+      about: 'Nessuno compila moduli. Una creatura diventa quello che le capita, e quello che le capita lo scegli tu. Chi è ancora in piedi impara dallo scontro. Gli avversari più forti delle ultime prove insegnano di più, e i compagni rimasti indietro di vari livelli imparano di più dalla panchina.',
       grade: { name: 'Grado', text: 'Com’è alla nascita. Nessuna battaglia lo cambia. Scintille, candele e una certa lanterna sì.' },
       strength: { name: 'Forza', text: 'Com’è adesso: nascita, livello e balzi, tutto sommato. Sale a ogni livello, quindi dice chi può combattere oggi.' },
       promise: { name: 'Al livello 100', text: 'La stessa creatura in cima alla salita, cresciuta e con la fortuna di tutti da qui in poi. Il livello non conta più, quindi due creature si confrontano con questa.' },

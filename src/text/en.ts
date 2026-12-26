@@ -769,7 +769,7 @@ export const en = {
     },
     growing: {
       title: 'How they grow',
-      about: 'There is no form to fill in. A creature turns into what happens to it, and what happens to it is up to you.',
+      about: 'There is no form to fill in. A creature turns into what happens to it, and what happens to it is up to you. Everyone still standing learns from a fight. Stronger late-game opponents teach more, and companions who are several levels behind learn more from the bench.',
       grade: { name: 'Grade', text: 'What it was born with. No fight can change it. Sparks, candles and a certain lantern can.' },
       strength: { name: 'Strength', text: 'What it is now: birth, level and leaps, all added up. It grows with every level, so it tells you who can fight today.' },
       promise: { name: 'At level 100', text: 'The same creature at the very top, grown up and with average luck from here on. The level makes no difference any more, so this is the one to compare two creatures by.' },

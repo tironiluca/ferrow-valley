@@ -78,6 +78,7 @@ Serve Node 22.18 o successivo.
 npm install
 npm run dev       # gioca su http://localhost:5173
 npm test          # regole, mappa, storia, traduzioni e bilanciamento
+npm run progression # confronto della progressione e del recupero dei compagni
 npm run build     # un solo file: dist/index.html
 ```
 
@@ -90,6 +91,8 @@ npm run build     # un solo file: dist/index.html
 Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base e il totale.
 
 Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) descrivono le modifiche apportate.
+
+Le [note sul bilanciamento](docs/PROGRESSION.md) (in inglese) documentano l’esperienza più generosa nelle prove avanzate e il recupero dei compagni rimasti indietro.
 
 L’inquadratura delle mappe ha un modulo separato (`WorldCamera.ts`), con geometria verificata dai test.
 

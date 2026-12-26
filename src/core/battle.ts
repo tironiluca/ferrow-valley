@@ -1,4 +1,4 @@
-import { attention, damage, effectiveness, gainXp, hitChance, LUCKY, luckyChance, nailsFor, recruitChance, rollLuck, statsOf, SWAYED, typicalDamage, xpReward } from './formulas.ts';
+import { battleXp, damage, effectiveness, gainXp, hitChance, LUCKY, luckyChance, nailsFor, recruitChance, rollLuck, statsOf, SWAYED, typicalDamage } from './formulas.ts';
 import { moveOf, movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
@@ -502,11 +502,9 @@ function catchBreath(state: BattleState): void {
 
 /** Recruiting pays the same as winning, so the game never punishes you for making a friend. */
 function grantXp(state: BattleState, events: BattleEvent[], rng: Rng): void {
-  const full = Math.round(xpReward(state.wild) * state.modifiers.xpRate);
   state.party = state.party.map((member, index) => {
     if (member.hp <= 0) return member;
-    const share = index === state.active ? 1 : state.modifiers.benchShare;
-    const amount = Math.max(1, Math.round(full * share * attention(member.level, state.wild.level)));
+    const amount = battleXp(member.level, state.wild, index === state.active, state.modifiers);
     // Everybody watches, but only whoever stood in front learns from it.
     const lesson = index === state.active ? learnFrom(member, state.wild.species, rng, state.modifiers.lessons) : { creature: member, leaps: [] };
     const { creature, levels, leaps, learned } = gainXp(lesson.creature, amount, rng);

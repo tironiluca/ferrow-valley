@@ -49,7 +49,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Odds on the button | The chance of a yes if you are right, and if you are wrong. Never which one is right | You can compare a gold-edged vow with one more round |
 | The team above the menu | Six faces, with their HP as a ring. Swiping looks at the next one and costs nothing; only the button sends somebody in | You decide on a switch before you pay for it |
 | A light, once or twice | An S lights up once when you meet it, an S+ twice | A reason to get out the good paper, before you know why |
-| Levels and leaps | XP for the whole party, half on the bench. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
+| Levels and leaps | XP for the whole standing party, normally half on the bench; late opponents teach more and behind-level companions catch up. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
 | Lessons and strength | Whoever stands in front learns from those it beats, and that decides where its next leap probably goes. Late arrivals make up for missed leaps the same way. Strength is everything added up, next to a chart of what is still possible. The number behind it leaves the level out: the same creature at level 100, grown up, with average luck from here on | The grade is who you were born as, strength is who you are. Who fights whom becomes a decision |
 | Four brakes | A level takes more fights the higher you are, from two at the start to eight. You learn little from somebody far below you. Wild creatures only get stronger when the story moves on. Challengers who are behind catch up most of the way | It should take an adventure to get to 100, not an evening next to a field |
 | Evolution | Families of three: somebody small, somebody grown, somebody to look up to. They ask you first, and you can say "not yet" | A reward you can see from a distance |
@@ -149,4 +149,6 @@ whether asking creatures to join you is fun.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. The wonders are half of that: creatures help with
   places now. What could they do for people?
 - **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
-  The bottom half has the best puzzles and the fewest reasons to be there. It would be nicer if somebody in the story needed something from down there.
+  Higher-level opponents now teach more, with an estimated 40% reduction in equivalent active same-level wins from 20 to 96;
+  late bench companions catch up faster. XP thresholds and the opening curve stay intact. The bottom half still has the best puzzles
+  and the fewest reasons to be there. Further playtesting and milestone rewards remain open: see [progression](PROGRESSION.md).

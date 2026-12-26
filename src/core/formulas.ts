@@ -177,17 +177,31 @@ export function recruitChance(
 
 /** What a fair fight is worth. Both sides of the curve are written in these, so the curve can be read in fights and not in points. */
 const LESSON = 8;
-/** Fair fights for one level: two at the start, four at 25, six at 50, eight at the end. The first versions had one, always, and that was no curve at all. */
+/** Base XP target in pre-bonus fair fights. Keep the written XP thresholds and existing saves intact. */
 export const fightsFor = (level: number): number => 0.8 * Math.sqrt(level);
 export const xpToNext = (level: number): number => Math.round(LESSON * level * fightsFor(level));
-/** Somebody stronger than usual teaches you more than usual. */
-export const xpReward = (wild: Creature): number => Math.round(LESSON * wild.level * powerOf(wild));
+/** Beyond the story, a worthy opponent teaches more. Equal-level encounters plateau at about 3.6 wins per level. */
+export const lateRewardMultiplier = (level: number): number => Math.max(1, Math.sqrt(level / 20));
+/** Somebody stronger than usual teaches you more than usual; weak opponents cannot grant the late-game bonus. */
+export const xpReward = (wild: Creature): number => Math.round(LESSON * wild.level * powerOf(wild) * lateRewardMultiplier(wild.level));
 /**
  * How much of that sticks. From somebody your own size, all of it. From somebody ten levels below you, hardly anything, so an easy
  * place stops being worth your time long before it stops being easy, and nobody has to put up a sign. It works both ways: whoever
  * is behind catches up.
  */
 export const attention = (learner: number, teacher: number): number => Math.min(1.5, ((2 * teacher + 10) / (teacher + learner + 10)) ** 3.5);
+/** Behind by more than three levels in a mature fight? The bench learns more, but never more than the active learner's share. */
+export function benchRate(learner: number, teacher: number, base: number): number {
+  return teacher < 20 ? base : Math.min(1, base + Math.min(0.25, Math.max(0, teacher - learner - 3) * 0.035));
+}
+
+/** The same arithmetic for an actual battle, its previews and a balance simulation. */
+export function battleXp(learner: number, wild: Creature, active: boolean, modifiers: Pick<Modifiers, 'xpRate' | 'benchShare'> = NO_MODIFIERS): number {
+  const full = Math.round(xpReward(wild) * modifiers.xpRate);
+  const share = active ? 1 : benchRate(learner, wild.level, modifiers.benchShare);
+  return Math.max(1, Math.round(full * share * attention(learner, wild.level)));
+}
+
 /** What is left in the grass afterwards. A cup of tea costs about one fight. */
 export const nailsFor = (wild: Creature): number => 2 + Math.ceil(wild.level / 2);
 

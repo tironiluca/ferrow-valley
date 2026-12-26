@@ -27,7 +27,7 @@ up with you, so the experience kept growing.
 
 One big brake feels like a wall. So there are four, and you hardly notice any of them:
 
-- **A curve that is a curve.** Two fair fights for a level at the start, four at 25, eight at the end. It is written in fights and not in points (`fightsFor`), because fights are what you can feel.
+- **A curve that is a curve.** At the time of this lesson: two fair fights for a level at the start, four at 25, eight at the end. It is written in fights and not in points (`fightsFor`), because fights are what you can feel. A later [progression pass](../PROGRESSION.md) kept the early curve and saved XP targets, but increased the reward for strong opponents so that the late cost stays near four.
 - **Attention.** You learn everything from somebody your own size, and hardly anything from somebody ten levels below you. An easy place stops being worth your time, and nobody had to
   put up a sign. It works the other way round as well: whoever is behind catches up.
 - **The story is the speed limit.** Wild creatures only get stronger when something has happened. There is nothing to gain from standing in the first field for an evening, and nothing to lose either.

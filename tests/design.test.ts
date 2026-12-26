@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
 import { legendaryChance, rollWild } from '../src/core/encounter.ts';
-import { attention, createCreature, evolve, gainXp, MAX_LEVEL, nailsFor, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
+import { attention, battleXp, createCreature, evolve, gainXp, MAX_LEVEL, nailsFor, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
 import { leapsAt, MOST_TRAINING, practise, seasoned } from '../src/core/practice.ts';
 import { canForget, decline, MOVE_SLOTS, movesOf, remember, repertoire } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
@@ -262,7 +262,7 @@ describe('growth', () => {
 
   it('goes on to level 100, and gets longer without ever becoming a wall', () => {
     const fights = (level: number) => Math.ceil(xpToNext(level) / xpReward(createCreature('gableback', level)));
-    expect([5, 25, 50, 99].map(fights)).toEqual([2, 4, 6, 8]);
+    expect([5, 25, 50, 99].map(fights)).toEqual([2, 4, 4, 4]);
     for (let level = 2; level < MAX_LEVEL; level++) expect(fights(level), String(level)).toBeGreaterThanOrEqual(fights(level - 1));
     for (const species of ['mansaurd', 'beamoth', 'fenriver'] as const) {
       const { turns } = simulate({ species, level: MAX_LEVEL }, { species, level: MAX_LEVEL }, undefined, 200);
@@ -476,7 +476,7 @@ describe('the brakes', () => {
     for (let i = 0; i < minutes * 1.5; i++) {
       const best = Math.max(...party.map((c) => c.level));
       const { species, level } = rollWild(rows, undefined, m, rng, { best, upTo });
-      party = party.map((c, k) => gainXp(c, xpReward(createCreature(species, level)) * m.xpRate * (k === i % 3 ? 1 : m.benchShare) * attention(c.level, level), rng).creature);
+      party = party.map((c, k) => gainXp(c, battleXp(c.level, createCreature(species, level), k === i % 3, m), rng).creature);
     }
     return Math.max(...party.map((c) => c.level));
   };
