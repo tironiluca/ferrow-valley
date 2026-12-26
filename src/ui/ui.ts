@@ -167,6 +167,8 @@ export interface MenuLook<T = unknown> {
   roster?: boolean;
   /** Cards with a thing on them. On a phone, one per line. */
   shelf?: boolean;
+  /** Cards, one per line, wherever you are. */
+  single?: boolean;
 }
 
 export interface HudHandlers {
@@ -521,10 +523,10 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { crew, vitals, purse, vows, focus = 0, columns = 3, list = false, rows = false, shelf = false, roster = shelf }: MenuLook<T> = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { crew, vitals, purse, vows, focus = 0, columns = 3, list = false, rows = false, shelf = false, roster = shelf, single = false }: MenuLook<T> = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu${roster ? ' wide' : ''}`);
-      const grid = el('div', `choices${list ? ' list' : shelf ? ' roster shelf' : roster ? ' roster' : rows ? ' rows' : ''}`);
+      const grid = el('div', `choices${list ? ' list' : shelf ? ' roster shelf' : roster ? ` roster${single ? ' single' : ''}` : rows ? ' rows' : ''}`);
       const pictures = gallery(panel);
       grid.style.setProperty('--columns', String(columns));
       grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
@@ -919,6 +921,28 @@ export class Ui {
     return closed;
   }
 
+  /** The other way round: a text that you bring along. Undefined if you would rather not. */
+  takeIn(title: string, line: string, action: string, back: string): Promise<string | undefined> {
+    return new Promise((resolve) => {
+      const panel = el('div', 'panel card');
+      const field = el('textarea', 'copy');
+      field.spellcheck = false;
+      field.setAttribute('aria-label', title);
+      const [yes, no] = [el('button', '', action), el('button', 'back', back)];
+      const close = (answer: string | undefined) => {
+        panel.remove();
+        resolve(answer);
+      };
+      yes.addEventListener('click', () => close(field.value));
+      no.addEventListener('click', () => close(undefined));
+      const foot = el('div', 'foot');
+      foot.append(no, yes);
+      panel.append(el('h1', '', title), el('p', '', line), field, foot);
+      this.root.append(panel);
+      field.focus({ preventScroll: true });
+    });
+  }
+
   /** Something to hold, and to look at for as long as you like. */
   paper(paper: Paper): Promise<void> {
     return this.sheetOf(`panel card paper ${paper.mark}`, drawPaper(paper), paper.button);
@@ -1062,6 +1086,12 @@ export class Ui {
     const confirm = event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'e';
     const menu = this.root.querySelector('.menu, .card');
     if (!menu && !this.advance) return;
+    // Whoever is writing gets every key, including the ones that walk.
+    if (event.target instanceof HTMLTextAreaElement && !event.target.readOnly) {
+      event.stopImmediatePropagation();
+      if (event.key === 'Escape') menu?.querySelector<HTMLButtonElement>('.back')?.click();
+      return;
+    }
 
     if (confirm) {
       event.preventDefault();

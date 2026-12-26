@@ -509,10 +509,10 @@ export const en = {
     guide: 'How it works',
     guideDetail: 'Vows, food and rest (H)',
     language: 'Language',
-    copy: 'Copy the save',
-    copyDetail: 'Your whole saga, as text',
-    restart: 'New game',
-    restartDetail: 'The legend starts over',
+    save: 'Save',
+    saveDetail: 'Three slots, and a copy as text',
+    load: 'Load',
+    loadDetail: 'Go back, or start a new game',
   },
 
   progress: {
@@ -541,12 +541,56 @@ export const en = {
     points: (name: string, count: string, points: number, worth: number) => `${name}: ${count}. That’s ${points} of ${worth} points.`,
   },
 
+  saves: {
+    /** For dates. The valley spells honour with a U. */
+    locale: 'en-GB',
+    save: 'The game saves by itself after every step, over and over. What you put in here stays the way it is.',
+    load: 'Which saga would you like to go back to?',
+    slot: (n: string) => `Slot ${n}`,
+    before: 'Before that',
+    beforeDetail: 'Where you were before you last loaded',
+    /** `chapter`: 7 is after the end. */
+    where: (name: string, chapter: number, percent: number) => `${name}: ${chapter > 6 ? 'after the end' : `chapter ${chapter}`}, ${percent}%`,
+    who: (lead: string, level: number, when: string) => `${lead}, Lv ${level}. ${when}`,
+    empty: 'Empty',
+    newer: 'From a newer version of the game',
+    unreadable: 'Nobody can read this any more',
+    copy: 'Copy as text',
+    copyDetail: 'For another browser, or to be safe',
+    paste: 'Paste a text',
+    pasteDetail: 'A save that you copied somewhere else',
+    restart: 'New game',
+    restartDetail: 'The legend starts over',
+
+    overwrite: 'There’s already a saga in there. Write over it?',
+    overwriteNo: 'Leave it',
+    overwriteYes: 'Write over it',
+    saved: '(Saved. The scribe blots the page, and asks how many Ms there are in “mighty”.)',
+    refused: 'This browser won’t let the game keep anything. Copy your save as text instead, and put it somewhere safe.',
+
+    goBack: 'Go there? Where you are now is kept, under “Before that”.',
+    goBackLost: 'Go there? This browser won’t let the game keep anything, so where you are now will be gone.',
+    goBackNo: 'Stay here',
+    goBackYes: 'Load',
+    loaded: '(You have the feeling that you’ve been here before.)',
+
+    pasteTitle: 'Paste a save',
+    pasteHow: 'Put the whole text in here, from the first bracket to the last.',
+    pasteYes: 'Read it',
+    pasteNewer: 'That’s a save from a newer version of the game. Reload the page, and try again.',
+    pasteUnreadable: 'That isn’t a save, or a piece of it is missing. Nothing has changed.',
+  },
   copied: {
     done: '(The whole saga is on the clipboard, as text. Paste it wherever somebody should read it.)',
     title: 'Copy it by hand',
     byHand: 'This browser won’t hand over the clipboard. Your save is below: select all of it and copy it.',
   },
-  restart: { prompt: 'Start again from the first day? This deletes your save.', no: 'Keep playing', yes: 'Start again' },
+  restart: {
+    prompt: 'Start again from the first day? Your slots stay as they are, and this game is kept under “Before that”.',
+    promptLost: 'Start again from the first day? This browser won’t let the game keep anything, so this one will be gone.',
+    no: 'Keep playing',
+    yes: 'Start again',
+  },
 
   book: {
     title: (met: number, all: number, seen: number) => `Roll of Honour. ${met} of ${all} met, ${seen} seen.`,

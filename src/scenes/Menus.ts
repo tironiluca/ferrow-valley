@@ -6,7 +6,7 @@ import { MOST, evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/g
 import { isUntouched } from '../core/field.ts';
 import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
-import { progressOf } from '../core/progress.ts';
+import { chapterOf, progressOf } from '../core/progress.ts';
 import { helps, treat } from '../core/satchel.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
 import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
@@ -22,6 +22,7 @@ import { laurels, wildLimit } from '../data/story.ts';
 import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
+import { canKeep, fromText, isSaved, keep, slotAt, SLOT_IDS, type Slot, type SlotId } from '../saves.ts';
 import { asText, meet, saveLanguage, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
@@ -33,7 +34,10 @@ export interface MenuHost {
   readonly modifiers: Modifiers;
   refresh(): void;
   showEvolution(from: SpeciesId, into: SpeciesId): Promise<void>;
-  restart(): Promise<void>;
+  /** True if you did it. */
+  restart(): Promise<boolean>;
+  /** Go on from somewhere else. */
+  resume(session: Session): Promise<void>;
   /** Back to where you came in, and everything you have pushed around as well. */
   startOver(): Promise<void>;
   /** Back to the last kettle, through the air. */
@@ -50,6 +54,20 @@ const NAMED = 8;
 const FOOD = ['tea', 'stew', 'nectar', 'porridge', 'fig', 'salts', 'feather'] as const satisfies readonly ItemId[];
 
 const fearsOf = (element: ElementId): ElementId[] => ELEMENTS.filter((other) => BEATS[other].includes(element));
+
+const loaded = (slot: Slot): Session | undefined => (isSaved(slot) ? slot.session : undefined);
+/** What you recognise a save by: how far it was, who was walking in front, and when. */
+function slotCard(id: SlotId): Pick<Option<SlotId>, 'label' | 'detail' | 'picture'> {
+  const text = t().saves;
+  const name = id === 'before' ? text.before : text.slot(id);
+  const slot = slotAt(id);
+  if (!isSaved(slot)) return { label: name, detail: slot === 'empty' && id === 'before' ? text.beforeDetail : text[slot] };
+  const { at, session } = slot;
+  const { species, level } = session.party[0]!;
+  const { percent } = progressOf(session);
+  const when = new Intl.DateTimeFormat(text.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(at);
+  return { label: text.where(name, chapterOf(session), percent), detail: text.who(SPECIES[species].name, level, when), picture: () => stamp(species) };
+}
 
 /** Everything you can open while standing around: the team, their moves, your skills, the shop, the Roll of Honour. */
 export class Menus {
@@ -94,9 +112,9 @@ export class Menus {
         { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), value: 'progress' as const },
         { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
         { label: text.guide, detail: text.guideDetail, value: 'guide' as const },
+        { label: text.save, detail: text.saveDetail, value: 'save' as const },
+        { label: text.load, detail: text.loadDetail, value: 'load' as const },
         { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
-        { label: text.copy, detail: text.copyDetail, value: 'copy' as const },
-        { label: text.restart, detail: text.restartDetail, value: 'restart' as const },
         { label: t().common.close, back: true, value: undefined },
       ]);
       if (choice === 'team') await this.openTeam();
@@ -112,8 +130,10 @@ export class Menus {
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'guide') await this.openGuide();
       else if (choice === 'language') await this.openLanguages();
-      else if (choice === 'copy') await this.copySave();
-      else if (choice === 'restart') return this.host.restart();
+      else if (choice === 'save') await this.openSave();
+      else if (choice === 'load') {
+        if (await this.openLoad()) return;
+      }
       else return;
     }
   }
@@ -200,6 +220,59 @@ export class Menus {
       { label: t().common.back, back: true, value: undefined },
     ], { roster: true });
     return chosen && [chosen];
+  }
+
+  /** Three pages that only change when you say so. */
+  private async openSave(): Promise<void> {
+    const text = t().saves;
+    for (;;) {
+      const chosen = await this.ui.choose(text.save, [
+        ...SLOT_IDS.map((id) => ({ ...slotCard(id), value: id })),
+        { label: text.copy, detail: text.copyDetail, slim: true, value: 'copy' as const },
+        { label: t().common.back, back: true, value: undefined },
+      ], { roster: true, single: true });
+      if (!chosen) return;
+      if (chosen === 'copy') {
+        await this.copySave();
+        continue;
+      }
+      // The first answer changes nothing, as everywhere else.
+      if (slotAt(chosen) !== 'empty' && !(await this.ui.choose(text.overwrite, [{ label: text.overwriteNo, value: false }, { label: text.overwriteYes, value: true }]))) continue;
+      await this.ui.say('', [keep(chosen, this.session) ? text.saved : text.refused]);
+    }
+  }
+
+  /** Back to one of them, or to somewhere else altogether. True if you went. */
+  private async openLoad(): Promise<boolean> {
+    const text = t().saves;
+    for (;;) {
+      const chosen = await this.ui.choose(text.load, [
+        ...([...SLOT_IDS, 'before'] as const).map((id) => ({ ...slotCard(id), disabled: !isSaved(slotAt(id)), value: id })),
+        { label: text.paste, detail: text.pasteDetail, slim: true, value: 'paste' as const },
+        { label: text.restart, detail: text.restartDetail, slim: true, value: 'restart' as const },
+        { label: t().common.back, back: true, value: undefined },
+      ], { roster: true, single: true });
+      if (!chosen) return false;
+      if (chosen === 'restart') {
+        if (await this.host.restart()) return true;
+        continue;
+      }
+      const session = chosen === 'paste' ? await this.pasted() : loaded(slotAt(chosen));
+      if (!session) continue;
+      if (!(await this.ui.choose(canKeep() ? text.goBack : text.goBackLost, [{ label: text.goBackNo, value: false }, { label: text.goBackYes, value: true }]))) continue;
+      await this.host.resume(session);
+      return true;
+    }
+  }
+
+  private async pasted(): Promise<Session | undefined> {
+    const text = t().saves;
+    const given = await this.ui.takeIn(text.pasteTitle, text.pasteHow, text.pasteYes, t().common.back);
+    if (given === undefined) return undefined;
+    const session = fromText(given);
+    if (typeof session !== 'string') return session;
+    await this.ui.say('', [session === 'newer' ? text.pasteNewer : text.pasteUnreadable]);
+    return undefined;
   }
 
   /** The save lives in one browser and nowhere else. This is the way out of there. */

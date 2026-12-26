@@ -43,6 +43,7 @@ import { concede, speaker, talkTo, type Outcome, type Talk } from '../data/talks
 import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } from '../data/treasures.ts';
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
+import { canKeep, keep } from '../saves.ts';
 import { goTo, meet, newSession, saveSession, see, type Session } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
@@ -1136,17 +1137,39 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.ui.showHud(true);
   }
 
-  async restart(): Promise<void> {
+  async restart(): Promise<boolean> {
     const text = t().restart;
-    const yes = await this.ui.choose(text.prompt, [
+    const yes = await this.ui.choose(canKeep() ? text.prompt : text.promptLost, [
       { label: text.no, value: false },
       { label: text.yes, value: true },
     ]);
-    if (!yes) return;
-    this.session = { ...newSession(), view: this.session.view };
-    this.facing = 'down';
-    this.buildWorld(START.cat);
+    if (!yes) return false;
+    this.swap(newSession(), START.cat);
     await this.intro();
+    return true;
+  }
+
+  /** Somewhere else in time. */
+  async resume(session: Session): Promise<void> {
+    this.cameras.main.fadeOut(160, 35, 38, 58);
+    await this.wait(180);
+    this.swap(session, catCell(session.map, session.cell, session.flags));
+    this.cameras.main.fadeIn(200, 35, 38, 58);
+    await this.wait(240);
+    if (session.flags.introSeen) await this.ui.say('', [t().saves.loaded]);
+    else await this.intro();
+  }
+
+  /** Whatever was going on here is put away first. How you look at the valley is about you, and not about the saga. */
+  private swap(session: Session, cat: Cell): void {
+    keep('before', this.session);
+    this.session = { ...session, view: this.session.view };
+    this.facing = 'down';
+    // Nobody has said anything yet.
+    this.heard.clear();
+    this.steps = [];
+    this.losses = 0;
+    this.buildWorld(cat);
   }
 
   // ---------------------------------------------------------------- battles

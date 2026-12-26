@@ -58,6 +58,12 @@ export interface Progress {
 
 const sum = (numbers: readonly number[]): number => numbers.reduce((a, b) => a + b, 0);
 
+/** The one you are in, from 1. One more than there are, once you have read the last page. */
+export function chapterOf({ flags }: Pick<Session, 'flags'>): number {
+  const open = CHAPTERS.findIndex((chapter) => !flags[chapter[chapter.length - 1]!]);
+  return (open < 0 ? CHAPTERS.length : open) + 1;
+}
+
 export function progressOf({ flags, party, lodge, away, met, lamps, gear, skills }: Session): Progress {
   const laurels = KEEPERS.filter((id) => flags[won(id)]).length;
   const others = CHALLENGER_IDS.filter((id) => !(KEEPERS as readonly string[]).includes(id));
