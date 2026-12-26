@@ -2,12 +2,22 @@ import type Phaser from 'phaser';
 import type { CatPose } from '../art/folk.ts';
 import type { Facing, PersonId } from '../art/cast.ts';
 import { look, PAINTED } from '../art/textures.ts';
+import { worldBreath, type ActorKind } from './actorPresentation.ts';
 import { calm } from './screen.ts';
 
 /*
  * Whoever stands on a map is doing something while you aren't looking: breathing, blinking, washing a paw. None of it means anything,
  * and without it a village is a shelf of dolls.
  */
+
+/** Same lifecycle as the actor: the caller destroys its sprite and kills its tweens on a map redraw. */
+export function breathe(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, kind: ActorKind, delay = 0, age = 0): void {
+  const pose = worldBreath(kind, calm(), age);
+  if (!pose) return;
+  scene.tweens.add({
+    targets: sprite, scaleY: sprite.scaleY * pose.stretch, duration: pose.duration, yoyo: true, repeat: -1, delay, ease: 'Sine.inOut',
+  });
+}
 
 const BLINK = 130;
 const between = (from: number, to: number): number => from + Math.random() * (to - from);

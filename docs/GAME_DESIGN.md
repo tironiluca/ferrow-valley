@@ -28,7 +28,8 @@ The interface should feel like a register kept at the Guild: dark ink-blue panel
 icons beside words rather than instead of them. The world and the creatures remain the illustrations. The Roll of Honour is a parchment register, and creature profiles put identity, grade and strength above optional detailed statistics. The party HUD uses
 portraits on all screens, with numeric and bar details where space allows and compact rings on phones. Small houses are
 framed in full, without borrowing the camera rules of larger maps or puzzles. Battle portraits breathe only between actions,
-and the reaction to a hit reflects its direction and strength; reduced-motion preferences leave the information intact. See
+and the reaction to a hit reflects its direction and strength. People, creatures and giants have distinct idle rhythms on the map;
+reduced-motion preferences suppress decorative breathing and leave the information intact. See
 [visual polish notes](VISUAL_POLISH.md) for implementation decisions.
 
 ## Core loop

@@ -61,6 +61,7 @@ La squadra mostra ritratti, salute ed esperienza sugli schermi grandi; sui telef
 Chi guida ha un bordo dorato. Nel menu principale le voci scritte sono accompagnate da simboli.
 Nelle case piccole la stanza resta interamente in vista, più da vicino quando lo schermo lo consente.
 In battaglia le creature respirano mentre scegli e reagiscono alla direzione di un colpo; la preferenza di movimento ridotto disattiva questi effetti.
+Nel mondo, persone, creature e giganti respirano con ritmi differenti; anche questi movimenti si disattivano con il movimento ridotto.
 Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.

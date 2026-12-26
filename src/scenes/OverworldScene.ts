@@ -28,7 +28,7 @@ import { HOLIDAYS, holidayOn, onceA } from '../data/almanac.ts';
 import { befriended, BISCUIT_AT, DANCE, FOR_DANCING, FRIENDS, isDance, levelOfFriend } from '../data/secrets.ts';
 import { GLASSES } from '../data/caves.ts';
 import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
-import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
+import { DESK_VOWS, SPECIES, stageOf } from '../data/creatures.ts';
 import { featOf } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
@@ -50,7 +50,7 @@ import { canKeep, keep } from '../saves.ts';
 import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
-import { Cat, Person } from './Actors.ts';
+import { breathe, Cat, Person } from './Actors.ts';
 import { Ambience } from './Ambience.ts';
 import type { BattleData } from './BattleScene.ts';
 import { Darkness } from './Darkness.ts';
@@ -1617,7 +1617,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!up) this.track(this.add.image(x, y + 3, texture.shadow).setScale(FINE).setDepth(y - 0.5));
     const sprite = this.track(creature ? this.buildCreature(creature, x, y + 4 - up) : this.buildPerson(id as PersonNpc, x, y + 4, looksAway)).setDepth(y + (up ? 1 : 0));
     if (shadeOf(id) || id === 'founder') this.pale(sprite);
-    this.tweens.add({ targets: sprite, scaleY: 0.965 * PAINTED.scale, duration: 700, yoyo: true, repeat: -1, delay: Math.abs(x) * 7, ease: 'Sine.inOut' });
+    // Different creatures and people breathe at different rates; neighbours need not move together.
+    breathe(this, sprite, creature ? 'creature' : 'person', hash(cell.x, cell.y, 13) * 900, creature ? stageOf(creature) : 0);
     return sprite;
   }
 
@@ -1630,7 +1631,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const { x, y } = this.projection.toScreen({ x: left + (wide - 1) / 2, y: top + deep - 1 });
     const sprite = this.track(this.add.sprite(x, y + 6, look.oxbough(this, asleep))).setOrigin(0.5, OXBOUGH_FEET).setScale(OXBOUGH_SCALE).setDepth(y);
     this.track(this.add.image(x, y + 1, texture.bigShadow).setDisplaySize(wide * TILE * 1.15, deep * TILE).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.45));
-    this.tweens.add({ targets: sprite, scaleY: 0.985 * OXBOUGH_SCALE, duration: 2800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    breathe(this, sprite, 'oxbough');
     return sprite;
   }
 
@@ -1645,7 +1646,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.track(this.add.image(x, y + 3, texture.bigShadow).setDisplaySize(wide * TILE * 1.5, TILE * 1.1).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.5));
     const sprite = this.track(this.buildCreature(id, x, y + 5)).setScale(BEAST_SCALE).setDepth(y);
     if (calm()) return sprite;
-    this.tweens.add({ targets: sprite, scaleY: 0.975 * BEAST_SCALE, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    breathe(this, sprite, 'legend');
     this.tweens.add({ targets: glows, alpha: 0.28, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     // Sparks, each on its own way up. They start all over the place, so it never looks like a fountain.
     for (let i = 0; i < 9; i++) {

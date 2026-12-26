@@ -48,7 +48,18 @@ These changes do not affect attacks, damage, odds or the turn order.
 
 Implementation: `src/scenes/battlePresentation.ts`, `src/scenes/BattleScene.ts`, with pose tests in `tests/presentation.test.ts`.
 
+## 5. Living inhabitants
+
+People breathe softly, young creatures stretch a little faster than their grown forms, and giants keep their slow rhythm.
+A deterministic delay based on the tile desynchronises neighbours without changing the saved game or the encounter RNG.
+The shared actor helper sets up the tween once and is cleaned up with the sprite when the world redraws.
+All four actor types now respect reduced-motion preferences when the map is drawn; previously people, ordinary creatures
+and Oxbough still breathed. The fixed feet, shadows and map positions are unchanged.
+
+Implementation: `src/scenes/Actors.ts`, `src/scenes/actorPresentation.ts`, `src/scenes/OverworldScene.ts`,
+with tests in `tests/presentation.test.ts`.
+
 ## Next visual passes
 
-More expressive world sprites, region-specific atmosphere, and title-screen branding. Implement and verify each pass
+Region-specific atmosphere and title-screen branding. Implement and verify each pass
 separately; retain existing accessibility and reduced-motion behaviour.
