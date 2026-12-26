@@ -23,7 +23,7 @@ import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
 import { canKeep, fromText, isSaved, keep, slotAt, SLOT_IDS, type Slot, type SlotId } from '../saves.ts';
-import { asText, meet, saveLanguage, saveSession, type Session } from '../state.ts';
+import { asText, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
 import { copyText } from '../ui/clipboard.ts';
@@ -115,6 +115,7 @@ export class Menus {
         { label: text.save, detail: text.saveDetail, value: 'save' as const },
         { label: text.load, detail: text.loadDetail, value: 'load' as const },
         { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
+        { label: text.pad, detail: this.ui.hasPad ? text.padShown : text.padHidden, value: 'pad' as const },
         { label: t().common.close, back: true, value: undefined },
       ]);
       if (choice === 'team') await this.openTeam();
@@ -130,6 +131,10 @@ export class Menus {
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'guide') await this.openGuide();
       else if (choice === 'language') await this.openLanguages();
+      else if (choice === 'pad') {
+        savePad(!this.ui.hasPad);
+        this.ui.usePad(!this.ui.hasPad);
+      }
       else if (choice === 'save') await this.openSave();
       else if (choice === 'load') {
         if (await this.openLoad()) return;

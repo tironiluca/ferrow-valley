@@ -1,3 +1,5 @@
+import type { Pad } from '../core/pad.ts';
+import { PadView } from './pad.ts';
 import { radar } from './radar.ts';
 import { catFace, stamp, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
@@ -175,6 +177,8 @@ export interface HudHandlers {
   onLead(index: number): void;
   onToggleView(): void;
   onMenu(): void;
+  /** The button on the screen: whatever Space does. */
+  onPress(): void;
 }
 
 /** A page can only show a canvas in one place. Two of a kind on the same page need two of them. */
@@ -304,6 +308,8 @@ function onSwipe(panel: HTMLElement, signal: AbortSignal, turn: (way: 1 | -1) =>
   }, { signal, capture: true });
 }
 
+const noClick = (event: Event): void => event.preventDefault();
+
 export class Ui {
   private readonly root: HTMLElement;
   private readonly hud = el('div', 'hud');
@@ -314,6 +320,11 @@ export class Ui {
   private readonly plates: Record<Side, HTMLElement> = { ally: el('div', 'plate ally'), wild: el('div', 'plate wild') };
   /** The plate for the one night on the dam. */
   private readonly watch = el('div', 'plate watch');
+  private readonly thumbs = new PadView(() => this.onPress());
+  private onPress = (): void => {};
+  /** Whether you want a cross on the screen at all. */
+  private wanted = false;
+  private walking = true;
   /** Which way the next menu comes in: 1 from the right, -1 from the left. */
   private slides = 0;
   /** What the confirm keys do right now. Set only while some text is waiting for the player. */
@@ -328,13 +339,14 @@ export class Ui {
     this.hud.append(this.partyList, tools);
     this.goal.setAttribute('role', 'status');
     this.hideBattle();
-    root.append(this.hud, this.goal, this.plates.wild, this.plates.ally, this.watch);
+    root.append(this.hud, this.goal, this.thumbs.cross, this.thumbs.button, this.plates.wild, this.plates.ally, this.watch);
     this.watch.hidden = true;
     // Capture phase: a key used by a menu must not reach the game underneath.
     window.addEventListener('keydown', (event) => this.onKey(event), { capture: true });
   }
 
   bindHud(handlers: HudHandlers): void {
+    this.onPress = () => handlers.onPress();
     this.hud.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button');
       if (!button) return;
@@ -363,22 +375,44 @@ export class Ui {
     );
     this.goal.textContent = goal;
     this.viewButton.textContent = text.view[view];
+    this.thumbs.take(view === 'iso' ? 'stick' : 'cross');
+    this.thumbs.button.setAttribute('aria-label', text.press);
     this.menuButton.textContent = text.menu(toSpend);
     this.menuButton.className = toSpend > 0 ? 'hot' : '';
   }
 
-  showHud(visible: boolean): void {
+  /** `walking`: there are places without a word on the screen where you still have to get from here to there. */
+  showHud(visible: boolean, walking = visible): void {
     this.hud.hidden = !visible;
     this.goal.hidden = !visible;
+    this.walking = walking;
+    this.thumbs.hidden = !(this.wanted && walking);
   }
 
-  private covered = { top: 0, bottom: 0 };
-  /** How much of the page is behind buttons, top and bottom. The map has to know: you can't tap what you can't see. */
-  covers(): { top: number; bottom: number } {
-    if (this.hud.hidden) return { top: 0, bottom: 0 };
+  /** What the thumb on the cross is up to. */
+  get pad(): Pad {
+    return this.thumbs.pad;
+  }
+  get hasPad(): boolean {
+    return this.wanted;
+  }
+  usePad(wanted: boolean): void {
+    this.wanted = wanted;
+    this.showHud(!this.hud.hidden, this.walking);
+  }
+
+  private covered = { top: 0, bottom: 0, corners: 0 };
+  /**
+   * How much of the page is behind buttons, top and bottom. The map has to know: you can't tap what you can't see.
+   * `corners`: the same as `bottom`, but for whoever goes and stands in one. On a wide screen the cross is in the way there, and only there.
+   */
+  covers(): { top: number; bottom: number; corners: number } {
+    const above = (part: HTMLElement) => innerHeight - part.getBoundingClientRect().top;
+    const cross = this.thumbs.hidden ? 0 : above(this.thumbs.cross);
+    if (this.hud.hidden) return { top: 0, bottom: 0, corners: cross };
     // The goal steps aside whenever somebody talks. The map shouldn't jump each time.
-    const goal = this.goal.getBoundingClientRect();
-    this.covered = { top: this.hud.getBoundingClientRect().bottom, bottom: goal.height ? innerHeight - goal.top : this.covered.bottom };
+    const bottom = this.goal.getBoundingClientRect().height ? above(this.goal) : this.covered.bottom;
+    this.covered = { top: this.hud.getBoundingClientRect().bottom, bottom, corners: Math.max(bottom, cross) };
     return this.covered;
   }
 
@@ -1079,6 +1113,8 @@ export class Ui {
       if (this.advance === press) this.advance = undefined;
     };
     target.addEventListener('pointerdown', press);
+    // A phone sends a click after every tap, for pages that have never heard of fingers. By then there is somebody else under it, or a meadow.
+    target.addEventListener('touchstart', noClick, { passive: false });
     this.advance = press;
   }
 

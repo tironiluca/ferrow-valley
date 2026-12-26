@@ -340,6 +340,25 @@ export function loadLanguage(): void {
   apply(bestLanguage([new URLSearchParams(location.search).get('lang'), saved, ...navigator.languages]));
 }
 
+const PAD_KEY = 'ferrow-valley.pad';
+/** The cross on the screen. It belongs to the thing in your hands and not to the saga, so it isn't in there. Until you choose: only where there are thumbs. */
+export function wantsPad(): boolean {
+  try {
+    const saved = localStorage.getItem(PAD_KEY);
+    if (saved) return saved === 'on';
+  } catch {
+    // Then the thumbs decide.
+  }
+  return matchMedia('(pointer: coarse)').matches;
+}
+export function savePad(wanted: boolean): void {
+  try {
+    localStorage.setItem(PAD_KEY, wanted ? 'on' : 'off');
+  } catch {
+    // As with the language: good until you close the page.
+  }
+}
+
 export function saveLanguage(language: Language): void {
   apply(language);
   try {

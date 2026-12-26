@@ -485,6 +485,7 @@ export const en = {
     leads: 'Leads the party',
     makeLead: 'Tap to put in the lead',
     view: { topdown: 'View: top-down', iso: 'View: isometric' },
+    press: 'Talk or look',
     menu: (toSpend: number) => (toSpend > 0 ? `Menu (${toSpend} to spend)` : 'Menu'),
   },
 
@@ -509,6 +510,9 @@ export const en = {
     guide: 'How it works',
     guideDetail: 'Vows, food and rest (H)',
     language: 'Language',
+    pad: 'Controls on the screen',
+    padShown: 'Shown',
+    padHidden: 'Hidden',
     save: 'Save',
     saveDetail: 'Three slots, and a copy as text',
     load: 'Load',
@@ -1047,8 +1051,11 @@ export const en = {
       'Same night, same hour, no note. The mill stopped. The lamps went out. The pleas for a hero piled up.',
       'One creature is still at its post: Lancelynx, the Guild cat. It’s your squire. It has not explained itself.',
       'There is a letter in your bag that isn’t for the valley. It’s for you. You know the handwriting. You’ll open it later.',
-      '(Arrow keys or WASD to walk, Space to look or talk. Or just tap where you want to go.)',
     ],
+    controls: {
+      keys: '(Arrow keys or WASD to walk, Space to look or talk. Or just tap where you want to go.)',
+      pad: '(Tap an arrow for one step, hold it to walk. A looks and talks. Or just tap where you want to go.)',
+    },
 
     /** What you find when you look at something. The ending is hidden in here, in plain sight. */
     examine: {

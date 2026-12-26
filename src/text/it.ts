@@ -486,6 +486,7 @@ export const it: Messages = {
     leads: 'Guida la squadra',
     makeLead: 'Tocca per metterlo in testa',
     view: { topdown: 'Vista: dall’alto', iso: 'Vista: isometrica' },
+    press: 'Parla o guarda',
     menu: (toSpend) => (toSpend > 0 ? `Menu (${toSpend} da usare)` : 'Menu'),
   },
 
@@ -508,6 +509,9 @@ export const it: Messages = {
     chart: 'Elementi',
     chartDetail: 'Chi batte chi, e perché',
     language: 'Lingua',
+    pad: 'Comandi sullo schermo',
+    padShown: 'Visibili',
+    padHidden: 'Nascoste',
     guide: 'Come funziona',
     guideDetail: 'Giuramenti, cibo e riposo (H)',
     save: 'Salva',
@@ -1007,8 +1011,11 @@ export const it: Messages = {
       'Stessa notte, stessa ora, nessun biglietto. Il mulino si è fermato. I lampioni si sono spenti. Le suppliche per un eroe si sono accumulate.',
       'Una sola creatura è rimasta al suo posto: Lancelynx, il gatto della Gilda. È il tuo scudiero. Non ha dato spiegazioni.',
       'Nella tua borsa c’è una lettera che non è per la valle. È per te. Conosci la calligrafia. La aprirai più tardi.',
-      '(Frecce o WASD per camminare, Spazio per guardare o parlare. Oppure tocca il punto in cui vuoi andare.)',
     ],
+    controls: {
+      keys: '(Frecce o WASD per camminare, Spazio per guardare o parlare. Oppure tocca il punto in cui vuoi andare.)',
+      pad: '(Tocca una freccia per un passo, tienila premuta per camminare. A guarda e parla. Oppure tocca il punto in cui vuoi andare.)',
+    },
 
     examine: {
       forge: ['La fucina. È il posto più caldo della valle, e l’unico che non ha mai chiuso.', '(Lancelynx ha trovato il punto esatto in cui fa caldo e non ti cade addosso niente.)'],

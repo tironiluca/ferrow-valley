@@ -16,6 +16,7 @@ import { seasoned } from '../core/practice.ts';
 import { COMMON, rollGifts } from '../core/gifts.ts';
 import type { Light } from '../core/light.ts';
 import type { Modifiers } from '../core/modifiers.ts';
+import { CAREFUL_MS, HOLD_MS, type Aim } from '../core/pad.ts';
 import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
@@ -44,7 +45,7 @@ import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } 
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
-import { goTo, meet, newSession, saveSession, see, type Session } from '../state.ts';
+import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 import { Cat, Person } from './Actors.ts';
@@ -186,7 +187,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       onLead: (index) => this.setLead(index),
       onToggleView: () => this.whenFree(() => this.toggleView()),
       onMenu: () => this.whenFree(() => void this.pause(() => this.menus.open())),
+      onPress: () => this.whenFree(() => void this.interact(true)),
     });
+    this.ui.usePad(wantsPad());
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onTap(pointer));
     this.scale.on('resize', () => this.fitCamera());
     this.events.on('wake', (_: unknown, result: BattleState) => void this.afterBattle(result));
@@ -211,7 +214,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     // Once you are there, the arrow is only in the way of a face.
     this.marker.setAlpha(this.isClose(this.marker) ? 0 : 1);
     this.drawDarkness();
-    if (this.busy) return;
+    if (this.busy) return this.ui.pad.forget();
     if (!this.moving) this.nextStep();
     this.moveCat();
   }
@@ -269,10 +272,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   private nextStep(): void {
-    const held = this.heldDirection();
+    const push = this.ui.pad.next(performance.now(), MAPS[this.session.map].whole ? CAREFUL_MS : HOLD_MS);
+    if (push === 'wait') return;
+    const held = push ? this.along(push) : this.heldDirection();
     if (held) this.route = [];
     const direction = held ?? this.route.shift();
-    const { wasIdle } = this;
+    const isMeant = this.wasIdle || push?.isTap;
     this.wasIdle = !direction;
     if (!direction) return void (this.leaning = undefined);
 
@@ -290,8 +295,20 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     // From stone to stone you can keep going. Getting off the ground is a decision.
     const isDecision = step.kind === 'push' || step.kind === 'cut' || (step.kind !== 'walk' && step.kind !== 'slide' && field.ground(session.cell) === 'land');
-    if (held && isDecision && !wasIdle && !this.leansOn(session.cell, direction)) return;
+    if (held && isDecision && !isMeant && !this.leansOn(session.cell, direction)) return;
     this.take(step);
+  }
+
+  /**
+   * Straight up on the screen, in a valley that only has diagonals: one of each, in turns, and past whatever is in the way of one of them.
+   * Not in a room that you can see all of. Those count your steps, so there you get the one you asked for.
+   */
+  private along({ way, or }: Aim): Direction {
+    const { map, cell, flags } = this.session;
+    if (!or || MAPS[map].whole) return way;
+    const { field } = this;
+    const isOpen = (direction: Direction) => stepOf(field, cell, direction).kind === 'walk' && !exitAt(map, neighbour(cell, direction), flags);
+    return (this.facing === way ? [or, way] : [way, or]).find(isOpen) ?? way;
   }
 
   private leansOn({ x, y }: Cell, direction: Direction): boolean {
@@ -1034,7 +1051,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   private async intro(): Promise<void> {
-    await this.ui.say('', t().story.intro);
+    await this.ui.say('', [...t().story.intro, t().story.controls[this.ui.hasPad ? 'pad' : 'keys']]);
     this.session.flags.introSeen = true;
   }
 
@@ -1057,7 +1074,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const { party, flags, view, map } = this.session;
     const goal = objective(this.session);
     this.ui.renderHud(party, goal.text, view, this.menus.toSpend(), hasGap(flags) ? t().later.leaving.slot : undefined);
-    if (this.margins().join() !== this.room.join()) this.edge();
+    if (this.margins().join() !== this.room.join()) this.fitCamera();
     const spot = this.markerSpot(goal);
     this.marker.setVisible(!!spot && !MAPS[map].silent);
     if (spot) this.marker.setPosition(spot.x, spot.y).setDepth(MARKER_DEPTH);
@@ -1307,7 +1324,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       this.tweens.add({ targets: this.marker, scaleY: 0.85 * FINE, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
     this.ambience.settle(MAPS[this.session.map].indoor ? undefined : sceneryAt(this.session.map, this.session.cell, this.session.flags));
-    this.ui.showHud(!MAPS[this.session.map].silent);
+    this.ui.showHud(!MAPS[this.session.map].silent, true);
     this.cameras.main.startFollow(this.player, true, 0.16, 0.16);
     this.fitCamera();
     this.refresh();
@@ -1622,10 +1639,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   /** How many rows of forest have to go above and below the map, so that you can pull its first and last rows out from under the buttons. */
   private margins(): [number, number] {
-    const { top, bottom } = this.ui.covers();
+    const { top, corners } = this.ui.covers();
     const { density } = pageSize(this);
     const rows = (covered: number) => Math.ceil((covered * density) / this.cameras.main.zoom / TILE);
-    return [rows(top), rows(bottom)];
+    return [rows(top), rows(corners)];
   }
 
   /** A rectangular map can stop at its edge. An isometric one is a diamond, so there is no edge to stop at. */

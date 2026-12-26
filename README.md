@@ -53,9 +53,9 @@ design decisions are written down as [lessons](#learn-from-it).
 
 | Action | Keys | Touch |
 | --- | --- | --- |
-| Walk | Arrows or WASD | Tap where you want to go |
+| Walk | Arrows or WASD | The cross on the screen (a stick in the isometric view): tap for one step, hold to walk. Or tap where you want to go |
 | Leap, push, cut, ride | Walk into it | Tap it |
-| Talk, look | Space, Enter or E | Tap the person or thing, or yourself for what you stand on |
+| Talk, look | Space, Enter or E | A, or tap the person or thing, or yourself for what you stand on |
 | Boost in battle | B | Boost button |
 | Change the kind of vow | V | Vow button, while making a vow |
 | Menu | M | Menu button |

@@ -45,9 +45,9 @@ I sei capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 
 | Azione | Tasti | Tocco |
 | --- | --- | --- |
-| Camminare | Frecce o WASD | Tocca il punto in cui vuoi andare |
+| Camminare | Frecce o WASD | La croce sullo schermo (nella vista isometrica, una levetta): un tocco è un passo, tienila premuta per camminare. Oppure tocca il punto in cui vuoi andare |
 | Saltare, spingere, tagliare, farsi portare | Camminaci contro | Toccalo |
-| Parlare, guardare | Spazio, Invio o E | Tocca la persona o la cosa, oppure te per quello su cui stai |
+| Parlare, guardare | Spazio, Invio o E | A, oppure tocca la persona o la cosa, oppure te per quello su cui stai |
 | Potenziare in battaglia | B | Pulsante Potenzia |
 | Cambiare tipo di giuramento | V | Pulsante del giuramento, mentre giuri |
 | Menu | M | Pulsante Menu |
