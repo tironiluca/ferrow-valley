@@ -35,7 +35,20 @@ ceiling. Camera fitting is extracted into a pure helper so different viewport si
 Implementation: `src/scenes/roomFraming.ts`, `src/scenes/OverworldScene.ts`, with desktop and mobile cases in
 `tests/framing.test.ts`.
 
+## 4. Living battle portraits
+
+The two creatures breathe gently while the player is choosing an action. Small ones are a little livelier than grown
+creatures, and legends are slower. The feet stay planted, the two sides have different rhythms, and the original scale
+is restored before an attack or other action. Resizing the scene updates the remembered layout. There are no additional
+sprite sheets or texture allocations per frame.
+
+Hits now recoil outward in the direction of the blow, with a small compression proportional to the strength of the hit.
+With reduced motion, idle animation, flashes and recoil are skipped; the existing HP and written feedback remain.
+These changes do not affect attacks, damage, odds or the turn order.
+
+Implementation: `src/scenes/battlePresentation.ts`, `src/scenes/BattleScene.ts`, with pose tests in `tests/presentation.test.ts`.
+
 ## Next visual passes
 
-Animation and combat feedback. Implement and verify each
-pass separately; retain existing accessibility and reduced-motion behaviour.
+More expressive world sprites, region-specific atmosphere, and title-screen branding. Implement and verify each pass
+separately; retain existing accessibility and reduced-motion behaviour.
