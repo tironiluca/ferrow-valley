@@ -59,7 +59,18 @@ and Oxbough still breathed. The fixed feet, shadows and map positions are unchan
 Implementation: `src/scenes/Actors.ts`, `src/scenes/actorPresentation.ts`, `src/scenes/OverworldScene.ts`,
 with tests in `tests/presentation.test.ts`.
 
-## Next visual passes
+## 6. Regional weather
 
-Region-specific atmosphere and title-screen branding. Implement and verify each pass
+The same procedural textures now move differently according to the scenery: a gentle meadow breeze, golden chaff,
+slow jungle leaves, warm town light, windy heights, rising waterfall mist, falling winter flakes and sparse night glints.
+All regions share a bounded pool of five clouds and twenty particles; unused objects remain hidden. Clouds and light
+keep their regional tint even with reduced motion, while decorative particles disappear. The settings follow the story's
+region and season as the map is built; indoor rooms remain clear and night never gains sunlight.
+
+Implementation: `src/scenes/atmosphere.ts`, `src/scenes/Ambience.ts`, `src/scenes/Backdrop.ts`, with tests in
+`tests/atmosphere.test.ts`.
+
+## Next visual pass
+
+Title-screen branding. Implement and verify each pass
 separately; retain existing accessibility and reduced-motion behaviour.

@@ -29,7 +29,8 @@ icons beside words rather than instead of them. The world and the creatures rema
 portraits on all screens, with numeric and bar details where space allows and compact rings on phones. Small houses are
 framed in full, without borrowing the camera rules of larger maps or puzzles. Battle portraits breathe only between actions,
 and the reaction to a hit reflects its direction and strength. People, creatures and giants have distinct idle rhythms on the map;
-reduced-motion preferences suppress decorative breathing and leave the information intact. See
+reduced-motion preferences suppress decorative breathing and leave the information intact. Regional weather uses different light,
+wind and particles without changing visibility rules or combat. See
 [visual polish notes](VISUAL_POLISH.md) for implementation decisions.
 
 ## Core loop
