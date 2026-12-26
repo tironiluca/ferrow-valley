@@ -518,6 +518,41 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .card .back { background: none; box-shadow: inset 0 0 0 2px #23263a; color: #23263a; }
 .card button:focus-visible { outline-color: #2f5f9e; }
 
+/* The cover of the book, in the same ink and brass as the Guild. The squire is the game's own painted model. */
+#ui:has(> .opening) :is(.hud, .goal, .pad, .press, .undo) { visibility: hidden; }
+.card.opening {
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  width: min(580px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: clamp(20px, 5vh, 40px);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 10%, #425567 0%, #23394e 45%, #14253a 92%);
+  box-shadow: inset 0 0 0 1px #e1c994, inset 0 0 0 6px #14253a, inset 0 0 0 7px #c9ab7080, 0 10px 60px #060e20b3, 0 0 0 100vmax #131b3cbf;
+  color: var(--light);
+}
+.opening-mark { width: clamp(100px, 22vh, 172px); aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #dcbf80; border-radius: 50%; background: radial-gradient(circle at 50% 34%, #f8e9ae, #9b7750 78%); box-shadow: inset 0 0 0 5px #23263a44, 0 0 24px #dcbf8033; }
+.opening-mark canvas { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 5px #18202b66); }
+.opening-words { width: 100%; }
+.opening h1 { margin: 0 0 8px; color: #ffe4a3; font: 700 clamp(38px, 7.5vw, 66px)/1.01 Georgia, serif; text-wrap: balance; text-shadow: 0 3px 0 #111e32; }
+.opening p { margin: 0; }
+.opening .opening-subtitle { color: #dce5e6; font-size: calc(var(--text) * 0.9); font-style: italic; }
+.opening .opening-call { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid #c9ab7066; color: #f0d7a1; font-size: calc(var(--text) * 0.85); font-weight: 700; letter-spacing: 0.05em; text-wrap: balance; }
+.opening button { margin: 6px 0 0; background: linear-gradient(155deg, #f8e0a5, #c9ab70); color: #182b3c; font-weight: 700; min-width: min(240px, 100%); }
+.opening button:focus-visible { outline-color: #fff3cc; outline-offset: 4px; }
+@media (max-height: 430px) {
+  .card.opening { grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; padding: 18px 24px; }
+  .opening-mark { grid-row: 1 / 3; width: min(26vw, 132px); }
+  .opening h1 { font-size: clamp(28px, 6vw, 48px); }
+  .opening .opening-call { margin-top: 10px; padding-top: 8px; }
+  .opening .foot { grid-column: 2; }
+}
+
 /* Paper you hold in your hand. No bunting: these were never meant to be looked at by many people. */
 .paper { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; padding: 26px 26px 20px; background: linear-gradient(100deg, #0000 48%, #7c6a4a1c 49.5%, #0000 51%), linear-gradient(#fdf6e3, #f3e7c8); }
 .paper svg { fill: #3a3148; }

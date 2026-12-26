@@ -71,6 +71,7 @@ Small houses are framed as complete rooms, with a closer view when the screen al
 Battle creatures breathe while you choose and react to the direction of a hit; reduced-motion preferences suppress those effects.
 In the world, people, young creatures and giants have different idle rhythms; reduced motion also suppresses their breathing.
 The scenery has its own light and weather, from meadow petals to waterfall mist and drifting winter flakes.
+A new game opens with an illustrated title cover; an existing save takes you directly back to the valley.
 Creature profiles show the essentials first, with detailed training charts available on demand; the Roll of Honour is an illustrated register.
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
 "Save" in the menu has three slots that only change when you say so, and "Load" takes you back. Where you were before you loaded is kept as well.

@@ -1054,6 +1054,7 @@ export const en = {
    * the Hero, never on whoever needs something. When each part is said is decided in src/data/story.ts.
    */
   story: {
+    opening: { call: 'HERO WANTED. IMMEDIATE DESTINY.', subtitle: 'A small mock-epic RPG', begin: 'Begin your legend' },
     /** Ordinary world: a small room, a new destiny, and a letter you are not opening. */
     intro: [
       'Sing, O Muse, of the mighty Hero of Ferrow Valley!',

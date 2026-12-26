@@ -1,7 +1,7 @@
 import type { Pad } from '../core/pad.ts';
 import { PadView } from './pad.ts';
 import { radar } from './radar.ts';
-import { catFace, stamp, type Face } from '../art/textures.ts';
+import { catFace, portrait, stamp, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
 import type { LooseEnd } from '../core/ends.ts';
 import type { Progress } from '../core/progress.ts';
@@ -1035,6 +1035,19 @@ export class Ui {
     });
   }
 
+  /** A new story opens like the cover of an illustrated book. Returning saves go straight to the valley. */
+  opening(): Promise<void> {
+    const { call, subtitle, begin } = t().story.opening;
+    const mark = el('div', 'opening-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.append(copyOf(portrait('lancelynx')));
+    const words = el('div', 'opening-words');
+    const heading = el('h1', '', 'Ferrow Valley');
+    heading.id = 'opening-title';
+    words.append(heading, el('p', 'opening-subtitle', subtitle), el('p', 'opening-call', call));
+    return this.sheetOf('panel card opening', [mark, words], begin, heading.id);
+  }
+
   card(title: string, lines: readonly string[], action: string): Promise<void> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel card');
@@ -1104,9 +1117,14 @@ export class Ui {
     ], text.button);
   }
 
-  private sheetOf(className: string, content: readonly Element[], action: string): Promise<void> {
+  private sheetOf(className: string, content: readonly Element[], action: string, labelledBy?: string): Promise<void> {
     return new Promise((resolve) => {
       const panel = el('div', className);
+      if (labelledBy) {
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        panel.setAttribute('aria-labelledby', labelledBy);
+      }
       const button = el('button', '', action);
       const foot = el('div', 'foot');
       foot.append(button);

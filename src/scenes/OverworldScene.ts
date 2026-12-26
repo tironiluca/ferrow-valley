@@ -1167,6 +1167,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   private async intro(): Promise<void> {
+    await this.ui.opening();
     await this.ui.say('', [...t().story.intro, t().story.controls[this.ui.hasPad ? 'pad' : 'keys']]);
     this.session.flags.introSeen = true;
   }

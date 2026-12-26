@@ -1014,6 +1014,7 @@ export const it: Messages = {
   },
 
   story: {
+    opening: { call: 'CERCASI EROE. DESTINO IMMEDIATO.', subtitle: 'Un piccolo GDR eroicomico', begin: 'Inizia la tua leggenda' },
     intro: [
       'Cantami, o Musa, del possente Eroe di Ferrow Valley!',
       '(La Musa oggi non c’è.)',

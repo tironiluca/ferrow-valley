@@ -30,7 +30,8 @@ portraits on all screens, with numeric and bar details where space allows and co
 framed in full, without borrowing the camera rules of larger maps or puzzles. Battle portraits breathe only between actions,
 and the reaction to a hit reflects its direction and strength. People, creatures and giants have distinct idle rhythms on the map;
 reduced-motion preferences suppress decorative breathing and leave the information intact. Regional weather uses different light,
-wind and particles without changing visibility rules or combat. See
+wind and particles without changing visibility rules or combat. A new game opens like an illustrated book, with the original call
+for a hero and the squire on its cover; returning saves go directly to the world. See
 [visual polish notes](VISUAL_POLISH.md) for implementation decisions.
 
 ## Core loop

@@ -70,7 +70,15 @@ region and season as the map is built; indoor rooms remain clear and night never
 Implementation: `src/scenes/atmosphere.ts`, `src/scenes/Ambience.ts`, `src/scenes/Backdrop.ts`, with tests in
 `tests/atmosphere.test.ts`.
 
-## Next visual pass
+## 7. Opening the book
 
-Title-screen branding. Implement and verify each pass
-separately; retain existing accessibility and reduced-motion behaviour.
+A new game begins with a title cover in the Guild's ink and brass, a portrait of Lancelynx and the original call for
+a hero. It has a clear action in both languages and keeps every line of the existing introduction. It is a static,
+keyboard-accessible dialog that works on narrow and short screens. Returning players with a completed introduction go
+straight to their saved world: no title screen standing between them and the valley.
+
+Implementation: `src/ui/ui.ts`, `src/ui/ui.css`, `src/scenes/OverworldScene.ts`, and the two language files.
+
+## Next visual passes
+
+Review game screens and accessibility during actual play; keep improving small areas without changing the art style.
