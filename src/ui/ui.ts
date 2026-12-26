@@ -183,7 +183,9 @@ export interface HudHandlers {
 
 /** A page can only show a canvas in one place. Two of a kind on the same page need two of them. */
 function unshared(canvas: HTMLCanvasElement): HTMLCanvasElement {
-  if (!canvas.isConnected) return canvas;
+  return canvas.isConnected ? copyOf(canvas) : canvas;
+}
+function copyOf(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const copy = el('canvas');
   [copy.width, copy.height] = [canvas.width, canvas.height];
   copy.getContext('2d')!.drawImage(canvas, 0, 0);
@@ -234,6 +236,14 @@ function gradeBadge(grade?: Grade): HTMLElement {
   badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', grade ? t().info.grade(grade) : t().info.unknown);
   return badge;
+}
+
+/** How somebody is doing, for a ring around their face. */
+function ringed(button: HTMLElement, { hp, ...creature }: Creature): void {
+  const left = hp / statsOf({ hp, ...creature }).hp;
+  const tone = left > 0.5 ? '' : left > 0.25 ? 'mid' : left > 0 ? 'low' : 'out';
+  if (tone) button.classList.add(tone);
+  button.style.setProperty('--left', `${Math.ceil(left * 100)}%`);
 }
 
 function hpBar(now: number, max: number): HTMLElement {
@@ -336,10 +346,10 @@ export class Ui {
     this.viewButton.dataset.action = 'view';
     this.menuButton.dataset.action = 'menu';
     tools.append(this.menuButton, this.viewButton);
-    this.hud.append(this.partyList, tools);
+    this.hud.append(this.partyList, this.goal, tools);
     this.goal.setAttribute('role', 'status');
     this.hideBattle();
-    root.append(this.hud, this.goal, this.thumbs.cross, this.thumbs.button, this.plates.wild, this.plates.ally, this.watch);
+    root.append(this.hud, this.thumbs.cross, this.thumbs.button, this.plates.wild, this.plates.ally, this.watch);
     this.watch.hidden = true;
     // Capture phase: a key used by a menu must not reach the game underneath.
     window.addEventListener('keydown', (event) => this.onKey(event), { capture: true });
@@ -357,6 +367,23 @@ export class Ui {
     });
   }
 
+  /** The faces in the corner. This is drawn again after every step, and the faces hardly ever change. */
+  private readonly faces = new Map<number, { species: SpeciesId; frame: HTMLElement }>();
+  private faceOf(index: number, species: SpeciesId): HTMLElement {
+    const known = this.faces.get(index);
+    if (known?.species === species) return known.frame;
+    const frame = el('span', 'frame');
+    frame.append(copyOf(stamp(species)));
+    this.faces.set(index, { species, frame });
+    return frame;
+  }
+
+  /** Two sizes of the same button: a big screen has room for all of it, and a phone gets what is left after the valley. */
+  private worded(button: HTMLElement, long: string, short: Node): void {
+    button.setAttribute('aria-label', long);
+    button.replaceChildren(el('span', 'long', long), short);
+  }
+
   /** `gap`: somebody is missing, and this is what it says on their place. */
   renderHud(party: readonly Creature[], goal: string, view: View, toSpend: number, gap?: string): void {
     const text = t().hud;
@@ -368,17 +395,27 @@ export class Ui {
         const line = el('span', 'line');
         button.setAttribute('aria-label', t().common.creature(creature.species, creature.level));
         line.append(el('span', 'name', SPECIES[creature.species].name), ' ', el('span', 'level', String(creature.level)));
-        button.append(line, hpBar(creature.hp, statsOf(creature).hp), xpBar(creature));
+        ringed(button, creature);
+        button.append(this.faceOf(index, creature.species), line, hpBar(creature.hp, statsOf(creature).hp), xpBar(creature));
         return button;
       }),
-      ...(gap ? [el('span', 'member gone', gap)] : []),
+      ...(gap ? [this.missing(gap)] : []),
     );
     this.goal.textContent = goal;
-    this.viewButton.textContent = text.view[view];
+    this.worded(this.viewButton, text.view[view], el('i', `short ground ${view}`));
     this.thumbs.take(view === 'iso' ? 'stick' : 'cross');
     this.thumbs.button.setAttribute('aria-label', text.press);
-    this.menuButton.textContent = text.menu(toSpend);
+    const short = el('span', 'short', text.menu(0));
+    if (toSpend > 0) short.append(el('b', '', String(toSpend)));
+    this.worded(this.menuButton, text.menu(toSpend), short);
     this.menuButton.className = toSpend > 0 ? 'hot' : '';
+  }
+
+  private missing(gap: string): HTMLElement {
+    const place = el('span', 'member gone');
+    place.title = gap;
+    place.append(el('span', 'long', gap));
+    return place;
   }
 
   /** `walking`: there are places without a word on the screen where you still have to get from here to there. */
@@ -404,14 +441,15 @@ export class Ui {
   private covered = { top: 0, bottom: 0, corners: 0 };
   /**
    * How much of the page is behind buttons, top and bottom. The map has to know: you can't tap what you can't see.
-   * `corners`: the same as `bottom`, but for whoever goes and stands in one. On a wide screen the cross is in the way there, and only there.
+   * `corners`: with what the thumbs need. You can see through that, so nothing gets smaller for it. But whoever stands at the edge of the map shouldn't be under it.
    */
   covers(): { top: number; bottom: number; corners: number } {
     const above = (part: HTMLElement) => innerHeight - part.getBoundingClientRect().top;
     const cross = this.thumbs.hidden ? 0 : above(this.thumbs.cross);
     if (this.hud.hidden) return { top: 0, bottom: 0, corners: cross };
-    // The goal steps aside whenever somebody talks. The map shouldn't jump each time.
-    const bottom = this.goal.getBoundingClientRect().height ? above(this.goal) : this.covered.bottom;
+    // On a phone the goal is part of the row at the top. Elsewhere it steps aside whenever somebody talks, and the map shouldn't jump each time.
+    const goal = this.goal.getBoundingClientRect();
+    const bottom = !goal.height ? this.covered.bottom : goal.top < innerHeight / 2 ? 0 : above(this.goal);
     this.covered = { top: this.hud.getBoundingClientRect().bottom, bottom, corners: Math.max(bottom, cross) };
     return this.covered;
   }
@@ -638,13 +676,11 @@ export class Ui {
       answer(value(index));
     };
     creatures.forEach((creature, index) => {
-      const { hp } = statsOf(creature);
-      const left = creature.hp / hp;
-      const button = el('button', left > 0.5 ? '' : left > 0.25 ? 'mid' : left > 0 ? 'low' : 'out');
+      const button = el('button');
+      ringed(button, creature);
       button.classList.toggle('crowned', isLegend(creature.species));
       button.type = 'button';
-      button.style.setProperty('--left', `${Math.ceil(left * 100)}%`);
-      button.setAttribute('aria-label', `${t().common.creature(creature.species, creature.level)}, ${t().common.hp(creature.hp, hp)}`);
+      button.setAttribute('aria-label', `${t().common.creature(creature.species, creature.level)}, ${t().common.hp(creature.hp, statsOf(creature).hp)}`);
       if (index === at) button.setAttribute('aria-current', 'true');
       button.append(pictures.frame(() => stamp(creature.species)));
       button.addEventListener('click', () => goTo(index));

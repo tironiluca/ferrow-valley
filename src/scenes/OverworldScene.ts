@@ -1631,10 +1631,15 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const [left, top, wide, high] = [Math.min(...xs), Math.min(...ys) - TILE, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys) + TILE];
     const covers = this.ui.covers();
     const [over, under] = [covers.top * density, covers.bottom * density];
-    camera.setZoom(Math.min(camera.zoom, camera.width / wide, (camera.height - over - under) / high));
+    // From the corner, the two ends are half a rock each. The room is better off without them.
+    const ends = this.session.view === 'iso' ? 2 * TILE : 0;
+    camera.setZoom(Math.min(camera.zoom, camera.width / (wide - ends), (camera.height - over - under) / high));
+    // Whatever is left over goes to the thumbs, and only what they don't need goes on top.
+    const spare = camera.height - over - under - high * camera.zoom;
+    const low = under + Math.min(spare, Math.max(0, covers.corners * density - under));
     this.edge();
     camera.stopFollow();
-    camera.centerOn(left + wide / 2, top + high / 2 + (under - over) / 2 / camera.zoom);
+    camera.centerOn(left + wide / 2, top + high / 2 + (low - over) / 2 / camera.zoom);
   }
 
   /** How many rows of forest have to go above and below the map, so that you can pull its first and last rows out from under the buttons. */

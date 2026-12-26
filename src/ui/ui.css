@@ -106,7 +106,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .tools button { min-height: 44px; padding: 4px 14px; font-size: var(--note); }
 .tools .hot { background: linear-gradient(168deg, #f28a5c, #c93f4b); }
 .goal {
-  position: absolute;
+  /* As if it weren't in that row at all. On a phone it is, see below. */
+  position: fixed;
   left: 50%;
   bottom: 14px;
   translate: -50% 0;
@@ -118,7 +119,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 }
 
 /* For two thumbs. You can see the valley through it, and it goes away whenever there is something to read. */
-.pad, .press { position: absolute; bottom: 20px; opacity: 0.8; touch-action: none; }
+.pad, .press { position: absolute; bottom: 20px; opacity: 0.6; touch-action: none; }
+.pad[data-way]:not([data-way='']), .press:active { opacity: 0.85; }
 .pad { left: 10px; width: var(--pad); height: var(--pad); pointer-events: auto; }
 .pad svg { display: block; width: 100%; height: 100%; padding: 6px; filter: drop-shadow(0 4px 9px #0a102a80); }
 .pad .cross { fill: #22387ce6; stroke: #eef3ff; stroke-width: 2.4; }
@@ -131,7 +133,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 #ui .press { right: 22px; bottom: 62px; width: 72px; height: 72px; border: 0; border-radius: 50%; background: linear-gradient(168deg, #f28a5c, #c93f4b); box-shadow: var(--rim); color: #fff; font: inherit; font-size: 28px; font-weight: 700; text-shadow: 0 1px 2px #0a1030; }
 #ui .press:active { background: linear-gradient(168deg, #ffd35c, #e08a1e); }
 #ui:has(> .panel, > .catcher) :is(.pad, .press) { visibility: hidden; }
-#ui:has(> .pad:not([hidden])) .goal { max-width: calc(100% - 2 * var(--pad) - 44px); }
+@media (min-width: 561px) and (min-height: 501px) {
+  #ui:has(> .pad:not([hidden])) .goal { max-width: calc(100% - 2 * var(--pad) - 44px); }
+}
 
 .bar { height: 8px; margin-top: 4px; border-radius: 6px; background: #0c1334; box-shadow: 0 0 0 1px #ffffff66; }
 .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(#b9f5a0, #4fb861); transition: width 0.4s ease-out; }
@@ -493,6 +497,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 /* What to do next can wait until you have decided what to do now. */
 #ui:has(> .menu, > .card) .goal { visibility: hidden; }
 
+:is(.member, .tools) .short, .member .frame { display: none; }
+
 /* A place that nobody else can take. */
 .member.gone { display: grid; place-items: center; background: linear-gradient(to top right, #0000 48.5%, #ffffff80 49.5% 50.5%, #0000 51.5%), #151f4f99; box-shadow: inset 0 0 0 2px #ffffff59; color: var(--faint); text-align: center; pointer-events: none; }
 
@@ -510,13 +516,6 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 
 @media (max-width: 560px) {
   :root { --text: 18px; --round: 12px; }
-  /* Six cards have to leave some room for the valley: two columns, and only the leader shows how far the next level is. */
-  .party { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; flex: 1; }
-  .member { min-width: 0; min-height: 40px; padding: 4px 9px 7px; font-size: 14px; }
-  .member:not(:first-child) .xp { display: none; }
-  .tools { flex: none; max-width: 104px; }
-  /* There's no room for words between two thumbs. They go on top. */
-  #ui:has(> .pad:not([hidden])) .goal { bottom: calc(var(--pad) + 30px); max-width: calc(100% - 24px); }
   .panel { padding: 16px 14px 13px; }
   .panel .bust { left: 10px; width: 118px; height: 118px; }
   .panel.faced .who { left: 134px; }
@@ -636,3 +635,38 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .choices.roster.single button:has(.frame) { padding-top: 12px; }
 .choices.roster.single .frame { margin-top: -8px; }
 .choices.roster.single button:not(:has(.frame)) { min-height: 48px; }
+
+/*
+ * A phone. The valley gets the whole of it, and what there is to know lies on top, in one row: a face for everybody, with the same ring as in a
+ * fight, and two buttons. Names and numbers are one tap away.
+ */
+@media (max-width: 560px), (max-height: 500px) {
+  .hud { inset: 8px 8px auto; align-items: center; gap: 6px 8px; --face: min(38px, calc((100vw - 156px) / 6)); }
+  .party { flex-wrap: nowrap; gap: 5px; }
+  .member { --ring: #6fd078; flex: none; position: relative; width: var(--face); min-width: 0; height: var(--face); min-height: 0; padding: 3px; border-radius: 50%; background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px var(--ink), 0 2px 7px #0a102a99; }
+  .member.crowned { background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px #ffd35c, 0 0 9px #ffcf5a99; }
+  .member.mid { --ring: #f0b040; }
+  .member.low { --ring: #ee5a4e; }
+  .member .frame { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #8fa9f2, #1d2c69 75%); }
+  .member.crowned .frame { background: radial-gradient(circle at 50% 35%, #ffe08a, #7a3f1c 80%); }
+  .member.out .frame { filter: grayscale(1) brightness(0.6); }
+  .member .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .member :is(.line, .bar, .long), .tools .long { display: none; }
+  .member.gone { background: linear-gradient(to top right, #0000 47%, #ffffff80 48% 52%, #0000 53%), #151f4f99; box-shadow: inset 0 0 0 1.5px #ffffff59; }
+  .tools { flex: none; flex-wrap: nowrap; gap: 6px; margin-left: auto; }
+  .tools button { position: relative; min-width: 38px; min-height: 38px; padding: 2px 9px; border-radius: 12px; font-size: 14px; }
+  .tools .short { display: block; }
+  .tools b { position: absolute; right: -5px; top: -5px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: #3a1d05; font-size: 12px; line-height: 18px; text-shadow: none; }
+  /* The ground, the way you are looking at it. The button shows how it is now. */
+  .tools .ground { width: 17px; height: 17px; margin: auto; border: 2px solid; border-radius: 3px; background: linear-gradient(currentColor 0 0) 50% / 2px 100% no-repeat, linear-gradient(currentColor 0 0) 50% / 100% 2px no-repeat; }
+  .tools .ground.iso { transform: scaleY(0.6) rotate(45deg); }
+  .goal { position: static; translate: none; order: 1; max-width: 100%; margin: 0 auto; padding: 3px 13px 4px; border-radius: 11px; font-size: 14.5px; line-height: 1.25; }
+}
+/* Held upright there is no room for words between the faces and the buttons, so they get a row of their own. */
+@media (max-width: 560px) {
+  .hud { flex-wrap: wrap; }
+}
+/* Held sideways there is. */
+@media (max-height: 500px) and (min-width: 561px) {
+  .goal { order: 0; }
+}
