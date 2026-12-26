@@ -33,7 +33,7 @@ One big brake feels like a wall. So there are four, and you hardly notice any of
 - **The story is the speed limit.** Wild creatures only get stronger when something has happened. There is nothing to gain from standing in the first field for an evening, and nothing to lose either.
 - **Points for new things.** Somebody you have never had in the Guild, a duel, a chapter. Six ordinary victories make one point.
 
-And challengers train as well. If you are more than four levels above them, they make up seven tenths of the rest. Not all of it: if everybody were always exactly as strong as you, why would you
+And challengers train as well. If you are more than four levels above them, they make up seven tenths of the rest. The later progression pass checks the travelling party’s readiness rather than its single strongest member; the strongest three count in a 2:1:1 ratio. Not all of it: if everybody were always exactly as strong as you, why would you
 ever get stronger?
 
 ## 3. A lock with a face

@@ -25,7 +25,7 @@ import { FLAGS, objective, wildLimit, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
 import { NPCS, whereIs } from '../src/data/whereabouts.ts';
 import { asText, migrate, newSession } from '../src/state.ts';
-import { canLeave, glowOf, levelOf, PARTY_LIMIT, sorted, teamOf } from '../src/core/team.ts';
+import { canLeave, glowOf, levelOf, partyReadiness, PARTY_LIMIT, sorted, teamOf } from '../src/core/team.ts';
 import { ELEMENTS, TRAINED_STATS, type Gifts, type MoveId, type SpeciesId } from '../src/core/types.ts';
 import { EVERY_LOCK, flood, key, onFoot, teach } from './explore.ts';
 
@@ -298,7 +298,7 @@ describe('growth', () => {
     const upTo = MAPS.further.keepsUp!;
     const levels = (best: number) => {
       const rng = seededRng(6);
-      return Array.from({ length: 200 }, () => rollWild(rows, undefined, NO_MODIFIERS, rng, { best, upTo }).level);
+      return Array.from({ length: 200 }, () => rollWild(rows, undefined, NO_MODIFIERS, rng, { ready: best, upTo }).level);
     };
     const mean = (best: number) => levels(best).reduce((a, b) => a + b, 0) / 200;
     expect(mean(40)).toBeGreaterThan(mean(10) + 15);
@@ -474,8 +474,8 @@ describe('the brakes', () => {
     const [rng, m] = [seededRng(7), using(ranks)];
     let party = (['lancelynx', 'wickit', 'weirling'] as const).map((species) => createCreature(species, 5));
     for (let i = 0; i < minutes * 1.5; i++) {
-      const best = Math.max(...party.map((c) => c.level));
-      const { species, level } = rollWild(rows, undefined, m, rng, { best, upTo });
+      const ready = partyReadiness(party);
+      const { species, level } = rollWild(rows, undefined, m, rng, { ready, upTo });
       party = party.map((c, k) => gainXp(c, battleXp(c.level, createCreature(species, level), k === i % 3, m), rng).creature);
     }
     return Math.max(...party.map((c) => c.level));

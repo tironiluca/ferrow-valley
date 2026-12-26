@@ -55,9 +55,50 @@ opponent, the same lead in front throughout, no skills or evolution:
 This demonstrates faster catch-up under controlled conditions; it does not measure victory probabilities or recovery
 from a lost fight. Training remains tied to participating in battles, not bench XP.
 
-## Still to validate
+## Adaptive difficulty: travelling party readiness
 
-- Active-party-aware encounter and challenger scaling, with story gates intact.
+Some places used the highest level of every creature you owned, even someone left at the Guild. Rivals used the highest
+level of anyone travelling. Both now use the weighted average of the three highest travelling levels: 50% the strongest,
+25% each of the next two. A solo creature counts for its own level; a pair uses the mean. Fainted status, party order,
+and stored high-level creatures do not affect the calculation.
+
+The native encounter rows remain the floor, and the story and map limit still cap adaptive growth. Wild creatures scale
+roughly one to five levels below readiness. Ballotross keeps her native level and hunt odds, but her adaptive level now
+also respects the existing cap. The first meadow remains unscaled. Rivals retain their base teams and minimum levels (including the existing growth rules);
+they still catch up by 70% of the readiness difference beyond a four-level lead. All five fixed legendary beast levels,
+awe, types, HP, and combat rules are unchanged.
+
+Example, against the Cyclops (base level 50, same catch-up rule):
+
+| Travelling party | Readiness | Previous opponent max | Revised max |
+| --- | ---: | ---: | ---: |
+| 80, 26, 24, 20, 20, 20 | 53 | 68 | 50 |
+| 80, 80, 80, 80, 80, 80 | 80 | 68 | 68 |
+| 50, 49, 48, 48, 47, 45 | 49 | 50 | 50 |
+
+This makes an uneven team easier to recover while keeping the ordinary progression and the final Labour's level 96 floor.
+The stronger member still has weight, and farming opponents far below it earns little XP. The readiness example and the XP
+model can both be reproduced with `npm run progression`.
+
+### Controlled combat sample
+
+The progression script also runs 80 seeded matches per cell, with the revised XP rules on both sides to isolate the
+adaptive difficulty change. The party is composed of ordinary grown-up species with deterministic training, except
+for the one-beast sample. All start at full HP, without skills, items or recruitment. Cells show win rate / mean
+number of turns, including losses.
+
+| Party and opponent | Old scaling, careful | Revised, careful | Revised, careless |
+| --- | ---: | ---: | ---: |
+| Uneven team versus Cyclops | 0% / 19.3 | 44% / 20.7 | 0% / 24.9 |
+| Balanced team versus Cyclops | 100% / 20.8 | 100% / 20.8 | 6% / 29.7 |
+| Ordinary level 90–92 team versus Atlas | 93% / 23.2 | 93% / 23.2 | 0% / 27.5 |
+| One level-95 beast and level 90–91 companions versus Atlas | 99% / 23.1 | 99% / 23.1 | 1% / 31.5 |
+
+This is a small, deliberately controlled combat sample rather than a route simulation or a guarantee of playtest results.
+The uneven party gains a recovery path, balanced parties see no change, and the final Labour still rewards careful play.
+The rates do not compare the old and new XP systems inside fights.
+
+## Still to validate
 - One-time milestone/first-win progression rewards, if needed to reduce reliance on repeated encounters further.
 - Playtest the story route, exploration and every Labour with ordinary and legendary parties.
 - Evaluate careful vs careless play, recovery, puzzle hints and endgame tactical difficulty independently of raw XP.

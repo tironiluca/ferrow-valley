@@ -92,7 +92,7 @@ Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le
 
 Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) descrivono le modifiche apportate.
 
-Le [note sul bilanciamento](docs/PROGRESSION.md) (in inglese) documentano l’esperienza più generosa nelle prove avanzate e il recupero dei compagni rimasti indietro.
+Le [note sul bilanciamento](docs/PROGRESSION.md) (in inglese) documentano l’esperienza più generosa nelle prove avanzate, il recupero dei compagni rimasti indietro e la difficoltà adattiva basata sulla squadra in viaggio.
 
 L’inquadratura delle mappe ha un modulo separato (`WorldCamera.ts`), con geometria verificata dai test.
 

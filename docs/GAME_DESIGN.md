@@ -150,5 +150,6 @@ whether asking creatures to join you is fun.
   places now. What could they do for people?
 - **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
   Higher-level opponents now teach more, with an estimated 40% reduction in equivalent active same-level wins from 20 to 96;
-  late bench companions catch up faster. XP thresholds and the opening curve stay intact. The bottom half still has the best puzzles
+  late bench companions catch up faster. Adaptive encounters and rivals use travelling-party readiness (the three highest levels,
+  weighted 2:1:1), with the original story caps and native floors. XP thresholds and the opening curve stay intact. The bottom half still has the best puzzles
   and the fewest reasons to be there. Further playtesting and milestone rewards remain open: see [progression](PROGRESSION.md).

@@ -103,6 +103,8 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 | `src/ui` | Menus and text, as plain DOM | No |
 | `src/art` | Everything you see, painted by code: maps, buildings, people, portraits, skies, sparks | Barely |
 
+Adaptive encounters and rivals now scale to the strongest three travelling creatures, not the Guild collection; native and story limits remain.
+
 Overworld camera and room geometry live in `src/scenes/WorldCamera.ts` and `roomFraming.ts`, independently of the movement and story controller.
 
 ### Add a language
