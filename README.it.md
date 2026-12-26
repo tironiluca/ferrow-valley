@@ -62,6 +62,7 @@ Chi guida ha un bordo dorato. Nel menu principale le voci scritte sono accompagn
 Nelle case piccole la stanza resta interamente in vista, più da vicino quando lo schermo lo consente.
 In battaglia le creature respirano mentre scegli e reagiscono alla direzione di un colpo; la preferenza di movimento ridotto disattiva questi effetti.
 Nel mondo, persone, creature e giganti respirano con ritmi differenti; anche questi movimenti si disattivano con il movimento ridotto.
+Quando si cammina i piedi si alternano senza saltellare; solo il prodigio che attraversa un varco solleva l’eroe.
 Ogni paesaggio ha luce e atmosfera proprie, dai petali dei prati alla nebbia della cascata e ai fiocchi d’inverno.
 Una nuova partita si apre con una copertina illustrata; con un salvataggio già avviato si torna direttamente nella valle.
 Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.

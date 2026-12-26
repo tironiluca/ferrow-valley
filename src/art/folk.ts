@@ -113,7 +113,7 @@ function paintPerson(b: Brush, who: PersonId, facing: Facing, { stride = 0, blin
   const look = LOOKS[who];
   const build = BUILDS[look.build];
   const [side, back] = [facing === 'side', facing === 'up'];
-  const bob = stride === 0 ? 0 : -0.9;
+  const bob = 0; // the torso remains at walking height; only the swing foot lifts
   const hip = -(build.legs + (look.tall ?? 0)) + bob;
   const neck = hip - build.body;
   const [sw, hw] = side ? [build.shoulder * 0.72, build.hip * 0.78] : [build.shoulder, build.hip];
@@ -729,7 +729,7 @@ function paintCat(b: Brush, pose: CatPose, tail: number, blink: boolean): void {
   const [fur, dark, cream] = ['#f0913f', '#c8602a', '#fdeacb'];
   const sits = pose === 'sit' || pose === 'wash';
   const step = pose === 'left' ? 1 : pose === 'right' ? -1 : 0;
-  const lift = step ? -0.6 : 0;
+  const lift = 0; // paws alternate without bouncing the body
   const tube = (points: readonly P[], width: number, colour = fur) => b.tube(points, colour, width);
   // The tail does its own thing.
   if (sits) tube([[-5, -2.4], [-10, -1.6], [-12.4, -4 - tail], [-11, -7 - tail * 1.6]], 2.6);

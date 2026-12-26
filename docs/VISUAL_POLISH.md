@@ -90,6 +90,13 @@ the new follow target, so switching projections does not briefly point at the ol
 Implementation: `src/scenes/WorldCamera.ts`, `src/scenes/roomFraming.ts`, `src/scenes/worldPresentation.ts`,
 with tests in `tests/framing.test.ts`.
 
+## 9. Walking instead of hopping
+
+Ordinary walking and pushing use alternating contact and passing poses while the body stays at ground height.
+Lancelynx and the reflection also walk without a separate vertical bounce. Riding and sliding remain grounded;
+only a deliberate gap-crossing wonder has a short flight arc (omitted with reduced motion). The tile duration,
+pathfinding, puzzle actions, step chaining and saves are unchanged. Tested in `tests/presentation.test.ts`.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.

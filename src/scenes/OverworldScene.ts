@@ -60,14 +60,14 @@ import { NightOnTheDam, type DamStage } from './NightOnTheDam.ts';
 import { Double } from './Double.ts';
 import { Obstacles, trailOf } from './Obstacles.ts';
 import { calm } from './screen.ts';
+import { footfall, travelLift, type Stride } from './actorPresentation.ts';
 import { WorldCamera } from './WorldCamera.ts';
 import { GROUND_DEPTH, groundTint } from './worldPresentation.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
-/** How much longer than a step everything else takes, and how high you get. */
+/** How much longer than a walking step everything else takes. */
 const PACE = { walk: 1, push: 1.7, ride: 1.25, leap: 2.1, slide: 0.62 } as const;
-const HOP = { walk: 2, push: 0.6, ride: 1, leap: 15, slide: 0 } as const;
 /** Nobody pushes a boulder into the river by accident. If you walk into it, you have to mean it for a moment. If you press the key, you mean it. */
 const LEAN_MS = 140;
 /** Whoever presses the button once too often at the end of a conversation doesn't mean the cat. */
@@ -127,7 +127,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private route: Direction[] = [];
   private moving = false;
   /** Which foot is next: 1 or -1. */
-  private foot = 1;
+  private foot: -1 | 1 = 1;
   /** A key pressed halfway through a step. It runs when the step ends, so no press is ever lost. */
   private buffered: (() => void) | undefined;
   /** True while a dialogue or battle has control. */
@@ -412,21 +412,37 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       this.saddle('ferry');
     }
     const { x, y } = this.projection.toScreen(to);
-    this.foot = -this.foot;
-    this.face(this.facing, kind === 'walk' || kind === 'push' ? this.foot : 0);
-    this.time.delayedCall(duration * 0.6, () => this.face(this.facing));
-    this.tweens.add({ targets: [this.hero.sprite, this.passenger.image, this.mount], y: `-=${HOP[kind]}`, duration: duration / 2, yoyo: true, ease: 'Sine.out' });
+    const walking = kind === 'walk' || kind === 'push';
+    if (walking) this.foot = this.foot === 1 ? -1 : 1;
+    let stride: Stride = walking ? footfall(this.foot, 0) : 0;
+    this.face(this.facing, stride);
+    const travellers = [this.hero.sprite, this.passenger.image, this.mount];
+    const heights = travellers.map((actor) => actor.y);
+    const reducedMotion = calm();
+    const land = () => travellers.forEach((actor, i) => actor.setY(heights[i]!));
     this.rustle(to);
     this.tweens.add({
       targets: this.player,
       x,
       y,
       duration,
-      onUpdate: () => {
+      onUpdate: (tween) => {
+        const pose = walking ? footfall(this.foot, tween.progress) : 0;
+        if (pose !== stride) {
+          stride = pose;
+          this.face(this.facing, stride);
+        }
+        // The feet translate with the ground; only a deliberate leap has a flight arc.
+        if (kind === 'leap') {
+          const lift = travelLift(kind, tween.progress, reducedMotion);
+          travellers.forEach((actor, i) => actor.setY(heights[i]! - lift));
+        }
         this.player.setDepth(this.player.y);
         if (spun) this.obstacles.spin(spun, this.player);
       },
       onComplete: () => {
+        land();
+        this.face(this.facing);
         this.moving = false;
         this.player.setDepth(y);
         if (thread) this.obstacles.spin(thread);
@@ -801,7 +817,6 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const iso = this.session.view === 'iso';
     if (iso || direction === 'left' || direction === 'right') cat.actor.image.setFlipX(direction === 'left' || (iso && direction === 'down'));
     const { x, y } = this.projection.toScreen(cat.cell);
-    this.tweens.add({ targets: cat.actor.image, y: '-=1.4', duration: duration / 2, yoyo: true });
     return new Promise((done) => this.tweens.add({
       targets: cat.sprite,
       x,
@@ -1676,7 +1691,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     return person.sprite;
   }
 
-  /** The container moves over the ground. The body hops inside it, so the shadow stays put. */
+  /** The container and planted feet move together; only a gap-crossing wonder lifts the body. */
   private buildPlayer(): void {
     const { x, y } = this.projection.toScreen(this.session.cell);
     this.hero = new Person(this, 'player', 0, FEET);

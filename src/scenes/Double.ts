@@ -6,6 +6,7 @@ import type { Projection } from '../core/projection.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import { Person } from './Actors.ts';
 import { calm } from './screen.ts';
+import { footfall } from './actorPresentation.ts';
 
 /*
  * The hero on the other side of the glass. It is the same picture as yours, a little wetter, and it only ever moves when you do.
@@ -26,7 +27,7 @@ export class Double {
   private readonly world: World;
   private readonly body: Phaser.GameObjects.Container;
   private readonly person: Person;
-  private foot = 1;
+  private foot: -1 | 1 = 1;
 
   constructor(world: World, cell: Cell, direction: Direction) {
     this.world = world;
@@ -51,13 +52,23 @@ export class Double {
   step({ to, falls }: Shadow, direction: Direction, duration: number): void {
     const { scene, projection } = this.world;
     const { x, y } = projection.toScreen(to);
-    this.foot = -this.foot;
-    this.turn(direction, this.foot);
-    scene.time.delayedCall(duration * 0.6, () => this.body.active && this.turn(direction));
-    scene.tweens.add({ targets: this.person.sprite, y: '-=2', duration: duration / 2, yoyo: true, ease: 'Sine.out' });
+    this.foot = this.foot === 1 ? -1 : 1;
+    let stride = footfall(this.foot, 0);
+    this.turn(direction, stride);
     scene.tweens.add({
-      targets: this.body, x, y, duration, onUpdate: () => this.body.setDepth(this.body.y),
-      onComplete: () => falls && scene.tweens.add({ targets: this.body, y: '+=12', scale: 0.4, alpha: 0, duration: calm() ? 1 : 320, ease: 'Quad.in' }),
+      targets: this.body, x, y, duration,
+      onUpdate: (tween) => {
+        const pose = footfall(this.foot, tween.progress);
+        if (pose !== stride) {
+          stride = pose;
+          this.turn(direction, stride);
+        }
+        this.body.setDepth(this.body.y);
+      },
+      onComplete: () => {
+        this.turn(direction);
+        if (falls) scene.tweens.add({ targets: this.body, y: '+=12', scale: 0.4, alpha: 0, duration: calm() ? 1 : 320, ease: 'Quad.in' });
+      },
     });
   }
 

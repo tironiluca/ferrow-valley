@@ -19,3 +19,17 @@ export function worldBreath(kind: ActorKind, reducedMotion: boolean, age = 0): B
     }
   }
 }
+
+/** A tile is one step, from the previous contact through a passing pose to the next contact. */
+export type Stride = -1 | 0 | 1;
+export type TravelKind = 'walk' | 'push' | 'ride' | 'leap' | 'slide';
+
+export function footfall(next: -1 | 1, progress: number): Stride {
+  return progress < 0.25 ? (next === 1 ? -1 : 1) : progress < 0.65 ? 0 : next;
+}
+
+/** Only an actual gap-crossing wonder lifts the entire actor off the ground. */
+export function travelLift(kind: TravelKind, progress: number, reducedMotion: boolean): number {
+  if (kind !== 'leap' || reducedMotion || progress <= 0 || progress >= 1) return 0;
+  return 15 * Math.sin(Math.PI * progress);
+}

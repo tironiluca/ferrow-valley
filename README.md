@@ -70,6 +70,7 @@ The active leader has a gold outline. The main menu uses familiar symbols beside
 Small houses are framed as complete rooms, with a closer view when the screen allows.
 Battle creatures breathe while you choose and react to the direction of a hit; reduced-motion preferences suppress those effects.
 In the world, people, young creatures and giants have different idle rhythms; reduced motion also suppresses their breathing.
+Walking uses alternating footfalls with a steady body height; only a deliberate gap-crossing wonder lifts the hero.
 The scenery has its own light and weather, from meadow petals to waterfall mist and drifting winter flakes.
 A new game opens with an illustrated title cover; an existing save takes you directly back to the valley.
 Creature profiles show the essentials first, with detailed training charts available on demand; the Roll of Honour is an illustrated register.

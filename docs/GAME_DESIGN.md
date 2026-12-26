@@ -153,3 +153,7 @@ whether asking creatures to join you is fun.
   late bench companions catch up faster. Adaptive encounters and rivals use travelling-party readiness (the three highest levels,
   weighted 2:1:1), with the original story caps and native floors. XP thresholds and the opening curve stay intact. The bottom half still has the best puzzles
   and the fewest reasons to be there. Further playtesting and milestone rewards remain open: see [progression](PROGRESSION.md).
+
+### Presentation: movement
+
+Ordinary movement uses grounded footfalls rather than hops; gap-crossing wonders retain their distinct leap animation. This is presentation only, not a change to the field rules.

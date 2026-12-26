@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { worldBreath, type ActorKind } from '../src/scenes/actorPresentation.ts';
+import { footfall, travelLift, worldBreath, type ActorKind, type TravelKind } from '../src/scenes/actorPresentation.ts';
 import { idleStretch } from '../src/scenes/battlePresentation.ts';
 
 describe('battle idle pose', () => {
@@ -46,5 +46,22 @@ describe('overworld idle presentation', () => {
   it('clamps the age to the known art stages', () => {
     expect(worldBreath('creature', false, -1)).toEqual(worldBreath('creature', false, 0));
     expect(worldBreath('creature', false, 3)).toEqual(worldBreath('creature', false, 2));
+  });
+});
+
+describe('foot-anchored walking', () => {
+  it('passes from one contact to the other without a jump', () => {
+    expect([0, 0.25, 0.5, 0.65, 1].map((p) => footfall(1, p))).toEqual([-1, 0, 0, 1, 1]);
+    expect([0, 0.25, 0.5, 0.65, 1].map((p) => footfall(-1, p))).toEqual([1, 0, 0, -1, -1]);
+    expect(footfall(1, 1)).toBe(footfall(-1, 0));
+    for (const kind of ['walk', 'push', 'ride', 'slide'] as const satisfies readonly TravelKind[]) {
+      for (let i = 0; i <= 20; i++) expect(travelLift(kind, i / 20, false)).toBe(0);
+    }
+  });
+  it('reserves the arc for an actual leap and removes it with reduced motion', () => {
+    expect(travelLift('leap', 0, false)).toBe(0);
+    expect(travelLift('leap', 0.5, false)).toBe(15);
+    expect(travelLift('leap', 1, false)).toBe(0);
+    expect(travelLift('leap', 0.5, true)).toBe(0);
   });
 });
