@@ -18,6 +18,7 @@ export const DRIFT: Record<Sky, { colours: readonly number[]; glows?: true }> = 
   summit: { colours: [0xffd34a, 0xfff2b8, 0xffb3c4], glows: true },
   equinox: { colours: [0xffe9a0, 0x7affc8, 0xfff6d8], glows: true },
   abyss: { colours: [0x7af0ff, 0xc8fff4, 0x3ab8ff], glows: true },
+  styx: { colours: [0xffb46a, 0xfff0d0, 0xb8a0ff], glows: true },
   eclipse: { colours: [0xff6a2a, 0xffc060, 0xff3a1a], glows: true },
 };
 const PETALS = 22;

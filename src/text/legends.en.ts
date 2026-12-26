@@ -4,7 +4,7 @@ import type { BeastId, LegendId } from '../data/legends.ts';
 
 /*
  * The legends. They come when the story is over, so the mock-epic voice may be as loud as it likes again, and the joke is on the Hero
- * again too. None of the four is a monster, and none of them is angry. They have only been waiting for much longer than you have.
+ * again too. None of the five is a monster, and none of them is angry. They have only been waiting for much longer than you have.
  */
 
 const name = (id: SpeciesId): string => SPECIES[id].name;
@@ -42,6 +42,7 @@ export const legends = {
     fafnirvana: 'The dragon that let go',
     itzamnesia: 'The one who wrote it all down',
     krakendelabra: 'The light at the bottom',
+    cerberest: 'The dog with a day off',
     ragnarook: 'The end of the world',
   } satisfies Record<LegendId, string> as Record<LegendId, string>,
   total: (mine: number, others: number) => `${mine} in total. Without a crown, nobody gets past ${others}.`,
@@ -167,6 +168,49 @@ export const legends = {
       joined: ['(It blows out the candles, one by one. The last one it gives to you, for the way back.)', '(Then it comes along anyway. Nobody has ever stayed until dessert before.)'],
       stays: ['(Krakendelabra sinks back into the lagoon, candles last. The table stays laid.)'],
     },
+    cerberest: {
+      heard: [
+        '(South of the village, on the shore, somebody very large is lying in the sun. All three of its heads are lying in the sun.)',
+        '(It has a day off. It’s the first one in three thousand years, and it isn’t sure whether it’s doing it right.)',
+      ],
+      hello: [
+        '(You know each other. It lifts one head, to be polite, and the other two go on sleeping.)',
+        '(Nobody wants to get out from down there. Nobody ever wanted to. It has been thinking about that all morning.)',
+      ],
+      page: ['(“Keeping a Dog.” All the good parts have been chewed.)', '(“It’s one dog. Count the heads if you like, but whatever you do for one, do it for all three. And the name on the collar is not a joke.”)'],
+      questions: [
+        {
+          prompt: '(Three heads look at you, all at once.) Which one is in charge?',
+          right: { label: 'Whoever’s awake', lines: ['(They look at each other. That’s how they’ve always done it. Nobody had ever noticed.)'] },
+          wrong: [{ label: 'The one in the middle', lines: ['(The one in the middle looks very proud. The other two look at the one in the middle.)'] }, { label: 'All of them', lines: ['(They did try that. It took four hundred years, and it was about which way to walk round a tree.)'] }],
+        },
+        {
+          prompt: '(There’s a tag on the collar. The lord of the underworld, before whom kings tremble, had a dog, and he named it. The tag says SPOT.)',
+          right: { label: '“That’s a good name.”', lines: ['(It holds its necks a little straighter, all three of them. He had thought about it for a whole week.)'] },
+          wrong: [{ label: 'Laugh', detail: 'Everybody does', lines: ['(Two heads laugh along. The third one looks at the tag. You stop laughing.)'] }, { label: 'Look for the spot', detail: 'There has to be one', lines: ['(You look. It turns round to help. Then it goes on turning round, for quite a while.)'] }],
+        },
+        {
+          prompt: '(It puts a stick at your feet. Then it puts down another one. Then the third head puts down a third.)',
+          right: { label: 'Throw all three', detail: 'Three ways at once', lines: ['(It runs off in three directions and falls flat on its stomach. It has never been so happy.)'] },
+          wrong: [{ label: 'Throw the biggest one', detail: 'Fair is fair', lines: ['(It brings it back. One head is holding it. The other two aren’t speaking to you.)'] }, { label: 'Say you haven’t got time', detail: 'The ballad is waiting', lines: ['(It picks up all three sticks again and carries them back to where they were. It’s used to that.)'] }],
+        },
+        {
+          prompt: '(It draws a gate in the sand, and lies down in front of it.) What was it guarding, all that time?',
+          right: { label: 'Whoever was waiting', lines: ['(So that nobody would have to do it alone. It had never thought of it like that. It thinks of it like that now.)'] },
+          wrong: [{ label: 'The way out', lines: ['(That’s what they told it, too. Three thousand years, and not one single person tried the handle.)'] }, { label: 'A very big bone', lines: ['(All three of them look at you, very suddenly. Where?)'] }],
+        },
+        {
+          prompt: '(The sun goes behind a cloud. It gets up, looks down the river, and then at you.) And who’s keeping an eye on the gate today?',
+          right: { label: 'Nobody. It’s your day off', lines: ['(It thinks about that. Then it lies down again, very slowly, first the front and then the back, the way you get into a bath.)'] },
+          wrong: [{ label: 'You should go and check', lines: ['(It goes and checks. It comes back. Nothing. It would like you to know that there was nothing.)'] }, { label: 'Me', lines: ['(It looks at your sword, and at your helmet. It’s very kind about it.)'] }],
+        },
+      ],
+      wrong: ['(It yawns, one after the other. Then it begins again from the left.)'],
+      solved: ['(It wags its tail. On the other side of the river, somebody drops a hammer.)', '(You may try. It would like to play, and nobody has ever dared. It says so in all of the books, as if that were a good thing.)'],
+      arrives: ['Somebody is getting up. It takes a while, because there’s a lot of it, and two of them had been asleep.', 'Cerberest has never chased anybody who was coming towards it. All three of them are delighted.'],
+      joined: ['(You take off the collar. It scratches three necks at the same time, and it needs help with that.)', '(Then it puts the collar back into your hand, and sits down next to you. It wasn’t about the gate. It only wants to be somewhere where somebody comes home.)'],
+      stays: ['(Cerberest brings you back your sword. Two of the heads can’t agree on who’s carrying it.)'],
+    },
     ragnarook: {
       heard: [
         '(It’s noon, and it’s getting dark over the dam. There’s a black sun above the wall, and something underneath it with a castle on its head.)',
@@ -206,7 +250,7 @@ export const legends = {
   guide: {
     title: 'Who is a legend',
     about: (count: number) => `There are ${count}. You can’t miss them: a crown and a golden frame on every card, and a name that fills the screen.`,
-    power: { name: 'How strong', text: (least: number, most: number, others: number) => `The four beasts have ${least} to ${most} in total. The best of everybody else has ${others}.` },
+    power: { name: 'How strong', text: (least: number, most: number, others: number) => `The five beasts have ${least} to ${most} in total. The best of everybody else has ${others}.` },
     growing: { name: 'Growing up', text: 'They never change shape. This is as big as it gets. Only the Ballotross is still counting at first: at level 40, every vote is in.' },
     where: { name: 'Where', text: 'They don’t hide. They wait in spring, for whoever has enough laurels. The Roll of Honour says where.' },
     awe: { name: 'In the Labours', text: (more: number) => `Bring one, and the keeper’s team is ${more}% better at everything. Bring two, and it’s twice that.` },

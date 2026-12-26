@@ -1,6 +1,6 @@
 # Lesson 10: legends
 
-*Gives away three of the beasts, where they wait and what they can do. A fourth came later, and has [a lesson of its own](11-rooms-that-teach.md).*
+*Gives away three of the beasts, where they wait and what they can do. A fourth came later, and has [a lesson of its own](11-rooms-that-teach.md), and a fifth, who is on holiday, turns up in [lesson 14](14-the-way-down.md).*
 
 The request was one sentence: *three more legendary beasts, really cool, way above everybody else, no evolution, and make it clear that they are legendary.* Every part of it is easy to do and easy to
 get wrong. This lesson is about power that you can feel, about what it does to everything around it, and about crowns.

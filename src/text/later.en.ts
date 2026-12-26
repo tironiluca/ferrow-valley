@@ -514,7 +514,7 @@ export const later = {
 
   credits: {
     title: 'Ferrow Valley',
-    subtitle: 'A mock-epic in six chapters',
+    subtitle: 'A mock-epic in six chapters, and one that was missing',
     verseTitle: 'Verse three',
     verse: ['There once was a hero who came for a quest,', 'with somebody’s sword, and a pan for a hat.', 'They didn’t slay dragons. They asked. And the rest', 'said yes, or said no. And the ending is that.'],
     people: 'Who mended the wall',

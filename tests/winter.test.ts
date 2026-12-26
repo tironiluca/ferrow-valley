@@ -18,7 +18,7 @@ import { concede, pleaTo, talkTo, type Outcome, type Reader, type Talk } from '.
 import { nearestCell, NPC_IDS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { isAside, onFoot, openedBy, PYRAMID, ICE } from './explore.ts';
+import { BELOW, isAside, onFoot, openedBy, PYRAMID, ICE } from './explore.ts';
 
 /** Chapters four to six, and the ending. The beasts come after that, and are in legends.test.ts. */
 
@@ -166,8 +166,9 @@ describe('the way through chapters four to six', () => {
       }
       expect(goals.size).toBeGreaterThan(14);
       expect(session.away?.species).toBe('lancelynx');
-      expect(objective(session).npc).toBe('oracle');
-      for (const flag of MAIN_STORY.slice(MAIN_STORY.indexOf('homeAgain'))) if (flag !== 'snowSeen') expect(session.flags[flag], flag).toBe(true);
+      // And then there is one more thing on the shelf. See below.test.ts.
+      expect(objective(session).npc).toBe('josper');
+      for (const flag of MAIN_STORY.slice(MAIN_STORY.indexOf('homeAgain'), MAIN_STORY.indexOf('letterOpened') + 1)) if (flag !== 'snowSeen') expect(session.flags[flag], flag).toBe(true);
     }
   });
 
@@ -187,14 +188,14 @@ describe('the way through chapters four to six', () => {
       const walker = new Walker(session);
       const reach = walker.reach();
       // Nobody asks anybody for a lift in here, so the first time across the High Meadow is missing.
-      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && !ICE.includes(map) && (map !== 'mill' || session.flags.millAsked) && (map !== 'waterfall' || session.flags.laboursSeen));
+      const dry = EVERY_MAP.filter((map) => !PYRAMID.includes(map) && map !== 'dam' && map !== 'cellar' && !ICE.includes(map) && !BELOW.includes(map) && (map !== 'mill' || session.flags.millAsked) && (map !== 'waterfall' || session.flags.laboursSeen));
       for (const map of dry) expect(reach.has(map), `${map} after ${flag}`).toBe(true);
       expect(reach.has('cellar'), flag).toBe(session.flags.cellarOpen);
       expect(reach.has('dam'), flag).toBe(session.flags.adelaAnswered);
       for (const id of NPC_IDS) {
         const npc = whereIs(id, session);
         // How you get to whoever is in front of the drain is a question for mill.test.ts.
-        if (!npc || !reach.has(npc.map) || (npc.map === 'mill' && !session.flags.millDrained)) continue;
+        if (!npc || !reach.has(npc.map) || BELOW.includes(npc.map) || (npc.map === 'mill' && !session.flags.millDrained)) continue;
         const cells = Array.from({ length: npc.size?.[0] ?? 1 }, (_, dx) => ({ x: npc.cell.x + dx, y: npc.cell.y + (npc.size?.[1] ?? 1) - 1 }));
         const touched = cells.some((cell) => DIRECTIONS.some((dir) => { const { x, y } = neighbour(cell, dir); return reach.get(npc.map)!.has(`${x},${y}`); }));
         // The keepers stand in each other's way on purpose, until you win.
@@ -231,7 +232,7 @@ describe('the way through chapters four to six', () => {
       for (const map of EVERY_MAP) {
         for (const { to, arrive, rest, needs } of MAPS[map].exits) {
           // Nobody has ever been on the roof without a word with the jaguar.
-          if ((needs && !session.flags[needs]) || (map === 'roof' && !session.flags.roofSeen)) continue;
+          if ((needs && !session.flags[needs]) || (map === 'roof' && !session.flags.roofSeen) || (map === 'stairs' && !session.flags.threeHeads)) continue;
           expect(isOpen(session, to)(arrive), `${map} to ${to} after ${flag}`).toBe(true);
           if (rest) expect(isWalkable(rest.map, rest.cell, session.flags), `rest in ${rest.map} after ${flag}`).toBe(true);
         }
@@ -538,7 +539,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 20, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 21, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

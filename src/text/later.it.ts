@@ -503,7 +503,7 @@ export const later: Messages['later'] = {
 
   credits: {
     title: 'Ferrow Valley',
-    subtitle: 'Poema eroicomico in sei capitoli',
+    subtitle: 'Poema eroicomico in sei capitoli, più uno che mancava',
     verseTitle: 'Terza strofa',
     verse: ['Venne un eroe a cercare la gloria,', 'spada in prestito e pentola in testa.', 'Chiese e basta: è tutta la storia.', 'Chi disse sì, chi disse no, e poi festa.'],
     people: 'Chi ha riparato il muro',

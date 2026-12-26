@@ -17,7 +17,7 @@ import { TREASURES } from '../src/data/treasures.ts';
 import { whereIs } from '../src/data/whereabouts.ts';
 import { newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { crowded, EVERY_LOCK, flood, key, PYRAMID, rummage, solve, teach } from './explore.ts';
+import { crowded, EVERY_LOCK, flood, key, PYRAMID, rummage, solve, teach, SEVENTH } from './explore.ts';
 
 /** In at the bottom, out at the top, and nobody stays in there for good. */
 
@@ -29,7 +29,7 @@ const INSIDE = ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'beatJag
 /** The first day of spring, with friends who can do everything. */
 const spring = (...more: string[]): Session => {
   const session = teach(newSession());
-  for (const flag of FLAGS) session.flags[flag] = more.includes(flag) || !(INSIDE.includes(flag) || KEEPS.includes(flag) || /^(joined|solved)/.test(flag));
+  for (const flag of FLAGS) session.flags[flag] = more.includes(flag) || !(INSIDE.includes(flag) || KEEPS.includes(flag) || SEVENTH.includes(flag) || /^(joined|solved)/.test(flag));
   session.flags.catLeft = false;
   session.opened = [...EVERY_LOCK];
   return session;
@@ -220,7 +220,7 @@ describe('what a legend wants to know', () => {
   const rich = { candle: 1 };
 
   it('comes before the fight, once, and has one right answer', () => {
-    const everything = spring(...INSIDE, ...KEEPERS.map(won));
+    const everything = spring(...INSIDE, ...KEEPERS.map(won), 'wayDownDone');
     for (const language of EVERY_LANGUAGE) {
       setLanguage(language);
       for (const id of BEAST_IDS) {
@@ -230,7 +230,7 @@ describe('what a legend wants to know', () => {
         session.flags[solved(id)] = true;
         expect(talkTo(id, session).choice!.options[0]!.then, id).toBe('beast');
         const questions = riddleOf(id, rich);
-        expect(questions).toHaveLength(3);
+        expect(questions).toHaveLength(id === 'cerberest' ? 5 : 3);
         for (const { prompt, options } of questions) {
           expect(options.filter(({ right }) => right), prompt).toHaveLength(1);
           expect(options).toHaveLength(3);
@@ -260,7 +260,7 @@ describe('what a legend wants to know', () => {
     const shelf = { x: MAPS.guild.tiles.map((row) => row.indexOf('S')).find((x) => x >= 0)!, y: MAPS.guild.tiles.findIndex((row) => row.includes('S')) };
     const pages = (...more: string[]) => examine('guild', shelf, spring(...more))?.choice?.options.map(({ label }) => label).slice(0, -1);
     expect(pages()).toEqual([SPECIES.itzamnesia.name]);
-    expect(pages(...KEEPERS.map(won))).toEqual(BEAST_IDS.map((id) => SPECIES[id].name));
+    expect(pages(...KEEPERS.map(won), 'wayDownDone')).toEqual(BEAST_IDS.map((id) => SPECIES[id].name));
     expect(pages(solved('itzamnesia'))).toBeUndefined();
     const winter = spring();
     winter.flags.damMended = false;

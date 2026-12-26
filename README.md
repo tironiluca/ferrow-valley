@@ -26,12 +26,12 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 
 - **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
 - **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
-- **Grow a team.** A hundred and six creatures in ten elements, families of three, levels up to 100, and two hundred moves.
-- **Face a legend.** A dragon that has let go of its hoard, a kraken that has laid the table, the end of the world, which was on time, and an iguana that has forgotten why it invented writing. Four beasts far above everybody else, and a bird
+- **Grow a team.** A hundred and seven creatures in ten elements, families of three, levels up to 100, and two hundred moves.
+- **Face a legend.** A dragon that has let go of its hoard, a kraken that has laid the table, the end of the world, which was on time, an iguana that has forgotten why it invented writing, and a dog with a day off. Five beasts far above everybody else, and a bird
   with a ballot box. They wear a crown, so you can't say that nobody warned you.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
-- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and seventy-seven places in the valley where somebody has left one. Your cat
+- **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and eighty-four places in the valley where somebody has left one. Your cat
   can smell the buried ones.
 - **Ask for a wonder.** Thorns, boulders, rivers and gaps are in your way, and none of them is a problem for the right creature. Learn how to ask from four old stones, then try the
   ten puzzles on the way down the waterfall. You can always start one over.
@@ -39,14 +39,15 @@ The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecie
 - **Meet yourself.** The way to the High Meadow goes through a mountain in which everything comes back to you: first your voice, then somebody in your helmet who does whatever you do, the wrong way round.
 - **Move a river.** Under the mill there are three channels and one river, so there is always water in exactly one of them. Every lever helps you, and is in your way.
 - **Fall over with dignity.** The last way up is over the ice. You don't choose where you go, only in which direction, and what stops you is up to you.
+- **Go down, and come back up.** Every epic has a trip to the underworld. This one has a ferrywoman, a man with a boulder who is nearly there, and four kinds of puzzles that are longer than everything upstairs. There is a button that takes back a step.
 - **Twenty-three challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
   Burden of Atlas. They think before they move.
 - **Secrets.** There are some. That is all this file has to say about it.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
-- **A story with an ending.** Six chapters, four seasons, and a last battle without an enemy.
+- **A story with an ending.** Seven chapters, four seasons, and a last battle without an enemy.
 - **Two views.** Switch between top-down and isometric whenever you like.
 
-All six chapters are playable, from the first letter to the last. It is also a learning project, so the
+All seven chapters are playable, from the first letter to the last. It is also a learning project, so the
 design decisions are written down as [lessons](#learn-from-it).
 
 ## Controls
@@ -114,6 +115,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 11: rooms that teach](docs/lessons/11-rooms-that-teach.md): one idea per room, floors that count, and keys on the right side of the door (gives away the pyramid)
 - [Lesson 12: three new rules](docs/lessons/12-three-new-rules.md): how to fill a thin chapter, rooms made by a program, and a second answer for whoever is stuck (gives away the cave, the mill and the gorge)
 - [Lesson 13: things nobody has to find](docs/lessons/13-secrets.md): why you should never give the same answer twice, and what a secret is allowed to be worth (gives away one of them)
+- [Lesson 14: the way down](docs/lessons/14-the-way-down.md): how to make a story longer without making it slower, punishments as level design, and a button that takes things back (gives away chapter seven)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)

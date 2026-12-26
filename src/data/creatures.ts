@@ -149,6 +149,9 @@ const ROWS: Record<MoveId, Row> = {
   theDeepEnd: move('tide', 'spirit', 112, 0.95),
   candlelitDinner: move('ember', 'spirit', 84, 1, { kind: 'drain' }),
   allHands: move('tide', 'body', 104, 1, { kind: 'lucky' }),
+  dogDays: move('ember', 'body', 112, 0.95),
+  sleepingDogs: move('plain', 'spirit', 0, 1, { kind: 'heal', ratio: 0.5 }),
+  headsIWin: move('dusk', 'body', 104, 1, { kind: 'lucky' }),
   twilightOfTheOdds: move('dusk', 'spirit', 112, 0.95, { kind: 'lucky' }),
   castling: move('stone', 'body', 84, 1, { kind: 'first' }),
   endOfTheWorld: move('dusk', 'spirit', 165, 0.85),
@@ -356,10 +359,11 @@ export const SPECIES: Record<SpeciesId, Species> = {
     recruitRate: 0.3,
   },
 
-  // Grown up, a family has about 136 in total, and 147 at the very best. These have 190, 195 and 200, and no family.
+  // Grown up, a family has about 136 in total, and 147 at the very best. These have 190 to 200, and no family.
   fafnirvana: legend('fafnirvana', 'iron', stats(68, 17, 21, 20, 22, 11, 14, 17), 'letItGo', 'holyPeace', 'innerFire'),
   itzamnesia: legend('itzamnesia', 'lore', stats(66, 14, 19, 24, 23, 12, 16, 18), 'longCount', 'tipOfTheTongue', 'twentyTwelve'),
   krakendelabra: legend('krakendelabra', 'tide', stats(76, 18, 19, 22, 19, 17, 12, 12), 'theDeepEnd', 'candlelitDinner', 'allHands'),
+  cerberest: legend('cerberest', 'ember', stats(72, 23, 21, 16, 21, 18, 12, 14), 'dogDays', 'sleepingDogs', 'headsIWin'),
   ragnarook: legend('ragnarook', 'dusk', stats(62, 22, 17, 23, 18, 21, 19, 18), 'twilightOfTheOdds', 'castling', 'endOfTheWorld'),
 };
 

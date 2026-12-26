@@ -19,12 +19,12 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
 - **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
   che cambiano le probabilità.
-- **Fai crescere la squadra.** Centosei creature di dieci elementi, famiglie di tre, livelli fino a 100 e duecento mosse.
-- **Affronta una leggenda.** Un drago che ha lasciato andare il suo tesoro, un kraken che ha apparecchiato la tavola, la fine del mondo, che era puntuale, e un’iguana che non ricorda perché ha inventato la scrittura. Quattro bestie molto al di
+- **Fai crescere la squadra.** Centosette creature di dieci elementi, famiglie di tre, livelli fino a 100 e duecento mosse.
+- **Affronta una leggenda.** Un drago che ha lasciato andare il suo tesoro, un kraken che ha apparecchiato la tavola, la fine del mondo, che era puntuale, un’iguana che non ricorda perché ha inventato la scrittura e un cane con un giorno libero. Cinque bestie molto al di
   sopra di tutti gli altri, e un uccello con un'urna elettorale. Portano la corona, così nessuno potrà dire che non era stato avvisato.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
-- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e settantasette posti nella valle in cui qualcuno ne ha
+- **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e ottantaquattro posti nella valle in cui qualcuno ne ha
   lasciato uno. Quelli sepolti li fiuta il tuo gatto.
 - **Chiedi un prodigio.** Rovi, massi, fiumi e vuoti ti sbarrano la strada, e per la creatura giusta nessuno è un problema. Impara a chiedere da quattro
   vecchie steli, poi prova i dieci enigmi lungo la cascata. Puoi sempre ricominciarne uno da capo.
@@ -32,14 +32,15 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Incontra il tuo riflesso.** La strada per l’Alto Prato attraversa una montagna in cui tutto ti torna indietro: prima la voce, poi qualcuno con il tuo elmo che fa tutto quello che fai tu, al contrario.
 - **Sposta un fiume.** Sotto il mulino ci sono tre canali e un fiume solo: l’acqua è sempre in uno di loro. Ogni leva ti aiuta, e ti sbarra la strada.
 - **Scivola con dignità.** L’ultima salita passa sul ghiaccio. Non scegli dove arrivi, solo in che direzione parti, e a fermarti ci devi pensare tu.
+- **Scendi, e risali.** Ogni epopea ha il suo viaggio nell’oltretomba. Questo ha una traghettatrice, un uomo con un masso a cui manca pochissimo, e quattro tipi di enigmi più lunghi di tutti quelli di sopra. C’è un pulsante che annulla l’ultimo passo.
 - **Ventitré sfidanti.** Altri prescelti, creature con qualcosa da dimostrare e i custodi delle Dieci Fatiche, dall'Oracolo al Peso di Atlante.
   Prima di muoversi, pensano.
 - **Segreti.** Ce ne sono. Questo file non ha altro da dire in proposito.
 - **A che punto sei.** Un grafico a cascata di tutta la tua leggenda, e dieci balze da conquistare.
-- **Una storia con un finale.** Sei capitoli, quattro stagioni e un'ultima battaglia senza nemici.
+- **Una storia con un finale.** Sette capitoli, quattro stagioni e un'ultima battaglia senza nemici.
 - **Due viste.** Dall'alto o isometrica, quando vuoi.
 
-I sei capitoli si possono giocare tutti, dalla prima lettera all'ultima.
+I sette capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 
 ## Comandi
 

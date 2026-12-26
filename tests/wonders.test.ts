@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { after, freshBoard, stepOf, type Board, type Field, type Ground, type Thing } from '../src/core/field.ts';
+import { after, freshBoard, NOWHERE, stepOf, type Board, type Field, type Ground, type Thing } from '../src/core/field.ts';
 import { createCreature } from '../src/core/formulas.ts';
 import { DIRECTIONS, neighbour, type Cell, type Direction } from '../src/core/world.ts';
 import { ELEMENTS, type ElementId, type SpeciesId } from '../src/core/types.ts';
@@ -85,7 +85,7 @@ describe('one step', () => {
     const field = drawn(rows, ['boulder']);
     const step = stepOf(field, from, 'right');
     const board = after(freshBoard(), field, from, step, '1,0');
-    expect(board).toEqual({ moved: { '1,0': { x: 2, y: 0 } }, filled: ['2,0'], sunk: ['0,0'] });
+    expect(board).toEqual({ moved: { '1,0': NOWHERE }, filled: ['2,0'], sunk: ['0,0'] });
     const next = drawn(rows, ['boulder'], board);
     expect(next.ground({ x: 0, y: 0 })).toBe('water');
     expect(stepOf(next, { x: 1, y: 0 }, 'right')).toEqual({ kind: 'walk', to: { x: 2, y: 0 } });
@@ -331,11 +331,13 @@ describe('the whole valley', () => {
     const { flags } = newSession();
     const taken = new Set<string>();
     for (const { map, cell, kind, number } of OBSTACLES) {
+      // The boat is the doorway.
+      if (kind === 'boat') continue;
       const id = placeId(map, cell);
       expect(taken.has(id), id).toBe(false);
       taken.add(id);
       const wet = kind === 'stone' || kind === 'sinking' || kind === 'fake';
-      if (kind === 'plate') expect(tileAt(map, cell, flags), id).toBe(' ');
+      if (kind === 'plate' || kind === 'step' || kind === 'candle') expect(tileAt(map, cell, flags), id).toBe(' ');
       else if (wet) expect(tileAt(map, cell, flags), id).toBe('~');
       // The drain hangs on a wall, because the wall is what it goes through.
       else if (kind === 'lever' && number === 0) expect(tileAt(map, cell, flags), id).toBe('W');
@@ -377,7 +379,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 20, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 21, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

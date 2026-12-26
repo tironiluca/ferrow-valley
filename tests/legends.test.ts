@@ -19,7 +19,7 @@ import { talkTo } from '../src/data/talks.ts';
 import { whereIs } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { EVERY_LOCK, flood, isAside, key, teach, NEW_PLACES } from './explore.ts';
+import { EVERY_LOCK, flood, isAside, key, teach, NEW_PLACES, SEVENTH } from './explore.ts';
 
 /** Four beasts, far above everybody else, and a crown on whatever has their name on it. */
 
@@ -29,19 +29,20 @@ const ALL = Object.keys(SPECIES) as SpeciesId[];
 const EVERY_LANGUAGE = Object.keys(LANGUAGES) as Language[];
 
 /** Spring, and this many trials passed. */
-const spring = (laurels: number, ...more: Flag[]): Session => {
+const ordinary = (laurels: number, ...more: Flag[]): Session => {
   const session = newSession();
-  for (const flag of FLAGS) session.flags[flag] = !/^(heard|joined|beat)/.test(flag);
-  for (const flag of ['beatTobin', 'beatTollwether', ...KEEPERS.slice(0, laurels).map(won), ...more] as Flag[]) session.flags[flag] = true;
+  for (const flag of FLAGS) session.flags[flag] = !/^(heard|joined|beat)/.test(flag) && !SEVENTH.includes(flag);
+  for (const flag of ['beatTobin', 'beatTollwether', ...KEEPERS.slice(0, laurels).map(won), ...(more.includes('wayDownDone') ? SEVENTH : []), ...more] as Flag[]) session.flags[flag] = true;
   session.flags.catLeft = false;
   return session;
 };
+const spring = ordinary;
 /** Six who have grown up. No legends, and no particular plan. */
 const SIX: readonly SpeciesId[] = ['quetzalcoatlas', 'mansaurd', 'cathedracula', 'fenriver', 'leviatap', 'swinferno'];
 const gifted = (seed: number) => rollGifts(seededRng(seed), LEGENDARY_TALENT);
 
 describe('the legends', () => {
-  it('are the Ballotross and four beasts, and none of them grows into anything, or out of anything', () => {
+  it('are the Ballotross and five beasts, and none of them grows into anything, or out of anything', () => {
     expect(ALL.filter((id) => SPECIES[id].legendary)).toEqual([LEGENDARY.species, ...BEAST_IDS]);
     for (const id of BEAST_IDS) {
       expect(SPECIES[id].evolution, id).toBeUndefined();
@@ -62,7 +63,7 @@ describe('the legends', () => {
     }
   });
 
-  it('are above everybody else, all four of them. She takes until level 40, or there would be no chapter two', () => {
+  it('are above everybody else, all five of them. She takes until level 40, or there would be no chapter two', () => {
     const [mortal, hers] = [mortalBest(), totalOf(LEGENDARY.species)];
     expect(hers).toBeGreaterThan(mortal * 1.2);
     for (const id of BEAST_IDS) expect(totalOf(id), id).toBeGreaterThan(hers);
@@ -98,7 +99,10 @@ describe('the legends', () => {
 describe('where the beasts wait', () => {
   it('nobody sees them before spring, or before you have the laurels', () => {
     for (const id of BEAST_IDS) {
-      const { laurels } = beast(id);
+      const { laurels, since } = beast(id);
+      const spring = (count: number, ...flags: Flag[]) => ordinary(count, ...flags, ...(since ? [since] : []));
+      // One of them has a job, and doesn't leave the gate until nobody is standing in front of it any more.
+      if (since) expect([isAwake(id, ordinary(10)), whereIs(id, ordinary(10))], id).toEqual([false, undefined]);
       // One of them has never heard of the Waterfall. It asks for something else.
       if (laurels) expect([isAwake(id, spring(laurels - 1)), whereIs(id, spring(laurels - 1))], id).toEqual([false, undefined]);
       expect(isAwake(id, spring(laurels)), id).toBe(true);
@@ -111,14 +115,14 @@ describe('where the beasts wait', () => {
   });
 
   it('you can stand in front of every one of them, with friends who can swim', () => {
-    const session = { ...teach(spring(10)), opened: EVERY_LOCK };
+    const session = { ...teach(spring(10, 'wayDownDone')), opened: EVERY_LOCK };
     const reach = flood(session);
     for (const id of BEAST_IDS) {
       const { map, cell, size: [wide, deep] } = beast(id);
       const cells = Array.from({ length: wide * deep }, (_, i) => ({ x: cell.x + (i % wide), y: cell.y + Math.floor(i / wide) }));
       expect(cells.some((at) => DIRECTIONS.some((dir) => reach.get(map)!.has(key(neighbour(at, dir))))), id).toBe(true);
       // And nobody is locked in or out because something this big has sat down.
-      const without = flood({ ...teach(spring(10, ...BEAST_IDS.map(joined))), opened: EVERY_LOCK });
+      const without = flood({ ...teach(spring(10, 'wayDownDone', ...BEAST_IDS.map(joined))), opened: EVERY_LOCK });
       for (const place of without.keys()) expect(reach.has(place), `${place}, ${id}`).toBe(true);
     }
   });
@@ -126,7 +130,8 @@ describe('where the beasts wait', () => {
   it('the valley tells you once when one wakes up, wherever you are outside, and never in winter', () => {
     const said = (session: Session, map: MapId) => arrivalsAt(map, session).flatMap(({ sets }) => (sets && /^heard/.test(sets) ? [sets] : []));
     for (const id of BEAST_IDS) {
-      const { laurels } = beast(id);
+      const { laurels, since } = beast(id);
+      const spring = (count: number, ...flags: Flag[]) => ordinary(count, ...flags, ...(since ? [since] : []));
       const before = BEAST_IDS.filter((other) => beast(other).laurels < laurels).map(heard);
       for (const map of ['village', 'commons', 'dam'] as const) {
         expect(said(spring(laurels, ...before), map), map).toContain(heard(id));
@@ -138,7 +143,7 @@ describe('where the beasts wait', () => {
   });
 
   it('after the Labours, the way leads to one after the other, and then it is over', () => {
-    const session = spring(10);
+    const session = spring(10, 'wayDownDone');
     for (const id of BEAST_IDS) {
       expect(objective(session)).toMatchObject({ npc: id });
       session.flags[joined(id)] = true;
@@ -245,7 +250,10 @@ describe('an old save', () => {
     const old = Object.fromEntries(Object.entries(flags).filter(([flag]) => !isAside(flag as Flag) && !NEW_PLACES.includes(flag as Flag) && flag !== 'beatJaguar'));
     const now = migrate({ ...rest, version: 12, flags: old })!;
     expect(Object.keys(now.flags).sort()).toEqual(Object.keys(newSession().flags).sort());
-    expect(now).toMatchObject({ version: 20, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [solved(id), false], [joined(id), false]])) } });
+    expect(now).toMatchObject({ version: 21, flags: { ...old, ...Object.fromEntries(BEAST_IDS.flatMap((id) => [[heard(id), false], [solved(id), false], [joined(id), false]])) } });
+    // There is something left on Josper's shelf, and that comes before any legend.
+    expect(objective(now)).toMatchObject({ npc: 'josper' });
+    now.flags.wayDownDone = true;
     expect(objective(now)).toMatchObject({ npc: 'fafnirvana' });
   });
 });
@@ -256,7 +264,7 @@ describe('what it says on the card', () => {
       setLanguage(language);
       const { titles, total, guide } = t().legends;
       expect(Object.keys(titles).sort()).toEqual([LEGENDARY.species, ...BEAST_IDS].sort());
-      expect(new Set(Object.values(titles)).size).toBe(5);
+      expect(new Set(Object.values(titles)).size).toBe(6);
       expect(total(185, 147)).toMatch(/185.*147/);
       expect(guide.about(4)).toContain('4');
       for (const id of BEAST_IDS) expect(isBeast(id) && BEASTS[id].sky).toBeTruthy();

@@ -13,6 +13,7 @@ import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
 import { caves } from './caves.en.ts';
 import { gorge } from './gorge.en.ts';
+import { below } from './below.en.ts';
 import { ends } from './ends.en.ts';
 import { secrets } from './secrets.en.ts';
 import { mill } from './mill.en.ts';
@@ -269,6 +270,9 @@ const moves: Record<MoveId, string> = {
   theDeepEnd: 'The Deep End',
   candlelitDinner: 'Candlelit Dinner',
   allHands: 'All Hands on Deck',
+  dogDays: 'Dog Days',
+  sleepingDogs: 'Let Sleeping Dogs Lie',
+  headsIWin: 'Heads, I Win',
   twilightOfTheOdds: 'Twilight of the Odds',
   castling: 'Castling',
   endOfTheWorld: 'The End of the World',
@@ -428,6 +432,7 @@ const jobs: Record<SpeciesId, string> = {
   fafnirvana: 'Guarded a hoard for a thousand years, and then let go of it. Now it guards the feeling.',
   itzamnesia: 'Invented writing, and wrote everything down. Somewhere in there it also says why.',
   krakendelabra: 'Has laid the table at the bottom of the lagoon every night for nine hundred years. You were the first to sit down.',
+  cerberest: 'Guarded a gate for three thousand years so that nobody would leave. Nobody wanted to. Now it’s catching up on its sleep, a third at a time.',
   ragnarook: 'The end of the world. It arrived on time and found it cancelled, so it’s free at the moment.',
 };
 
@@ -555,7 +560,7 @@ export const en = {
     before: 'Before that',
     beforeDetail: 'Where you were before you last loaded',
     /** `chapter`: 7 is after the end. */
-    where: (name: string, chapter: number, percent: number) => `${name}: ${chapter > 6 ? 'after the end' : `chapter ${chapter}`}, ${percent}%`,
+    where: (name: string, chapter: number, percent: number) => `${name}: ${chapter > 7 ? 'after the end' : `chapter ${chapter}`}, ${percent}%`,
     who: (lead: string, level: number, when: string) => `${lead}, Lv ${level}. ${when}`,
     empty: 'Empty',
     newer: 'From a newer version of the game',
@@ -625,6 +630,7 @@ export const en = {
       courtyard: 'The pyramid, among the jaguars',
       itzamnesia: 'Slightly Further, on the roof of the pyramid. In spring, for whoever comes up on the inside',
       krakendelabra: `Slightly Further, by the island. In spring, with ${BEASTS.krakendelabra.laurels} laurels`,
+      cerberest: 'South of the village, by the river. In spring, for whoever has come back up',
       ragnarook: `The dam, where the Oxbough stood. In spring, with all ${BEASTS.ragnarook.laurels} laurels`,
     } satisfies Record<Haunt, string> as Record<Haunt, string>,
   },
@@ -1682,6 +1688,11 @@ export const en = {
       lever: '(You pull. Nothing happens. Wherever this one sends the water, it’s already there.)',
       low: '(There’s a raft down there, at the bottom of a dry channel. It’s waiting for the same thing as you are.)',
       race: '(The water is running through here, right up to the edge.)',
+      crossed: '(Your thread has already been here. It isn’t allowed to cross itself. Hardly anybody’s does, looking back.)',
+      bead: '(Not this bead. There’s another number first.)',
+      early: '(That’s the last bead, and there are still holes in the cloth. Attie would notice.)',
+      loose: '(The thread is still in your hand. If you want to begin again, walk back along it.)',
+      gone: '(There was a step here. It was a good one.)',
     },
     wayOut: '(If you have run out of ideas: “Wonders” in the menu takes you back to where you came in, and the boulders to where they were.)',
     notYet: (where: string) => `(There is a way to ask a creature for help with this. ${where})`,
@@ -1730,6 +1741,7 @@ export const en = {
   mill,
   gorge,
   ends,
+  below,
   secrets,
   pyramid,
 };

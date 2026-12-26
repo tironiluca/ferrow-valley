@@ -8,6 +8,7 @@ import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
 import { caves } from './caves.it.ts';
 import { gorge } from './gorge.it.ts';
+import { below } from './below.it.ts';
 import { ends } from './ends.it.ts';
 import { secrets } from './secrets.it.ts';
 import { mill } from './mill.it.ts';
@@ -277,6 +278,9 @@ const moves: Messages['moves'] = {
   theDeepEnd: 'Dove Non Si Tocca',
   candlelitDinner: 'Cena a Lume di Candela',
   allHands: 'Otto Colpi di Mano',
+  dogDays: 'La Canicola',
+  sleepingDogs: 'Can che Dorme',
+  headsIWin: 'Testa, Vinco Io',
   twilightOfTheOdds: 'Il Crepuscolo dei Dadi',
   castling: 'Arrocco',
   endOfTheWorld: 'La Fine del Mondo',
@@ -471,6 +475,7 @@ export const it: Messages = {
     fafnirvana: 'Ha fatto la guardia a un tesoro per mille anni, e poi lo ha lasciato andare. Adesso fa la guardia alla sensazione.',
     krakendelabra: 'Apparecchia in fondo alla laguna, ogni sera, da novecento anni. Prima di te non si era seduto nessuno.',
     itzamnesia: 'Ha inventato la scrittura e si è scritto tutto. Da qualche parte c’è anche scritto perché.',
+    cerberest: 'Ha fatto la guardia a un cancello per tremila anni, perché nessuno uscisse. Non voleva uscire nessuno. Adesso recupera il sonno, un terzo alla volta.',
     ragnarook: 'La fine del mondo. È arrivato puntuale, ma era annullata, quindi al momento è libero.',
   },
 
@@ -553,7 +558,7 @@ export const it: Messages = {
     slot: (n) => `Posto ${n}`,
     before: 'Prima di questo',
     beforeDetail: 'Dov’eri prima dell’ultimo caricamento',
-    where: (name, chapter, percent) => `${name}: ${chapter > 6 ? 'dopo la fine' : `capitolo ${chapter}`}, ${percent}%`,
+    where: (name, chapter, percent) => `${name}: ${chapter > 7 ? 'dopo la fine' : `capitolo ${chapter}`}, ${percent}%`,
     who: (lead, level, when) => `${lead}, Lv ${level}. ${when}`,
     empty: 'Vuoto',
     newer: 'Viene da una versione più nuova',
@@ -621,6 +626,7 @@ export const it: Messages = {
       river: 'La piramide, al buio',
       courtyard: 'La piramide, tra i giaguari',
       itzamnesia: 'Poco più in là, sul tetto della piramide. In primavera, per chi sale dall’interno',
+      cerberest: 'A sud del villaggio, sulla riva del fiume. In primavera, per chi è tornato su',
       ragnarook: `Alla diga, dove stava l’Oxbough. In primavera, con tutti e ${BEASTS.ragnarook.laurels} gli allori`,
     },
   },
@@ -1621,6 +1627,11 @@ export const it: Messages = {
       lever: '(Tiri. Non succede niente. Dovunque questa leva mandi l’acqua, c’è già.)',
       low: '(Laggiù c’è una zattera, sul fondo di un canale asciutto. Aspetta la stessa cosa che aspetti tu.)',
       race: '(Qui passa l’acqua, piena fino all’orlo.)',
+      crossed: '(Il tuo filo qui c’è già passato. Non può incrociare sé stesso. A guardare indietro, non lo fa quasi mai.)',
+      bead: '(Non questa perla. Prima c’è un altro numero.)',
+      early: '(Questa è l’ultima perla, e nella tela ci sono ancora dei buchi. Attie se ne accorgerebbe.)',
+      loose: '(Hai ancora il filo in mano. Se vuoi ricominciare, torna indietro camminandoci sopra.)',
+      gone: '(Qui c’era un gradino. Era un buon gradino.)',
     },
     wayOut: '(Se hai finito le idee: «Prodigi», nel menu, ti riporta al punto di partenza, e i massi al loro posto.)',
     notYet: (where) => `(C’è un modo di chiedere aiuto a una creatura, per questo. ${where})`,
@@ -1665,6 +1676,7 @@ export const it: Messages = {
   mill,
   gorge,
   ends,
+  below,
   secrets,
   pyramid,
 };

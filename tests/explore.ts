@@ -5,7 +5,7 @@ import type { SpeciesId } from '../src/core/types.ts';
 import { exitAt, placeId, START, type Flags, type MapId } from '../src/data/map.ts';
 import { bouldersOn, fieldOf, OBSTACLES, staysFilled, type Trail } from '../src/data/obstacles.ts';
 import { NPC_IDS, standsOn, whereIs } from '../src/data/whereabouts.ts';
-import type { Flag } from '../src/data/story.ts';
+import { FLAGS, type Flag } from '../src/data/story.ts';
 import { TAUGHT, WONDERS } from '../src/data/wonders.ts';
 import type { Session } from '../src/state.ts';
 
@@ -24,12 +24,18 @@ export const GLASS: readonly MapId[] = ['firstGlass', 'secondGlass', 'pool'];
 /** And two that you can only get through by falling over. */
 export const ICE: readonly MapId[] = ['gorge', 'icefall'];
 
+/** Everything south of the village. below.test.ts solves all of it, one room after the other. */
+export const BELOW: readonly MapId[] = ['landing', 'asphodel', 'hill', 'hilltop', 'loom', 'lethe', 'farBank', 'stairs', 'lastStairs'];
+
+/** Chapter seven, from the shelf to the field. */
+export const SEVENTH: readonly Flag[] = FLAGS.slice(FLAGS.indexOf('repliesTaken'), FLAGS.indexOf('wayDownDone') + 1);
+
 /** What has been built into the story since. Saves from before that have never heard of it. */
-export const NEW_PLACES: readonly Flag[] = ['echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis', 'gorgeSeen', 'gorgeCrossed', 'stepsFound',
+export const NEW_PLACES: readonly Flag[] = [...SEVENTH, 'echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis', 'gorgeSeen', 'gorgeCrossed', 'stepsFound',
   'befriendedStrawman', 'befriendedBarrel', 'befriendedEcho', 'befriendedSootkit', 'befriendedTollwether'];
 
 /** Things that happen if you go looking for them. The story doesn't wait for any of these. */
-export const isAside = (flag: Flag): boolean => /^(heard|solved|joined|befriended)[A-Z]/.test(flag) || ['lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag);
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined|befriended)[A-Z]/.test(flag) || ['wallPutDown', 'adelaKnows', 'lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];

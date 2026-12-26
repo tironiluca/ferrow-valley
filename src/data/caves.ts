@@ -88,11 +88,18 @@ export interface Glass {
   /** Where the other one starts. That is also the way out, once there is nothing in between any more. */
   start: Cell;
   turn: (direction: Direction) => Direction;
+  /** The glass runs from the back of the room to the front, with one of you on each side. */
+  along?: true;
   /** Up as soon as both of you have stood on a mark at the same time. */
   until: Flag;
 }
 const swap = (a: Direction, b: Direction) => (direction: Direction): Direction => (direction === a ? b : direction === b ? a : direction);
+const TO_THE_RIGHT = { up: 'right', right: 'down', down: 'left', left: 'up' } as const;
+const quarter = (direction: Direction): Direction => TO_THE_RIGHT[direction];
 export const GLASSES: Partial<Record<MapId, Glass>> = {
-  firstGlass: { start: { x: 11, y: 7 }, turn: swap('left', 'right'), until: 'firstGlassDone' },
+  firstGlass: { start: { x: 11, y: 7 }, turn: swap('left', 'right'), along: true, until: 'firstGlassDone' },
   secondGlass: { start: { x: 5, y: 1 }, turn: swap('up', 'down'), until: 'secondGlassDone' },
+  // Further down. This one hasn't got it the wrong way round. It has forgotten which way round it was.
+  lethe: { start: { x: 11, y: 1 }, turn: quarter, along: true, until: 'letheCrossed' },
+  farBank: { start: { x: 10, y: 3 }, turn: quarter, along: true, until: 'riverCrossed' },
 };

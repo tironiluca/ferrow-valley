@@ -1,5 +1,6 @@
 import { freshBoard, type Board, type Field, type Ground, type Thing } from '../core/field.ts';
 import type { Cell } from '../core/world.ts';
+import { beadAt, clothAt, CLOTHS, FAR_BANK, HILL, HILLTOP, LAST_STAIRS, lastBead, LETHE, LOOM, sizeOf, STAIRS, TOPS } from './below.ts';
 import { FIRST_GLASS, GLASSES, SECOND_GLASS, type Glass } from './caves.ts';
 import { KEEPERS, won } from './challengers.ts';
 import { COUNTS, DARK_HOUSE, ENDS, midwayAt } from './houses.ts';
@@ -18,12 +19,12 @@ import { canDo, type WonderId } from './wonders.ts';
  * stele that is about thorns is on the far bank, where nobody has sent you.
  */
 
-export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'mark' | 'pit' | 'race' | 'raft';
+export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'mark' | 'pit' | 'race' | 'raft' | 'step' | 'candle' | 'warp' | 'boat';
 export interface Obstacle extends Place {
   kind: ObstacleKind;
   /** For steles. */
   teaches?: WonderId;
-  /** For plates, and in the mill: which channel. */
+  /** For plates and beads, and in the mill: which channel. */
   number?: number;
   /** It is gone once this has happened. */
   until?: Flag;
@@ -32,7 +33,7 @@ export interface Obstacle extends Place {
 const on = (map: MapId, kind: ObstacleKind, ...cells: readonly (readonly [x: number, y: number])[]): Obstacle[] => cells.map(([x, y]) => ({ map, kind, cell: { x, y } }));
 const stele = (map: MapId, x: number, y: number, teaches: WonderId): Obstacle => ({ map, kind: 'stele', cell: { x, y }, teaches });
 
-const LETTERS: Record<string, ObstacleKind> = { 1: 'stone', 2: 'sinking', 3: 'fake', '@': 'boulder', '#': 'thorns', M: 'mark', O: 'pit', '/': 'glass' };
+const LETTERS: Record<string, ObstacleKind> = { 1: 'stone', 2: 'sinking', 3: 'fake', '@': 'boulder', '#': 'thorns', M: 'mark', O: 'pit', '/': 'glass', 8: 'step', 9: 'candle' };
 const FALLS = TRIALS.flatMap((rows, ledge) => rows.flatMap((row, y) => [...row].flatMap((letter, x): Obstacle[] => {
   const kind = LETTERS[letter];
   return kind ? [{ map: 'waterfall', kind, cell: { x, y: ledge * LEDGE + 1 + y }, until: won(KEEPERS[ledge]!) }] : [];
@@ -42,6 +43,11 @@ const FALLS = TRIALS.flatMap((rows, ledge) => rows.flatMap((row, y) => [...row].
 const laid = (map: MapId, rows: readonly string[], until?: Flag): Obstacle[] =>
   rows.flatMap((row, y) => [...row].flatMap((letter, x) => (LETTERS[letter] ? [{ map, kind: LETTERS[letter], cell: { x, y }, ...(until && letter !== 'O' && { until }) }] : [])));
 const PLATES = COUNTS.flatMap(({ x: left, y: top, rows }) => rows.flatMap((row, y) => row.map((number, x): Obstacle => ({ map: 'counting', kind: 'plate', number, cell: { x: left + x, y: top + y } }))));
+
+const WARP = LOOM.flatMap((row, y) => [...row].flatMap((_, x): Obstacle[] => {
+  const number = beadAt({ x, y });
+  return number === undefined ? [] : [{ map: 'loom', kind: 'warp', number, cell: { x, y }, until: clothAt({ x, y })!.until }];
+}));
 
 export const OBSTACLES: readonly Obstacle[] = [
   // A hedge between the Commons and everything the map doesn't show, and one around the corner from the smithy, for practice.
@@ -61,6 +67,16 @@ export const OBSTACLES: readonly Obstacle[] = [
   ...laid('firstGlass', FIRST_GLASS, 'firstGlassDone'),
   ...laid('secondGlass', SECOND_GLASS, 'secondGlassDone'),
   ...laid('icefall', ICEFALL_WITH_BOULDERS),
+  // Further down than any of this.
+  ...on('landing', 'boat', [9, 11]),
+  ...on('asphodel', 'boat', [10, 15]),
+  ...laid('hill', HILL, 'hillClimbed'),
+  ...laid('hilltop', HILLTOP, 'topReached'),
+  ...laid('lethe', LETHE, 'letheCrossed'),
+  ...laid('farBank', FAR_BANK, 'riverCrossed'),
+  ...laid('stairs', STAIRS, 'firstFlight'),
+  ...laid('lastStairs', LAST_STAIRS, 'upAgain'),
+  ...WARP,
   ...MILL.flatMap((row, y) => [...row].flatMap((letter, x): Obstacle[] => (WORKS[letter] ? [{ map: 'mill', kind: WORKS[letter][0], number: WORKS[letter][1], cell: { x, y } }] : []))),
 ];
 
@@ -89,7 +105,7 @@ export function bouldersOn({ map, board, ...s }: Trail): { home: string; cell: C
   return obstaclesOn(map, s)
     .filter(({ kind }) => kind === 'boulder')
     .map(({ cell }) => ({ home: key(cell), cell: board.moved[key(cell)] ?? cell }))
-    .filter(({ cell }) => !board.filled.includes(key(cell)));
+    .filter(({ cell }) => cell.x >= 0);
 }
 export const isFilled = ({ map, board, opened }: Trail, cell: Cell): boolean => board.filled.includes(key(cell)) || (staysFilled(map, cell) && opened.includes(placeId(map, cell)));
 
@@ -104,6 +120,18 @@ export function doubleOn({ map, flags, board }: Pick<Trail, 'map' | 'flags' | 'b
   const glass = GLASSES[map];
   return glass && !flags[glass.until] ? { cell: board.double ?? glass.start, turn: glass.turn } : undefined;
 }
+/** What you have just managed to do, by standing here. */
+export function doneAt(trail: Trail, cell: Cell): Flag | undefined {
+  const { map, flags, board } = trail;
+  const cloth = map === 'loom' ? clothAt(cell) : undefined;
+  if (cloth) return !flags[cloth.until] && board.thread?.length === sizeOf(cloth) ? cloth.until : undefined;
+  const top = TOPS[map];
+  if (top) return !flags[top.until] && key(top.cell) === key(cell) && unlit(trail).length === 0 ? top.until : undefined;
+  return metAt(trail, cell);
+}
+/** The candles that nobody has walked past yet. */
+export const unlit = (trail: Trail): Cell[] => obstaclesOn(trail.map, trail).filter(({ kind, cell }) => kind === 'candle' && !trail.board.sunk.includes(key(cell))).map(({ cell }) => cell);
+
 /** Each of you on a mark, and both at once. Says what that is good for. */
 export function metAt(trail: Trail, cell: Cell): Flag | undefined {
   const double = doubleOn(trail);
@@ -129,11 +157,15 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
     else if (kind === 'race' && number === water) stones.set(key(cell), 'race');
     // Afterwards somebody has put them where they belong, and they are planks.
     else if (kind === 'raft' && water !== 0 && number !== water) stones.set(key(cell), 'low');
+    // It is a long staircase, and it isn't going to wait for you to change your mind.
+    else if (kind === 'step' || kind === 'candle') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'gone' : 'sinking');
+    else if (kind === 'warp') stones.set(key(cell), 'warp');
     else if (kind === 'sinking') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'water' : 'sinking');
     else if (kind === 'stone' || kind === 'fake' || kind === 'plate' || kind === 'pit') stones.set(key(cell), kind);
     if (number !== undefined) numbers.set(key(cell), number);
   }
   for (const { cell } of bouldersOn(trail)) things.set(key(cell), 'boulder');
+  const cloth = map === 'loom' ? CLOTHS.find(({ until }) => !flags[until]) : undefined;
   const rope = ropeOn(map, flags);
   if (rope) things.set(key(rope), 'rope');
   return {
@@ -150,11 +182,13 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
     },
     rapids: !!MAPS[map].rapids,
     double: doubleOn(trail),
+    ...(cloth && { cloth: { thread: board.thread ?? [], bead: (cell) => beadAt(cell) ?? 0, last: lastBead(cloth), squares: sizeOf(cloth) } }),
     leads: (lever) => {
       const to = numbers.get(key(lever));
       return to === water || water === 0 ? undefined : to;
     },
-    can: (wonder) => canDo(wonder, trail),
+    // Down there, everybody can push boulders. It is more or less the only sport they have.
+    can: (wonder) => (MAPS[map].below ? wonder === 'boulder' : canDo(wonder, trail)),
   };
 }
 

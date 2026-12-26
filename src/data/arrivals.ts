@@ -68,6 +68,18 @@ export const ARRIVALS: readonly Arrival[] = [
   { to: ['jaguars'], when: ({ flags }) => !flags.darkCrossed, lines: () => t().pyramid.dark.crossed, sets: 'darkCrossed' },
   { to: ['roof'], when: ({ flags }) => !flags.roofSeen, lines: () => t().pyramid.roof.arrive, sets: 'roofSeen' },
 
+  // Chapter seven. The cat stays where it is, and says so.
+  { to: ['landing'], when: ({ flags }) => !flags.landingSeen, card: () => t().below.card, lines: () => t().below.landing.arrive, sets: 'landingSeen' },
+  { to: ['landing'], when: (s) => !s.flags.belowSeen && hasCat(s), lines: () => [t().below.landing.cat] },
+  { to: ['asphodel'], when: ({ flags }) => !flags.belowSeen, lines: () => t().below.asphodel.arrive, sets: 'belowSeen' },
+  { to: ['hill'], when: ({ flags }) => !flags.hillClimbed, lines: () => t().below.hill.arrive },
+  { to: ['hilltop'], when: ({ flags }) => !flags.topReached, lines: () => t().below.hill.second },
+  { to: ['loom'], when: ({ flags }) => !flags.firstWeave, lines: () => t().below.loom.arrive },
+  { to: ['lethe'], when: ({ flags }) => !flags.letheCrossed, lines: () => t().below.lethe.arrive },
+  { to: ['farBank'], when: ({ flags }) => !flags.riverCrossed, lines: () => t().below.lethe.second },
+  { to: ['stairs'], when: ({ flags }) => !flags.firstFlight, lines: () => t().below.stairs.arrive },
+  { to: ['lastStairs'], when: ({ flags }) => !flags.upAgain, lines: () => t().below.stairs.second },
+
   // Word gets around. You hear about a beast when it wakes up, and not when you happen to walk into it.
   ...BEAST_IDS.map((id): Arrival => ({ to: OUTSIDE, when: (s) => isAwake(id, s) && !s.flags[heard(id)], lines: () => t().legends.beasts[id].heard, sets: heard(id) })),
 ];

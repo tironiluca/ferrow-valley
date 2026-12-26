@@ -21,7 +21,7 @@ import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
-import { after, freshBoard, stepOf, type Field, type Step } from '../core/field.ts';
+import { after, freshBoard, stepOf, type Board, type Field, type Step } from '../core/field.ts';
 import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
 import { arrivalsAt } from '../data/arrivals.ts';
 import { HOLIDAYS, holidayOn, onceA } from '../data/almanac.ts';
@@ -29,6 +29,7 @@ import { befriended, BISCUIT_AT, DANCE, FOR_DANCING, FRIENDS, isDance, levelOfFr
 import { GLASSES } from '../data/caves.ts';
 import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
 import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
+import { featOf } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
@@ -36,7 +37,8 @@ import {
   catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
-import { bouldersOn, entryAt, fieldOf, metAt, numberAt, obstaclesOn, staysFilled, waterIn, type Obstacle } from '../data/obstacles.ts';
+import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
+import { shadeOf } from '../data/shades.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
 import { objective, THANKS, wildLimit, type Flag, type Objective } from '../data/story.ts';
@@ -74,6 +76,12 @@ const PATIENCE = 5;
 const FEET = 4;
 const SADDLE = 9;
 const SHOULDERS = 17;
+/** What there is to see of somebody who isn't really there any more. */
+const PALE = { tint: 0xc9c4f0, alpha: 0.66 };
+/** Plants that have only ever heard of the sun. */
+const SUNLESS = 0xa89fc8;
+/** Nobody has explained these to you yet, so walking into them does. */
+const NEWS: readonly string[] = ['crossed', 'bead', 'early', 'loose'];
 /** From one picture of the wheel to the next. A paddle goes by about every second. */
 const WHEEL_MS = 150;
 /** The first duel with somebody teaches more than any field. After that you both know how it ends. */
@@ -152,6 +160,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** How often it has been down a hole. It is only made of water, but it does add up. */
   private losses = 0;
   private leaning: { on: string; since: number } | undefined;
+  /** The way back, one step at a time, in rooms where a step can be a mistake. Not saved. Nothing down there is urgent. */
+  private past: { cell: Cell; board: Board; facing: Direction }[] = [];
   /** No key was down a moment ago, so whatever comes next is on purpose. */
   private wasIdle = true;
   /** Falling water. The pictures stand still, and what is on them runs down. */
@@ -181,6 +191,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     keyboard.on('keydown-K', () => this.whenFree(() => void this.pause(() => this.menus.openSkills())));
     keyboard.on('keydown-T', () => this.whenFree(() => void this.pause(() => this.menus.openTeam())));
     keyboard.on('keydown-H', () => this.whenFree(() => void this.pause(() => this.menus.openGuide())));
+    for (const key of ['Z', 'BACKSPACE']) keyboard.on(`keydown-${key}`, () => this.whenFree(() => this.stepBack()));
     keyboard.on('keydown-M', () => this.whenFree(() => void this.pause(() => this.menus.open())));
 
     this.ui.bindHud({
@@ -188,6 +199,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       onToggleView: () => this.whenFree(() => this.toggleView()),
       onMenu: () => this.whenFree(() => void this.pause(() => this.menus.open())),
       onPress: () => this.whenFree(() => void this.interact(true)),
+      onBack: () => this.whenFree(() => this.stepBack()),
     });
     this.ui.usePad(wantsPad());
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onTap(pointer));
@@ -271,6 +283,14 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     return this.session.party.some((c) => c.species === 'lancelynx');
   }
 
+  /** Somewhere else, or not in the mood for this place. */
+  private get catStays(): boolean {
+    const { map, flags } = this.session;
+    // It wasn't allowed on the boat, and nobody has seen it. It is behind you all the same.
+    if (map === 'lastStairs') return !flags.lookedBack;
+    return !this.catIsHere || !!MAPS[map].catWaits;
+  }
+
   private nextStep(): void {
     const push = this.ui.pad.next(performance.now(), MAPS[this.session.map].whole ? CAREFUL_MS : HOLD_MS);
     if (push === 'wait') return;
@@ -291,6 +311,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       const tapped = !held && this.route.length === 0;
       this.route = [];
       if (tapped) void this.interact();
+      else if (step.why && NEWS.includes(step.why) && !this.heard.has(step.why)) {
+        this.heard.add(step.why);
+        void this.pause(() => this.explain(step));
+      }
       return;
     }
     // From stone to stone you can keep going. Getting off the ground is a decision.
@@ -340,7 +364,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** The first time, you see somebody being asked. After that it goes without saying, which isn't the same as going without asking. */
   private async ask(wonder: TaughtId, then: () => void): Promise<void> {
     const [helper] = helpersFor(wonder, this.session.party);
-    if (helper && !this.heard.has(wonder)) {
+    if (helper && !this.heard.has(wonder) && !MAPS[this.session.map].below) {
       this.heard.add(wonder);
       const { route } = this;
       await this.pause(() => this.ui.say('', [t().wonders.first[wonder](helper.species)]));
@@ -358,6 +382,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const duration = STEP_MS * PACE[kind] * far;
     const under = field.ground(to);
     this.moving = true;
+    this.remember();
+    const length = session.board.thread?.length ?? 0;
     const pushed = kind === 'push' ? bouldersOn(session).find(({ cell }) => same(cell, to)) : undefined;
     session.board = after(session.board, field, from, step, pushed?.home);
     if (step.kind === 'push') {
@@ -369,14 +395,20 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
         this.buffered ??= () => void this.pause(() => this.ui.say('', [t().wonders.splash]));
       }
     }
-    if (field.ground(from) === 'sinking') this.obstacles.sink(from);
+    const isStep = (cell: Cell) => MAPS[map].below && field.ground(cell) === 'sinking';
+    if (isStep(from)) this.obstacles.crumble(from);
+    else if (field.ground(from) === 'sinking') this.obstacles.sink(from);
+    const dark = isStep(to) && unlit(session).some((cell) => same(cell, to));
+    // The end of the thread is wherever you are.
+    const { thread } = session.board;
+    const spun = thread && (thread.length > length ? thread.slice(0, -1) : thread);
     session.cell = to;
     this.drawn = this.picture;
     const shadow = step.kind === 'walk' ? step.double : undefined;
     if (shadow) this.double?.step(shadow, field.double!.turn(this.facing), duration);
 
     // Whoever carries you is under you for exactly as long as you need them.
-    if (under !== 'land' || kind === 'leap') this.carryCat();
+    if ((under !== 'land' || kind === 'leap') && !this.catStays) this.carryCat();
     if (kind === 'leap') this.saddle('leap');
     else if (under === 'water') {
       if (field.ground(from) !== 'water') this.obstacles.splash(to, 0.8);
@@ -393,10 +425,15 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       x,
       y,
       duration,
-      onUpdate: () => this.player.setDepth(this.player.y),
+      onUpdate: () => {
+        this.player.setDepth(this.player.y);
+        if (spun) this.obstacles.spin(spun, this.player);
+      },
       onComplete: () => {
         this.moving = false;
         this.player.setDepth(y);
+        if (thread) this.obstacles.spin(thread);
+        if (dark) this.obstacles.light(to);
         if (under !== 'water') this.saddle(undefined);
         if (under === 'land') this.dropCat();
         if (shadow?.falls) void this.pause(() => this.lose());
@@ -408,6 +445,34 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
         if (!this.busy) next();
       },
     });
+  }
+
+  /** In a room that you can see all of, you can also take a step back. Except on the stairs. There's a rule about that. */
+  private get canGoBack(): boolean {
+    const { map } = this.session;
+    return !!MAPS[map].whole && !map.endsWith('tairs');
+  }
+  private remember(): void {
+    const { cell, board } = this.session;
+    if (this.canGoBack) this.past.push({ cell, board, facing: this.facing });
+    this.offerBack();
+  }
+  private forget(): void {
+    this.past = [];
+    this.offerBack();
+  }
+  private offerBack(): void {
+    this.ui.offerBack(this.canGoBack && this.past.length > 0);
+  }
+  /** Everybody has wished for this at some point. Down there, somebody has finally put in a button. */
+  private stepBack(): void {
+    const last = this.canGoBack && this.past.pop();
+    if (!last) return;
+    this.route = [];
+    Object.assign(this.session, { cell: last.cell, board: last.board });
+    this.facing = last.facing;
+    this.buildWorld(this.cat.cell);
+    this.offerBack();
   }
 
   private async cut(cell: Cell): Promise<void> {
@@ -497,6 +562,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** Both of you, in the right place, at the right time. It doesn't happen that often. */
   private async meet(flag: Flag): Promise<void> {
     const { map } = this.session;
+    this.forget();
     this.obstacles.shatter();
     this.double?.leave();
     this.cameras.main.shake(calm() ? 0 : 220, 0.003);
@@ -504,11 +570,44 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.raise(flag);
     this.session.board = freshBoard();
     saveSession(this.session);
+    const done = featOf(flag);
+    if (done) return void (await this.play(done));
     await this.ui.say('', t().caves.glass.met[map as 'firstGlass']);
+  }
+
+  /** You have done it. Nobody is going to believe you, and nobody up there would know what you were talking about. */
+  private async manage(flag: Flag): Promise<void> {
+    if (GLASSES[this.session.map]?.until === flag) return this.meet(flag);
+    this.forget();
+    this.raise(flag);
+    this.session.board = freshBoard();
+    this.redraw();
+    saveSession(this.session);
+    await this.wait(300);
+    const done = featOf(flag);
+    if (done) await this.play(done);
+  }
+
+  /** The door at the top, or the last step there is. */
+  private async onTheStairs(): Promise<void> {
+    const text = t().below.stairs;
+    const { session, field } = this;
+    const isTop = field.ground(session.cell) === 'land' && !same(session.cell, session.entry);
+    if (isTop) await this.ui.say('', [text.door(unlit(session).length)]);
+    if (!this.isStranded) return;
+    await this.ui.say('', this.heard.has('stranded') ? [text.strandedAgain] : text.stranded);
+    this.heard.add('stranded');
+    await this.startOver();
+  }
+  private get isStranded(): boolean {
+    const { map, cell, flags } = this.session;
+    const { field } = this;
+    return DIRECTIONS.every((direction) => stepOf(field, cell, direction).kind === 'blocked' && !exitAt(map, neighbour(cell, direction), flags));
   }
 
   /** It goes for as long as the ice does. You stay where you are, and look as if that had been the plan. */
   private async shove(step: Extract<Step, { kind: 'shove' }>): Promise<void> {
+    this.remember();
     const { session, field } = this;
     const { home } = bouldersOn(session).find(({ cell }) => same(cell, step.at))!;
     session.board = after(session.board, field, session.cell, step, home);
@@ -542,6 +641,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** Boulders roll back, stones come up for air, and you are where you came in. */
   async startOver(): Promise<void> {
     const { session } = this;
+    this.forget();
     this.cameras.main.fadeOut(160, 35, 38, 58);
     await this.wait(180);
     goTo(session, session.map, session.entry);
@@ -572,8 +672,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     saveSession(session);
     const treasure = treasureAt(session.map, cell, session);
     if (treasure) return void this.pause(() => this.pickUp(treasure));
-    const met = metAt(session, cell);
-    if (met) return void this.pause(() => this.meet(met));
+    const done = doneAt(session, cell);
+    if (done) return void this.pause(() => this.manage(done));
+    // Saved in the middle of the best part. It isn't going to happen without you.
+    if (session.map === 'lastStairs' && session.flags.upAgain && !session.flags.lookedBack) return void this.pause(() => this.play(featOf('upAgain')!));
+    if (MAPS[session.map].whole && under !== 'land' && this.isStranded && session.map.endsWith('tairs')) return void this.pause(() => this.onTheStairs());
+    if (session.map.endsWith('tairs') && under === 'land' && !same(cell, session.entry) && unlit(session).length > 0) return void this.pause(() => this.onTheStairs());
     this.steps = [...this.steps, this.facing].slice(-DANCE.length);
     if (isDance(this.steps) && !session.surprises.includes('dance')) {
       session.surprises.push('dance');
@@ -656,6 +760,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     for (const { card } of events) if (card) await this.showCard(card());
     // Whoever wouldn't come down the stairs is still sitting next to them.
     const cat = session.map === 'cellar' ? START.cat : undefined;
+    this.forget();
     goTo(session, exit.to, exit.arrive);
     if (exit.rest) session.rest = { map: exit.rest.map, cell: { ...exit.rest.cell } };
     this.facing = exit.facing;
@@ -683,7 +788,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** The cat never steps on the rug. It doesn't say why, and neither does the game. */
   private moveCat(): void {
     const { cat } = this;
-    if (MAPS[this.session.map].catWaits || !this.catIsHere || cat.carried) return;
+    if (this.catStays || cat.carried) return;
     if (cat.moving || (this.moving && same(cat.cell, this.session.cell))) return;
     if (directionTo(cat.cell, this.session.cell)) return;
     const isOpen = this.openIn(this.field);
@@ -822,7 +927,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** What this is, what would help, and where to get it. The third one is what games like this usually forget. */
   private async explain({ needs, why }: Extract<Step, { kind: 'blocked' }>): Promise<void> {
     const text = t().wonders;
-    const id = needs as TaughtId | undefined;
+    // Down there it's you, or it's nobody.
+    const id = MAPS[this.session.map].below ? undefined : (needs as TaughtId | undefined);
     const advice = !id ? [] : knows(id, this.session) ? this.whoCould(id) : [text.notYet(text.where[id])];
     await this.ui.say('', [...(why ? [text.inTheWay[why]] : []), ...advice, ...(why === 'stuck' ? [text.wayOut] : [])]);
   }
@@ -928,6 +1034,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       case 'catJoins': await this.pieces.catJoins(); break;
       case 'letter': await this.pieces.letter(); break;
       case 'night': await this.pieces.night(); break;
+      case 'heads': await this.pieces.heads(); break;
     }
     return undefined;
   }
@@ -936,12 +1043,14 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   raise(flag: Flag): void {
     if (this.session.flags[flag]) return;
     this.session.flags[flag] = true;
+    // Right behind you, and very casual about it.
+    if (flag === 'lookedBack') this.cat.cell = neighbour(this.session.cell, 'down');
     const thanks = THANKS[flag];
     if (thanks) this.collect(thanks);
   }
 
   faceOf(npc: NpcId): Face | undefined {
-    if (npc === 'oxbough') return undefined;
+    if (npc === 'oxbough' || npc === 'shadeOx') return undefined;
     const { creature } = this.spotOf(npc);
     return creature ? creatureFace(creature) : personFace(looksLike(npc as PersonNpc));
   }
@@ -1030,7 +1139,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   /** There is nothing in front of you, and somebody next to you. */
   private async pat(): Promise<void> {
     const { cat, session } = this;
-    if (!this.catIsHere || cat.carried || MAPS[session.map].catWaits || !directionTo(session.cell, cat.cell)) return;
+    if (this.catStays || cat.carried || !directionTo(session.cell, cat.cell)) return;
     const { visits } = session;
     const time = (visits.cat = (visits.cat ?? 0) + 1);
     const says = t().secrets.cat;
@@ -1187,6 +1296,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private swap(session: Session, cat: Cell): void {
     keep('before', this.session);
     this.session = { ...session, view: this.session.view };
+    this.forget();
     this.facing = 'down';
     // Nobody has said anything yet.
     this.heard.clear();
@@ -1286,7 +1396,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       const spot = whereIs(id, this.session);
       return spot?.map === map ? [`${id}${spot.creature}${spot.cell.x},${spot.cell.y}`] : [];
     });
-    return [map, editionOf(map, flags), seasonOf(map, flags), isGateOpen(map, flags), this.catIsHere, ...people, ...treasuresOn(map, this.session).map(treasureId), trailOf(this.session)].join('/');
+    return [map, editionOf(map, flags), seasonOf(map, flags), isGateOpen(map, flags), !this.catStays, ...people, ...treasuresOn(map, this.session).map(treasureId), trailOf(this.session)].join('/');
   }
   redraw(): void {
     if (this.picture === this.drawn) return;
@@ -1407,9 +1517,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const season = seasonOf(map, flags);
     const snowy = this.isSnowy;
     const { x, y } = this.projection.toScreen(cell);
+    const tint = this.sunless(cell);
     // Anything standing on the ground is sorted by its screen y: lower on screen = closer to the camera.
     const stand = (key: string, dx = 0, dy = 0, foot = 5) =>
-      this.track(this.add.image(x + dx, y + dy + foot, key).setOrigin(0.5, 1).setScale(FINE).setDepth(y + dy));
+      this.track(this.add.image(x + dx, y + dy + foot, key).setOrigin(0.5, 1).setScale(FINE).setDepth(y + dy)).setTint(tint);
 
     const house = buildingAt(map, cell, view, flags);
     if (house && !(tile === 'G' && isGateOpen(map, flags))) this.buildHouse(house, cell);
@@ -1440,6 +1551,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return stand(look.tuft(this, tuft, variant, snowy), Math.round(at.x - x), Math.round(at.y - y), 3).setFlipX(hash(cell.x, cell.y * 2 + i, 9) > 0.5);
     });
     this.tufts.set(`${cell.x},${cell.y}`, blades);
+  }
+
+  /** Somewhere between the last house and the river, everything stops being green. */
+  private sunless({ y }: Cell): number {
+    const { map } = this.session;
+    return map === 'asphodel' || (map === 'landing' && y > 3) ? SUNLESS : 0xffffff;
   }
 
   /** Puts a model so that its first tile lies on this one. */
@@ -1488,21 +1605,28 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   private buildNpc(id: NpcId, { creature, looksAway, cell, size }: Npc): Phaser.GameObjects.Sprite {
-    if (id === 'oxbough') return this.buildOxbough(cell, size!);
+    const { flags } = this.session;
+    if (id === 'oxbough') return this.buildOxbough(cell, size!, flags.damMended);
+    if (id === 'shadeOx') return this.pale(this.buildOxbough(cell, size!, flags.toldOx));
+    if (id === 'gatekeeper') return this.buildBeast('cerberest', cell, size!);
     if (isBeast(id)) return this.buildBeast(id, cell, size!);
     const { x, y } = this.projection.toScreen(cell);
     // Only one of them would sit on a desk.
     const up = this.tile(cell) === 'D' ? 11 : 0;
     if (!up) this.track(this.add.image(x, y + 3, texture.shadow).setScale(FINE).setDepth(y - 0.5));
     const sprite = this.track(creature ? this.buildCreature(creature, x, y + 4 - up) : this.buildPerson(id as PersonNpc, x, y + 4, looksAway)).setDepth(y + (up ? 1 : 0));
+    if (shadeOf(id) || id === 'founder') this.pale(sprite);
     this.tweens.add({ targets: sprite, scaleY: 0.965 * PAINTED.scale, duration: 700, yoyo: true, repeat: -1, delay: Math.abs(x) * 7, ease: 'Sine.inOut' });
     return sprite;
   }
 
+  private pale(sprite: Phaser.GameObjects.Sprite): Phaser.GameObjects.Sprite {
+    return sprite.setTint(PALE.tint).setAlpha(PALE.alpha);
+  }
+
   /** It takes up ten tiles, and it breathes about a quarter as often as everybody else. */
-  private buildOxbough({ x: left, y: top }: Cell, [wide, deep]: readonly [number, number]): Phaser.GameObjects.Sprite {
+  private buildOxbough({ x: left, y: top }: Cell, [wide, deep]: readonly [number, number], asleep: boolean): Phaser.GameObjects.Sprite {
     const { x, y } = this.projection.toScreen({ x: left + (wide - 1) / 2, y: top + deep - 1 });
-    const asleep = this.session.flags.damMended;
     const sprite = this.track(this.add.sprite(x, y + 6, look.oxbough(this, asleep))).setOrigin(0.5, OXBOUGH_FEET).setScale(OXBOUGH_SCALE).setDepth(y);
     this.track(this.add.image(x, y + 1, texture.bigShadow).setDisplaySize(wide * TILE * 1.15, deep * TILE).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.45));
     this.tweens.add({ targets: sprite, scaleY: 0.985 * OXBOUGH_SCALE, duration: 2800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -1586,9 +1710,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const { x, y } = this.projection.toScreen(cell);
     const actor = new Cat(this, 4);
     const shadow = this.add.image(0, 3, texture.shadow).setScale(0.85 * FINE, 0.8 * FINE);
-    const sprite = this.track(this.add.container(x, y, [shadow, actor.image]).setDepth(y - 0.2)).setVisible(!MAPS[this.session.map].catWaits && this.catIsHere);
+    const sprite = this.track(this.add.container(x, y, [shadow, actor.image]).setDepth(y - 0.2)).setVisible(!this.catStays);
     this.cat = { sprite, actor, cell: { ...cell }, moving: false, carried: false };
-    if (field.ground(you) !== 'land') this.carryCat();
+    if (field.ground(you) !== 'land' && !this.catStays) this.carryCat();
   }
 
   private track<T extends Phaser.GameObjects.GameObject>(object: T): T {
@@ -1681,7 +1805,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
         if (x >= 0 && y >= 0 && x < columns && y < rows) continue;
         const at = this.projection.toScreen({ x, y });
         const tree = this.add.image(at.x + hash(x, y, 1) * 4 - 2, at.y + 6 + hash(x, y, 2) * 3, look.tree(this, treeAt({ x, y }, season)));
-        this.outside.push(tree.setOrigin(0.5, 1).setScale(FINE).setDepth(at.y).setFlipX(hash(x, y, 5) > 0.5));
+        this.outside.push(tree.setOrigin(0.5, 1).setScale(FINE).setDepth(at.y).setFlipX(hash(x, y, 5) > 0.5).setTint(this.sunless({ x, y })));
       }
     }
   }

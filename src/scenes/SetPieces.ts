@@ -5,9 +5,11 @@ import { createCreature } from '../core/formulas.ts';
 import { seasoned } from '../core/practice.ts';
 import { rollGifts } from '../core/gifts.ts';
 import { placesIn } from '../core/team.ts';
-import type { SpeciesId } from '../core/types.ts';
+import type { SpeciesId, Want } from '../core/types.ts';
+import { WANTS } from '../core/types.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Prize } from '../data/challengers.ts';
+import { HEADS } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
 import { SAFE_SPOT, START } from '../data/map.ts';
 import { solved, type BeastId } from '../data/legends.ts';
@@ -255,5 +257,24 @@ export class SetPieces {
     session.away = null;
     this.stage.buildWorld(START.cat);
     await this.ui.say('', ending.comes);
+  }
+
+  // -------------------------------------------------------------- chapter seven
+
+  /** Every vow that you have made this year was one of these three. This one is made to somebody who wants all of them at once. */
+  async heads(): Promise<void> {
+    const { heads, wrong, opens } = t().below.gate;
+    for (let i = 0; i < HEADS.length; i++) {
+      const vow = await this.ui.choose<Want>(heads[i]!.prompt, WANTS.map((want) => ({ label: t().offers[want].label, value: want })));
+      if (vow === HEADS[i]) await this.ui.say('', heads[i]!.right);
+      else {
+        await this.ui.say('', wrong);
+        i = -1;
+      }
+    }
+    await this.ui.say('', opens.slice(0, 1));
+    this.stage.raise('threeHeads');
+    this.stage.redraw();
+    await this.ui.say('', opens.slice(1));
   }
 }

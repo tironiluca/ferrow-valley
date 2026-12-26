@@ -4,6 +4,7 @@ import { SPECIES } from './creatures.ts';
 import { AWAKE } from './houses.ts';
 import { BEAST_IDS, solved } from './legends.ts';
 import { MAPS, tileAt, tilesOf, type MapId, type Tile } from './map.ts';
+import { obstaclesOn } from './obstacles.ts';
 import { isAwake, type StoryState } from './story.ts';
 import { visit, withoutCat, type Choice, type Talk } from './talks.ts';
 
@@ -31,6 +32,8 @@ function always(map: MapId, tile: Tile): readonly string[] | undefined {
     mill: { '?': t().mill.tally },
     gorge: { '?': t().gorge.stone },
     icefall: { i: t().gorge.noteAgain },
+    landing: { i: t().below.landing.sign, '~': [t().below.landing.styx] },
+    asphodel: { u: t().below.asphodel.table, '~': [t().below.landing.styx] },
   };
   const found: Finds = {
     F: forge, l: anvil, X: crate, B: barrel, A: call, R: rug, D: desk, S: shelves, p: pleas,
@@ -59,9 +62,10 @@ function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number
 
 export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined {
   const tile = tileAt(map, cell, s.flags);
-  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && tile === '^' ? visit('echo', s, shouting()) : undefined;
+  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && !MAPS[map].below && tile === '^' ? visit('echo', s, shouting()) : undefined;
   if (talk) return withoutCat(talk, s);
   const { homeAgain, adelaAnswered } = s.flags;
+  if (map === 'landing' && !s.flags.mayBoard && obstaclesOn(map, { ...s, opened: [] }).some(({ kind, cell: { x, y } }) => kind === 'boat' && x === cell.x && y === cell.y)) return { lines: [t().below.landing.boat] };
   // Somebody else's table, somebody else's desk. They all let you write on them.
   if (map === 'jospers' && tile === 'u') return { lines: homeAgain ? t().later.autumn.emptyTable : always(map, tile)!, then: 'vows' };
   if (map === 'icefall' && tile === 'i' && !s.flags.stepsFound) {

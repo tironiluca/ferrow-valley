@@ -17,5 +17,7 @@ const places: Record<MapId, string> = {
   village: 'the village', guild: 'the Guild', cellar: 'the cellar', mill: 'under the mill', commons: 'the Commons', further: 'Slightly Further', road: 'the north road', tallow: 'Tallow',
   jospers: 'Josper’s house', echoCave: 'the Echo Cave', firstGlass: 'the first mirror', secondGlass: 'the second mirror', pool: 'the pool in the mountain', highMeadow: 'the High Meadow',
   waterfall: 'the Labours', gorge: 'the frozen gorge', icefall: 'the icefall', dam: 'the dam', lords: 'the pyramid, by the six lords', counting: 'the pyramid, on the counting floor',
+  landing: 'the landing', asphodel: 'the meadow downstairs', hill: 'Sid’s hill', hilltop: 'the top of Sid’s hill', loom: 'the loom', lethe: 'the river Lethe', farBank: 'the far bank of the Lethe',
+  stairs: 'the stairs', lastStairs: 'the last stairs',
   darkHouse: 'the pyramid, in the dark', jaguars: 'the pyramid, among the jaguars', roof: 'the roof of the pyramid',
 };

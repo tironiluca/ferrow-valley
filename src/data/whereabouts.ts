@@ -4,6 +4,7 @@ import { KEEPERS, won, type KeeperId } from './challengers.ts';
 import { BEASTS, isBeast, type BeastId } from './legends.ts';
 import { postOf, type MapId, type Place } from './map.ts';
 import { befriended, type FriendId } from './secrets.ts';
+import { HAUNTS, shadeOf, told, type Shade, type ShadeNpc } from './shades.ts';
 import { isAwake, type StoryState } from './story.ts';
 
 /*
@@ -11,7 +12,7 @@ import { isAwake, type StoryState } from './story.ts';
  * so it can't get out of step with it. Everybody has one place for most of the year, and the end of the story moves them.
  */
 
-export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'wilmot' | 'ottoline' | 'corvin' | 'narcissus' | KeeperId;
+export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'wilmot' | 'ottoline' | 'corvin' | 'narcissus' | 'sharon' | 'sid' | 'clotilde' | 'laura' | 'attie' | 'founder' | KeeperId;
 export type Volunteer = 'gableback' | 'bruinoche' | 'lampyre' | 'scarecrew' | 'weirwolf';
 export type NpcId =
   | PersonNpc | 'boundThatchling' | 'boundWeirling' | 'boundWickit' | 'sootkit'
@@ -21,6 +22,8 @@ export type NpcId =
   | 'ballotross' | 'oxbough' | 'lancelynx' | 'jaguar' | 'charybdis'
   /** A scarecrow. */
   | 'strawman'
+  /** Those who are waiting, and whoever makes sure that they do. */
+  | ShadeNpc | 'gatekeeper'
   | BeastId;
 
 export interface Npc extends Place {
@@ -38,6 +41,7 @@ export interface Npc extends Place {
 const keeper = (id: KeeperId, name: string): Npc => ({ name, map: 'waterfall', ...postOf(id) });
 const creatureAt = (map: MapId) => (creature: SpeciesId, x: number, y: number): Npc => ({ name: '', map, cell: { x, y }, creature });
 const beastly = (id: BeastId): Npc => ({ name: '', creature: id, map: BEASTS[id].map, cell: BEASTS[id].cell, size: BEASTS[id].size });
+const haunting = (id: Shade, creature: SpeciesId): Npc => ({ name: '', creature, map: HAUNTS[id].map, cell: HAUNTS[id].cell });
 const [inTheVillage, inTallow, upHere, atTheDam] = [creatureAt('village'), creatureAt('tallow'), creatureAt('highMeadow'), creatureAt('dam')];
 
 export const NPCS: Record<NpcId, Npc> = {
@@ -90,7 +94,22 @@ export const NPCS: Record<NpcId, Npc> = {
   fafnirvana: beastly('fafnirvana'),
   itzamnesia: beastly('itzamnesia'),
   krakendelabra: beastly('krakendelabra'),
+  cerberest: beastly('cerberest'),
   ragnarook: beastly('ragnarook'),
+
+  sharon: { name: 'Sharon', map: 'landing', cell: { x: 8, y: 10 } },
+  sid: { name: 'Sid', map: 'hill', cell: { x: 4, y: 9 } },
+  clotilde: { name: 'Clotilde', map: 'loom', cell: { x: 1, y: 23 } },
+  laura: { name: 'Laura', map: 'loom', cell: { x: 2, y: 23 } },
+  attie: { name: 'Attie', map: 'loom', cell: { x: 3, y: 23 } },
+  // Went to fetch a hammer.
+  founder: { name: 'Ferrow', map: 'asphodel', cell: { x: 7, y: 11 }, aside: { x: 9, y: 3 } },
+  gatekeeper: { name: '', creature: 'cerberest', map: 'asphodel', cell: { x: 9, y: 1 }, size: [3, 1], aside: { x: 11, y: 1 } },
+  shadeRoofer: haunting('roofer', 'thatchling'),
+  shadeCandle: haunting('candle', 'wickit'),
+  shadeWheel: haunting('wheel', 'weirling'),
+  shadePlayer: haunting('player', 'tickadee'),
+  shadeOx: { name: '', ...HAUNTS.ox, size: [5, 2] },
 
   // An order with a tradition: whoever joins gets a virtue instead of a name.
   oracle: keeper('oracle', 'Eve'),
@@ -124,12 +143,19 @@ export const friendAt = (npc: NpcId): FriendId | undefined => (npc === 'sootkitH
 export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc | undefined {
   const home = NPCS[npc];
   if (isBeast(npc)) return isAwake(npc, { flags }) ? home : undefined;
+  const shade = shadeOf(npc);
+  // Whoever has had an answer goes and stands at the gate. That is all they had been waiting for.
+  if (shade) return flags.threeHeads ? undefined : flags[told(shade)] ? { ...home, map: 'asphodel', cell: HAUNTS[shade].queue } : home;
   const [atDam, spring] = [flags.adelaAnswered && !flags.damMended, flags.damMended];
   switch (npc) {
     // Everybody stays put, except the one who gets to decide. If you told it to go, you can see where it went.
+    // It never moves, and then it only moves over.
+    case 'gatekeeper': return flags.wayDownDone ? undefined : flags.threeHeads ? { ...home, cell: home.aside! } : home;
+    case 'founder': return flags.threeHeads ? undefined : flags.toldOx ? { ...home, cell: home.aside! } : home;
     case 'sootkit': return flags.sootkitAsked || flags.sootkitLeft ? undefined : home;
     case 'ballotross': return atDam ? home : undefined;
-    case 'oxbough': return spring ? { ...home, map: 'commons', cell: { x: 18, y: 10 }, size: [5, 2] } : atDam ? home : undefined;
+    // On one half of the field, later on. The other half is taken.
+    case 'oxbough': return spring ? { ...home, map: 'commons', cell: { x: 18, y: flags.wayDownDone ? 11 : 10 }, size: [5, 2] } : atDam ? home : undefined;
     case 'lancelynx':
       if (spring) return flags.catAsked ? undefined : { ...home, map: 'guild', cell: { x: 7, y: 4 } };
       return flags.oxboughAsked ? home : undefined;

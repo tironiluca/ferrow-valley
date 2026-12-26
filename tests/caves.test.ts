@@ -105,7 +105,8 @@ describe('the voice', () => {
 });
 
 describe('the glass', () => {
-  const rooms = Object.keys(GLASSES) as MapId[];
+  // The two further down turn everything by a quarter. They are in below.test.ts.
+  const rooms: MapId[] = ['firstGlass', 'secondGlass'];
   const startOf = (map: MapId): Cell => (map === 'firstGlass' ? doorTo('echoCave', map) : doorTo('firstGlass', map)).arrive;
 
   it('has a way for both of you to stand on a mark at once, and it isn’t the obvious one', () => {

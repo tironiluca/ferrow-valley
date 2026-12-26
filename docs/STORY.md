@@ -2,8 +2,9 @@
 
 > **Spoilers from the first line.** This is the writer's copy: it gives away every secret, including the ending.
 >
-> **Status:** all six chapters and the ending are in the game. The last three were built and released together, because Lancelynx walks
-> out in chapter four and only comes back in chapter six. Nobody should have had to wait for an update in between.
+> **Status:** all seven chapters are in the game. Four to six were built and released together, because Lancelynx walks out in chapter
+> four and only comes back in chapter six, and nobody should have had to wait for an update in between. The story is complete after
+> chapter six. The seventh came later, and is about everything that the first six had left lying around.
 
 ## The story in one paragraph
 
@@ -27,6 +28,7 @@ Every chapter tests that sentence a little harder:
 | 4. Not a Quest | What if they already asked, and you never heard? |
 | 5. First Snow | Can you say sorry without wanting something back? |
 | 6. The Count | Can you live with a no? |
+| 7. The Way Down | What if the answer comes too late? |
 
 ## The tone: a mock-epic
 
@@ -577,9 +579,57 @@ mornings it says no.
 
 ---
 
-## After the credits: four beasts
+## Chapter seven: The Way Down
 
-A ballad needs a dragon, and for six chapters there isn't one. In spring, when nobody needs saving any more, four legends turn up for a story that is already over. None of them is angry, and none of them is
+*The credits call it "six chapters, and one that was missing". You can play it as soon as you have opened your letter. Nobody is in a hurry.*
+
+By spring, Josper has answered the whole pile. Five answers are left over. He knows what they say. He doesn't know where to take them, because the creatures who had asked aren't here any more.
+
+> "Is this a quest?"
+>
+> "I've checked. It isn't. There's no dragon in it and no treasure, and it won't rhyme. It's only that somebody ought to."
+
+He went himself, once, and got as far as the landing.
+
+**The landing.** South of the village, where the map used to stop, the path goes on for exactly as long as you do. At the end of it there is a river that makes no sound, and a ferrywoman called Sharon. It is a spelling mistake, and has
+been on all the vases for three thousand years. She takes you down for free. What it costs to come back she can't say: nobody has ever come back to ask. And no cats.
+
+**The meadow of asphodel.** Heroes go to the left, villains go to the right, and this is for everybody else. It is very large. Your team stays with the boat, because they all have somebody down here. None of the five answers has a name on it,
+so you have to look at people: each of them is still doing the thing that they didn't finish.
+
+| Who | What they can't stop doing | The answer |
+| --- | --- | --- |
+| A Thatchling, on top of the hill | Holding out a paw, in case it is raining | "Not a drop since." |
+| A Wickit, behind the loom | Listening for whether somebody is asleep yet. She was called Nell | "Yes. Every night. Until she stopped needing it." |
+| A Weirling, across the river | Walking in a circle, and stopping to listen | "It's still turning. Yours does it now." |
+| A Tickadee, at a board game | Waiting for the other player. For thirty-one years | "Your turn." |
+| Another Oxbough | Holding up a wall that isn't there | "It's lying down." |
+
+If you read an answer to the wrong one, nothing bad happens. They listen to the end, and seem glad for whoever it is.
+
+**Nobody there has a punishment. They have hobbies.** Sid pushes his boulder and has been nearly there since the Bronze Age; when it stays up, he is lost for a moment, and then he finds another hill behind it. Three sisters weave everybody's life. Laura
+measures, and looks at you, and says not to worry: it is longer than the ballad. And the one with the scissors is the one who ties the knots.
+
+**The other half of the yoke.** An oxbow is half of something. There were always two of them, and nobody upstairs ever asked where the other one was. It has been leaning against a wall for a hundred years, because nobody down here had heard that there
+isn't one any more. At the other end of that wall stands the first Ferrow, who told the first one "only until we mend it", went to fetch a hammer, and caught a cold. They can both put it down now. "Is there still one of us up there? Tell her it was
+never her turn." You can tell Adela. She knew. She just hadn't heard it from anybody.
+
+**The gate.** It has a dog with three heads in front of it, and it doesn't open for one or two. When all five are there, you make three vows: dinner, a night off, and that you will be back. They go in one after the other. Right at the end, somebody
+in an old coat turns round, waves, and runs to catch up.
+
+**The stairs.** They only go up, every step is there once, and you know the rule. Somebody is coming up behind you, with very light footsteps. At the top you are allowed to look round. It is Lancelynx. It must have been on the boat. *Somebody else went
+down to that landing once. He turned round, and nobody was there. It wasn't going to let that happen twice.*
+
+You come out from behind the empty shelf in the Guild's cellar. There are nine cold cups on Josper's desk. He doesn't ask about the fifth answer. He looks at the board that has been set up for thirty-one years, and you say: *Knight to f7.* He moves it.
+It is checkmate. He says he will want a rematch, and sets up the pieces again, for two.
+
+Last of all you tell the Oxbough on the Commons that the other one is lying down as well. Nothing happens, for about as long as it takes a field to think. Then it moves over, without waking up. Half of the field is free now. It is exactly the right size.
+
+---
+
+## After the credits: five beasts
+
+A ballad needs a dragon, and for six chapters there isn't one. In spring, when nobody needs saving any more, legends turn up for a story that is already over. None of them is angry, and none of them is
 evil. Each has been waiting for much longer than the Hero has.
 
 - **Fafnirvana**, the dragon that let go, sits on a lotus on the High Meadow. It guarded a hoard for a thousand years and then gave it away. One coin is left, and you get it. *(Fafnir and nirvana.)*
@@ -589,6 +639,9 @@ evil. Each has been waiting for much longer than the Hero has.
 
 - **Itzamnesia**, the scribe on the roof, invented writing, and wrote down why. It has been looking for the page ever since. It doesn't want to know how strong the Hero is. It wants to know whether anybody was paying
   attention on the way up. *(Itzamna, who gave the Maya their writing, and amnesia.)*
+
+- **Cerberest**, the dog with a day off, guarded the gate since before there were mornings, so that nobody would get out. Nobody ever wanted to. It was thinking about that when you turned up and promised it dinner, a night's sleep and
+  some company, one for each head. It only turns up on the landing after [chapter seven](#chapter-seven-the-way-down), and the ferrywoman pretends not to see it. *(Cerberus, and rest.)*
 
 The first three wake one after the other, after four, seven and ten laurels. The fourth is on top of [the pyramid](#the-pyramid). The mock-epic voice is back for them, and the joke is on the Hero, as always: the ballad already has you defeating the dragon, and it was finished this morning.
 
@@ -678,6 +731,6 @@ The strongest moments are the ones where a rule the player already knows suddenl
 
 ## Still to decide
 
-- **How long is the game?** Six chapters are a complete arc. After the credits there are laurels, a hundred and five creatures, three
-  legends, and a very long flight of stairs.
+- **How long is the game?** Six chapters are a complete arc, and the seventh is an afterword with a boat in it. After the credits there are laurels, a hundred and seven creatures,
+  six legends, and a very long flight of stairs. Two of them, by now.
 - **Names.** Tollwether, Oxbough and all the people are working names. Search for each one before any commercial release.

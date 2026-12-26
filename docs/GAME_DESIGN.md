@@ -13,7 +13,7 @@ needs something. People here talk as if Olympus were just over the hill: pacts, 
 costume is explained in [STORY.md](STORY.md#the-tone-a-mock-epic) (spoilers).
 
 **The secret, for us:** they held a vote, and every slip said "Please." They wanted to be asked.
-The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and all six chapters are playable.
+The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's journey, and all seven chapters are playable.
 
 ## Pillars
 
@@ -52,9 +52,10 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | The smith | Nails from every battle buy better gear and things for your satchel. New things turn up on her shelf as the story goes on | Every fight pays, even a boring one |
 | The satchel | Eighteen kinds of things, for a fight, for the road, or both. Every one answers a different question, and the strong ones have a catch: they work once on everybody, stop when you switch, or are very rare | "Which one is best?" has no answer until you look at the fight |
 | Thumbs | A cross from above, a stick in the isometric view. A tap is one step, always, and in the rooms that count your steps it may be a slow one | A puzzle should be hard to solve, and not hard to type in |
+| One step back | A round arrow in every room that counts your steps. It takes back as many as you like, and the boulders with you. Not on the stairs in chapter seven, and that is the point of them | A mistake should cost you a thought, and not the last ten minutes |
 | Loose ends | From spring on, the Progress page says what is left and on which map: legends, detours, treasures, lamps. Never which corner, and it says nothing about secrets | "Did I miss something?" needs an answer, and "no" is one |
 | Saving | By itself after every step, plus three slots that only change when you say so. Loading keeps where you just were, and so does starting over | Trying something out should never cost you a saga |
-| Treasures | Seventy-seven, on every map with a corner. Some lie around, fourteen are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
+| Treasures | Eighty-four, on every map with a corner. Some lie around, fourteen are buried, some only turn up in later chapters. Lancelynx notices buried ones from five steps away, you only from one | It pays to be curious. Nothing you need is ever hidden |
 | Wonders | Six things that creatures can do on the road. Four of them you learn from old stones: cut thorns (ember, iron), push boulders (stone, moss), carry you over quiet water (tide, brew), leap over a gap (gale, plain). Two need no lesson: light, and knowing which stones aren't there (lore, dusk). They don't take up a move, and one helper in the party is enough | A key that is somebody you like |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
@@ -110,7 +111,8 @@ Names, art, music and text are not, so everything of that kind here has to be ou
 
 | System | How it works | Why it is there |
 | --- | --- | --- |
-| Beasts | Four legends with 190 to 200 in total, where nobody else gets past 147. No family, no evolution, three moves each that nobody else has. In spring they stand on the map: three of them after 4, 7 and 10 laurels, at level 45, 75 and 100, and one at level 60 for whoever makes it to the roof of the pyramid. They can be won over with a vow like anybody else, only much less easily. They stay until you manage | *Am I ready?* instead of *am I lucky?* |
+| Beasts | Five legends with 190 to 200 in total, where nobody else gets past 147. No family, no evolution, three moves each that nobody else has. In spring they stand on the map: three of them after 4, 7 and 10 laurels, at level 45, 75 and 100, one at level 60 for whoever makes it to the roof of the pyramid, and one at level 90 that has a day off after chapter seven. They can be won over with a vow like anybody else, only much less easily. They stay until you manage | *Am I ready?* instead of *am I lucky?* |
+| The way down | A chapter without a single fight. Five people, five answers without a name on them, and four places with a rule each: boulders, 22 pushes and then 35; one thread over every square of a cloth, up to 47 of them; a reflection that turns everything by a quarter; and stairs on which every step is there once. A program drew the rooms and another one solved them | Longer should mean more to think about, and not more to walk. See [lesson 14](lessons/14-the-way-down.md) |
 | The Echo Cave | Two rooms with a reflection in them. It moves when you do, mirrored, and it doesn't look where it is going. Only walls can change the distance between you. Both of you have to stand on a mark at once: 12 steps for the first room, 23 for the second, where there are holes on the other side. After five of them the reflection gives up. Then a duel against your own team, or a pebble | Chapter three used to begin with a card. Now it begins with a place |
 | The mill | Twelve rooms, three channels, one river. A race lets you through while it is empty, a raft while it is full, and a lever moves the water from one channel to another. Five pulls, no dead ends. In front of the drain there is somebody with the hiccups: a duel, or a trumpet | A lock you can see working. Nothing is ever just opened, only moved |
 | The gorge | Two rooms of ice. You choose a direction, and something else decides where you stop: sixteen moves for the first room, nineteen for the second, where you can move two of those somethings yourself. Whoever reads the note at the kettle finds some steps, and once you have been to the dam there is a path | The same boulder as in chapter two, in a place where it behaves differently |

@@ -44,7 +44,7 @@ interface Look {
 }
 type Thing =
   | 'basket' | 'spear' | 'candle' | 'mug' | 'scroll' | 'seal' | 'hammer' | 'spoon' | 'sword' | 'suitcase' | 'branch' | 'stack' | 'spindle' | 'plans' | 'purse'
-  | 'trowel' | 'horn' | 'mallet' | 'jar';
+  | 'trowel' | 'horn' | 'mallet' | 'jar' | 'ruler' | 'scissors';
 
 const LOOKS: Record<PersonId, Look> = {
   // The helmet is a size too big and the plume is taller than the career. The eyes have read every ballad there is.
@@ -75,6 +75,16 @@ const LOOKS: Record<PersonId, Look> = {
   heel: { skin: '#a36a48', hair: '#262230', iris: '#5a3a28', build: 'plain', eyes: 'keen', brows: 'raised', mouth: 'smirk', style: 'crop', hat: ['crest', '#d39a4a'], top: '#fbf6ea', legs: '#8a6448', shoes: '#4b3a48', apron: '#b5643a', holds: 'mallet' },
   pandora: { skin: '#efc4a2', hair: '#57362a', iris: '#5a4a7a', build: 'slim', eyes: 'tired', brows: 'worried', mouth: 'grin', style: 'wild', top: '#b79ad0', skirt: '#8a74b0', toga: '#f4ead4', legs: '#3d4168', shoes: '#b07a4a', arms: 'front', holds: 'jar' },
   atlas: { skin: '#dfae8c', hair: '#dedad2', build: 'round', tall: 1, eyes: 'calm', brows: 'soft', nose: 'round', mouth: 'smile', style: 'braid', old: true, hat: ['laurel', '#7db04a'], top: '#668a57', skirt: '#4f6f48', legs: '#55665f', shoes: '#553828', apron: '#efe6d0', arms: 'front', holds: 'mug' },
+
+  // Downstairs. The light isn't what it was, so they have all gone on wearing what they came in.
+  sharon: { skin: '#cc9468', hair: '#c9ccd8', iris: '#4a7a8a', build: 'broad', tall: 2, eyes: 'tired', brows: 'raised', nose: 'long', mouth: 'smirk', style: 'braid', old: true, hat: ['slouch', '#33456a'], top: '#4a6480', legs: '#3a4058', shoes: '#2b2733', coat: true, scarf: '#c9a24a', holds: 'hammer' },
+  sid: { skin: '#dfae8c', hair: '#57362a', iris: '#6a4a2a', build: 'broad', tall: 2, eyes: 'smiling', brows: 'bushy', nose: 'round', mouth: 'grin', style: 'curls', beard: 'full', hat: ['band', '#e0873a'], top: '#f4ead4', skirt: '#e4d6c0', toga: '#b5643a', legs: '#8a6448', shoes: '#7a4e34', arms: 'hips' },
+  // Three sisters. One spins, one measures, and one doesn't get invited to parties.
+  clotilde: { skin: '#f4cdaa', hair: '#f0d9a0', iris: '#5a8ab0', build: 'round', eyes: 'bright', brows: 'soft', nose: 'round', mouth: 'smile', style: 'bun', old: true, top: '#d98a9c', skirt: '#b8667c', legs: '#5f4a5c', shoes: '#553828', apron: '#f8f2e4', arms: 'raised', holds: 'spindle' },
+  laura: { skin: '#e8c6ac', hair: '#b8a0b0', iris: '#5a6a52', build: 'slim', tall: 3, eyes: 'keen', brows: 'worried', nose: 'long', mouth: 'small', style: 'bob', old: true, glasses: true, top: '#7f8fc0', skirt: '#5f6f9c', legs: '#454868', shoes: '#33293a', holds: 'ruler' },
+  attie: { skin: '#efc4a2', hair: '#5a5470', iris: '#6a3a4a', build: 'small', tall: 2, eyes: 'calm', brows: 'stern', nose: 'long', mouth: 'flat', style: 'bun', old: true, hat: ['kerchief', '#4a3f5c'], top: '#544a6c', skirt: '#3f3854', legs: '#33303f', shoes: '#231f2c', holds: 'scissors' },
+  // Dressed for a wall, in a hurry, a hundred years ago.
+  founder: { skin: '#f0c9a8', hair: '#a8806a', iris: '#4a5f86', build: 'slim', tall: 2, eyes: 'tired', brows: 'worried', nose: 'long', mouth: 'small', style: 'tufts', old: true, beard: 'moustache', top: '#8a7a5c', legs: '#6a6454', shoes: '#553828', coat: true, scarf: '#6a8a7a', arms: 'front' },
 };
 
 export interface Pose {
@@ -332,6 +342,17 @@ function thing(b: Brush, what: Thing, [x, y]: P, side: boolean, neck: number): v
     purse: () => {
       b.fill(curve([[x - 0.9, y + 4.4, 1], [x - 2.4, y + 1.6], [x, y - 0.2], [x + 2.4, y + 1.6], [x + 0.9, y + 4.4, 1]]), '#9a6a4a', { shade: [0.8, 0.4] });
       b.line([[x - 1, y + 4.2], [x + 1, y + 4.2]], '#e3bb55', 0.7);
+    },
+    // How long is a life? She writes it down, and she rounds up.
+    ruler: () => {
+      b.fill(curve([[x - 1.2, y - 11, 1], [x + 1.4, y - 11, 1], [x + 1.4, y + 3.4, 1], [x - 1.2, y + 3.4, 1]]), '#e8c878', { shade: [0.6, 0.2] });
+      for (let i = 0; i < 6; i++) b.line([[x - 1.1, y - 9.4 + i * 2.2], [x + (i % 2 ? -0.2 : 0.5), y - 9.4 + i * 2.2]], '#7a5a34', 0.4);
+    },
+    scissors: () => {
+      for (const t of [-1, 1]) {
+        b.fill(curve([[x + t * 0.3, y - 1.4, 1], [x + t * 2.4, y - 8.6, 1], [x - t * 0.6, y - 2.2, 1]]), steel, { shade: [0.5, 0], line: 0.4 });
+        b.trace(oval(x - t * 1.5, y + 1, 1.3, 1.5), '#c0483a', 0.8);
+      }
     },
     trowel: () => {
       b.tube([[x, y + 0.4], [x + 0.4, y + 2.2]], wood, 1.1);

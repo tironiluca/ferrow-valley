@@ -12,14 +12,14 @@ export const GESTURES = {
   slash: ['strawWhip', 'rakeOver', 'reapWhatYouSow', 'offTheTop', 'closeShave', 'swordInTheComb', 'cleanSweep', 'coatOfArms', 'fieldSurgery', 'hiddenFees', 'needlepoint', 'outOfContext'],
   /** Something big, from above. */
   slam: ['castling', 'bellyFlop', 'roofSlam', 'fullHouse', 'topDrawer', 'seatOfPower', 'slamShut', 'hammerAndTongs', 'ironFist', 'hotIron', 'moveMountains', 'upperCrust', 'breadwinner', 'waterHammer', 'wrenchLoose', 'firmHandshake', 'throwTheBook', 'unabridged', 'hostileTakeover', 'landslide'],
-  bite: ['openWide', 'openGrill', 'trickNoTreat', 'bigScare', 'canOpener', 'skeletonInTheCloset', 'hostileGardening', 'upTheNose'],
+  bite: ['headsIWin', 'openWide', 'openGrill', 'trickNoTreat', 'bigScare', 'canOpener', 'skeletonInTheCloset', 'hostileGardening', 'upTheNose'],
   /** Many small ones. */
   flurry: ['allHands', 'doubleShot', 'recount', 'measureTwice', 'smallChange', 'strikeTwelve', 'hotRolls', 'buzzOff', 'jumpingJack', 'fiveADay', 'roadworks', 'rushHour', 'mobRule', 'popQuiz', 'cableStitch', 'twelveCourses', 'nervesOfSteel', 'midnightOvertime', 'spillTheBeans'],
   /** One thing, thrown. */
   bolt: ['cinders', 'quill', 'pebble', 'looseScrew', 'firstStone', 'longShot', 'wickFlick', 'hotHeaded', 'rootVegetable', 'potShot', 'crackpot', 'bitterPill', 'bitterBeans', 'poisonPen', 'redInk', 'castVote', 'footnote', 'overdueNotice', 'broadside', 'gunboatDiplomacy', 'funeralWreath', 'inkBlot', 'hotTopic', 'finalNail'],
   stream: ['burningZeal', 'slowBurn', 'hotWax', 'pepperMill', 'infernalRelish', 'lighthouse', 'coldShower', 'sluice', 'millrace', 'rinse', 'smallLeak', 'mainsPressure', 'undertow', 'draught', 'hotAir', 'hotSoup', 'soupOfTheDay', 'highPour', 'lukewarmTea', 'oneForTheRoad'],
   rain: ['longCount', 'letItGo', 'unanimous', 'hayFever', 'lightDrizzle', 'downpour', 'soakedThrough', 'muckSpreading', 'heapOfTrouble', 'sparkler', 'grandFinale', 'spellingTest', 'finalExam', 'wellActually', 'secretRecipe', 'deathByChocolate', 'restInPieces', 'biblicalBarbecue', 'lateBloomer', 'weatherWarning', 'rockBottom'],
-  wave: ['theDeepEnd', 'highWater', 'floodgate', 'chanceOfFlood', 'windOfChange', 'hedgeYourBets', 'burningBridges', 'glazedOver', 'strongStuff'],
+  wave: ['dogDays', 'theDeepEnd', 'highWater', 'floodgate', 'chanceOfFlood', 'windOfChange', 'hedgeYourBets', 'burningBridges', 'glazedOver', 'strongStuff'],
   /** Sound, or something else you can't hold on to. */
   rings: ['candlelitDinner', 'wakeUpCall', 'clang', 'deadRinger', 'eveningService', 'dingDong', 'shrillNote', 'slowMovement', 'fullOrchestra', 'crescendo', 'plainSpeaking', 'backInMyDay', 'waggleDance', 'signalFire', 'condolences', 'darkThoughts', 'heavyMetal'],
   whirl: ['twilightOfTheOdds', 'perfectStorm', 'stormInATeacup', 'holeInTheSky', 'smokeScreen', 'badDream', 'bumpInTheNight', 'rotAndRuin', 'tangledUp', 'fabricOfReality', 'natureCalls', 'forceMajeure', 'plotTwist'],

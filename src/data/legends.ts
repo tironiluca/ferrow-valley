@@ -3,7 +3,7 @@ import type { Cell } from '../core/world.ts';
 import type { MapId, Omen } from './map.ts';
 
 /*
- * The four beasts that stories are about. The Ballotross hides in tall grass, is there for the plot, and gets this strong on the way. These hide from nobody: each
+ * The five beasts that stories are about. The Ballotross hides in tall grass, is there for the plot, and gets this strong on the way. These hide from nobody: each
  * one waits in its own place, once it is spring, for whoever has enough laurels. No luck in finding them, and all of it in winning them.
  *
  * They don't grow into anything, and what they are is far above what anybody else can become. That is why they come this late: with one
@@ -15,6 +15,8 @@ export interface Beast {
   level: number;
   /** How many trials it wants to have heard about. */
   laurels: number;
+  /** What has to have happened first. Without this, that is the spring. */
+  since?: 'wayDownDone';
   map: MapId;
   cell: Cell;
   /** In tiles, from `cell` to the right and down. */
@@ -30,6 +32,8 @@ export const BEASTS = {
   itzamnesia: { level: 60, laurels: 0, map: 'roof', cell: { x: 6, y: 2 }, size: [3, 1], sky: 'equinox' },
   // Next to the island in the lagoon. You need a ferry, and somebody has to be the ferry.
   krakendelabra: { level: 75, laurels: 7, map: 'further', cell: { x: 8, y: 3 }, size: [2, 1], sky: 'abyss' },
+  // On the shore, in the sun, and off duty for the first time in three thousand years.
+  cerberest: { level: 90, laurels: 0, since: 'wayDownDone', map: 'landing', cell: { x: 13, y: 4 }, size: [3, 1], sky: 'styx' },
   // Where the Oxbough stood.
   ragnarook: { level: 100, laurels: 10, map: 'dam', cell: { x: 10, y: 6 }, size: [3, 1], sky: 'eclipse' },
 } as const satisfies Partial<Record<SpeciesId, Beast>>;

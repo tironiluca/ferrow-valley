@@ -6,6 +6,7 @@ import { rootOf } from './creatures.ts';
 import { isBeast, type BeastId } from './legends.ts';
 import type { Cell, Direction } from '../core/world.ts';
 import type { Flag } from './story.ts';
+import { DEPTHS } from './below.ts';
 import { CAVES } from './caves.ts';
 import { HOUSES } from './houses.ts';
 import { GORGES } from './gorge.ts';
@@ -80,6 +81,8 @@ const FLOODED = change([
   'T...,......:..fff.~~~~rT',
   ...VILLAGE.slice(16),
 ], [14, 6, '!']);
+/** A path that wasn't there yesterday. Nobody has made it: somebody has only walked along here, and it has stayed. */
+const WAY_DOWN = change(VILLAGE, [11, 18, ':'], [11, 19, ':'], [11, 20, ':']);
 /** The cart from the first day. This time there is nobody in its way. */
 const SNOWED_IN = change(FLOODED, [14, 11, '&']);
 
@@ -362,11 +365,14 @@ const DAM = [
   '^^^^^^^^^^^^:^^^^^^^~~^^^^^^',
 ] as const;
 
+/** Chapter seven, from the shore to the last step. */
+export type Depth = 'landing' | 'asphodel' | 'hill' | 'hilltop' | 'loom' | 'lethe' | 'farBank' | 'stairs' | 'lastStairs';
 export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
   /** Under the mountain, on the way up. See caves.ts. */
   | 'gorge' | 'icefall' | 'mill' | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
   /** Inside of the pyramid, from the ground up. See houses.ts. */
-  | 'lords' | 'counting' | 'darkHouse' | 'jaguars' | 'roof';
+  | 'lords' | 'counting' | 'darkHouse' | 'jaguars' | 'roof'
+  | Depth;
 export type Flags = Readonly<Record<Flag, boolean>>;
 
 export interface Place {
@@ -418,6 +424,8 @@ export interface GameMap {
   carved?: boolean;
   /** Bare rock, and somebody who repeats everything. */
   cave?: boolean;
+  /** The other side of the river. No sun, no weather, no wonders, and everybody has time. */
+  below?: boolean;
   /** The water is falling, or about to. Nobody carries you across that. */
   rapids?: boolean;
 }
@@ -435,10 +443,10 @@ export function seasonOf(map: MapId, flags: Flags): Season {
 /** What is behind a fight. */
 export type Scenery = 'meadow' | 'gold' | 'jungle' | 'town' | 'night' | 'heights' | 'falls' | 'winter';
 /** The skies that a legend brings along. No place in the valley looks like this. */
-export type Omen = 'summit' | 'equinox' | 'abyss' | 'eclipse';
+export type Omen = 'summit' | 'equinox' | 'abyss' | 'styx' | 'eclipse';
 export type Sky = Scenery | Omen;
 export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
-  if (map === 'road' || map === 'darkHouse' || MAPS[map].cave) return 'night';
+  if (map === 'road' || map === 'darkHouse' || MAPS[map].cave || MAPS[map].below) return 'night';
   if (MAPS[map].carved) return 'jungle';
   const season = seasonOf(map, flags);
   if (season === 'winter') return 'winter';
@@ -456,18 +464,21 @@ const STOVE: Place = { map: 'jospers', cell: { x: 5, y: 2 } };
 
 const UNDER_THE_TREES: Place = { map: 'further', cell: { x: 11, y: 10 } };
 const CAVE = { indoor: true, cave: true, darkness: 0.45 } as const;
+/** The cat isn't allowed on the boat. It has been told so. */
+const DEEP = { indoor: true, cave: true, below: true, whole: true, darkness: 0.3, catWaits: true } as const;
 const INSIDE = { indoor: true, vault: true, carved: true, catWaits: false } as const;
 
 export const MAPS: Record<MapId, GameMap> = {
   village: {
     tiles: VILLAGE,
-    later: [{ since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'damMended', tiles: VILLAGE }],
+    later: [{ since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'damMended', tiles: VILLAGE }, { since: 'repliesTaken', tiles: WAY_DOWN }],
     indoor: false,
     gate: 'gateOpen',
     exits: [
       { at: { x: 4, y: 10 }, to: 'guild', arrive: { x: 4, y: 5 }, facing: 'up' },
       { at: { x: 16, y: 6 }, to: 'mill', arrive: { x: 6, y: 11 }, facing: 'up', needs: 'millAsked' },
       { at: { x: 0, y: 12 }, to: 'commons', arrive: { x: 24, y: 8 }, facing: 'left' },
+      { at: { x: 11, y: 20 }, to: 'landing', arrive: { x: 9, y: 1 }, facing: 'down', needs: 'repliesTaken' },
       { at: { x: 11, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
       { at: { x: 12, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
     ],
@@ -507,7 +518,11 @@ export const MAPS: Record<MapId, GameMap> = {
     catWaits: true,
     silent: true,
     vault: true,
-    exits: [{ at: { x: 5, y: 18 }, to: 'guild', arrive: { x: 3, y: 4 }, facing: 'right' }],
+    exits: [
+      { at: { x: 5, y: 18 }, to: 'guild', arrive: { x: 3, y: 4 }, facing: 'right' },
+      // Whoever has come out of there knows how to get back in.
+      { at: { x: 4, y: 1 }, to: 'lastStairs', arrive: { x: 3, y: 1 }, facing: 'down', needs: 'upAgain' },
+    ],
   },
   commons: {
     tiles: COMMONS,
@@ -710,6 +725,109 @@ export const MAPS: Record<MapId, GameMap> = {
     exits: [
       { at: { x: 3, y: 5 }, to: 'jaguars', arrive: { x: 6, y: 1 }, facing: 'down' },
       { at: { x: 6, y: 9 }, to: 'further', arrive: { x: 19, y: 7 }, facing: 'down', rest: UNDER_THE_TREES },
+    ],
+  },
+
+  // The way down. South of the village, where nobody goes, and everybody does.
+  landing: {
+    tiles: DEPTHS.landing,
+    indoor: false,
+    below: true,
+    catWaits: true,
+    darkness: 0.4,
+    lights: [{ cell: { x: 9, y: 0 }, radius: 3.4 }, { cell: { x: 8, y: 10 }, radius: 2.6 }],
+    exits: [
+      { at: { x: 9, y: 0 }, to: 'village', arrive: { x: 11, y: 19 }, facing: 'up' },
+      { at: { x: 9, y: 11 }, to: 'asphodel', arrive: { x: 10, y: 14 }, facing: 'up', needs: 'mayBoard' },
+    ],
+  },
+  asphodel: {
+    tiles: DEPTHS.asphodel,
+    indoor: false,
+    below: true,
+    catWaits: true,
+    gate: 'threeHeads',
+    darkness: 0.42,
+    lights: [
+      { cell: { x: 10, y: 14 }, radius: 3 }, { cell: { x: 10, y: 1 }, radius: 3.2 }, { cell: { x: 1, y: 5 }, radius: 2.4 }, { cell: { x: 19, y: 5 }, radius: 2.4 },
+      { cell: { x: 19, y: 9 }, radius: 2.4 }, { cell: { x: 15, y: 8 }, radius: 2.4 }, { cell: { x: 5, y: 10 }, radius: 3.4 },
+    ],
+    exits: [
+      { at: { x: 10, y: 15 }, to: 'landing', arrive: { x: 9, y: 10 }, facing: 'up' },
+      { at: { x: 1, y: 5 }, to: 'hill', arrive: { x: 6, y: 9 }, facing: 'up' },
+      { at: { x: 19, y: 5 }, to: 'loom', arrive: { x: 4, y: 24 }, facing: 'up' },
+      { at: { x: 19, y: 9 }, to: 'lethe', arrive: { x: 6, y: 8 }, facing: 'up' },
+      { at: { x: 10, y: 0 }, to: 'stairs', arrive: { x: 1, y: 6 }, facing: 'up', needs: 'threeHeads' },
+    ],
+  },
+  hill: {
+    ...DEEP,
+    tiles: DEPTHS.hill,
+    later: [{ since: 'hillClimbed', tiles: DEPTHS.hillDone }],
+    lights: [{ cell: { x: 5, y: 5 }, radius: 8 }],
+    exits: [
+      { at: { x: 6, y: 10 }, to: 'asphodel', arrive: { x: 2, y: 5 }, facing: 'right' },
+      { at: { x: 1, y: 0 }, to: 'hilltop', arrive: { x: 3, y: 9 }, facing: 'up', needs: 'hillClimbed' },
+    ],
+  },
+  hilltop: {
+    ...DEEP,
+    tiles: DEPTHS.hilltop,
+    later: [{ since: 'topReached', tiles: DEPTHS.hilltopDone }],
+    lights: [{ cell: { x: 5, y: 5 }, radius: 8 }],
+    exits: [
+      { at: { x: 3, y: 10 }, to: 'hill', arrive: { x: 1, y: 1 }, facing: 'down' },
+      { at: { x: 9, y: 1 }, to: 'asphodel', arrive: { x: 2, y: 5 }, facing: 'right' },
+    ],
+  },
+  // Too long to see all of it at once, and that is what cloth is like.
+  loom: {
+    ...DEEP,
+    whole: false,
+    tiles: DEPTHS.loom,
+    lights: [{ cell: { x: 4, y: 20 }, radius: 6 }, { cell: { x: 4, y: 13 }, radius: 6 }, { cell: { x: 4, y: 6 }, radius: 6 }, { cell: { x: 4, y: 1 }, radius: 4 }],
+    exits: [
+      { at: { x: 4, y: 25 }, to: 'asphodel', arrive: { x: 18, y: 5 }, facing: 'left' },
+      { at: { x: 8, y: 2 }, to: 'asphodel', arrive: { x: 18, y: 5 }, facing: 'left' },
+    ],
+  },
+  lethe: {
+    ...DEEP,
+    tiles: DEPTHS.lethe,
+    lights: [{ cell: { x: 7, y: 5 }, radius: 10 }],
+    exits: [
+      { at: { x: 6, y: 9 }, to: 'asphodel', arrive: { x: 18, y: 9 }, facing: 'left' },
+      { at: { x: 11, y: 0 }, to: 'farBank', arrive: { x: 6, y: 11 }, facing: 'up' },
+    ],
+  },
+  farBank: {
+    ...DEEP,
+    tiles: DEPTHS.farBank,
+    lights: [{ cell: { x: 7, y: 7 }, radius: 10 }],
+    exits: [
+      { at: { x: 6, y: 12 }, to: 'lethe', arrive: { x: 11, y: 1 }, facing: 'down' },
+      { at: { x: 13, y: 1 }, to: 'asphodel', arrive: { x: 18, y: 9 }, facing: 'left' },
+    ],
+  },
+  stairs: {
+    ...DEEP,
+    tiles: DEPTHS.stairs,
+    later: [{ since: 'firstFlight', tiles: DEPTHS.stairsDone }],
+    lights: [{ cell: { x: 4, y: 4 }, radius: 8 }],
+    exits: [
+      { at: { x: 1, y: 7 }, to: 'asphodel', arrive: { x: 10, y: 1 }, facing: 'down' },
+      { at: { x: 5, y: 0 }, to: 'lastStairs', arrive: { x: 5, y: 8 }, facing: 'up', needs: 'firstFlight' },
+    ],
+  },
+  // Behind the empty shelf. It has always been there. It said so on the shelf.
+  lastStairs: {
+    ...DEEP,
+    tiles: DEPTHS.lastStairs,
+    later: [{ since: 'upAgain', tiles: DEPTHS.lastStairsDone }],
+    lights: [{ cell: { x: 4, y: 5 }, radius: 9 }],
+    exits: [
+      { at: { x: 5, y: 9 }, to: 'stairs', arrive: { x: 5, y: 1 }, facing: 'down' },
+      { at: { x: 3, y: 0 }, to: 'cellar', arrive: { x: 4, y: 2 }, facing: 'down', needs: 'lookedBack' },
     ],
   },
 };

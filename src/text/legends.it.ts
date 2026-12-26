@@ -4,7 +4,7 @@ import type { Messages } from './en.ts';
 
 /*
  * Le leggende. Arrivano a storia finita, quindi la voce epica può tornare a farsi sentire, e la battuta torna a cadere sull'Eroe.
- * "Leggenda" va bene per tutte e cinque: "leggendario" vorrebbe sapere se è un lui o una lei.
+ * "Leggenda" va bene per tutte e sei: "leggendario" vorrebbe sapere se è un lui o una lei.
  */
 
 const name = (id: SpeciesId): string => SPECIES[id].name;
@@ -16,6 +16,7 @@ export const legends: Messages['legends'] = {
     fafnirvana: 'Il drago che ha lasciato andare',
     itzamnesia: 'Tutto scritto, tranne il perché',
     krakendelabra: 'La luce là in fondo',
+    cerberest: 'Il cane con un giorno libero',
     ragnarook: 'La fine del mondo',
   },
   total: (mine, others) => `${mine} in totale. Senza corona, nessuno supera ${others}.`,
@@ -137,6 +138,49 @@ export const legends: Messages['legends'] = {
       joined: ['(Spegne le candele, una per una. L’ultima la dà a te, per la strada del ritorno.)', '(Poi viene con te lo stesso. Nessuno era mai rimasto fino al dolce.)'],
       stays: ['(Krakendelabra torna giù nella laguna, candele per ultime. La tavola resta apparecchiata.)'],
     },
+    cerberest: {
+      heard: [
+        '(A sud del villaggio, sulla riva, qualcuno di molto grande è sdraiato al sole. Le teste al sole sono tre.)',
+        '(Ha un giorno libero. È il primo in tremila anni, e non è sicuro di farlo nel modo giusto.)',
+      ],
+      hello: [
+        '(Vi conoscete già. Alza una testa, per educazione, e le altre due continuano a dormire.)',
+        '(Di laggiù non vuole uscire nessuno. Non ha mai voluto uscire nessuno. Ci sta pensando da stamattina.)',
+      ],
+      page: ['(«Tenere un cane.» Le parti migliori sono state masticate.)', '(«È un cane solo. Conta pure le teste, ma quello che fai per una fallo per tutte e tre. E il nome sul collare non è uno scherzo.»)'],
+      questions: [
+        {
+          prompt: '(Tre teste ti guardano, tutte insieme.) Chi comanda?',
+          right: { label: 'Quella che è sveglia', lines: ['(Si guardano fra loro. Hanno sempre fatto così. Non se n’era mai accorto nessuno.)'] },
+          wrong: [{ label: 'Quella in mezzo', lines: ['(Quella in mezzo è tutta contenta. Le altre due guardano quella in mezzo.)'] }, { label: 'Tutte e tre', lines: ['(Ci hanno provato. Ci sono voluti quattrocento anni, e si trattava di decidere da che parte girare intorno a un albero.)'] }],
+        },
+        {
+          prompt: '(Sul collare c’è una targhetta. Il signore degli inferi, davanti a cui tremano i re, aveva un cane, e gli ha dato un nome. Sulla targhetta c’è scritto MACCHIA.)',
+          right: { label: '«È un bel nome.»', lines: ['(Raddrizza un pochino il collo, tutti e tre i colli. Lui ci aveva pensato per una settimana intera.)'] },
+          wrong: [{ label: 'Ridi', detail: 'Ridono tutti', lines: ['(Due teste ridono con te. La terza guarda la targhetta. Smetti di ridere.)'] }, { label: 'Cerca la macchia', detail: 'Da qualche parte dev’esserci', lines: ['(Cerchi. Si gira per aiutarti. Poi continua a girarsi, per un bel pezzo.)'] }],
+        },
+        {
+          prompt: '(Ti posa un bastone davanti ai piedi. Poi ne posa un altro. Poi la terza testa posa il terzo.)',
+          right: { label: 'Lanciali tutti e tre', detail: 'In tre direzioni', lines: ['(Parte in tre direzioni e finisce lungo disteso sulla pancia. Non ha mai avuto una giornata così bella.)'] },
+          wrong: [{ label: 'Lancia il più grosso', detail: 'È il più giusto', lines: ['(Te lo riporta. Lo tiene una testa. Le altre due non ti parlano.)'] }, { label: 'Di’ che non hai tempo', detail: 'La ballata aspetta', lines: ['(Riprende tutti e tre i bastoni e li riporta dov’erano. Ci è abituato.)'] }],
+        },
+        {
+          prompt: '(Disegna un cancello nella sabbia, e ci si sdraia davanti.) A che cosa faceva la guardia, per tutto quel tempo?',
+          right: { label: 'A chi stava aspettando', lines: ['(Perché nessuno dovesse farlo da solo. Non l’aveva mai vista così. Adesso la vede così.)'] },
+          wrong: [{ label: 'All’uscita', lines: ['(È quello che avevano detto anche a lui. Tremila anni, e nessuno ha mai provato la maniglia.)'] }, { label: 'A un osso enorme', lines: ['(Ti guardano tutte e tre, di scatto. Dove?)'] }],
+        },
+        {
+          prompt: '(Il sole va dietro una nuvola. Si alza, guarda giù per il fiume, e poi guarda te.) E oggi al cancello chi ci sta?',
+          right: { label: 'Nessuno. Hai il giorno libero', lines: ['(Ci pensa. Poi si sdraia di nuovo, pianissimo, prima davanti e poi dietro, come quando si entra in una vasca calda.)'] },
+          wrong: [{ label: 'Meglio andare a vedere', lines: ['(Va a vedere. Torna. Niente. Ci tiene a dirti che non c’era niente.)'] }, { label: 'Io', lines: ['(Guarda la tua spada, e poi il tuo elmo. È molto gentile, su questo punto.)'] }],
+        },
+      ],
+      wrong: ['(Sbadiglia, una testa dopo l’altra. Poi ricomincia da sinistra.)'],
+      solved: ['(Scodinzola. Dall’altra parte del fiume qualcuno fa cadere un martello.)', '(Puoi provarci. Vorrebbe giocare, e non ha mai osato nessuno. Lo dicono tutti i libri, come se fosse una bella cosa.)'],
+      arrives: ['Qualcuno si sta alzando. Ci vuole un po’, perché ce n’è parecchio, e due teste stavano dormendo.', 'Cerberest non ha mai inseguito nessuno che gli venisse incontro. Sono contente tutte e tre.'],
+      joined: ['(Gli togli il collare. Si gratta tre colli allo stesso tempo, e ha bisogno di una mano.)', '(Poi ti rimette il collare in mano, e si siede accanto a te. Non era per il cancello. Vuole solo stare in un posto dove qualcuno torna a casa.)'],
+      stays: ['(Cerberest ti riporta la spada. Due teste non si mettono d’accordo su chi la porta.)'],
+    },
     ragnarook: {
       heard: [
         '(È mezzogiorno, e sopra la diga si sta facendo buio. C’è un sole nero sopra il muro, e sotto qualcosa con un castello in testa.)',
@@ -175,7 +219,7 @@ export const legends: Messages['legends'] = {
   guide: {
     title: 'Chi è una leggenda',
     about: (count) => `Sono ${count}. Impossibile non notarle: una corona e una cornice d’oro su ogni scheda, e un nome che riempie lo schermo.`,
-    power: { name: 'Quanto è forte', text: (least, most, others) => `Le quattro bestie hanno da ${least} a ${most} in totale. Il migliore di tutti gli altri ne ha ${others}.` },
+    power: { name: 'Quanto è forte', text: (least, most, others) => `Le cinque bestie hanno da ${least} a ${most} in totale. Il migliore di tutti gli altri ne ha ${others}.` },
     growing: { name: 'Crescere', text: 'Non cambia forma. Più di così non si può. La Ballotross, all’inizio, sta ancora contando i voti: al livello 40 ci sono tutti.' },
     where: { name: 'Dove', text: 'Non si nasconde. In primavera aspetta chi ha abbastanza allori. L’Albo d’onore dice dove.' },
     awe: { name: 'Nelle Fatiche', text: (more) => `Se ne porti una, la squadra del custode è migliore del ${more}% in tutto. Se ne porti due, il doppio.` },

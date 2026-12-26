@@ -31,7 +31,7 @@ function shade(building: Building | 'wheel', view: View): Shade {
 const SIDES: readonly Direction[] = ['up', 'down', 'left', 'right'];
 
 export function landOf(map: MapId, view: View, flags: Flags): Land {
-  const { indoor, vault, paved, carved, cave } = MAPS[map];
+  const { indoor, vault, paved, carved, cave, below } = MAPS[map];
   const [tiles, season] = [tilesOf(map, flags), indoor ? 'summer' : seasonOf(map, flags)];
   const at = (cell: Cell) => tileAt(map, cell, flags);
   const cells = tiles.flatMap((row, y) => [...row].map((_, x) => ({ x, y })));
@@ -50,6 +50,10 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
       if (tile === ':' && paved) return carved ? 'stone' : 'cobbles';
       // Put down on the rug, in the one place that somebody has walked around for a year.
       if (tile === '$' && at(neighbour(cell, 'right')) === 'R') return 'rug';
+      // The river down there has its own colour, and a pier only goes one way.
+      if (below && tile === '~') return 'styx';
+      if (tile === '=' && !indoor && at(neighbour(cell, 'left')) === '~' && at(neighbour(cell, 'right')) === '~') return 'pier';
+      if (below && !indoor && map !== 'landing' && !GROUND[tile]) return 'ash';
       return GROUND[tile] ?? (cave ? 'cave' : carved ? 'stone' : vault ? 'slabs' : indoor ? 'floor' : season === 'autumn' ? 'dry' : 'grass');
     },
     shades: cells.flatMap((cell) => {

@@ -17,7 +17,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 20;
+  version: 21;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -79,7 +79,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 20,
+    version: 21,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -293,6 +293,15 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   18: (save) => ({ ...save, version: 19, flags: { ...save.flags, gorgeSeen: false, gorgeCrossed: false, stepsFound: false } }),
   // Nobody has been counting until now.
   19: (save) => ({ ...save, version: 20, visits: {}, surprises: [], flags: { ...save.flags, befriendedStrawman: false, befriendedBarrel: false, befriendedEcho: false, befriendedSootkit: false, befriendedTollwether: false } }),
+  // Until version 20 the story ended in a drawer, and south of the village there was nothing at all.
+  20: (save) => {
+    const later = [
+      'repliesTaken', 'landingSeen', 'mayBoard', 'belowSeen', 'hillClimbed', 'topReached', 'firstWeave', 'secondWeave', 'loomWoven', 'letheCrossed', 'riverCrossed',
+      'toldRoofer', 'toldCandle', 'toldWheel', 'toldPlayer', 'toldOx', 'wallPutDown', 'threeHeads', 'firstFlight', 'upAgain', 'lookedBack', 'yourMove', 'adelaKnows', 'wayDownDone',
+      'heardCerberest', 'solvedCerberest', 'joinedCerberest',
+    ];
+    return { ...save, version: 21, flags: { ...save.flags, ...Object.fromEntries(later.map((flag) => [flag, false])) } };
+  },
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

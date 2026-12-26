@@ -2,9 +2,11 @@ import { teamOf } from '../core/team.ts';
 import type { ItemId, SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
 import { KEEPERS, won, type ChallengerId } from './challengers.ts';
+import { onTheWayDown } from './descent.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
 import { befriended, type FriendId } from './secrets.ts';
+import type { ShadeNpc } from './shades.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
 import { friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
@@ -17,7 +19,9 @@ import { friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from '.
 export type Outcome =
   | 'duel' | 'beast' | 'riddle' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
   /** Somebody in your party reads a plea to you, in the only way it can. */
-  | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins';
+  | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins'
+  /** One dog, three vows. */
+  | 'heads';
 
 export interface Card {
   title: string;
@@ -139,8 +143,9 @@ function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Tal
 
 // ---------------------------------------------------------------- everybody, on an ordinary day
 
-/** Not in here: whoever only turns up at the end. */
-type Regular = Exclude<NpcId, 'ballotross' | 'oxbough' | 'lancelynx' | BeastId>;
+/** Not in here: whoever only turns up at the end, and whoever you have to go down for. Those are in descent.ts. */
+type Below = ShadeNpc | 'gatekeeper' | 'sharon' | 'sid' | 'clotilde' | 'laura' | 'attie' | 'founder';
+type Regular = Exclude<NpcId, 'ballotross' | 'oxbough' | 'lancelynx' | BeastId | Below>;
 const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   odda: (s) => {
     const says = t().story.odda;
@@ -425,7 +430,7 @@ export function talkTo(npc: NpcId, s: StoryState): Talk {
   return withoutCat(friend && isFree(friend, s) && whereIs(npc, s)?.map !== 'dam' ? visit(friend, s, talk) : talk, s);
 }
 const usually = (npc: Exclude<NpcId, BeastId>, s: StoryState): Talk =>
-  whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s));
+  onTheWayDown(npc, s) ?? (whereIs(npc, s)?.map === 'dam' ? atTheDam(npc, s) : ((s.flags.damMended ? inSpring(npc, s) : undefined) ?? lately(npc as Regular, s) ?? TALKS[npc as Regular](s)));
 
 /** Whoever is in the picture next to the words. */
 export const looksLike = (npc: NpcId, s: StoryState): SpeciesId | undefined => whereIs(npc, s)?.creature ?? NPCS[npc].creature;

@@ -15,7 +15,7 @@ import { T, type Shade } from './voxels.ts';
 
 export type Material =
   | 'grass' | 'dry' | 'woods' | 'tall' | 'reeds' | 'wheat' | 'path' | 'cobbles' | 'water' | 'rock' | 'bridge' | 'stone' | 'cave' | 'ice'
-  | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'scree' | 'nothing';
+  | 'floor' | 'rug' | 'rugCorner' | 'slabs' | 'hole' | 'upstairs' | 'mat' | 'wallTop' | 'cliff' | 'falls' | 'steps' | 'scree' | 'ash' | 'pier' | 'styx' | 'nothing';
 
 /** What the painter needs to know about a map. The scene fills this in, so nothing here has to know what a hut is. */
 export interface Land {
@@ -47,6 +47,9 @@ export interface Plane {
 const GRASS = palette('#5c9c49', '#68aa50', '#74b658', '#80c162', '#8ecb6c');
 const DRY = palette('#87823f', '#949049', '#a29d54', '#b0aa5e', '#beb66c');
 const WOODS = palette('#2c5539', '#335f3f', '#3b6945', '#44744b');
+/** Grass that has heard of green. */
+const ASHEN = palette('#6d6884', '#77728f', '#827d9a', '#8e89a5', '#9c97b1');
+const STYX = palette('#221f3d', '#2a2849', '#343357', '#434468', '#5b5f83');
 const TALL = palette('#3f7a3f', '#4a8845', '#55944b', '#61a052');
 const REEDS = palette('#5f7343', '#6d824b', '#7b9054', '#899d5e');
 const WHEAT = palette('#a88140', '#b89049', '#c69f53', '#d2ad5f');
@@ -186,6 +189,16 @@ const SHADERS: Record<Paintable, Shader> = {
     const tread = pickTone(LIMESTONE, 0.3 + hills(x, y, 9, 125) * 0.6 + (grain(x, y) - 0.5) * 0.2);
     return rise === 0 ? times(tread, 1.12) : rise > 5 ? times(tread, rise === 7 ? 0.5 : 0.66) : u < 6 ? times(tread, 0.82) : tread;
   },
+  ash: meadow(ASHEN, 3),
+  /** It isn't deep. It only looks as if it were thinking about something. */
+  styx: (x, y, edge) => {
+    if (edge < 2.2 + hills(x, y, 7, 8) * 1.4) return int('#8f8fb4');
+    const streak = hills(x, y * 3.4, 21, 9);
+    const tone = 0.85 - Math.min(1, edge / 26) * 0.62 + (streak - 0.5) * 0.3;
+    return edge > 9 && streak > 0.82 && y % 3 !== 1 ? pickTone(STYX, tone + 0.3) : pickTone(STYX, tone);
+  },
+  /** A bridge that somebody has stopped building in the middle of the river, and that was the idea. */
+  pier: (x, y, edge, land) => times(SHADERS.bridge(y, x, edge, land), 0.86),
   bridge: (x, y) => {
     const [plank, across, along] = [Math.floor(x / 8), x % 8, y % T];
     if (along < 4 || along > T - 5) return int(along === 0 || along === T - 1 ? '#4b3226' : along < 2 || along === T - 4 ? '#a9764f' : '#7a5238');
@@ -354,11 +367,11 @@ function rug(u: number, v: number, width: number, height: number): number {
 // ---------------------------------------------------------------- putting it together
 
 /** Things people built keep their straight edges. Only nature wobbles. */
-const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['cliff', 'falls', 'steps', 'bridge', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat', 'wallTop', 'stone', 'nothing']);
+const STRAIGHT: ReadonlySet<Material> = new Set<Material>(['cliff', 'falls', 'steps', 'bridge', 'pier', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat', 'wallTop', 'stone', 'nothing']);
 const INSIDE: ReadonlySet<Material> = new Set<Material>(['ice', 'path', 'steps', 'cobbles', 'floor', 'slabs', 'rug', 'rugCorner', 'hole', 'upstairs', 'mat']);
 
 /** Water doesn't have a shore where it goes under a bridge or over an edge. */
-const WET: ReadonlySet<Material> = new Set<Material>(['water', 'bridge', 'falls']);
+const WET: ReadonlySet<Material> = new Set<Material>(['water', 'styx', 'bridge', 'pier', 'falls']);
 
 /** Distance to the nearest pixel that is not `inside`, good enough for eyes: two passes over the picture. */
 function distances(width: number, height: number, inside: (at: number) => boolean): Float32Array {
@@ -458,13 +471,13 @@ export function paintLand(land: Land, view: View): Plane {
         } else if (dry(0, north + 3) || dry(west + 3, 0)) colour = int(hills(x, y, 7, 8) > 0.35 ? '#d8f3ec' : '#8fd2d6');
       }
       if (land.snowy) colour ??= winter(material as Paintable, x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
-      colour ??= SHADERS[material as Paintable](x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
-      if ((material === 'grass' || material === 'dry') && !shadow[at] && !land.snowy) colour = blossom(x, y, land) ?? colour;
+      colour ??= SHADERS[material as Paintable](x, y, material === 'water' || material === 'styx' ? wet[at]! : trodden[at]!, land);
+      if ((material === 'grass' || material === 'dry' || material === 'ash') && !shadow[at] && !land.snowy) colour = blossom(x, y, land) ?? colour;
       // The top of a wall is higher than anything that stands next to it.
       pixels[at] = shadow[at] && material !== 'wallTop' ? shaded(colour, shadow[at]!) : colour;
     }
   }
-  return { width, height, pixels, isDeep: (x, y) => x >= 0 && y >= 0 && x < width && y < height && what[Math.floor(y) * width + Math.floor(x)] === 'water' && wet[Math.floor(y) * width + Math.floor(x)]! > 9 };
+  return { width, height, pixels, isDeep: (x, y) => x >= 0 && y >= 0 && x < width && y < height && ['water', 'styx'].includes(what[Math.floor(y) * width + Math.floor(x)]!) && wet[Math.floor(y) * width + Math.floor(x)]! > 9 };
 }
 
 /** How much of it is white. Where people walk it isn't, and that is how you can tell that somebody still does. */

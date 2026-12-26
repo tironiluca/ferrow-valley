@@ -308,7 +308,7 @@ export class Menus {
         const [there] = helpersFor(id, lodge);
         return here ? text.here(here.species) : there ? text.waiting(there.species) : text.needs(id);
       };
-      const canRetreat = !MAPS[map].indoor && !(same(cell, entry) && isUntouched(board));
+      const canRetreat = (!MAPS[map].indoor || MAPS[map].below) && !(same(cell, entry) && isUntouched(board));
       const choice = await this.ui.choose<WonderId | 'startOver' | undefined>(text.title(WONDER_IDS.filter((id) => knows(id, session)).length, WONDER_IDS.length), [
         // First, because whoever is looking for it has been looking for something for a while already.
         ...(canRetreat ? [{ label: text.startOver, detail: text.startOverDetail, slim: true, value: 'startOver' as const }] : []),

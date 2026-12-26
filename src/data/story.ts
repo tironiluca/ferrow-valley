@@ -6,7 +6,8 @@ import { t } from '../text/index.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
 import { rootOf } from './creatures.ts';
 import { befriended, FRIEND_IDS, type Visits } from './secrets.ts';
-import { BEAST_IDS, BEASTS, heard, joined, solved, type BeastId } from './legends.ts';
+import { SHADES, told } from './shades.ts';
+import { beast, BEAST_IDS, heard, joined, solved, type BeastId } from './legends.ts';
 import type { MapId } from './map.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
 
@@ -35,6 +36,9 @@ export const FLAGS = [
   'gorgeSeen', 'gorgeCrossed', 'stepsFound', 'damSeen', 'voted', 'oxboughAsked', 'damMended',
   // The second drawer
   'catAsked', 'letterOpened',
+  // Chapter seven. Five answers that come too late, and the way there.
+  'repliesTaken', 'landingSeen', 'mayBoard', 'belowSeen', 'hillClimbed', 'topReached', 'firstWeave', 'secondWeave', 'loomWoven', 'letheCrossed', 'riverCrossed',
+  ...SHADES.map(told), 'wallPutDown', 'threeHeads', 'firstFlight', 'upAgain', 'lookedBack', 'yourMove', 'adelaKnows', 'wayDownDone',
   // Whoever came along because you kept coming by
   ...FRIEND_IDS.map(befriended),
   // The pyramid
@@ -65,7 +69,10 @@ export const hasWeirling = (s: StoryState): boolean => has(s, 'weirling');
 export const laurels = ({ flags }: Pick<StoryState, 'flags'>): number => KEEPERS.filter((id) => flags[won(id)]).length;
 
 /** Out there, and waiting for somebody like you. First the valley has to be all right again: nobody wants to hear about a dragon when the water is coming. */
-export const isAwake = (id: BeastId, s: Pick<StoryState, 'flags'>): boolean => s.flags.damMended && laurels(s) >= BEASTS[id].laurels && !s.flags[joined(id)];
+export function isAwake(id: BeastId, s: Pick<StoryState, 'flags'>): boolean {
+  const { laurels: wants, since } = beast(id);
+  return s.flags.damMended && (!since || s.flags[since]) && laurels(s) >= wants && !s.flags[joined(id)];
+}
 
 /** How strong they get out there, by how far you are. The first line is the first day. */
 const WILDER: readonly (readonly [level: number, since?: Flag])[] = [
@@ -98,6 +105,10 @@ export const THANKS: Partial<Record<Flag, Prize>> = {
   bramAnswered: { points: 0, nails: 0, vows: { solemn: 2 } },
   pimAnswered: { points: 2, nails: 0 },
   tobinAnswered: { points: 2, nails: 0 },
+  topReached: { points: 1, nails: 0 },
+  loomWoven: { points: 1, nails: 0 },
+  riverCrossed: { points: 1, nails: 0 },
+  wayDownDone: { points: 2, nails: 0, vows: { gold: 2 } },
   roofSeen: { points: 3, nails: 0 },
 };
 
@@ -143,6 +154,8 @@ function lateObjective(s: StoryState): Objective {
   if (flags.damMended) {
     if (!flags.catAsked) return { text: late.askCat, npc: 'lancelynx' };
     if (!flags.letterOpened) return { text: late.letter, at: DESK };
+    const down = descending(s);
+    if (down) return down;
     const next = KEEPERS.find((id) => !flags[won(id)]);
     if (next) return { text: goals.labours(laurels(s)), npc: next };
     const beast = BEAST_IDS.find((id) => isAwake(id, s));
@@ -164,4 +177,19 @@ function lateObjective(s: StoryState): Objective {
   if (flags.cellarOpen) return { text: late.stairs, at: { map: 'cellar' } };
   if (flags.homeAgain && !flags.millDrained) return flags.millAsked ? { text: late.findDrain, at: { map: 'mill' } } : { text: late.askMiller, npc: 'odda' };
   return { text: flags.homeAgain ? late.searchGuild : late.goHome, at: { map: 'guild' } };
+}
+
+/** Five answers, and everything that has to happen before all of them have arrived. Nobody tells you which one is for whom. */
+function descending({ flags }: StoryState): Objective | undefined {
+  const { goals } = t().below;
+  if (flags.wayDownDone) return undefined;
+  if (!flags.repliesTaken) return { text: goals.askJosper, npc: 'josper' };
+  if (!flags.landingSeen) return { text: goals.south, at: { map: 'landing' } };
+  if (!flags.mayBoard) return { text: goals.askSharon, npc: 'sharon' };
+  if (!flags.belowSeen) return { text: goals.board, at: { map: 'asphodel' } };
+  const left = SHADES.filter((id) => !flags[told(id)]).length;
+  if (left > 0) return { text: goals.answers(left) };
+  if (!flags.threeHeads) return { text: goals.gate, npc: 'gatekeeper' };
+  if (!flags.upAgain) return { text: goals.climb, at: { map: flags.firstFlight ? 'lastStairs' : 'stairs' } };
+  return flags.yourMove ? { text: goals.tellOxbough, npc: 'oxbough' } : { text: goals.tellJosper, npc: 'josper' };
 }

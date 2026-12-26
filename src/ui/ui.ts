@@ -180,6 +180,8 @@ export interface HudHandlers {
   onMenu(): void;
   /** The button on the screen: whatever Space does. */
   onPress(): void;
+  /** One step back, in a room where that counts for something. */
+  onBack(): void;
 }
 
 /** A page can only show a canvas in one place. Two of a kind on the same page need two of them. */
@@ -319,6 +321,16 @@ function onSwipe(panel: HTMLElement, signal: AbortSignal, turn: (way: 1 | -1) =>
   }, { signal, capture: true });
 }
 
+/** Round the corner and back to where it came from. */
+function turned(): SVGElement {
+  const [svg, path] = ['svg', 'path'].map((tag) => document.createElementNS('http://www.w3.org/2000/svg', tag)) as [SVGElement, SVGElement];
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', 'M4 9.5H14.2A5 5 0 0 1 14.2 19.5H8M8.6 4.6L3.8 9.5L8.6 14.4');
+  svg.append(path);
+  return svg;
+}
+
 const noClick = (event: Event): void => event.preventDefault();
 
 export class Ui {
@@ -331,6 +343,7 @@ export class Ui {
   private readonly plates: Record<Side, HTMLElement> = { ally: el('div', 'plate ally'), wild: el('div', 'plate wild') };
   /** The plate for the one night on the dam. */
   private readonly watch = el('div', 'plate watch');
+  private readonly back = el('button', 'undo');
   private readonly thumbs = new PadView(() => this.onPress());
   private onPress = (): void => {};
   /** Whether you want a cross on the screen at all. */
@@ -350,7 +363,10 @@ export class Ui {
     this.hud.append(this.partyList, this.goal, tools);
     this.goal.setAttribute('role', 'status');
     this.hideBattle();
-    root.append(this.hud, this.thumbs.cross, this.thumbs.button, this.plates.wild, this.plates.ally, this.watch);
+    this.back.append(turned());
+    this.back.tabIndex = -1;
+    this.back.hidden = true;
+    root.append(this.hud, this.thumbs.cross, this.thumbs.button, this.back, this.plates.wild, this.plates.ally, this.watch);
     this.watch.hidden = true;
     // Capture phase: a key used by a menu must not reach the game underneath.
     window.addEventListener('keydown', (event) => this.onKey(event), { capture: true });
@@ -358,6 +374,10 @@ export class Ui {
 
   bindHud(handlers: HudHandlers): void {
     this.onPress = () => handlers.onPress();
+    this.back.addEventListener('click', () => {
+      this.back.blur();
+      handlers.onBack();
+    });
     this.hud.addEventListener('click', (event) => {
       const button = (event.target as HTMLElement).closest('button');
       if (!button) return;
@@ -425,6 +445,13 @@ export class Ui {
     this.goal.hidden = !visible;
     this.walking = walking;
     this.thumbs.hidden = !(this.wanted && walking);
+  }
+
+  /** Whether there is a step that you could take back. */
+  offerBack(can: boolean): void {
+    this.back.hidden = !can;
+    this.back.setAttribute('aria-label', t().below.hill.back);
+    this.back.title = `${t().below.hill.back} (Z)`;
   }
 
   /** What the thumb on the cross is up to. */

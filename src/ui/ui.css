@@ -132,7 +132,12 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .pad[data-way=up] .up, .pad[data-way=down] .down, .pad[data-way=left] .left, .pad[data-way=right] .right { fill: var(--gold); }
 #ui .press { right: 22px; bottom: 62px; width: 72px; height: 72px; border: 0; border-radius: 50%; background: linear-gradient(168deg, #f28a5c, #c93f4b); box-shadow: var(--rim); color: #fff; font: inherit; font-size: 28px; font-weight: 700; text-shadow: 0 1px 2px #0a1030; }
 #ui .press:active { background: linear-gradient(168deg, #ffd35c, #e08a1e); }
-#ui:has(> .panel, > .catcher) :is(.pad, .press) { visibility: hidden; }
+#ui .undo { position: absolute; right: 22px; bottom: 20px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(168deg, #5d86dd, #33509a); box-shadow: var(--rim); opacity: 0.72; }
+#ui .undo:active { opacity: 1; }
+#ui .undo svg { display: block; width: 28px; height: 28px; margin: auto; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Next to the other one, where the same thumb gets to it without letting go of anything. */
+#ui .press:not([hidden]) ~ .undo { right: 104px; bottom: 34px; }
+#ui:has(> .panel, > .catcher) :is(.pad, .press, .undo) { visibility: hidden; }
 @media (min-width: 561px) and (min-height: 501px) {
   #ui:has(> .pad:not([hidden])) .goal { max-width: calc(100% - 2 * var(--pad) - 44px); }
 }

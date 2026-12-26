@@ -127,6 +127,16 @@ export const TREASURES: readonly Treasure[] = [
   at('jaguars', 1, 1, { items: { spark: 1 } }),
   at('roof', 1, 1, { items: { candle: 2 } }),
   at('roof', 11, 1, { items: { lantern: 1 }, nails: 50 }),
+
+  // People have left things on the shore. They meant to come back for them.
+  at('landing', 17, 5, { items: { nectar: 1, feather: 1 } }),
+  at('landing', 2, 3, { nails: 40 }),
+  at('asphodel', 16, 12, { items: { candle: 1 }, since: 'belowSeen' }),
+  at('asphodel', 3, 7, { items: { apple: 1, tea: 2 }, since: 'belowSeen' }),
+  // Behind whoever was waiting there. You only get to see it once they have somewhere else to be.
+  at('hilltop', 4, 1, { items: { candle: 2 } }),
+  at('loom', 1, 1, { items: { spark: 2 } }),
+  at('farBank', 8, 1, { items: { lantern: 1 } }),
 ];
 
 /** Remembered in the save by this name, like a lamp. */

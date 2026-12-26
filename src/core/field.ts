@@ -9,15 +9,16 @@ import { neighbour, type Cell, type Direction } from './world.ts';
 /**
  * What you would be standing on. `fake` looks exactly like `stone`. That is all that is wrong with it. A `plate` holds, if you come to it
  * from the right number. On `ice` you don't stop. A `race` is water in a hurry: nobody jumps it, and nobody swims it. `low` is where a raft
- * lies when there is no water to lift it. A `pit` is something you would never step into, because you look where you are going.
+ * lies when there is no water to lift it. A `pit` is something you would never step into, because you look where you are going. On a `warp`
+ * you leave a thread behind you, and a step that is `gone` was there a moment ago.
  */
-export type Ground = 'land' | 'water' | 'stone' | 'sinking' | 'fake' | 'plate' | 'ice' | 'race' | 'low' | 'pit' | 'none';
+export type Ground = 'land' | 'water' | 'stone' | 'sinking' | 'fake' | 'plate' | 'ice' | 'race' | 'low' | 'pit' | 'warp' | 'gone' | 'none';
 /** What is standing there already. */
 export type Thing = 'thorns' | 'boulder' | 'stele' | 'rope' | 'glass' | 'lever' | 'wall';
 
 /** The part of a puzzle that has moved. Everything that isn't in here is where it was in the beginning. */
 export interface Board {
-  /** Boulders, by where they started. */
+  /** Boulders, by where they started. Whoever has gone into the water is nowhere any more. */
   moved: Record<string, Cell>;
   /** Water that has a boulder in it. You can walk on that. */
   filled: string[];
@@ -27,9 +28,14 @@ export interface Board {
   double?: Cell;
   /** Where the water is, once somebody has pulled a lever. */
   full?: number;
+  /** Where your thread goes, square by square. */
+  thread?: string[];
 }
+/** Where boulders are that have filled a hole. The hole is something you walk on now, and the next boulder rolls right over it. */
+export const NOWHERE: Cell = { x: -1, y: -1 };
 export const freshBoard = (): Board => ({ moved: {}, filled: [], sunk: [] });
-export const isUntouched = ({ moved, filled, sunk, double, full }: Board): boolean => Object.keys(moved).length + filled.length + sunk.length === 0 && !double && full === undefined;
+export const isUntouched = ({ moved, filled, sunk, double, full, thread }: Board): boolean =>
+  Object.keys(moved).length + filled.length + sunk.length === 0 && !double && full === undefined && !thread?.length;
 
 export interface Field {
   ground: (cell: Cell) => Ground;
@@ -48,7 +54,18 @@ export interface Field {
   double?: { cell: Cell; turn: (direction: Direction) => Direction };
   /** Where a lever sends the water. Undefined if it is there already. */
   leads?: (lever: Cell) => number | undefined;
+  /** The cloth you are working on. */
+  cloth?: Weave;
   can: (wonder: WonderId) => boolean;
+}
+
+/** One thread, every square of the cloth, and the beads in the right order. The first bead is where it begins, and the last one is where it ends. */
+export interface Weave {
+  thread: readonly string[];
+  /** 0 if there is none on this square. */
+  bead: (cell: Cell) => number;
+  last: number;
+  squares: number;
 }
 
 export type Step =
@@ -62,7 +79,7 @@ export type Step =
   | { kind: 'pull'; at: Cell }
   | { kind: 'cut'; at: Cell }
   /** `needs`: this is what would help. `stuck`: nothing would. */
-  | { kind: 'blocked'; needs?: WonderId; why?: Exclude<Thing, 'wall'> | 'water' | 'rapids' | 'stuck' | 'fake' | 'plate' | 'race' | 'low' | 'pit' };
+  | { kind: 'blocked'; needs?: WonderId; why?: Exclude<Thing, 'wall'> | 'water' | 'rapids' | 'stuck' | 'fake' | 'plate' | 'race' | 'low' | 'pit' | 'gone' | 'crossed' | 'bead' | 'early' | 'loose' };
 /** What your reflection does in the meantime. */
 export interface Shadow { to: Cell; falls: boolean }
 
@@ -116,14 +133,32 @@ export function stepOf(field: Field, from: Cell, direction: Direction): Step {
     const end = glide(to, (cell) => !thing(cell) && isFree(cell) && !isDoor(cell))!;
     return { kind: 'slide', to: end, ...(ground(end) === 'water' && { falls: true }) };
   }
+  const knotted = field.cloth && isFree(to) && !thing(to) ? weave(field.cloth, ground, from, to) : undefined;
+  if (knotted) return knotted;
   if (stands(to)) return { ...arrive('walk', to), ...(field.double && { double: shadowOf(field, direction) }) } as Step;
-  if (['race', 'low', 'pit'].includes(ground(to))) return { kind: 'blocked', why: ground(to) as 'race' };
+  if (['race', 'low', 'pit', 'gone'].includes(ground(to))) return { kind: 'blocked', why: ground(to) as 'race' };
   if (ground(to) !== 'water') return { kind: 'blocked' };
   const gap = !afloat && stands(beyond);
   if (gap && can('leap')) return arrive('leap', beyond);
   if (!rapids && can('ferry')) return { kind: 'ride', to };
   return { kind: 'blocked', needs: gap ? 'leap' : rapids ? undefined : 'ferry', why: rapids && !gap ? 'rapids' : 'water' };
 }
+
+/** Undefined if this has nothing to do with the loom. Going back the way you came takes the thread up again: that is Penelope's trick, and she got twenty years out of it. */
+function weave({ thread, bead, last, squares }: Weave, ground: Field['ground'], from: Cell, to: Cell): Step | undefined {
+  const [on, off] = [ground(to) === 'warp', ground(from) === 'warp'];
+  if (!on) return off && thread.length > 1 && SOLID.includes(ground(to)) ? { kind: 'blocked', why: 'loose' } : off && SOLID.includes(ground(to)) ? { kind: 'walk', to } : undefined;
+  if (off && key(to) === thread.at(-2)) return { kind: 'walk', to };
+  if (thread.includes(key(to))) return { kind: 'blocked', why: 'crossed' };
+  const next = 1 + thread.filter((place) => bead(cellOf(place)) > 0).length;
+  if (thread.length === 0 ? bead(to) !== 1 : bead(to) > 0 && bead(to) !== next) return { kind: 'blocked', why: 'bead' };
+  if (bead(to) === last && thread.length + 1 < squares) return { kind: 'blocked', why: 'early' };
+  return { kind: 'walk', to };
+}
+const cellOf = (place: string): Cell => {
+  const [x, y] = place.split(',').map(Number);
+  return { x: x!, y: y! };
+};
 
 /** It only moves when you do. If there is a wall on its side, it walks against it, very elegantly, and stays where it is. */
 function shadowOf({ double, ground, thing, isFree }: Field, direction: Direction): Shadow {
@@ -139,14 +174,17 @@ const key = ({ x, y }: Cell): string => `${x},${y}`;
 export function after(board: Board, field: Field, from: Cell, step: Step, home?: string): Board {
   if (step.kind === 'blocked' || step.kind === 'cut') return board;
   if (step.kind === 'pull') return { ...board, full: field.leads?.(step.at) };
-  if (step.kind === 'shove') return { ...board, moved: { ...board.moved, [home!]: step.lands }, filled: step.splash ? [...board.filled, key(step.lands)] : board.filled };
+  if (step.kind === 'shove') return { ...board, moved: { ...board.moved, [home!]: step.splash ? NOWHERE : step.lands }, filled: step.splash ? [...board.filled, key(step.lands)] : board.filled };
   if (step.kind === 'walk' && step.double) return { ...board, double: step.double.to };
+  if (step.kind === 'walk' && field.cloth && [from, step.to].some((cell) => field.ground(cell) === 'warp')) return { ...board, thread: woven(field.cloth.thread, step.to, field.ground(step.to) === 'warp') };
   const sunk = field.ground(from) === 'sinking' ? [...board.sunk, key(from)] : board.sunk;
   if (step.kind !== 'push') return sunk === board.sunk ? board : { ...board, sunk };
   return {
     ...board,
     sunk,
     filled: step.splash ? [...board.filled, key(step.lands)] : board.filled,
-    moved: { ...board.moved, [home!]: step.lands },
+    moved: { ...board.moved, [home!]: step.splash ? NOWHERE : step.lands },
   };
 }
+
+const woven = (thread: readonly string[], to: Cell, on: boolean): string[] => (!on ? [] : thread.includes(key(to)) ? thread.slice(0, thread.indexOf(key(to)) + 1) : [...thread, key(to)]);
