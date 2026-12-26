@@ -230,7 +230,7 @@ describe('what a legend wants to know', () => {
         session.flags[solved(id)] = true;
         expect(talkTo(id, session).choice!.options[0]!.then, id).toBe('beast');
         const questions = riddleOf(id, rich);
-        expect(questions).toHaveLength(id === 'cerberest' ? 5 : 3);
+        expect(questions).toHaveLength(5);
         for (const { prompt, options } of questions) {
           expect(options.filter(({ right }) => right), prompt).toHaveLength(1);
           expect(options).toHaveLength(3);
@@ -247,9 +247,9 @@ describe('what a legend wants to know', () => {
   });
 
   it('is sometimes a thing and not a word, and you can’t pretend to have it', () => {
-    const [, , last] = riddleOf('krakendelabra', rich);
+    const last = riddleOf('krakendelabra', rich).at(-1);
     expect(last!.options.filter(({ right }) => right)).toMatchObject([{ costs: 'candle' }]);
-    const [, , without] = riddleOf('krakendelabra', { candle: 0 });
+    const without = riddleOf('krakendelabra', { candle: 0 }).at(-1);
     expect(without!.options.some(({ right, costs }) => right || costs)).toBe(false);
     expect(without!.options.map(({ label }) => label)).toEqual(last!.options.map(({ label }) => label));
     // Nobody else asks for anything.

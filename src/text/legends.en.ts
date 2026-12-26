@@ -82,9 +82,19 @@ export const legends = {
           wrong: [{ label: 'Two and a half nails', lines: ['(It looks at the coin with pity. It used to see it that way, too.)'] }, { label: 'A fortune, in the right hands', lines: ['(It looks at your hands for quite a while.)'] }],
         },
         {
+          prompt: '(It breathes out a small cloud. In the cloud there’s a mountain of gold, and somebody is sitting on top of it. It’s you.) What’s it like up there?',
+          right: { label: 'Quiet', lines: ['(It nods. A thousand years of that. The view was excellent, and there was nobody to show it to.)'] },
+          wrong: [{ label: 'Comfortable', lines: ['(It used to think so, too. It still has the pattern of a crown on its stomach.)'] }, { label: 'Finally, some respect', lines: ['(In the cloud, you wave. Nobody waves back. It’s only a very small cloud.)'] }],
+        },
+        {
           prompt: '(It opens a claw and holds it out to you. The claw is empty.) What’s in there?',
           right: { label: 'Room', lines: ['(It closes the claw around it, very carefully.)'] },
           wrong: [{ label: 'Nothing', lines: ['(That’s what the dwarves said. It was a long afternoon.)'] }, { label: 'It’s up the other sleeve', lines: ['(It turns the other claw over. There’s nothing in there either. It seems proud of that.)'] }],
+        },
+        {
+          prompt: '(It has given away a whole hoard, one piece to everybody it met.) How many of them came back to say thank you?',
+          right: { label: 'Were you counting?', lines: ['(It looks for the number. It hasn’t got it any more. It seems to have given that away as well.)'] },
+          wrong: [{ label: 'Nobody. That’s people for you', lines: ['(It nods. Then it notices that it’s been nodding for quite a while, and stops.)'] }, { label: 'All of them, surely', lines: ['(It looks at you as if you came from somewhere very nice.)'] }],
         },
         {
           prompt: '(It looks at your purse. It doesn’t say anything. It’s very good at that.)',
@@ -120,6 +130,16 @@ export const legends = {
           wrong: [{ label: 'Another dot', lines: ['(It draws a fifth dot. There’s no room for it. There has never been any room for it.)'] }, { label: 'Four bars', lines: ['(It draws a fourth bar, and has to lie down for a moment.)'] }],
         },
         {
+          prompt: '(It draws a room, and then it paints the whole room black. Now it can’t find its pen.) What was in there?',
+          right: { label: 'Two rivers. You could hear them', lines: ['(It puts its head on one side and listens to the page. Then it draws two wavy lines.)'] },
+          wrong: [{ label: 'No idea. It was dark', lines: ['(It writes: no idea. It has a whole shelf of those.)'] }, { label: 'Nothing', lines: ['(It looks at your boots. They’re still wet.)'] }],
+        },
+        {
+          prompt: '(It draws a jaguar lying across a step, and a hero in front of it. In between it leaves some room for a word.) What did the jaguar want?',
+          right: { label: 'Dinner', lines: ['(It draws a spoon. All the books say that it wanted a hero. All the books were written by heroes.)'] },
+          wrong: [{ label: 'Me', lines: ['(It measures you with its pen. You’d hardly have been a starter.)'] }, { label: 'To guard the treasure', lines: ['(It draws a treasure. The jaguar goes on looking at the hero’s bag.)'] }],
+        },
+        {
           prompt: '(It draws a pyramid with four stairs, ninety-one steps each, and the roof that you’re both sitting on.) How many is that altogether?',
           right: { label: 'Three hundred and sixty-five', lines: ['(It writes that down. Its pen stops.)'] },
           wrong: [{ label: 'Three hundred and sixty-four', lines: ['(It looks at the roof. It looks at you. It seems that you’re both sitting on nothing.)'] }, { label: 'I came up on the inside', lines: ['(It nods for a long time. It would have, too.)'] }],
@@ -143,7 +163,7 @@ export const legends = {
         '(The water turns blue from below. First come the candles, one after the other. Then comes everything that’s holding them.)',
         '(An arm pulls out a chair for you. You are the first guest in nine hundred years, and you are standing in the soup.)',
       ],
-      page: ['(“Table Manners of the Deep.” It’s still a little damp.)', '(“Praise the soup. Wait for your host. And bring a candle: there’s always one missing, and nobody ever mentions it.”)'],
+      page: ['(“Table Manners of the Deep.” It’s still a little damp.)', '(“Praise the soup. Take whatever you’re handed. Wait for your host, and ask about them, and not only about yourself.”)', '(“And bring a candle: there’s always one missing, and nobody ever mentions it.”)'],
       questions: [
         {
           prompt: '(It fills your plate. It’s soup. You’re standing in the rest of it.) How is it?',
@@ -151,9 +171,19 @@ export const legends = {
           wrong: [{ label: 'Rather wet', lines: ['(It makes a note. That’s the only complaint in nine hundred years. You’re also the only guest.)'] }, { label: 'There’s an arm in it', lines: ['(It takes the arm out. It had been looking for that one.)'] }],
         },
         {
+          prompt: '(An arm hands you the salt. You’re both standing in the sea.)',
+          right: { label: 'Take it, and say thank you', lines: ['(You take a very small pinch. Nobody has ever got through a whole shaker with so much dignity.)'] },
+          wrong: [{ label: '“I think there’s enough in it”', lines: ['(It tastes the lagoon. It turns red, all the way up to the candles.)'] }, { label: 'Pour it all in', lines: ['(You pour it all in. A fish looks up at you.)'] }],
+        },
+        {
           prompt: '(There are eleven forks next to your plate. The last one is on the far side of the island.) Which one do you start with?',
           right: { label: 'After you', lines: ['(It takes the fourth from the left. So do you. It has never been so happy.)'] },
           wrong: [{ label: 'From the outside in', lines: ['(That’s correct. You’re back with the fork by evening. The soup is cold.)'] }, { label: 'I’ll use my fingers', lines: ['(It looks at your ten fingers, and then along its own arms. It wouldn’t know where to begin.)'] }],
+        },
+        {
+          prompt: '(Then nobody says anything. It’s that moment that there is at every dinner. An arm moves the plates about a bit.)',
+          right: { label: 'Ask how its day was', lines: ['(It has to think. Nobody has ever wanted to know. Quiet, on the whole. There was a ship on Tuesday, but it didn’t stop.)'] },
+          wrong: [{ label: 'Tell it about your deeds', detail: 'There are verses', lines: ['(You get as far as the second verse. By then, seven flames have gone very small.)'] }, { label: 'Say that it’s getting late', lines: ['(It looks up through the water. The sun is right overhead.)'] }],
         },
         {
           prompt: '(One arm is holding an empty candlestick, and trying to do it behind its back.)',
@@ -231,6 +261,16 @@ export const legends = {
           prompt: '(Second line: a ship made of nails. It shows you what there is so far. It’s an anchor, and not a big one.) What does it need?',
           right: { label: 'More time', lines: ['(It thinks about that. It has rather a lot of it. It had never looked at it as something you could use.)'] },
           wrong: [{ label: 'My nails', lines: ['(It hammers for a while. Now there are two anchors. It gives you back what’s left, and that’s all of them.)'] }, { label: 'A captain', lines: ['(It looks you up and down. Then it writes your name next to CABIN BOY.)'] }],
+        },
+        {
+          prompt: '(Third line: the wall breaks. There’s a big exclamation mark next to it. It looks at the wall. The wall is still there.) What went wrong?',
+          right: { label: 'Somebody asked', lines: ['(It looks that up. It isn’t in this timetable. It isn’t in any of them.)'] },
+          wrong: [{ label: 'I held it up myself', lines: ['(It was there. It saw who was carrying the buckets, and it saw who was standing in the way.)'] }, { label: 'It’s only been postponed', lines: ['(It writes that down at once. Then it sees how well the wall has been mended, and crosses it out again.)'] }],
+        },
+        {
+          prompt: '(A small note falls out of the timetable: “Before the end of the world, say goodbye.” It looks down at the valley, and doesn’t seem to know where to begin.)',
+          right: { label: 'Start with hello', lines: ['(It bows to the valley, to try it out. The castle slides over one eye. Down there, somebody waves back with a tea towel.)'] },
+          wrong: [{ label: 'Start with me', lines: ['(It says goodbye to you, very solemnly. Then you both stand there. It’s a bit awkward.)'] }, { label: 'Leave it out. Nobody will notice', lines: ['(It has a look to see whether anybody would notice. Then it goes on looking, for longer than it needs to.)'] }],
         },
         {
           prompt: '(The last line says THE END. It turns the paper over. There’s nothing on the back.) What comes after that?',

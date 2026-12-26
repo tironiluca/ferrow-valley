@@ -55,11 +55,13 @@ If you have neither, there is a bag in the corner of the same room. When only on
 
 ## 5. Why a riddle
 
-Until now, a legend asked one question: how strong are you? You answer that with hours. Now each of them asks three others first, and you answer those by having looked around. Itzamnesia asks about the rooms you have
-just come through: how many of the lords were at home, what comes after nineteen, how many steps there are. For the others there is a book on the shelf in the Guild, which nobody makes you read.
+Until now, a legend asked one question: how strong are you? You answer that with hours. Now each of them asks five others first, and you answer those by having looked around. Itzamnesia asks about the rooms you have
+just come through: how many of the lords were at home, what comes after nineteen, what you heard in the dark, what the jaguar really wanted, how many steps there are. For the others there is a book on the shelf in the Guild, which nobody makes you read.
 
 The questions are also the quickest way to say who somebody is. A dragon that has given everything away wants to see you put down your purse, and gives it back. A kraken that has been laying the table for nine hundred
 years doesn't ask for anything, and one of its candlesticks is empty. **If a riddle would fit any monster, it isn't finished.**
+
+It used to be three questions each. A player asked for more, and we found out that three is a password and five is a conversation: there is room for one question that is only there because you would like them.
 
 A wrong answer costs nothing except for the way back to the first question. It is an examination and not a lottery, and in an examination you may think for as long as you like.
 

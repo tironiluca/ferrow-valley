@@ -21,9 +21,11 @@ export interface Question {
 }
 
 /** Which of the answers it is. Nobody has to know this by heart, except for the tests. */
-const RIGHT_PLACES: Record<BeastId, readonly number[]> = { fafnirvana: [2, 1, 0], itzamnesia: [1, 2, 0], krakendelabra: [1, 0, 2], cerberest: [2, 0, 1, 2, 1], ragnarook: [1, 2, 1] };
+const RIGHT_PLACES: Record<BeastId, readonly number[]> = { 
+  fafnirvana: [2, 0, 1, 2, 0], itzamnesia: [1, 2, 0, 2, 0], krakendelabra: [1, 2, 0, 1, 2], cerberest: [2, 0, 1, 2, 1], ragnarook: [1, 2, 0, 2, 1],
+};
 /** The guest brings something. That was already in the myths, and nobody has ever read that far. */
-const PRICES: Partial<Record<BeastId, readonly (ItemId | undefined)[]>> = { krakendelabra: [undefined, undefined, 'candle'] };
+const PRICES: Partial<Record<BeastId, readonly (ItemId | undefined)[]>> = { krakendelabra: [undefined, undefined, undefined, undefined, 'candle'] };
 
 /** One after the other. A wrong answer costs nothing except the ones before it. */
 export function riddleOf(id: BeastId, items: Readonly<Partial<Record<ItemId, number>>> = {}): readonly Question[] {

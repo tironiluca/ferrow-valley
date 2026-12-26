@@ -52,9 +52,19 @@ export const legends: Messages['legends'] = {
           wrong: [{ label: 'Due chiodi e mezzo', lines: ['(Guarda la moneta con compassione. Una volta la vedeva così anche lui.)'] }, { label: 'Una fortuna, nelle mani giuste', lines: ['(Ti guarda le mani per un bel po’.)'] }],
         },
         {
+          prompt: '(Soffia fuori una nuvoletta. Dentro c’è una montagna d’oro, con qualcuno seduto in cima. Sei tu.) Come si sta, lassù?',
+          right: { label: 'C’è silenzio', lines: ['(Annuisce. Mille anni così. La vista era magnifica, e non c’era nessuno a cui farla vedere.)'] },
+          wrong: [{ label: 'Comodi', lines: ['(Lo pensava anche lui. Ha ancora sulla pancia lo stampo di una corona.)'] }, { label: 'Finalmente un po’ di rispetto', lines: ['(Nella nuvola, saluti con la mano. Non risponde nessuno. È una nuvola molto piccola.)'] }],
+        },
+        {
           prompt: '(Apre un artiglio e te lo porge. È vuoto.) Che cosa c’è dentro?',
           right: { label: 'Posto', lines: ['(Lo richiude, con molta attenzione, per non perderlo.)'] },
           wrong: [{ label: 'Niente', lines: ['(L’hanno detto anche i nani. È stato un lungo pomeriggio.)'] }, { label: 'È nell’altra manica', lines: ['(Gira anche l’altro artiglio. Non c’è niente nemmeno lì. Sembra andarne fiero.)'] }],
+        },
+        {
+          prompt: '(Ha regalato un tesoro intero, un pezzo a chiunque incontrasse.) Quanti sono tornati a ringraziare?',
+          right: { label: 'Li stavi contando?', lines: ['(Cerca il numero. Non ce l’ha più. A quanto pare ha regalato anche quello.)'] },
+          wrong: [{ label: 'Nessuno. La gente è fatta così', lines: ['(Annuisce. Poi si accorge che sta annuendo da un bel po’, e smette.)'] }, { label: 'Tutti quanti, senz’altro', lines: ['(Ti guarda come se tu venissi da un posto molto bello.)'] }],
         },
         {
           prompt: '(Guarda la tua borsa. Non dice niente. Gli riesce benissimo.)',
@@ -90,6 +100,16 @@ export const legends: Messages['legends'] = {
           wrong: [{ label: 'Un altro punto', lines: ['(Disegna un quinto punto. Non ci sta. Non ci è mai stato.)'] }, { label: 'Quattro barre', lines: ['(Disegna una quarta barra, e deve sdraiarsi un momento.)'] }],
         },
         {
+          prompt: '(Disegna una stanza, e poi la dipinge tutta di nero. Adesso non trova più la penna.) Che cosa c’era lì dentro?',
+          right: { label: 'Due fiumi. Si sentivano', lines: ['(Piega la testa e ascolta la pagina. Poi disegna due righe ondulate.)'] },
+          wrong: [{ label: 'Boh. Era buio', lines: ['(Scrive: boh. Ne ha uno scaffale pieno.)'] }, { label: 'Niente', lines: ['(Ti guarda gli stivali. Sono ancora bagnati.)'] }],
+        },
+        {
+          prompt: '(Disegna un giaguaro sdraiato su un gradino, e davanti un eroe. In mezzo lascia lo spazio per una parola.) Che cosa voleva il giaguaro?',
+          right: { label: 'La cena', lines: ['(Disegna un cucchiaio. Tutti i libri dicono che voleva un eroe. Tutti i libri li hanno scritti gli eroi.)'] },
+          wrong: [{ label: 'Me', lines: ['(Ti misura con la penna. Basteresti a malapena come antipasto.)'] }, { label: 'Fare la guardia al tesoro', lines: ['(Disegna un tesoro. Il giaguaro continua a guardare la borsa dell’eroe.)'] }],
+        },
+        {
           prompt: '(Disegna una piramide con quattro scale, novantuno gradini l’una, e il tetto su cui state seduti.) Quanto fa in tutto?',
           right: { label: 'Trecentosessantacinque', lines: ['(Lo scrive. La penna si ferma.)'] },
           wrong: [{ label: 'Trecentosessantaquattro', lines: ['(Guarda il tetto. Guarda te. A quanto pare state seduti sul niente.)'] }, { label: 'Io ho preso le scale interne', lines: ['(Annuisce a lungo. Avrebbe fatto lo stesso.)'] }],
@@ -113,7 +133,7 @@ export const legends: Messages['legends'] = {
         '(L’acqua si fa blu dal basso. Prima arrivano le candele, una dopo l’altra. Poi arriva tutto quello che le regge.)',
         '(Un tentacolo ti scosta la sedia. Nessuno accettava un invito da novecento anni, e tu hai i piedi nella zuppa.)',
       ],
-      page: ['(«Le buone maniere degli abissi.» È ancora un po’ umido.)', '(«Loda la zuppa. Aspetta chi ti ospita. E porta una candela: ne manca sempre una, e nessuno ne parla mai.»)'],
+      page: ['(«Le buone maniere degli abissi.» È ancora un po’ umido.)', '(«Loda la zuppa. Accetta quello che ti passano. Aspetta chi ti ospita, e chiedigli di lui, e non parlare solo di te.»)', '(«E porta una candela: ne manca sempre una, e nessuno ne parla mai.»)'],
       questions: [
         {
           prompt: '(Ti riempie il piatto. È zuppa. Nel resto della zuppa ci stai in piedi.) Com’è?',
@@ -121,9 +141,19 @@ export const legends: Messages['legends'] = {
           wrong: [{ label: 'Bagnata', lines: ['(Prende nota. È l’unica lamentela in novecento anni. Del resto non c’erano mai stati ospiti.)'] }, { label: 'C’è dentro un tentacolo', lines: ['(Lo tira fuori. Era proprio quello che stava cercando.)'] }],
         },
         {
+          prompt: '(Un tentacolo ti passa il sale. Avete tutti e due i piedi nel mare.)',
+          right: { label: 'Prendilo, e ringrazia', lines: ['(Ne prendi un pizzico piccolissimo. Nessuno ha mai salato il mare con tanta dignità.)'] },
+          wrong: [{ label: '«Mi sembra che basti così»', lines: ['(Assaggia la laguna. Arrossisce, fino alle candele.)'] }, { label: 'Versalo tutto', lines: ['(Lo versi tutto. Un pesce ti guarda da sotto in su.)'] }],
+        },
+        {
           prompt: '(Accanto al piatto ci sono undici forchette. L’ultima è dall’altra parte dell’isola.) Da quale cominci?',
           right: { label: 'Dopo di lei', lines: ['(Prende la quarta da sinistra. Tu anche. Non ha mai avuto una serata così bella.)'] },
           wrong: [{ label: 'Dalla più esterna', lines: ['(Esatto. Torni con la forchetta verso sera. La zuppa è fredda.)'] }, { label: 'Faccio con le mani', lines: ['(Ti guarda le dieci dita, poi si guarda i tentacoli, uno per uno. Non saprebbe da dove cominciare.)'] }],
+        },
+        {
+          prompt: '(Poi nessuno dice niente. È quel momento che c’è a ogni cena. Un tentacolo sposta un po’ i piatti.)',
+          right: { label: 'Chiedigli com’è andata la giornata', lines: ['(Ci deve pensare. Non l’aveva mai voluto sapere nessuno. Tranquilla, nel complesso. Martedì è passata una nave, ma non si è fermata.)'] },
+          wrong: [{ label: 'Raccontagli le tue imprese', detail: 'Ci sono anche i versi', lines: ['(Arrivi alla seconda strofa. A quel punto sette fiammelle si sono fatte piccole piccole.)'] }, { label: 'Di’ che si è fatto tardi', lines: ['(Guarda in su attraverso l’acqua. Il sole è proprio a picco.)'] }],
         },
         {
           prompt: '(Un tentacolo regge un candeliere vuoto, e cerca di farlo dietro la schiena.)',
@@ -201,6 +231,16 @@ export const legends: Messages['legends'] = {
           prompt: '(Seconda riga: una nave fatta di chiodi. Ti mostra a che punto è. È un’ancora, e nemmeno grande.) Che cosa ci vuole?',
           right: { label: 'Altro tempo', lines: ['(Ci pensa. Ne ha parecchio. Non gli era mai venuto in mente che si potesse usare.)'] },
           wrong: [{ label: 'I miei chiodi', lines: ['(Martella per un po’. Adesso le ancore sono due. Ti restituisce quello che avanza, cioè tutto.)'] }, { label: 'Qualcuno al comando', lines: ['(Ti squadra dalla testa ai piedi. Poi scrive il tuo nome accanto a MOZZO.)'] }],
+        },
+        {
+          prompt: '(Terza riga: il muro crolla. Accanto c’è un grosso punto esclamativo. Guarda il muro. Il muro è ancora lì.) Che cosa è andato storto?',
+          right: { label: 'Qualcuno ha chiesto', lines: ['(Lo cerca. In questo orario non c’è. Non c’è in nessun orario.)'] },
+          wrong: [{ label: 'L’ho tenuto su io', lines: ['(C’era anche lui. Ha visto chi portava i secchi, e ha visto chi stava in mezzo.)'] }, { label: 'È solo rimandato', lines: ['(Se lo scrive subito. Poi vede com’è stato riparato bene il muro, e lo cancella di nuovo.)'] }],
+        },
+        {
+          prompt: '(Dall’orario cade un bigliettino: «Prima della fine del mondo, salutare tutti.» Guarda giù, verso la valle, e non sembra sapere da dove cominciare.)',
+          right: { label: 'Comincia con un buongiorno', lines: ['(Fa un inchino alla valle, per provare. Il castello gli scivola su un occhio. Laggiù qualcuno risponde agitando uno strofinaccio.)'] },
+          wrong: [{ label: 'Comincia da me', lines: ['(Ti dice addio, con grande solennità. Poi restate lì tutti e due. È un po’ imbarazzante.)'] }, { label: 'Lascia stare. Chi se ne accorge?', lines: ['(Guarda se qualcuno se ne accorgerebbe. Poi continua a guardare, più a lungo del necessario.)'] }],
         },
         {
           prompt: '(L’ultima riga dice FINE. Gira il foglio. Dietro non c’è niente.) Che cosa viene dopo?',
