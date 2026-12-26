@@ -91,4 +91,6 @@ Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le
 
 Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) descrivono le modifiche apportate.
 
+L’inquadratura delle mappe ha un modulo separato (`WorldCamera.ts`), con geometria verificata dai test.
+
 La struttura del codice, le lezioni di game design e i crediti sono nel [README in inglese](README.md).

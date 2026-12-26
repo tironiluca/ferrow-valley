@@ -7,7 +7,7 @@ import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
-import { building, creatureFace, feetOf, FLOW, flow, forestFloor, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
+import { building, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { rollEncounter, rollWild } from '../core/encounter.ts';
@@ -59,8 +59,9 @@ import type { EvolutionData } from './EvolutionScene.ts';
 import { NightOnTheDam, type DamStage } from './NightOnTheDam.ts';
 import { Double } from './Double.ts';
 import { Obstacles, trailOf } from './Obstacles.ts';
-import { calm, pageSize } from './screen.ts';
-import { frameRoom } from './roomFraming.ts';
+import { calm } from './screen.ts';
+import { WorldCamera } from './WorldCamera.ts';
+import { GROUND_DEPTH, groundTint } from './worldPresentation.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
@@ -79,15 +80,12 @@ const SADDLE = 9;
 const SHOULDERS = 17;
 /** What there is to see of somebody who isn't really there any more. */
 const PALE = { tint: 0xc9c4f0, alpha: 0.66 };
-/** Plants that have only ever heard of the sun. */
-const SUNLESS = 0xa89fc8;
 /** Nobody has explained these to you yet, so walking into them does. */
 const NEWS: readonly string[] = ['crossed', 'bead', 'early', 'loose'];
 /** From one picture of the wheel to the next. A paddle goes by about every second. */
 const WHEEL_MS = 150;
 /** The first duel with somebody teaches more than any field. After that you both know how it ends. */
 const FIRST_DUEL = 1.5;
-const GROUND_DEPTH = -10_000;
 /** The "!" is a message to the player, so nothing covers it, not even the night. */
 const MARKER_DEPTH = 2_000_000;
 
@@ -106,10 +104,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private readonly pieces: SetPieces;
 
   private world: Phaser.GameObjects.GameObject[] = [];
-  /** What you see past the edge of the map, if your screen is that wide. */
-  private outside: Phaser.GameObjects.GameObject[] = [];
-  /** See margins(). */
-  private room: [number, number] = [0, 0];
+  private worldCamera!: WorldCamera;
   /** Blades of grass by cell, so they can move when you walk into them. */
   private tufts = new Map<string, Phaser.GameObjects.Image[]>();
   private people = new Map<NpcId, Phaser.GameObjects.Sprite>();
@@ -204,7 +199,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     });
     this.ui.usePad(wantsPad());
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onTap(pointer));
-    this.scale.on('resize', () => this.fitCamera());
+    this.worldCamera = new WorldCamera(this, () => this.ui.covers());
+    this.scale.on('resize', () => this.worldCamera.fit(this.session));
     this.events.on('wake', (_: unknown, result: BattleState) => void this.afterBattle(result));
 
     this.darkness = new Darkness(this);
@@ -1191,7 +1187,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const { party, flags, view, map } = this.session;
     const goal = objective(this.session);
     this.ui.renderHud(party, goal.text, view, this.menus.toSpend(), hasGap(flags) ? t().later.leaving.slot : undefined);
-    if (this.margins().join() !== this.room.join()) this.fitCamera();
+    this.worldCamera.sync(this.session);
     const spot = this.markerSpot(goal);
     this.marker.setVisible(!!spot && !MAPS[map].silent);
     if (spot) this.marker.setPosition(spot.x, spot.y).setDepth(MARKER_DEPTH);
@@ -1443,8 +1439,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     this.ambience.settle(MAPS[this.session.map].indoor ? undefined : sceneryAt(this.session.map, this.session.cell, this.session.flags));
     this.ui.showHud(!MAPS[this.session.map].silent, true);
-    this.cameras.main.startFollow(this.player, true, 0.16, 0.16);
-    this.fitCamera();
+    this.worldCamera.follow(this.session, this.player);
     this.refresh();
   }
 
@@ -1519,7 +1514,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const season = seasonOf(map, flags);
     const snowy = this.isSnowy;
     const { x, y } = this.projection.toScreen(cell);
-    const tint = this.sunless(cell);
+    const tint = groundTint(map, cell);
     // Anything standing on the ground is sorted by its screen y: lower on screen = closer to the camera.
     const stand = (key: string, dx = 0, dy = 0, foot = 5) =>
       this.track(this.add.image(x + dx, y + dy + foot, key).setOrigin(0.5, 1).setScale(FINE).setDepth(y + dy)).setTint(tint);
@@ -1553,12 +1548,6 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return stand(look.tuft(this, tuft, variant, snowy), Math.round(at.x - x), Math.round(at.y - y), 3).setFlipX(hash(cell.x, cell.y * 2 + i, 9) > 0.5);
     });
     this.tufts.set(`${cell.x},${cell.y}`, blades);
-  }
-
-  /** Somewhere between the last house and the river, everything stops being green. */
-  private sunless({ y }: Cell): number {
-    const { map } = this.session;
-    return map === 'asphodel' || (map === 'landing' && y > 3) ? SUNLESS : 0xffffff;
   }
 
   /** Puts a model so that its first tile lies on this one. */
@@ -1739,82 +1728,4 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.darkness.draw(view, size, darkness, [...[...lightsOn(map, lamps), ...(this.night?.lights ?? [])].map(({ cell, radius }) => at(cell, radius)), you], unlit.map((cell) => at(cell, 0.45, 8)), this.isSnowy);
   }
 
-  /** Seventeen tiles across a phone. Closer looks prettier, and then you walk into things that you could have seen coming. */
-  private fitCamera(): void {
-    const { width, height, density } = pageSize(this);
-    const camera = this.cameras.main;
-    const { indoor } = MAPS[this.session.map];
-    camera.setBackgroundColor(indoor ? '#23263a' : MAPS[this.session.map].darkness ? '#0c0f22' : this.isSnowy ? '#8fa3c4' : '#2c5a45');
-    // In halves of a real pixel per pixel of art. Anything finer than that, and some of them would be a lot wider than others.
-    const near = Math.min(width / 270, height / 250) / ART;
-    camera.setZoom(Math.max(1, Math.round(near * density * 2) / 2) * ART);
-    const home = this.session.map === 'guild' || this.session.map === 'jospers';
-    if (MAPS[this.session.map].whole || home) this.fitRoom(home);
-    else this.edge();
-  }
-
-  /** All of it at once, on a phone as well. Half of what you are doing happens on the other side, and nobody can solve what they can't see. */
-  private fitRoom(home = false): void {
-    const camera = this.cameras.main;
-    const { density } = pageSize(this);
-    const tiles = tilesOf(this.session.map, this.session.flags);
-    const [right, bottom] = [tiles[0]!.length - 0.5, tiles.length - 0.5];
-    const corners = [[-0.5, -0.5], [right, -0.5], [-0.5, bottom], [right, bottom]].map(([x, y]) => this.projection.toScreen({ x: x!, y: y! }));
-    const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
-    // The rocks at the back are higher than the floor.
-    const [left, top, wide, high] = [Math.min(...xs), Math.min(...ys) - TILE, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys) + TILE];
-    const { top: over, bottom: under, corners: thumbs } = this.ui.covers();
-    // In a puzzle's isometric view the two ends are half a rock each. Keep the whole picture in a house.
-    const ends = !home && this.session.view === 'iso' ? 2 * TILE : 0;
-    const fitting = frameRoom({
-      viewport: { width: camera.width, height: camera.height },
-      room: { width: wide - ends, height: high },
-      zoom: camera.zoom,
-      covers: { top: over * density, bottom: under * density, corners: thumbs * density },
-      margin: home ? 14 * density : 0,
-      closer: home,
-    });
-    camera.setZoom(fitting.zoom);
-    this.edge();
-    camera.stopFollow();
-    camera.centerOn(left + wide / 2, top + high / 2 + fitting.offset);
-  }
-
-  /** How many rows of forest have to go above and below the map, so that you can pull its first and last rows out from under the buttons. */
-  private margins(): [number, number] {
-    const { top, corners } = this.ui.covers();
-    const { density } = pageSize(this);
-    const rows = (covered: number) => Math.ceil((covered * density) / this.cameras.main.zoom / TILE);
-    return [rows(top), rows(corners)];
-  }
-
-  /** A rectangular map can stop at its edge. An isometric one is a diamond, so there is no edge to stop at. */
-  private edge(): void {
-    const camera = this.cameras.main;
-    const { map, flags } = this.session;
-    const { indoor } = MAPS[map];
-    const [tiles, season] = [tilesOf(map, flags), seasonOf(map, flags)];
-    for (const object of this.outside) object.destroy();
-    this.outside = [];
-    this.room = this.margins();
-    if (this.session.view !== 'topdown' || indoor) return void camera.removeBounds();
-    // Some screens show more than there is. The map goes in the middle, and the forest goes on around it.
-    const [columns, rows] = [tiles[0]!.length, tiles.length];
-    const [over, under] = this.room;
-    const [wide, high] = [Math.max(columns * TILE, camera.displayWidth), Math.max((over + rows + under) * TILE, camera.displayHeight)];
-    const [left, top] = [((columns - 1) * TILE - wide) / 2, ((rows + under - over - 1) * TILE - high) / 2];
-    camera.setBounds(left, top, wide, high);
-    const past = (gap: number) => (gap > 0 ? Math.ceil(gap / TILE) + 1 : 0);
-    const [beside, above, below] = [past(-TILE / 2 - left), past(-TILE / 2 - top), past(top + high - (rows - 0.5) * TILE)];
-    if (!beside && !above && !below) return;
-    this.outside.push(this.add.tileSprite(left, top, wide * ART, high * ART, forestFloor(this, season)).setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH - 1));
-    for (let y = -above; y < rows + below; y++) {
-      for (let x = -beside; x < columns + beside; x++) {
-        if (x >= 0 && y >= 0 && x < columns && y < rows) continue;
-        const at = this.projection.toScreen({ x, y });
-        const tree = this.add.image(at.x + hash(x, y, 1) * 4 - 2, at.y + 6 + hash(x, y, 2) * 3, look.tree(this, treeAt({ x, y }, season)));
-        this.outside.push(tree.setOrigin(0.5, 1).setScale(FINE).setDepth(at.y).setFlipX(hash(x, y, 5) > 0.5).setTint(this.sunless({ x, y })));
-      }
-    }
-  }
 }

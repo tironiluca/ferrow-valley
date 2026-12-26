@@ -102,6 +102,8 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 | `src/ui` | Menus and text, as plain DOM | No |
 | `src/art` | Everything you see, painted by code: maps, buildings, people, portraits, skies, sparks | Barely |
 
+Overworld camera and room geometry live in `src/scenes/WorldCamera.ts` and `roomFraming.ts`, independently of the movement and story controller.
+
 ### Add a language
 
 Copy `src/text/it.ts`, translate it, and list it in `src/text/index.ts`. English defines which texts exist, so if one is
