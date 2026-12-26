@@ -84,7 +84,8 @@ Implementation: `src/ui/ui.ts`, `src/ui/ui.css`, `src/scenes/OverworldScene.ts`,
 The camera, fitting, HUD clearance, map bounds, and forest outside the map are now owned by `WorldCamera` rather than
 `OverworldScene`. Its geometry is pure and tested for top-down and isometric projections, stepped ground, wide screens,
 and different pixel densities. The overworld decides when a world is rebuilt, passes a read-only view of its session,
-and lets the camera follow or frame it as before. No map data, input handling, story flags or save format are changed.
+and lets the camera follow or frame it as before. Bounds from the previous view are replaced before attaching
+the new follow target, so switching projections does not briefly point at the old coordinate space. No map data, input handling, story flags or save format are changed.
 
 Implementation: `src/scenes/WorldCamera.ts`, `src/scenes/roomFraming.ts`, `src/scenes/worldPresentation.ts`,
 with tests in `tests/framing.test.ts`.

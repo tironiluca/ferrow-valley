@@ -32,7 +32,7 @@ and the reaction to a hit reflects its direction and strength. People, creatures
 reduced-motion preferences suppress decorative breathing and leave the information intact. Regional weather uses different light,
 wind and particles without changing visibility rules or combat. A new game opens like an illustrated book, with the original call
 for a hero and the squire on its cover; returning saves go directly to the world. Camera geometry and map-edge rendering
-are isolated from the movement and story controller in `WorldCamera`. See
+are isolated from the movement and story controller in `WorldCamera`, which rebuilds bounds before following the player in a new projection. See
 [visual polish notes](VISUAL_POLISH.md) for implementation decisions.
 
 ## Core loop

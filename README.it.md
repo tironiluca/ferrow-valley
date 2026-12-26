@@ -94,6 +94,6 @@ Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) de
 
 Le [note sul bilanciamento](docs/PROGRESSION.md) (in inglese) documentano l’esperienza più generosa nelle prove avanzate, il recupero dei compagni rimasti indietro e la difficoltà adattiva basata sulla squadra in viaggio.
 
-L’inquadratura delle mappe ha un modulo separato (`WorldCamera.ts`), con geometria verificata dai test.
+L’inquadratura delle mappe ha un modulo separato (`WorldCamera.ts`), con geometria verificata dai test. Quando si cambia proiezione, i limiti della telecamera vengono aggiornati prima di seguire il personaggio.
 
 La struttura del codice, le lezioni di game design e i crediti sono nel [README in inglese](README.md).

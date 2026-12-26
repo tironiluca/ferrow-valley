@@ -28,8 +28,9 @@ export class WorldCamera {
   }
 
   follow(view: WorldView, player: Phaser.GameObjects.Container): void {
-    this.scene.cameras.main.startFollow(player, true, 0.16, 0.16);
-    this.fit(view);
+    // Phaser clamps the initial follow position to its current bounds. Replace any bounds from the previous
+    // map/projection first, otherwise turning the view can begin with the hero somewhere off-screen.
+    if (this.fit(view) === 'follow') this.scene.cameras.main.startFollow(player, true, 0.16, 0.16);
   }
 
   /** Refitting only when the HUD has actually changed its coverage avoids redrawing the scenery every step. */
@@ -38,7 +39,7 @@ export class WorldCamera {
   }
 
   /** Seventeen tiles across a phone. Closer looks prettier, but you should see where you're going. */
-  fit(view: WorldView): void {
+  fit(view: WorldView): 'follow' | 'fixed' {
     const { width, height, density } = pageSize(this.scene);
     const camera = this.scene.cameras.main;
     const { indoor, darkness, whole } = MAPS[view.map];
@@ -46,8 +47,12 @@ export class WorldCamera {
     camera.setBackgroundColor(indoor ? '#23263a' : darkness ? '#0c0f22' : snowy ? '#8fa3c4' : '#2c5a45');
     camera.setZoom(worldZoom(width, height, density, ART));
     const home = view.map === 'guild' || view.map === 'jospers';
-    if (whole || home) this.fitRoom(view, home);
-    else this.edge(view);
+    if (whole || home) {
+      this.fitRoom(view, home);
+      return 'fixed';
+    }
+    this.edge(view);
+    return 'follow';
   }
 
   private fitRoom(view: WorldView, home: boolean): void {

@@ -105,7 +105,7 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 
 Adaptive encounters and rivals now scale to the strongest three travelling creatures, not the Guild collection; native and story limits remain.
 
-Overworld camera and room geometry live in `src/scenes/WorldCamera.ts` and `roomFraming.ts`, independently of the movement and story controller.
+Overworld camera and room geometry live in `src/scenes/WorldCamera.ts` and `roomFraming.ts`, independently of the movement and story controller. Projection changes replace the old camera bounds before following the player.
 
 ### Add a language
 
