@@ -1,7 +1,7 @@
 :root {
   --ink: #131b3c;
-  --light: #f4f6ff;
-  --faint: #c3cdee;
+  --light: #f7f2e7;
+  --faint: #c8d4dc;
   --paper: #fdf6e3;
   --red: #e2564c;
   --blue: #3f74c8;
@@ -12,8 +12,9 @@
   --text: 20px;
   --note: calc(var(--text) * 0.8);
   /* The windows: the sky just after sunset, with a pale rim. Solid enough to read on, whatever goes on behind them. */
-  --window: linear-gradient(168deg, #35579ff5, #22387cf7 38%, #151f4ffa);
-  --rim: inset 0 0 0 2px #eef3ff, inset 0 0 0 4px #1a265c99, inset 0 3px 10px 3px #ffffff24, 0 6px 22px #0a102a80;
+  --window: linear-gradient(155deg, #30475bf9 0%, #23394efb 42%, #14253afb 100%);
+  --brass: #c9ab70;
+  --rim: inset 0 0 0 1px #e1c994, inset 0 0 0 3px #172638, inset 0 0 0 4px #987c493d, 0 6px 24px #0a102a99;
   --round: 14px;
   /* Three times a thumb. */
   --pad: 164px;
@@ -92,13 +93,25 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 }
 .party { display: flex; flex-wrap: wrap; gap: 6px; }
 .member {
-  min-width: 122px;
-  min-height: 44px;
-  padding: 5px 11px 8px;
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: 7px;
+  width: clamp(132px, 13vw, 157px);
+  min-height: 54px;
+  padding: 6px 9px;
   text-align: left;
   font-size: var(--note);
   line-height: 1.3;
 }
+.member .frame { grid-row: 1 / 4; width: 35px; height: 35px; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #829da8, #23394e 75%); }
+.member .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.member.out .frame { filter: grayscale(1) brightness(0.6); }
+.member[aria-current] { outline: 2px solid var(--gold); outline-offset: -2px; }
+.member.crowned .frame { background: radial-gradient(circle at 50% 35%, #ffe08a, #7a3f1c 80%); }
+.member .bar { grid-column: 2; margin-top: 2px; }
+.member.gone { display: flex; align-items: center; justify-content: center; text-align: center; }
 .member .line { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .member .name { overflow: hidden; text-overflow: ellipsis; }
 .member .level { color: var(--gold); font-weight: 700; }
@@ -212,8 +225,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   min-height: 52px;
   padding: 6px 12px 7px;
   border-radius: 10px;
-  background: linear-gradient(#ffffff26, #ffffff0d);
-  box-shadow: inset 0 0 0 1px #ffffff59;
+  background: linear-gradient(155deg, #e1dbc21b, #b6c4ca0a);
+  box-shadow: inset 0 0 0 1px #b8b2a34d;
   text-align: left;
   line-height: 1.2;
 }
@@ -222,13 +235,24 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .choices button:disabled { opacity: 0.5; cursor: default; }
 .choices .active { background: linear-gradient(#7fe0a04d, #3fae6a33); box-shadow: inset 0 0 0 1px #a5f0b8; }
 /* The way out is always in the same place, and never the biggest thing there. */
-.choices .back { grid-column: 1 / -1; min-height: 44px; padding-block: 3px; background: none; text-align: center; }
+.choices .back { grid-column: 1 / -1; min-height: 44px; padding-block: 3px; background: none; color: var(--faint); text-align: center; }
 /* Except next to five moves, where there is exactly one place left. */
 .choices.rows .back:nth-child(6) { grid-column: auto; min-height: 52px; }
 .choices .slim { grid-column: 1 / -1; }
 .choices .crowned { background: linear-gradient(168deg, #a8762f8c, #4a2c6480); box-shadow: inset 0 0 0 2px #ffe08a, 0 0 12px #ffcf5a59; }
 .choices.roster .crowned .frame { background: radial-gradient(closest-side, #ffd35c80, transparent); }
 .choices small { display: block; white-space: pre-line; margin-top: 1px; color: var(--faint); font-size: var(--note); }
+
+/* The Guild's register: familiar symbols over a quiet, readable surface. */
+.choices.navigation button:not(.back) { padding: 9px 10px 9px 44px; }
+.choices.navigation .nav-icon::before { content: ''; position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; background: var(--brass); clip-path: var(--icon); translate: 0 -50%; scale: 1.35; transform-origin: center; }
+.choices.navigation .nav-icon:is(:hover, :focus-visible)::before { background: var(--gold); }
+.choices.navigation .nav-icon:disabled::before { background: var(--faint); }
+.choices.navigation .back { border-top: 1px solid #c9ab7050; box-shadow: none; }
+@media (max-width: 560px) {
+  .choices.navigation button:not(.back) { padding: 8px 8px 8px 33px; }
+  .choices.navigation .nav-icon::before { left: 8px; scale: 1; }
+}
 
 /* An element is a crystal in its own colour. The word is always there too. */
 .choices .element { padding-left: 32px; }
@@ -652,7 +676,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 @media (max-width: 560px), (max-height: 500px) {
   .hud { inset: 8px 8px auto; align-items: center; gap: 6px 8px; --face: min(38px, calc((100vw - 156px) / 6)); }
   .party { flex-wrap: nowrap; gap: 5px; }
-  .member { --ring: #6fd078; flex: none; position: relative; width: var(--face); min-width: 0; height: var(--face); min-height: 0; padding: 3px; border-radius: 50%; background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px var(--ink), 0 2px 7px #0a102a99; }
+  .member { --ring: #6fd078; display: block; flex: none; position: relative; width: var(--face); min-width: 0; height: var(--face); min-height: 0; padding: 3px; border-radius: 50%; background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px var(--ink), 0 2px 7px #0a102a99; }
   .member.crowned { background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px #ffd35c, 0 0 9px #ffcf5a99; }
   .member.mid { --ring: #f0b040; }
   .member.low { --ring: #ee5a4e; }
@@ -661,7 +685,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .member.out .frame { filter: grayscale(1) brightness(0.6); }
   .member .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
   .member :is(.line, .bar, .long), .tools .long { display: none; }
-  .member.gone { background: linear-gradient(to top right, #0000 47%, #ffffff80 48% 52%, #0000 53%), #151f4f99; box-shadow: inset 0 0 0 1.5px #ffffff59; }
+  .member.gone { display: block; background: linear-gradient(to top right, #0000 47%, #ffffff80 48% 52%, #0000 53%), #151f4f99; box-shadow: inset 0 0 0 1.5px #ffffff59; }
   .tools { flex: none; flex-wrap: nowrap; gap: 6px; margin-left: auto; }
   .tools button { position: relative; min-width: 38px; min-height: 38px; padding: 2px 9px; border-radius: 12px; font-size: 14px; }
   .tools .short { display: block; }

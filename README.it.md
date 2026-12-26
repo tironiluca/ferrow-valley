@@ -57,6 +57,8 @@ I sette capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 | Il prossimo della squadra | Da 1 a 6 | Scorri a destra o a sinistra, o tocca un ritratto |
 | Cambiare vista | V, fuori dalle battaglie | Pulsante Vista |
 
+La squadra mostra ritratti, salute ed esperienza sugli schermi grandi; sui telefoni, ritratti compatti con un anello per la salute.
+Chi guida ha un bordo dorato. Nel menu principale le voci scritte sono accompagnate da simboli.
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.
 "Salva", nel menu, ha tre posti che cambiano solo quando lo dici tu, e "Carica" ti riporta indietro. Resta conservato anche il punto in cui eri prima di caricare.
@@ -80,5 +82,7 @@ npm run build     # un solo file: dist/index.html
   l'autore e con la stessa licenza, ma non a scopo commerciale.
 
 Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base e il totale.
+
+Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) descrivono le modifiche apportate.
 
 La struttura del codice, le lezioni di game design e i crediti sono nel [README in inglese](README.md).

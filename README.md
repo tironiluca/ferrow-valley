@@ -65,6 +65,8 @@ design decisions are written down as [lessons](#learn-from-it).
 | The next one in your team | 1 to 6 | Swipe left or right, or tap a face |
 | Switch view | V, outside battle | View button |
 
+The party HUD shows portraits, health and experience on larger screens, and compact health-ring portraits on phones.
+The active leader has a gold outline. The main menu uses familiar symbols beside the written options.
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
 "Save" in the menu has three slots that only change when you say so, and "Load" takes you back. Where you were before you loaded is kept as well.
 You can also copy a save as text, and paste it into another browser.
@@ -117,6 +119,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 13: things nobody has to find](docs/lessons/13-secrets.md): why you should never give the same answer twice, and what a secret is allowed to be worth (gives away one of them)
 - [Lesson 14: the way down](docs/lessons/14-the-way-down.md): how to make a story longer without making it slower, punishments as level design, and a button that takes things back (gives away chapter seven)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
+- [Visual polish notes](docs/VISUAL_POLISH.md): interface, artwork and presentation decisions as they are implemented
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 

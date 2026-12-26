@@ -99,26 +99,26 @@ export class Menus {
       const text = t().menu;
       const held = ITEMS.reduce((sum, id) => sum + items[id], 0);
       const choice = await this.ui.choose(`${text.vows(vows)} ${text.nails(nails, flags.metSmith)}`, [
-        { label: text.team, detail: text.teamDetail, value: 'team' as const },
-        { label: text.satchel, detail: text.satchelDetail(held), disabled: held === 0, value: 'satchel' as const },
+        { label: text.team, detail: text.teamDetail, icon: 'team', value: 'team' as const },
+        { label: text.satchel, detail: text.satchelDetail(held), disabled: held === 0, icon: 'items', value: 'satchel' as const },
         {
           label: text.skills,
           detail: this.hasHandbook ? text.skillsDetail(skills.points) : text.noHandbook,
           active: this.toSpend() > 0,
           disabled: !this.hasHandbook,
-          value: 'skills' as const,
+          icon: 'skills', value: 'skills' as const,
         },
-        { label: text.wonders, detail: text.wondersDetail(WONDER_IDS.filter((id) => knows(id, this.session)).length, WONDER_IDS.length), value: 'wonders' as const },
-        { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
-        { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), value: 'progress' as const },
-        { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
-        { label: text.guide, detail: text.guideDetail, value: 'guide' as const },
-        { label: text.save, detail: text.saveDetail, value: 'save' as const },
-        { label: text.load, detail: text.loadDetail, value: 'load' as const },
-        { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
-        { label: text.pad, detail: this.ui.hasPad ? text.padShown : text.padHidden, value: 'pad' as const },
+        { label: text.wonders, detail: text.wondersDetail(WONDER_IDS.filter((id) => knows(id, this.session)).length, WONDER_IDS.length), icon: 'wonders', value: 'wonders' as const },
+        { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), icon: 'book', value: 'book' as const },
+        { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), icon: 'progress', value: 'progress' as const },
+        { label: text.chart, detail: text.chartDetail, icon: 'elements', value: 'chart' as const },
+        { label: text.guide, detail: text.guideDetail, icon: 'guide', value: 'guide' as const },
+        { label: text.save, detail: text.saveDetail, icon: 'save', value: 'save' as const },
+        { label: text.load, detail: text.loadDetail, icon: 'load', value: 'load' as const },
+        { label: text.language, detail: LANGUAGES[language()], icon: 'language', value: 'language' as const },
+        { label: text.pad, detail: this.ui.hasPad ? text.padShown : text.padHidden, icon: 'controls', value: 'pad' as const },
         { label: t().common.close, back: true, value: undefined },
-      ]);
+      ], { navigation: true });
       if (choice === 'team') await this.openTeam();
       else if (choice === 'satchel') {
         if (await this.openSatchel()) return;

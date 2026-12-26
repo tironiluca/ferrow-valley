@@ -61,6 +61,17 @@ const ICONS = {
   items: 'M5 5V3l1-2h4l1 2v2h2l2 10H1L3 5zm2 0h2V3H7z',
   switch: 'M1 5h9V2l5 4-5 4V7H1zM15 11H6v3l-5-3 5-4v2h9z',
   run: 'M8 1h3v3H8zM4 5h6l2 3h3v2h-4L9 8l-1 2 3 2v4H9v-3l-4-2-2 3H0v-2h2l3-5H4l-2 2H0z',
+  team: 'M8 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM2 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm12 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM8 8c4 0 5 3 5 6H3c0-3 1-6 5-6zM2 8l1 1-1 4H0V9zm12 0 2 1v4h-2l-1-4z',
+  skills: 'M8 0l2 5 5 3-5 2-2 6-2-6-5-2 5-3z',
+  wonders: 'M8 0l2 3-2 3-2-3zM2 6l12 8-1 2L1 8zM12 1l1 2-2 1-1-2zM15 5l1 2-2 1-1-2z',
+  book: 'M1 1h5l2 2 2-2h5v12h-5l-2 2-2-2H1zm2 2v8h3l1 1V4L6 3zm6 1v8l1-1h3V3h-3z',
+  progress: 'M1 13h3v3H1zM5 9h3v7H5zM9 5h3v11H9zM13 1h3v15h-3z',
+  elements: 'M8 0l5 4-2 6-3 6-3-6-2-6zm0 2L5 5l3 2 3-2z',
+  guide: 'M3 0h8l3 3v13H3zm2 2v12h7V4H9V2zm1 4h5v1H6zm0 3h5v1H6z',
+  save: 'M1 1h12l2 2v12H1zm3 1v5h8V2h-2v4H8V2zm0 8v4h8v-4z',
+  load: 'M1 3h5l2 2h7v10H1zm7 3-4 4h3v3h2v-3h3z',
+  language: 'M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0zm-2 2L3 5h3zm4 0v3h3zM2 7v2h4V7zm8 0v2h4V7zM3 11l3 3v-3zm7 0v3l3-3zM7 2v12h2V2z',
+  controls: 'M6 1h4v5h5v4h-5v5H6v-5H1V6h5z',
 } as const;
 export type Icon = keyof typeof ICONS;
 
@@ -158,6 +169,8 @@ export interface MenuLook<T = unknown> {
   vitals?: Creature;
   purse?: Purse;
   vows?: VowTray;
+  /** The main navigation uses small icons rather than the battle menu's large action glyphs. */
+  navigation?: boolean;
   /** Which button to start on, counting only those you can press. */
   focus?: number;
   /** How many next to each other on a wide screen. A phone always gets two. */
@@ -394,6 +407,7 @@ export class Ui {
     const known = this.faces.get(index);
     if (known?.species === species) return known.frame;
     const frame = el('span', 'frame');
+    frame.setAttribute('aria-hidden', 'true');
     frame.append(copyOf(stamp(species)));
     this.faces.set(index, { species, frame });
     return frame;
@@ -413,6 +427,7 @@ export class Ui {
         const button = el('button', `member${isLegend(creature.species) ? ' crowned' : ''}`);
         button.dataset.index = String(index);
         button.title = index === 0 ? text.leads : text.makeLead;
+        if (index === 0) button.setAttribute('aria-current', 'true');
         const line = el('span', 'line');
         button.setAttribute('aria-label', t().common.creature(creature.species, creature.level));
         line.append(el('span', 'name', SPECIES[creature.species].name), ' ', el('span', 'level', String(creature.level)));
@@ -623,10 +638,10 @@ export class Ui {
   }
 
   /** A menu. With a `purse`, it also shows the glory, and leaves the chosen amount in `purse.spend`. */
-  choose<T>(prompt: string, options: readonly Option<T>[], { crew, vitals, purse, vows, focus = 0, columns = 3, list = false, rows = false, shelf = false, roster = shelf, single = false }: MenuLook<T> = {}): Promise<T> {
+  choose<T>(prompt: string, options: readonly Option<T>[], { crew, vitals, purse, vows, focus = 0, columns = 3, navigation = false, list = false, rows = false, shelf = false, roster = shelf, single = false }: MenuLook<T> = {}): Promise<T> {
     return new Promise((resolve) => {
       const panel = el('div', `panel menu${roster ? ' wide' : ''}`);
-      const grid = el('div', `choices${list ? ' list' : shelf ? ' roster shelf' : roster ? ` roster${single ? ' single' : ''}` : rows ? ' rows' : ''}`);
+      const grid = el('div', `choices${navigation ? ' navigation' : ''}${list ? ' list' : shelf ? ' roster shelf' : roster ? ` roster${single ? ' single' : ''}` : rows ? ' rows' : ''}`);
       const pictures = gallery(panel);
       grid.style.setProperty('--columns', String(columns));
       grid.style.setProperty('--all', String(options.length > 5 ? 4 : options.length));
@@ -652,7 +667,7 @@ export class Ui {
         button.classList.toggle('back', option.back ?? false);
         button.classList.toggle('slim', option.slim ?? false);
         if (option.icon) {
-          button.classList.add('big');
+          button.classList.add(navigation ? 'nav-icon' : 'big');
           button.style.setProperty('--icon', `path('${ICONS[option.icon]}')`);
         }
         if (option.pips) {

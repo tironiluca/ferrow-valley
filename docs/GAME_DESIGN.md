@@ -22,6 +22,13 @@ The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's
 2. **Watch, then decide.** The information you need is on screen, if you pay attention.
 3. **Luck you can manage.** Dice make things exciting. Glory, skills and good reading make them yours.
 
+## Presentation
+
+The interface should feel like a register kept at the Guild: dark ink-blue panels, warm brass edges, light lettering and
+icons beside words rather than instead of them. The world and the creatures remain the illustrations. The party HUD uses
+portraits on all screens, with numeric and bar details where space allows and compact rings on phones. See
+[visual polish notes](VISUAL_POLISH.md) for implementation decisions.
+
 ## Core loop
 
 Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team, reach somewhere new.
