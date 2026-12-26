@@ -14,6 +14,8 @@
   /* The windows: the sky just after sunset, with a pale rim. Solid enough to read on, whatever goes on behind them. */
   --window: linear-gradient(155deg, #30475bf9 0%, #23394efb 42%, #14253afb 100%);
   --brass: #c9ab70;
+  /* The same ink, but nothing shows through: for a button that stays put while a page scrolls behind it. */
+  --solid: #1c3044;
   --rim: inset 0 0 0 1px #e1c994, inset 0 0 0 3px #172638, inset 0 0 0 4px #987c493d, 0 6px 24px #0a102a99;
   --round: 14px;
   /* Three times a thumb. */
@@ -288,9 +290,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 
 /* Menus that can get longer than the screen keep the way out in sight. */
 .list .back, .roster .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: #1c2b67; }
+:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: var(--solid); }
 /* Lit up, but still nothing to look through. */
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), #1c2b67; }
+:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), var(--solid); }
 
 /* Glory comes in stars. */
 .glory i, .saved i { background: linear-gradient(135deg, #fffbe0, var(--gold) 45%, #f39a2d); clip-path: var(--star); }
