@@ -26,7 +26,16 @@ The disclosure works with a keyboard and updates the crew's layout when opened. 
 
 Implementation: `src/ui/ui.ts`, `src/ui/ui.css`, `src/text/en.ts`, `src/text/it.ts`.
 
+## 3. Room framing
+
+The Guild and Josper's house now use a fixed, closer camera whenever the viewport has room for it. The entire room,
+including the exit, fits above the controls; large maps still follow the player, and puzzle rooms retain their existing zoom
+ceiling. Camera fitting is extracted into a pure helper so different viewport sizes can be verified without Phaser.
+
+Implementation: `src/scenes/roomFraming.ts`, `src/scenes/OverworldScene.ts`, with desktop and mobile cases in
+`tests/framing.test.ts`.
+
 ## Next visual passes
 
-Room framing, animation and combat feedback. Implement and verify each
+Animation and combat feedback. Implement and verify each
 pass separately; retain existing accessibility and reduced-motion behaviour.

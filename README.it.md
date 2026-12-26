@@ -59,6 +59,7 @@ I sette capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 
 La squadra mostra ritratti, salute ed esperienza sugli schermi grandi; sui telefoni, ritratti compatti con un anello per la salute.
 Chi guida ha un bordo dorato. Nel menu principale le voci scritte sono accompagnate da simboli.
+Nelle case piccole la stanza resta interamente in vista, più da vicino quando lo schermo lo consente.
 Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.

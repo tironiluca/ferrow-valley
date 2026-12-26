@@ -60,6 +60,7 @@ import { NightOnTheDam, type DamStage } from './NightOnTheDam.ts';
 import { Double } from './Double.ts';
 import { Obstacles, trailOf } from './Obstacles.ts';
 import { calm, pageSize } from './screen.ts';
+import { frameRoom } from './roomFraming.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
@@ -1745,12 +1746,13 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     // In halves of a real pixel per pixel of art. Anything finer than that, and some of them would be a lot wider than others.
     const near = Math.min(width / 270, height / 250) / ART;
     camera.setZoom(Math.max(1, Math.round(near * density * 2) / 2) * ART);
-    this.edge();
-    if (MAPS[this.session.map].whole) this.fitRoom();
+    const home = this.session.map === 'guild' || this.session.map === 'jospers';
+    if (MAPS[this.session.map].whole || home) this.fitRoom(home);
+    else this.edge();
   }
 
   /** All of it at once, on a phone as well. Half of what you are doing happens on the other side, and nobody can solve what they can't see. */
-  private fitRoom(): void {
+  private fitRoom(home = false): void {
     const camera = this.cameras.main;
     const { density } = pageSize(this);
     const tiles = tilesOf(this.session.map, this.session.flags);
@@ -1759,17 +1761,21 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
     // The rocks at the back are higher than the floor.
     const [left, top, wide, high] = [Math.min(...xs), Math.min(...ys) - TILE, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys) + TILE];
-    const covers = this.ui.covers();
-    const [over, under] = [covers.top * density, covers.bottom * density];
-    // From the corner, the two ends are half a rock each. The room is better off without them.
-    const ends = this.session.view === 'iso' ? 2 * TILE : 0;
-    camera.setZoom(Math.min(camera.zoom, camera.width / (wide - ends), (camera.height - over - under) / high));
-    // Whatever is left over goes to the thumbs, and only what they don't need goes on top.
-    const spare = camera.height - over - under - high * camera.zoom;
-    const low = under + Math.min(spare, Math.max(0, covers.corners * density - under));
+    const { top: over, bottom: under, corners: thumbs } = this.ui.covers();
+    // In a puzzle's isometric view the two ends are half a rock each. Keep the whole picture in a house.
+    const ends = !home && this.session.view === 'iso' ? 2 * TILE : 0;
+    const fitting = frameRoom({
+      viewport: { width: camera.width, height: camera.height },
+      room: { width: wide - ends, height: high },
+      zoom: camera.zoom,
+      covers: { top: over * density, bottom: under * density, corners: thumbs * density },
+      margin: home ? 14 * density : 0,
+      closer: home,
+    });
+    camera.setZoom(fitting.zoom);
     this.edge();
     camera.stopFollow();
-    camera.centerOn(left + wide / 2, top + high / 2 + (low - over) / 2 / camera.zoom);
+    camera.centerOn(left + wide / 2, top + high / 2 + fitting.offset);
   }
 
   /** How many rows of forest have to go above and below the map, so that you can pull its first and last rows out from under the buttons. */
@@ -1788,10 +1794,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const [tiles, season] = [tilesOf(map, flags), seasonOf(map, flags)];
     for (const object of this.outside) object.destroy();
     this.outside = [];
+    this.room = this.margins();
     if (this.session.view !== 'topdown' || indoor) return void camera.removeBounds();
     // Some screens show more than there is. The map goes in the middle, and the forest goes on around it.
     const [columns, rows] = [tiles[0]!.length, tiles.length];
-    this.room = this.margins();
     const [over, under] = this.room;
     const [wide, high] = [Math.max(columns * TILE, camera.displayWidth), Math.max((over + rows + under) * TILE, camera.displayHeight)];
     const [left, top] = [((columns - 1) * TILE - wide) / 2, ((rows + under - over - 1) * TILE - high) / 2];

@@ -26,7 +26,8 @@ The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's
 
 The interface should feel like a register kept at the Guild: dark ink-blue panels, warm brass edges, light lettering and
 icons beside words rather than instead of them. The world and the creatures remain the illustrations. The Roll of Honour is a parchment register, and creature profiles put identity, grade and strength above optional detailed statistics. The party HUD uses
-portraits on all screens, with numeric and bar details where space allows and compact rings on phones. See
+portraits on all screens, with numeric and bar details where space allows and compact rings on phones. Small houses are
+framed in full, without borrowing the camera rules of larger maps or puzzles. See
 [visual polish notes](VISUAL_POLISH.md) for implementation decisions.
 
 ## Core loop

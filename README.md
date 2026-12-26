@@ -67,6 +67,7 @@ design decisions are written down as [lessons](#learn-from-it).
 
 The party HUD shows portraits, health and experience on larger screens, and compact health-ring portraits on phones.
 The active leader has a gold outline. The main menu uses familiar symbols beside the written options.
+Small houses are framed as complete rooms, with a closer view when the screen allows.
 Creature profiles show the essentials first, with detailed training charts available on demand; the Roll of Honour is an illustrated register.
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
 "Save" in the menu has three slots that only change when you say so, and "Load" takes you back. Where you were before you loaded is kept as well.
