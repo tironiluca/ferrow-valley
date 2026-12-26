@@ -7,7 +7,7 @@ import { NPC_IDS, whereIs } from '../src/data/whereabouts.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { GEAR_IDS, improvements, wearing, type GearId } from '../src/data/smithy.ts';
 import { maxRank, modifiersOf, SKILL_IDS, type SkillId } from '../src/data/skills.ts';
-import { newSession } from '../src/state.ts';
+import { legendJoined, meet, newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
 import { bestLanguage, LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
@@ -182,6 +182,23 @@ describe('what the buttons promise', () => {
       }
     }
     expect(checked).toBeGreaterThan(20);
+  });
+
+  it.each([['en', en, ['twice', 'three times', 'four times']], ['it', italian, ['due volte', 'tre volte', 'quattro volte']]] as const)('stays true after the legend has joined, in "%s"', (_, messages, times) => {
+    const { detail, told } = messages.skills.oldStories;
+    times.forEach((said, i) => {
+      expect(modifiersOf({ ranks: { oldStories: i + 1 }, equipped: ['oldStories'] }).legendaryRate).toBe(i + 2);
+      expect(detail(i + 1)).toContain(said);
+      expect(told!(i + 1)).toContain(said);
+      expect(told!(i + 1)).not.toBe(detail(i + 1));
+    });
+  });
+
+  it('knows when the hunt is over', () => {
+    const session = newSession();
+    expect(legendJoined(session)).toBe(false);
+    meet(session, 'ballotross');
+    expect(legendJoined(session)).toBe(true);
   });
 
   /** The same promise for what the smith makes. */

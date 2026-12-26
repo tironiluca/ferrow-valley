@@ -27,6 +27,19 @@ export interface LegendaryHunt {
   missed: number;
 }
 
+/**
+ * What the sagas are good for once the legend walks beside you: whoever is rarest here turns up `rate` times as often, and everybody
+ * else makes room. If two are equally rare, both do. The rate is of the chance and not of the weight, so "twice as likely" is twice.
+ */
+export function favourRare(table: readonly EncounterRow[], rate: number): readonly EncounterRow[] {
+  const sum = (rows: readonly EncounterRow[]) => rows.reduce((total, { weight }) => total + weight, 0);
+  const least = Math.min(...table.map(({ weight }) => weight));
+  const [all, rare] = [sum(table), sum(table.filter(({ weight }) => weight === least))];
+  if (rate <= 1 || rare === all) return table;
+  const wanted = Math.min(all, rare * rate);
+  return table.map((row) => ({ ...row, weight: row.weight * (row.weight === least ? wanted / rare : (all - wanted) / (all - rare)) }));
+}
+
 /** Some places keep up with you: `ready` represents the travelling party, and `upTo` is the adaptive scaling limit. */
 export interface KeepingUp {
   ready: number;

@@ -283,7 +283,8 @@ const byRank = (...values: string[]) => (rank: number): string => values[rank - 
 /** The same, but starting with what you have before the smith has touched it. */
 const gearRank = (...values: string[]) => (rank: number): string => values[rank]!;
 
-const skills: Record<SkillId, { name: string; detail: (rank: number) => string }> = {
+/** `told` is what a skill is about once the legend has joined you, and what it was about is over. */
+const skills: Record<SkillId, { name: string; detail: (rank: number) => string; told?: (rank: number) => string }> = {
   softShoes: { name: 'Hermes’ Slippers', detail: byRank('30% fewer encounters', 'Half as many encounters', '70% fewer encounters') },
   loudWhistle: { name: 'Siren Song', detail: byRank('30% more encounters', '60% more encounters', 'Twice as many encounters') },
   packedLunch: { name: 'Packed Ambrosia', detail: byRank('8% HP back after a battle', '15% HP back after a battle', '25% HP back after a battle') },
@@ -297,7 +298,7 @@ const skills: Record<SkillId, { name: string; detail: (rank: number) => string }
   silverTongue: { name: 'Voice of Orpheus', detail: byRank('Vows are 10% more convincing', 'Vows are 20% more convincing', 'Vows are 30% more convincing') },
   smallTalk: { name: 'Loki’s Excuses', detail: byRank('Wrong vows go down 40% better', 'Wrong vows go down 80% better', 'Wrong vows go down more than twice as well') },
   finePrint: { name: 'Ariadne’s Thread', detail: byRank('20% chance to get a refused vow back', '35% chance to get a refused vow back', '50% chance to get a refused vow back') },
-  oldStories: { name: 'Old Sagas', detail: byRank('The legend is twice as likely', 'The legend is three times as likely', 'The legend is four times as likely') },
+  oldStories: { name: 'Old Sagas', detail: byRank('The legend in the grass is twice as likely', 'The legend in the grass is three times as likely', 'The legend in the grass is four times as likely'), told: byRank('The rarest creatures in a place are twice as likely', 'The rarest creatures in a place are three times as likely', 'The rarest creatures in a place are four times as likely') },
   goldenEye: { name: 'Judgement of Paris', detail: byRank('An S in the grass is twice as likely', 'An S in the grass is three times as likely', 'An S in the grass is five times as likely') },
   longTable: { name: 'Athena’s Homework', detail: byRank('A win teaches two lessons, not one', 'A win teaches three lessons, not one', 'A win teaches four lessons, not one') },
   bottomless: { name: 'Cauldron of the Dagda', detail: byRank('20% chance that a thing used in a fight isn’t used up', '35% chance that a thing used in a fight isn’t used up', '50% chance that a thing used in a fight isn’t used up') },
@@ -699,6 +700,7 @@ export const en = {
     inUse: 'in use',
     price: (cost: number) => points(cost),
     highest: 'Highest rank',
+    told: 'The legend has joined you. The other sagas are about creatures that nobody ever sees.',
     rank: (rank: number, max: number) => `Rank ${rank} of ${max}`,
     now: (detail: string) => `Now: ${detail}.`,
     next: (rank: number, detail: string) => (rank === 1 ? `${detail}.` : `Rank ${rank}: ${detail}.`),

@@ -38,6 +38,15 @@ to the player who has been there the longest. There are two ways out, and it tak
 And the small thing that annoyed most: the red badge on the menu button went on saying "6 to spend". A badge is somebody tapping you on the
 shoulder. Now it stops when there is nothing left to learn.
 
+### When a skill has done its job
+
+*Old Sagas* makes the legend in the tall grass more likely. Then she joins you, and from that moment the skill does nothing at all. It still sat in one of the
+five slots, it still said "twice as likely", and the shop still sold the next rank. Somebody sent a screenshot of it and asked what it was for.
+
+It wasn't a wrong number. It was a rule that ends, with nobody there to say so. Look for these: a reward for something you can only do once, a key after the door is
+open. You can refund it, or hide it, or give it a second job. A second job is the friendliest, if it is the same idea: the sagas now make the
+rarest creature of every place more likely (`favourRare` in `src/core/encounter.ts`), and the text changes on the day she joins.
+
 ## 2. Two of a kind are not the same
 
 Every creature is born with gifts: each stat is somewhere between 80% and 120% of what is normal for its kind. The average of

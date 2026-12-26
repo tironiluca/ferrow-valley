@@ -72,6 +72,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Wonders | Six things that creatures can do on the road. Four of them you learn from old stones: cut thorns (ember, iron), push boulders (stone, moss), carry you over quiet water (tide, brew), leap over a gap (gale, plain). Two need no lesson: light, and knowing which stones aren't there (lore, dusk). They don't take up a move, and one helper in the party is enough | A key that is somebody you like |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
+| Old Sagas | Makes the legend in the grass two, three or four times as likely. Once she has joined you, it does the same for the rarest creature of every place, and its text says so | A skill about somebody you are looking for would otherwise stop working on the day you find her, without telling you |
 
 ## New in chapter two
 

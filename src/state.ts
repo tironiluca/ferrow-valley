@@ -8,7 +8,7 @@ import { seededRng } from './core/rng.ts';
 import type { Creature, Gifts, ItemId, SpeciesId, Training, VowKind } from './core/types.ts';
 import type { Cell } from './core/world.ts';
 import { nothing } from './data/items.ts';
-import { SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
+import { LEGENDARY, SAFE_SPOT, START, type MapId, type Place } from './data/map.ts';
 import type { Visits } from './data/secrets.ts';
 import type { SkillBook } from './data/skills.ts';
 import type { Outfit } from './data/smithy.ts';
@@ -113,6 +113,8 @@ export function newSession(): Session {
 export function see(session: Session, species: SpeciesId): void {
   if (!session.seen.includes(species)) session.seen.push(species);
 }
+/** The one in the tall grass. The hunt is over, and stays over, whatever becomes of her afterwards. */
+export const legendJoined = ({ met }: Pick<Session, 'met'>): boolean => met.includes(LEGENDARY.species);
 export function meet(session: Session, species: SpeciesId): void {
   see(session, species);
   if (!session.met.includes(species)) session.met.push(species);

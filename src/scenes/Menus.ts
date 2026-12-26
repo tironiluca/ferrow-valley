@@ -24,7 +24,7 @@ import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
 import { canKeep, fromText, isSaved, keep, slotAt, SLOT_IDS, type Slot, type SlotId } from '../saves.ts';
-import { asText, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
+import { asText, legendJoined, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
 import { copyText } from '../ui/clipboard.ts';
@@ -817,7 +817,7 @@ export class Menus {
               label: t().skills[id].name,
               pips: { now: rank, max: maxRank(id) },
               aside: inUse ? text.inUse : canImprove(book, id) ? text.price(price!) : '',
-              detail: t().skills[id].detail(Math.max(1, rank)),
+              detail: this.skillText(id).detail(Math.max(1, rank)),
               active: inUse,
               value: id,
             };
@@ -853,15 +853,22 @@ export class Menus {
     }
   }
 
+  /** What a skill does for you today. One of them is about somebody you look for, and what it says has to change on the day you stop looking. */
+  private skillText(id: SkillId): { name: string; detail: (rank: number) => string; news?: string } {
+    const { name, detail, told } = t().skills[id];
+    return told && legendJoined(this.session) ? { name, detail: told, news: t().skillBook.told } : { name, detail };
+  }
+
   /** One skill: make it better, or put it to use. Two different questions, so two different buttons. */
   private async openSkill(id: SkillId): Promise<void> {
     for (;;) {
       const book = this.session.skills;
       const text = t().skillBook;
-      const { name, detail } = t().skills[id];
+      const { name, detail, news } = this.skillText(id);
       const [rank, price, inUse] = [rankOf(book, id), priceOf(book, id), book.equipped.includes(id)];
       const about = [
         `${name}. ${rank > 0 ? `${text.rank(rank, maxRank(id))}.` : ''}`,
+        news ?? '',
         rank > 0 ? text.now(detail(rank)) : '',
         price ? text.next(rank + 1, detail(rank + 1)) : '',
       ];

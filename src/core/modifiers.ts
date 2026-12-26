@@ -6,7 +6,7 @@
 export interface Modifiers {
   /** Multiplies the chance of meeting something in tall grass. */
   encounterRate: number;
-  /** Multiplies the chance that it is the legendary. */
+  /** Multiplies the chance that it is the legendary. Once she has joined you, the chance of whoever is rarest there. */
   legendaryRate: number;
   /** Extra damage dice for your side, and you keep the best one. 0.25 means: about every fourth time. */
   extraDice: number;

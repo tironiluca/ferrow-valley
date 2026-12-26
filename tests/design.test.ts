@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
-import { legendaryChance, rollWild } from '../src/core/encounter.ts';
+import { favourRare, legendaryChance, rollWild } from '../src/core/encounter.ts';
 import { attention, battleXp, createCreature, evolve, gainXp, MAX_LEVEL, nailsFor, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
 import { leapsAt, MOST_TRAINING, practise, seasoned } from '../src/core/practice.ts';
 import { canForget, decline, MOVE_SLOTS, movesOf, remember, repertoire } from '../src/core/moves.ts';
@@ -557,6 +557,35 @@ describe('legendary', () => {
     expect(chance('company')).toBeLessThan(0.45);
     expect(chance('company', 3, using({ silverTongue: 3 }))).toBeGreaterThan(0.7);
     expect(chance('rest', 3, using({ silverTongue: 3 }))).toBeLessThan(0.4);
+  });
+
+  /** Every list of creatures there is, early and late, and each one once. */
+  const everywhere = [...new Set([FIRST_DAY, Object.fromEntries(Object.keys(FIRST_DAY).map((flag) => [flag, true])) as typeof FIRST_DAY].flatMap((flags) =>
+    (Object.keys(MAPS) as MapId[]).flatMap((map) => MAPS[map].tiles.flatMap((row, y) => [...row].flatMap((_, x) => {
+      const rows = habitatAt(map, { x, y }, [], flags)?.rows;
+      return rows ? [rows] : [];
+    }))),
+  ))];
+  const total = (rows: readonly { weight: number }[]) => rows.reduce((sum, { weight }) => sum + weight, 0);
+  const rarestOf = (rows: (typeof everywhere)[number]) => rows.filter(({ weight }) => weight === Math.min(...rows.map((row) => row.weight))).map(({ species }) => species);
+
+  it.each([1, 2, 3])('leaves the sagas something to do once she has joined, at rank %i', (rank) => {
+    expect(everywhere.length).toBeGreaterThan(10);
+    const rate = using({ oldStories: rank }).legendaryRate;
+    for (const rows of everywhere) {
+      const [rare, after] = [rarestOf(rows), favourRare(rows, rate)];
+      const share = (list: typeof rows) => total(list.filter(({ species }) => rare.includes(species))) / total(list);
+      // "Twice as likely" is twice, and the others are still about.
+      expect(share(after), rare.join()).toBeCloseTo(share(rows) * rate, 6);
+      expect(share(after), rare.join()).toBeLessThan(0.7);
+      expect(total(after)).toBeCloseTo(total(rows), 6);
+    }
+  });
+
+  it('changes nothing for anybody who has never heard a saga', () => {
+    for (const rows of everywhere) expect(favourRare(rows, NO_MODIFIERS.legendaryRate)).toBe(rows);
+    const alike = everywhere[0]!.map((row) => ({ ...row, weight: 5 }));
+    expect(favourRare(alike, 4)).toBe(alike);
   });
 });
 

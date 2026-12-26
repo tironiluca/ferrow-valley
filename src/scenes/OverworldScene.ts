@@ -10,7 +10,7 @@ import { SPRING } from '../art/ledges.ts';
 import { building, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
-import { rollEncounter, rollWild } from '../core/encounter.ts';
+import { favourRare, rollEncounter, rollWild } from '../core/encounter.ts';
 import { createCreature, statsOf } from '../core/formulas.ts';
 import { seasoned } from '../core/practice.ts';
 import { COMMON, rollGifts } from '../core/gifts.ts';
@@ -47,7 +47,7 @@ import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } 
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
-import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
+import { goTo, legendJoined, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 import { breathe, Cat, Person } from './Actors.ts';
@@ -706,11 +706,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!habitat || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
 
     // She lives in tall grass. The things that jump out of the dark are somebody else.
-    const hunting = !habitat.saving && this.session.flags.millRunning && !this.session.met.includes(LEGENDARY.species);
+    const hunting = !habitat.saving && this.session.flags.millRunning && !legendJoined(this.session);
     const hunt = hunting ? { ...LEGENDARY, missed: this.session.missedLegendary } : undefined;
+    const rows = legendJoined(this.session) ? favourRare(habitat.rows, modifiers.legendaryRate) : habitat.rows;
     const { keepsUp } = MAPS[this.session.map];
     const ready = partyReadiness(this.session.party);
-    const { species, level } = rollWild(habitat.rows, hunt, modifiers, Math.random, keepsUp ? { ready, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
+    const { species, level } = rollWild(rows, hunt, modifiers, Math.random, keepsUp ? { ready, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
     if (hunting) this.session.missedLegendary = species === LEGENDARY.species ? 0 : this.session.missedLegendary + 1;
     const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY_TALENT : COMMON + modifiers.talent);
     void this.startBattle(seasoned(createCreature(species, level, pick(WANTS, Math.random), gifts), Math.random), { foe: habitat.saving ? 'saving' : 'calm' });
