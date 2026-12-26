@@ -97,6 +97,15 @@ Lancelynx and the reflection also walk without a separate vertical bounce. Ridin
 only a deliberate gap-crossing wonder has a short flight arc (omitted with reduced motion). The tile duration,
 pathfinding, puzzle actions, step chaining and saves are unchanged. Tested in `tests/presentation.test.ts`.
 
+## 10. Storybook people and the companion
+
+The full cast retains its original costumes, ages, jobs, props and expressions, with longer legs, smaller heads, visible
+necks, tapered sleeves and trousers, and coloured outlines rather than thick toy-like seams. A warmer, single matte
+shadow and reduced gloss in the eyes connect the drawings to the landscape. Lancelynx has a longer, more feline
+body and a smaller head, with the familiar red scarf, stripes, tail, sitting and washing poses. The shared paper grows
+upward without moving its foot anchor. Dialogue portraits use the same geometry and paint as the map.
+Procedural source: `src/art/folk.ts`, `src/art/brush.ts`. No external or copied assets.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.

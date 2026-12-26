@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { personGeometry, SHEET } from '../src/art/folk.ts';
 import { footfall, travelLift, worldBreath, type ActorKind, type TravelKind } from '../src/scenes/actorPresentation.ts';
 import { idleStretch } from '../src/scenes/battlePresentation.ts';
 
@@ -63,5 +64,19 @@ describe('foot-anchored walking', () => {
     expect(travelLift('leap', 0.5, false)).toBe(15);
     expect(travelLift('leap', 1, false)).toBe(0);
     expect(travelLift('leap', 0.5, true)).toBe(0);
+  });
+});
+
+describe('storybook people', () => {
+  it('uses a longer body, smaller head, and a common foot anchor for every pose', () => {
+    for (const who of ['player', 'pim', 'odda', 'bram', 'nell', 'josper', 'ottoline', 'corvin', 'atlas'] as const) {
+      const { hip, neck, headY, headScale } = personGeometry(who);
+      expect(hip, who).toBeLessThan(-6);
+      expect(neck, who).toBeLessThan(hip - 9);
+      expect(headScale, who).toBeLessThan(0.9);
+      expect(headY + 7.65 * headScale, who).toBeLessThan(neck);
+      expect(headY - 18 * headScale, who).toBeGreaterThan(-SHEET.feet);
+    }
+    expect(SHEET.height - SHEET.feet).toBe(3);
   });
 });
