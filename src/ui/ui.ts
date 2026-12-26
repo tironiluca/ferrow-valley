@@ -3,6 +3,7 @@ import { PadView } from './pad.ts';
 import { radar } from './radar.ts';
 import { catFace, stamp, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
+import type { LooseEnd } from '../core/ends.ts';
 import type { Progress } from '../core/progress.ts';
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import type { View } from '../core/projection.ts';
@@ -836,7 +837,7 @@ export class Ui {
    * Two waterfalls. The first is the one in the game: ten steps, each further down than the last. The second is the chart that is named
    * after them: every bar starts where the one above it stopped, so the end of the last one is how far you are.
    */
-  progress({ steps, ledges, percent }: Progress, laboursSeen: boolean, wild: number): Promise<void> {
+  progress({ steps, ledges, percent }: Progress, ends: readonly LooseEnd[], laboursSeen: boolean, wild: number): Promise<void> {
     return new Promise((resolve) => {
       const text = t().progress;
       const panel = el('div', 'panel menu wide progress');
@@ -895,7 +896,17 @@ export class Ui {
       legend.append(el('i', 'got'), el('small', '', text.earned), el('i', 'left'), el('small', '', text.left));
       chart.append(scale);
 
-      panel.append(el('p', '', `${text.title(percent)}\n${text.wild(wild)}`), el('h2', '', text.chart), legend, chart, picked);
+      const left = t().ends;
+      const list = el('ul', 'ends');
+      for (const { id, done, of, left: open } of ends) {
+        const where = open.length ? `${open.map(left.left).join(', ')}.${open.some(({ buried }) => buried) ? ` ${left.buried}` : ''}` : left.done[id];
+        const row = el('li', open.length ? '' : 'done');
+        row.append(el('b', '', left.names[id]), el('span', '', left.count(done, of)), el('small', '', where.charAt(0).toUpperCase() + where.slice(1)));
+        list.append(row);
+      }
+      panel.append(el('p', '', `${text.title(percent)}\n${text.wild(wild)}`));
+      if (ends.length) panel.append(el('h2', '', left.title), el('p', 'picked', left.note), list);
+      panel.append(el('h2', '', text.chart), legend, chart, picked);
       panel.append(...(laboursSeen ? [el('h2', '', text.ledges), stairs] : [el('p', 'picked', text.unknown)]), choices);
       this.root.append(panel);
       close.focus({ preventScroll: true });

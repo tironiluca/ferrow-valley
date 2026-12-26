@@ -8,6 +8,7 @@ import { later } from './later.it.ts';
 import { legends } from './legends.it.ts';
 import { caves } from './caves.it.ts';
 import { gorge } from './gorge.it.ts';
+import { ends } from './ends.it.ts';
 import { secrets } from './secrets.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
@@ -595,7 +596,7 @@ export const it: Messages = {
   },
 
   book: {
-    title: (met, all, seen) => `Albo d’onore. Conosci ${met} creature su ${all}, ne hai viste ${seen}.`,
+    title: (met, all, seen, legends, of) => `Albo d’onore. Conosci ${met} creature su ${all}, ne hai viste ${seen}.${legends > 0 ? `\nLeggende: ${legends} su ${of}.` : ''}`,
     unknown: '???',
     onlySeen: 'Solo di vista.',
     teaches: (stat) => `Insegna: ${stats[stat].name}`,
@@ -990,10 +991,12 @@ export const it: Messages = {
     kettle: ['Metti su il bollitore. Vi sedete tutti per un po’.', 'Tutta la squadra si sente meglio.'],
     wakeUp: ['Ti svegli accanto al bollitore. Qualcuno ti ha messo addosso una coperta.', 'La squadra ha riposato. Forse conviene provare in un altro modo.'],
     wakeUpAtStove: ['Ti svegli accanto a una stufa, sotto una coperta che sa di olio per lampade.', 'La squadra ha riposato. Forse conviene provare in un altro modo.'],
-    lampOut: ['Un lampione. Nessuno lo accende dalla notte in cui se ne sono andate.'],
+    lampOut: ['Un lampione. Nessuno lo accende dalla notte in cui se ne sono andate.', 'Servirebbe qualcuno che brilla.'],
     lampBurning: ['Fa una bella luce. Le falene sono già tornate.'],
     lampLit: (id) => `(${name(id)} si arrampica, starnutisce, e il lampione è acceso.)`,
     lampSafe: '(Alla luce nessuno ti salta addosso. Preferiscono vedere chi arriva.)',
+    lampByDay: '(È pieno giorno, quindi non cambia proprio niente. Però fa tutta un’altra figura.)',
+    lampLast: (kind) => `(Era l’ultimo. Qualcuno teneva da parte una cosa per chi ci fosse riuscito: un ${vows[kind].toLowerCase()}.)`,
     lampFound: (kind) => `(Al buio qualcuno ha perso qualcosa: un ${vows[kind].toLowerCase()}.)`,
     tooDark: ['(Non ti vedi nemmeno gli stivali. Nemmeno il tuo scudiero si muove.)', '(Ti serve qualcuno che faccia luce.)'],
     glowsAtHome: '(Conosci qualcuno che fa luce. È alla Gilda. Puoi fare cambio nel menu Squadra.)',
@@ -1661,6 +1664,7 @@ export const it: Messages = {
   caves,
   mill,
   gorge,
+  ends,
   secrets,
   pyramid,
 };

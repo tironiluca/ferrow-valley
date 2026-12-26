@@ -841,18 +841,24 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const id = lampId(map, cell);
     if (lamps.includes(id)) return text.lampBurning;
     const lighter = party.find((c) => SPECIES[c.species].glow);
-    if (!lighter || !MAPS[map].darkness) return text.lampOut;
+    if (!lighter) return text.lampOut;
 
     lamps.push(id);
     this.buildWorld(this.cat.cell);
     const lines = [text.lampLit(lighter.species)];
-    if (!flags.lampExplained) lines.push(text.lampSafe);
-    flags.lampExplained = true;
+    const isLast = lampsOf(map).every((lamp) => lamps.includes(lampId(map, lamp)));
+    if (!MAPS[map].darkness) lines.push(text.lampByDay);
+    else if (!flags.lampExplained) {
+      lines.push(text.lampSafe);
+      flags.lampExplained = true;
+    }
     if (map === 'road') {
-      const isLast = lampsOf(map).every((lamp) => lamps.includes(lampId(map, lamp)));
       const kind: VowKind = isLast ? 'gold' : 'solemn';
       vows[kind] += 1;
       lines.push(text.lampFound(kind));
+    } else if (map === 'village' && isLast) {
+      vows.gold += 1;
+      lines.push(text.lampLast('gold'));
     }
     return lines;
   }
@@ -1606,15 +1612,15 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.darkness.draw(view, size, darkness, [...[...lightsOn(map, lamps), ...(this.night?.lights ?? [])].map(({ cell, radius }) => at(cell, radius)), you], unlit.map((cell) => at(cell, 0.45, 8)), this.isSnowy);
   }
 
-  /** Even numbers only: a pixel of art is half a unit, and at 3x some of them would be drawn wider than others. */
+  /** Seventeen tiles across a phone. Closer looks prettier, and then you walk into things that you could have seen coming. */
   private fitCamera(): void {
     const { width, height, density } = pageSize(this);
     const camera = this.cameras.main;
     const { indoor } = MAPS[this.session.map];
     camera.setBackgroundColor(indoor ? '#23263a' : MAPS[this.session.map].darkness ? '#0c0f22' : this.isSnowy ? '#8fa3c4' : '#2c5a45');
-    // Every pixel of the art covers the same whole number of real ones.
-    const near = Math.max(1, Math.floor(Math.min(width / 250, height / 170) / ART));
-    camera.setZoom(Math.max(1, Math.round(near * density)) * ART);
+    // In halves of a real pixel per pixel of art. Anything finer than that, and some of them would be a lot wider than others.
+    const near = Math.min(width / 270, height / 250) / ART;
+    camera.setZoom(Math.max(1, Math.round(near * density * 2) / 2) * ART);
     this.edge();
     if (MAPS[this.session.map].whole) this.fitRoom();
   }

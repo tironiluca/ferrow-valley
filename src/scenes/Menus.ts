@@ -6,6 +6,7 @@ import { MOST, evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/g
 import { isUntouched } from '../core/field.ts';
 import { NO_MODIFIERS, type Modifiers } from '../core/modifiers.ts';
 import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '../core/moves.ts';
+import { looseEnds } from '../core/ends.ts';
 import { chapterOf, progressOf } from '../core/progress.ts';
 import { helps, treat } from '../core/satchel.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
@@ -127,7 +128,7 @@ export class Menus {
         if (await this.openWonders()) return;
       }
       else if (choice === 'book') await this.openBook();
-      else if (choice === 'progress') await this.ui.progress(progressOf(this.session), this.session.flags.laboursSeen, wildLimit(this.session));
+      else if (choice === 'progress') await this.ui.progress(progressOf(this.session), looseEnds(this.session), this.session.flags.laboursSeen, wildLimit(this.session));
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'guide') await this.openGuide();
       else if (choice === 'language') await this.openLanguages();
@@ -401,10 +402,11 @@ export class Menus {
   private openBook(): Promise<void> {
     const { seen, met } = this.session;
     const ids = Object.keys(SPECIES) as SpeciesId[];
+    const legends = ids.filter((id) => SPECIES[id].legendary);
     const { onlySeen, where } = t().book;
     const lead = (id: SpeciesId) => hauntsOf(id).map((haunt) => where[haunt]).join('. ') + '.';
     return this.ui.book(
-      t().book.title(met.length, ids.length, seen.length),
+      t().book.title(met.length, ids.length, seen.length, legends.filter((id) => met.includes(id)).length, legends.length),
       ids.map((id) => {
         const status = met.includes(id) ? 'met' : seen.includes(id) ? 'seen' : 'unknown';
         return {

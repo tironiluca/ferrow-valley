@@ -717,9 +717,9 @@ export class BattleScene extends Phaser.Scene {
     // because a clock in front of a snake is a picture of neither.
     const broad = { ally: this.sprites.ally.width / DETAIL - 2 * PAD, wild: this.sprites.wild.width / DETAIL - 2 * PAD };
     const share = (width - 12) / (broad.ally + broad.wild);
-    const unit = narrow ? Math.max(1, Math.min(3.4, (stage - top) / 100, width / 240, share)) : Math.max(1.4, Math.min(5, stage / 142, width / 215, share));
+    const unit = SMALLER * (narrow ? Math.max(1.2, Math.min(3.4, (stage - top) / 100, width / 240, share)) : Math.max(1.4, Math.min(5, stage / 142, width / 215, share)));
     /** Legends are bigger than the screen was made for. They get what there is, and everybody else stays as big as always. */
-    const units = (side: Side): number => (high[side] <= USUAL ? unit : Math.min(unit, Math.max(0.75, (stage * 0.96 - top) / high[side])));
+    const units = (side: Side): number => (high[side] <= USUAL ? unit : Math.min(unit, Math.max(0.75, (SMALLER * (stage * 0.96 - top)) / high[side])));
     const [allyUnit, wildUnit] = [units('ally'), units('wild')];
     // On a wide screen the two stand closer together, because their cards are next to them and not above and below.
     const wide = !narrow;
@@ -759,6 +759,8 @@ export class BattleScene extends Phaser.Scene {
 /** From the feet to the highest ear, in units of the drawing. Up to `USUAL`, nobody has ever needed a layout of their own. */
 const heightOf = ({ displayOriginY }: Phaser.GameObjects.Image): number => displayOriginY / DETAIL - PAD;
 const USUAL = 135;
+/** Of what would fit. A picture that is full to the edge has no valley in it. */
+const SMALLER = 0.82;
 
 /** A phone held sideways. There is a rule in ui.css for the same case. */
 const isFlat = (width: number, height: number): boolean => height <= 500 && width > 560;

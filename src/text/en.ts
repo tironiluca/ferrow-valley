@@ -13,6 +13,7 @@ import { later } from './later.en.ts';
 import { legends } from './legends.en.ts';
 import { caves } from './caves.en.ts';
 import { gorge } from './gorge.en.ts';
+import { ends } from './ends.en.ts';
 import { secrets } from './secrets.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
@@ -597,7 +598,7 @@ export const en = {
   },
 
   book: {
-    title: (met: number, all: number, seen: number) => `Roll of Honour. ${met} of ${all} met, ${seen} seen.`,
+    title: (met: number, all: number, seen: number, legends: number, of: number) => `Roll of Honour. ${met} of ${all} met, ${seen} seen.${legends > 0 ? `\nLegends: ${legends} of ${of}.` : ''}`,
     unknown: '???',
     onlySeen: 'Seen, not met.',
     /** What somebody gets better at by beating one of these. */
@@ -1025,10 +1026,13 @@ export const en = {
     wakeUp: ['You wake up next to the kettle. Somebody put a blanket on you.', 'Everyone is rested. Maybe try a different approach.'],
     /** Works whether or not you have met whose blanket it is. */
     wakeUpAtStove: ['You wake up next to a stove, under a blanket that smells of lamp oil.', 'Everyone is rested. Maybe try a different approach.'],
-    lampOut: ['A lamp post. Nobody has lit it since the night they left.'],
+    lampOut: ['A lamp post. Nobody has lit it since the night they left.', 'It would take somebody who glows.'],
     lampBurning: ['It’s burning nicely. The moths are back already.'],
     lampLit: (id: SpeciesId) => `(${name(id)} climbs the post, sneezes, and the lamp is lit.)`,
     lampSafe: '(In the light, nobody jumps out at you. They like to see who is coming.)',
+    /** Four posts in a village that never gets dark. They were lit every evening all the same, because of the look of it. */
+    lampByDay: '(It’s broad daylight, so it makes no difference at all. It looks a lot better.)',
+    lampLast: (kind: VowKind) => `(That was the last one. Somebody has been keeping something for whoever did this: one ${vows[kind].toLowerCase()}.)`,
     lampFound: (kind: VowKind) => `(Somebody dropped something here in the dark: one ${vows[kind].toLowerCase()}.)`,
     tooDark: ['(You can’t see your own boots. Your squire isn’t moving either.)', '(You need somebody who glows.)'],
     glowsAtHome: '(You know somebody who glows. They’re at the Guild. You can swap in the team menu.)',
@@ -1725,6 +1729,7 @@ export const en = {
   caves,
   mill,
   gorge,
+  ends,
   secrets,
   pyramid,
 };

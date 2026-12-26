@@ -379,6 +379,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .waterfall .scale { position: relative; height: 1.3em; margin: 0 calc(3em + 18px) 0 calc(8.2em + 18px); color: var(--faint); font-variant-numeric: tabular-nums; }
 .waterfall .scale small { position: absolute; transform: translateX(-50%); font-size: calc(var(--note) * 0.9); }
 .progress .picked { min-height: 2.6em; margin: 4px 0 8px; color: var(--faint); font-size: var(--note); }
+.ends { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.ends li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 6px 12px; border: 1px solid #ffffff2e; border-radius: 8px; background: #ffffff0f; }
+.ends small { grid-column: 1 / -1; color: var(--faint); font-size: var(--note); }
+.ends .done { border-color: #4f9be0; background: linear-gradient(90deg, #4f9be040, #4f9be01a); }
 .ledges { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
 .ledges li { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 62%; margin-left: calc(var(--down) * 38% / 9); padding: 5px 12px; border-radius: 4px 14px 14px 4px; background: #ffffff14; border-left: 4px solid #ffffff3d; }
 .ledges li::before { content: '○'; width: 1em; flex: none; text-align: center; }
