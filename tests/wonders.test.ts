@@ -277,8 +277,10 @@ describe('the whole valley', () => {
   };
   const touches = (reach: Map<MapId, Set<string>>, map: MapId, cell: Cell) => reach.get(map)?.has(key(cell)) || DIRECTIONS.some((direction) => reach.get(map)?.has(key(neighbour(cell, direction))));
 
-  it('never asks for something you can’t have yet', () => {
-    for (let count = 1; count < MAIN_STORY.length; count++) {
+  // Every step of the story, dealt out like cards. The valley has grown, and one test for all of it takes longer than a test may take.
+  const HANDS = 4;
+  it.each(Array.from({ length: HANDS }, (_, hand) => hand + 1))('never asks for something you can’t have yet (%i of 4)', (hand) => {
+    for (let count = hand; count < MAIN_STORY.length; count += HANDS) {
       const { session, reach } = byNow(count);
       const { npc, at } = objective(session);
       const spot = npc ? whereIs(npc, session) : at;
