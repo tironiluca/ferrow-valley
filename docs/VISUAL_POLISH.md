@@ -212,7 +212,7 @@ not concept images.
 
 The soft procedural pass lost the character's distinct face, strong silhouette and texture. The new approved
 direction is richer, individually illustrated creature artwork with coherent anatomy, expressive eyes, distinctive
-poses, and readable accessories. Lancelynx is the first pilot; the other 106 creatures are unchanged for now.
+poses, and readable accessories. Lancelynx established the first pilot; the next three illustrated creatures are documented below.
 
 ![Nine full-body battle and walking illustrations, extracted directly from the in-game atlas](images/lancelynx-action-poses.png)
 
@@ -235,7 +235,32 @@ Implementation: `src/art/illustrated/lancelynx.webp`, `src/art/illustrationFrame
 `src/art/textures.ts`, `src/scenes/Actors.ts` and `src/scenes/BattleScene.ts`.
 Tests in `tests/illustratedCreatures.test.ts` validate atlas dimensions, alpha channel, frame layout and gait order.
 
+## 19. Thatchling, Peatchick and Weirling: individual illustrations
+
+![Original and current in-game neutral portraits for Thatchling, Peatchick and Weirling](images/illustrated-creatures-comparison.webp)
+
+Each creature was redrawn faithfully from its original design with Lancelynx as the quality benchmark, not an anatomy template.
+Thatchling retains its oversized straw roof, shadowed yellow eyes, mossy leaf mantle and gripped shovel.
+Peatchick stays an exuberant plant-chick with an oversized orange beak, expressive eyes, connected leaf wings and cracked terracotta pot.
+Weirling retains its wiry aquatic body, sly expression, curved tail, held fishing reed and water base.
+
+![All nine registered in-game atlas frames for each new creature, left to right](images/illustrated-creatures-poses.webp)
+
+Each atlas uses the same nine 308 × 308 full-body frames and 288px ground/waterline as Lancelynx, with distinct
+anticipation, attack, guard, recoil, left/right contacts, passing and neutral blink. Walking alternates the
+two foot contacts and the passing frame; Weirling alternates swimming strokes on its waterline. No vertical hop,
+independent limb transforms or idle warp are used. [Slow walking/swimming preview](images/illustrated-creatures-walk.gif).
+Atlas cells were registered from two original illustrated pose sheets per creature, retaining the neutral from the
+movement sheet to minimise blink changes. The remaining 103 species, small overworld companion and people artwork
+are unchanged in this batch.
+
+The shared registry in `src/art/illustrationFrames.ts` defines supported creatures, sizes and eye regions.
+`src/art/illustrations.ts` decodes the four atlases in parallel; any failed image falls back independently
+to its procedural artwork. The same art is used for battle, map encounters, team and bestiary portraits, eye close-ups
+and aura masks, with the original reduced-motion behavior. All 107 bestiary portraits were regenerated from the current assets.
+Combat, progression and saves are unchanged.
+
 ## Next visual passes
 
-Review the illustrated Lancelynx in actual play, then individually illustrate the next creature family; preserve
-its distinctive expression, silhouette and identifying props rather than changing the whole bestiary at once.
+Review the four individually illustrated creatures in play, then continue with the next creature family. Preserve
+distinctive expression, silhouette and identifying props rather than changing the whole bestiary at once.

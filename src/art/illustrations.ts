@@ -1,33 +1,39 @@
 import type { SpeciesId } from '../core/types.ts';
-import { frameCell, ILLUSTRATED_SIZE, type IllustrationPose } from './illustrationFrames.ts';
+import { frameCell, illustratedEyeRegion, isIllustratedSpecies, ILLUSTRATED_SPECIES, ILLUSTRATED_SIZE, type IllustratedSpecies, type IllustrationPose } from './illustrationFrames.ts';
 import type { Picture } from './sculpt.ts';
 import lancelynx from './illustrated/lancelynx.webp?inline';
 
-let sheet: HTMLImageElement | undefined;
+import thatchling from './illustrated/thatchling.webp?inline';
+import peatchick from './illustrated/peatchick.webp?inline';
+import weirling from './illustrated/weirling.webp?inline';
+
+const sources: Record<IllustratedSpecies, string> = { lancelynx, thatchling, peatchick, weirling };
+const sheets = new Map<SpeciesId, HTMLImageElement>();
 let loading: Promise<void> | undefined;
 
-/** The small local WebP is bundled in the offline HTML. Decode once before building synchronous menus/textures. */
+/** Bundled local WebPs decode in parallel before building synchronous menus/textures. */
 export function prepareIllustrations(): Promise<void> {
-  loading ??= (async () => {
+  loading ??= Promise.all(ILLUSTRATED_SPECIES.map(async (species) => {
     try {
       const image = new Image();
-      image.src = lancelynx;
+      image.src = sources[species];
       await image.decode();
       if (image.naturalWidth !== ILLUSTRATED_SIZE * 3 || image.naturalHeight !== ILLUSTRATED_SIZE * 3) throw new Error('Unexpected artwork atlas dimensions');
-      sheet = image;
+      sheets.set(species, image);
     } catch (error) {
       // The original procedural artwork remains a complete fallback, including offline play.
-      console.warn('Illustrated portraits unavailable; using procedural portraits.', error);
+      console.warn(`Illustration for ${species} unavailable; using its procedural portrait.`, error);
     }
-  })();
+  })).then(() => undefined);
   return loading;
 }
 
-export const hasIllustration = (species: SpeciesId): boolean => species === 'lancelynx' && !!sheet;
+export const hasIllustration = (species: SpeciesId): boolean => sheets.has(species);
 
 /** Every full-body drawing is a single frame, never a set of independently transformed limbs. */
 export function illustrationCanvas(species: SpeciesId, pose: IllustrationPose, mirrored: boolean, detail: number): HTMLCanvasElement | undefined {
-  if (!hasIllustration(species) || !sheet) return undefined;
+  const sheet = sheets.get(species);
+  if (!sheet) return undefined;
   const source = frameCell(pose);
   const size = Math.round(ILLUSTRATED_SIZE * detail / 4);
   const canvas = document.createElement('canvas');
@@ -47,8 +53,8 @@ export function illustrationPicture(canvas: HTMLCanvasElement): Picture {
   return { size, pixels, body };
 }
 
-/** The approved neutral drawing's eye region, in 308px canvas coordinates. */
+/** Each illustrated neutral drawing has its own eye region. */
 export function illustrationEyes(species: SpeciesId, mirrored: boolean) {
-  if (!hasIllustration(species)) return undefined;
-  return { x: mirrored ? ILLUSTRATED_SIZE - 117 : 117, y: 104, width: 76, height: 27 };
+  if (!hasIllustration(species) || !isIllustratedSpecies(species)) return undefined;
+  return illustratedEyeRegion(species, mirrored);
 }
