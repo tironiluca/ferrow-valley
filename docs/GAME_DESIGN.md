@@ -161,4 +161,4 @@ Ordinary movement uses grounded footfalls rather than hops; gap-crossing wonders
 
 The people and companion retain their distinctive designs, with more natural proportions, quieter colours, softer drawing lines and matte shading in both field sprites and portraits.
 
-Creatures use quieter organic connections and matte pigment with preserved material distinctions, magical lighting and species silhouettes. Idle motion is subtle; battle and world balance are unchanged.
+Creatures use quieter organic connections and matte pigment with preserved material distinctions, magical lighting and species silhouettes. Idle motion is subtle; battle and world balance are unchanged. Creature portraits flex tails, wings and foliage with five grounded poses and occasional natural blinks; animation atlases are temporary and do not affect turn playback.

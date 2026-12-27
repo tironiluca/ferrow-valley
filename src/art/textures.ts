@@ -7,6 +7,7 @@ import { BATTLERS } from './battlers.ts';
 import { BUILDINGS, rockModel, ROCKS, wheel, type Building, type Open } from './buildings.ts';
 import type { Facing, PersonId } from './cast.ts';
 import { hash, hills } from './colour.ts';
+import { BLINK_FRAME, canBlink, livingFrame, MOTION_POSES, motionKind } from './creatureMotion.ts';
 import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { good } from './goods.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
@@ -223,6 +224,38 @@ export const scrollPicture = (name: keyof typeof SCROLLS): HTMLCanvasElement => 
 /** Drawn when somebody first needs it. Drawing a hundred at the start would make a phone wait for creatures it may never meet. */
 export const battler = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): string =>
   hang(scene, `stage/battler/${species}/${mirrored ? 'ally' : 'wild'}`, () => portrait(species, mirrored));
+
+/** Six small, equally sized frames per active creature; nothing is repainted on the game update loop. */
+export function livingCreature(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, world: boolean): string {
+  const key = `${world ? 'world' : 'stage'}/living/${species}/${mirrored}`;
+  if (scene.textures.exists(key)) return key;
+  const detail = world ? STAMP : DETAIL;
+  const base = world ? stamp(species) : portrait(species, mirrored);
+  const size = base.width;
+  const foot = 1 - PAD * detail / size;
+  const image = base.getContext('2d')!.getImageData(0, 0, size, size);
+  const canvas = document.createElement('canvas');
+  // A compact 3 × 2 atlas also fits the largest legendary portraits on mobile GPUs.
+  canvas.width = size * 3;
+  canvas.height = size * 2;
+  const ctx = canvas.getContext('2d')!;
+  const put = (frame: number, pixels: Uint8ClampedArray<ArrayBuffer>) =>
+    ctx.putImageData(new ImageData(pixels, size, size), frame % 3 * size, Math.floor(frame / 3) * size);
+  MOTION_POSES.forEach((amount, frame) => put(frame, livingFrame(image.data, size, foot, motionKind(species), amount, mirrored)));
+  if (canBlink(BATTLERS[species])) {
+    const closed = render(BATTLERS[species], mirrored, detail, true);
+    put(BLINK_FRAME, closed.pixels);
+  } else put(BLINK_FRAME, image.data);
+  const texture = scene.textures.addCanvas(key, canvas)!;
+  texture.setFilter(LINEAR);
+  for (let frame = 0; frame <= BLINK_FRAME; frame++) texture.add(frame, 0, frame % 3 * size, Math.floor(frame / 3) * size, size, size);
+  return key;
+}
+
+/** Map actors are discarded on a redraw; so are their animated atlases. Battle atlases use clearStage. */
+export function clearLivingWorld(scene: Phaser.Scene): void {
+  for (const key of scene.textures.getTextureKeys()) if (key.startsWith('world/living/')) scene.textures.remove(key);
+}
 
 /** Where the feet are, for setOrigin(). A bigger picture grows upwards and to both sides, so this depends on its size. */
 export const feetOf = (scene: Phaser.Scene, key: string): number =>

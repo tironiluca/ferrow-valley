@@ -415,7 +415,7 @@ export function eyesOf(sculpture: Sculpture, mirrored = false): { x: number; y: 
  *
  * `mirrored` turns the creature around, but not the light. `detail` is the number of pixels per unit: small pictures are much quicker.
  */
-export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL): Picture {
+export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, blink = false): Picture {
   const { parts, aura, size: sheet = 64 } = sculpture;
   const extra = growthOf(sculpture);
   const size = (sheet + extra + 2 * PAD) * detail;
@@ -463,7 +463,7 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL):
   const out = new Float64Array(4);
   for (const part of parts) {
     if ('glare' in part) {
-      paintEye(part.glare, each, detail, (at, colour, share, shines) => put(at, colour, share, 2, 0, 1, shines));
+      paintEye(part.glare, each, detail, (at, colour, share, shines) => put(at, colour, share, 2, 0, 1, shines), blink);
       continue;
     }
     const { form, tex, flat = false, glow = false, soft = false } = part;
@@ -722,6 +722,7 @@ function paintEye(
   each: Each,
   detail: number,
   put: (at: number, colour: Rgb, share: number, shines: number) => void,
+  blink = false,
 ): void {
   const luminous = pupil === 'none' || pupil === 'ring';
   const iris = luminous ? rgb(colour) : blend(rgb(colour), PAPER_TONE, 0.19);
@@ -733,6 +734,19 @@ function paintEye(
   };
   /** 1 inside, 0 outside, and in between on the pixel where the edge is. */
   const within = (far: number, radius: number) => Math.max(0, Math.min(1, (radius - far) * detail + 0.5));
+  // An organic closed lid is painted onto the face, rather than flattening the iris like a sticker.
+  if (blink && !luminous && !trail) {
+    each([x - w - h, y - w - h, x + w + h, y + w + h], (at, u, v) => {
+      const [dx, dy] = [u - x, v - y];
+      const [a, b] = [dx * cos + dy * sin, dy * cos - dx * sin];
+      const along = Math.abs(a) / w;
+      if (along > 1) return;
+      const curve = h * 0.30 * (1 - along * along);
+      const share = within(Math.abs(b - curve), Math.min(0.65, h * 0.25) * (0.4 + 0.6 * (1 - along)));
+      if (share > 0) put(at, LASH, share, 0);
+    });
+    return;
+  }
   if (trail) {
     const outer = tilt >= 0 ? -1 : 1;
     const [sx, sy] = [x + outer * w * 0.7 * cos, y + outer * w * 0.7 * sin];

@@ -122,6 +122,25 @@ Implementation: `src/art/sculpt.ts`, `src/art/battlers.ts`, `src/art/battlers/em
 `src/scenes/actorPresentation.ts`, `src/scenes/battlePresentation.ts`; tests in `tests/portraits.test.ts` and
 `tests/presentation.test.ts`.
 
+## 12. Living creature sprites
+
+The portrait now has five passing/extreme poses and an independently painted closed-eye pose. Tails and capes
+sway behind animals, wings flex at the outside edges, leafy crests bend with a slower rhythm, aquatic creatures
+undulate, and heavy armoured bodies move more deliberately. Ordinary animal eyes close for a moment every few
+seconds, staggered by species and actor; magical eyes and eyes with light trails stay lit. A small foot-anchored
+breath accompanies the local movement. There is no vertical jump, no extra particles and no new combat rule.
+
+The local horizontal deformation reuses the finished matte painting with alpha-aware interpolation, fixes the bottom
+portion of the drawing and preserves the canvas and pivot. Atlases are generated only for visible field creatures
+or the two active battle portraits, then reused. Battle actions restore the neutral portrait before their existing
+animations; swapping a creature frees its previous atlas. Map redraws and battle shutdown release the relevant
+atlases. Reduced motion uses the neutral sprite and does not create animated textures. Menus and evolution retain
+their original static portraits. These are family-level idle poses rather than hand-drawn attack or walking cycles
+for every species.
+
+Implementation: `src/art/creatureMotion.ts`, `src/art/sculpt.ts`, `src/art/textures.ts`, `src/scenes/Actors.ts`,
+`src/scenes/BattleScene.ts`, `src/scenes/OverworldScene.ts`; tests in `tests/creatureMotion.test.ts`.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.

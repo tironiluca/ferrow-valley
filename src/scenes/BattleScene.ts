@@ -16,6 +16,7 @@ import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
 import { isBeast, type LegendId } from '../data/legends.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
 import { Backdrop } from './Backdrop.ts';
+import { LivingCreature } from './Actors.ts';
 import { calm, pageSize, usePageSize } from './screen.ts';
 import { idleStretch } from './battlePresentation.ts';
 import { Strikes, type Spot } from './Strikes.ts';
@@ -71,6 +72,7 @@ export class BattleScene extends Phaser.Scene {
   private foe!: SpeciesId;
   private grades: Record<Side, Grade> = { wild: 'C', ally: 'C' };
   private sprites!: Record<Side, Phaser.GameObjects.Image>;
+  private living: Partial<Record<Side, LivingCreature>> = {};
   private auras!: Record<Side, Phaser.GameObjects.Image>;
   private flicker = 0;
   /** One close-up per attack is enough. */
@@ -90,6 +92,7 @@ export class BattleScene extends Phaser.Scene {
 
   create(data: BattleData): void {
     this.idleBase = undefined;
+    this.living = {};
     this.lessons = { ...data.lessons };
     this.onLesson = data.onLesson;
     this.state = startBattle(data.party, data.wild, data.setup);
@@ -132,6 +135,7 @@ export class BattleScene extends Phaser.Scene {
       const sprite = this.sprites[side];
       const base = this.idleBase?.[side];
       if (base && sprite.alpha > 0) {
+        this.living[side]?.live(now);
         const stretch = idleStretch(now, base.age, side === 'ally' ? 0 : 0.37, quiet);
         sprite.setScale(base.x * stretch.x, base.y * stretch.y);
       }
@@ -147,9 +151,11 @@ export class BattleScene extends Phaser.Scene {
   /** Puts somebody on the stage. Every picture has its own size, so the feet have to be found again. */
   private dress(side: Side, creature: Creature): void {
     const { species } = creature;
+    this.living[side]?.release();
     const key = battler(this, species, side === 'ally');
     this.grades[side] = gradeOf(creature);
     this.sprites[side].setTexture(key).setOrigin(0.5, feetOf(this, key)).setData('species', species);
+    this.living[side] = new LivingCreature(this, this.sprites[side], species, side === 'ally', false, side === 'ally' ? 13 : 29);
     this.glow(side);
   }
 
@@ -306,6 +312,7 @@ export class BattleScene extends Phaser.Scene {
     } finally {
       if (this.idleBase) for (const side of SIDES) {
         const base = this.idleBase[side];
+        this.living[side]?.rest();
         this.sprites[side].setScale(base.x, base.y);
       }
       this.idleBase = undefined;

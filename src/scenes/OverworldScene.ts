@@ -7,7 +7,7 @@ import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
-import { building, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
+import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { favourRare, rollEncounter, rollWild } from '../core/encounter.ts';
@@ -50,7 +50,7 @@ import { canKeep, keep } from '../saves.ts';
 import { goTo, legendJoined, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
-import { breathe, Cat, Person } from './Actors.ts';
+import { breathe, Cat, LivingCreature, Person } from './Actors.ts';
 import { Ambience } from './Ambience.ts';
 import type { BattleData } from './BattleScene.ts';
 import { Darkness } from './Darkness.ts';
@@ -110,6 +110,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private people = new Map<NpcId, Phaser.GameObjects.Sprite>();
   /** Those of them who are people, and look up when you come close. */
   private folk = new Map<PersonNpc, Person>();
+  private living: LivingCreature[] = [];
   /** What is lying around here, and what you see of it. */
   private hoard: { treasure: Treasure; image: Phaser.GameObjects.Image | Phaser.GameObjects.Container }[] = [];
   private talkingTo: NpcId | undefined;
@@ -218,6 +219,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.cat.actor.live(now, this.cat.moving);
     this.passenger.live(now, false);
     for (const [id, person] of this.folk) person.live(now, id === this.talkingTo && this.ui.speaking);
+    for (const creature of this.living) creature.live(now);
     // Nobody sees you. You see yourself a little, or you would walk into things.
     this.hero.sprite.setAlpha(this.session.unseen > 0 ? 0.5 : 1);
     // Once you are there, the arrow is only in the way of a face.
@@ -1431,6 +1433,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.tufts.clear();
     this.people.clear();
     this.folk.clear();
+    this.living = [];
+    clearLivingWorld(this);
     this.wheel = undefined;
     this.falls = [];
     this.hoard = [];
@@ -1683,7 +1687,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   private buildCreature(species: SpeciesId, x: number, y: number): Phaser.GameObjects.Sprite {
     const key = look.creature(this, species);
-    return this.add.sprite(x, y, key).setOrigin(0.5, feetOf(this, key)).setScale(PAINTED.scale);
+    const sprite = this.add.sprite(x, y, key).setOrigin(0.5, feetOf(this, key)).setScale(PAINTED.scale);
+    this.living.push(new LivingCreature(this, sprite, species, false, true, Math.round(x + y)));
+    return sprite;
   }
   private buildPerson(id: PersonNpc, x: number, y: number, looksAway = false): Phaser.GameObjects.Sprite {
     const person = new Person(this, looksLike(id), x, y, looksAway ? 'up' : 'down');

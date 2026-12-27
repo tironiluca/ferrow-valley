@@ -68,8 +68,8 @@ design decisions are written down as [lessons](#learn-from-it).
 The party HUD shows portraits, health and experience on larger screens, and compact health-ring portraits on phones.
 The active leader has a gold outline. The main menu uses familiar symbols beside the written options.
 Small houses are framed as complete rooms, with a closer view when the screen allows.
-Battle creatures breathe while you choose and react to the direction of a hit; reduced-motion preferences suppress those effects.
-In the world, people, young creatures and giants have different idle rhythms; reduced motion also suppresses their breathing.
+Battle creatures breathe, blink and flex tails, wings or foliage while you choose; they react to the direction of a hit. Reduced-motion preferences suppress decorative motion.
+In the world, people, young creatures and giants have different idle rhythms; stationary creatures share the planted pose animations from battle.
 Walking uses alternating footfalls with a steady body height; only a deliberate gap-crossing wonder lifts the hero.
 The cast has more natural storybook proportions, tapered cloth and limbs, matte shadows and quieter eyes; Lancelynx has a more feline silhouette.
 Creature portraits use a warmer, matte paint pass with softened organic joints, fine coloured ink and subdued ordinary eye glints; magical lights and constructed armour remain distinct.

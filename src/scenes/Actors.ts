@@ -1,7 +1,10 @@
 import type Phaser from 'phaser';
 import type { CatPose } from '../art/folk.ts';
 import type { Facing, PersonId } from '../art/cast.ts';
-import { look, PAINTED } from '../art/textures.ts';
+import { look, PAINTED, livingCreature } from '../art/textures.ts';
+import { BATTLERS } from '../art/battlers.ts';
+import { canBlink, creatureFrame, motionKind, motionSeed, type MotionKind } from '../art/creatureMotion.ts';
+import type { SpeciesId } from '../core/types.ts';
 import { worldBreath, type ActorKind } from './actorPresentation.ts';
 import { calm } from './screen.ts';
 
@@ -21,6 +24,59 @@ export function breathe(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, 
 
 const BLINK = 130;
 const between = (from: number, to: number): number => from + Math.random() * (to - from);
+
+/** The same planted pose frames are used by creatures on the map and in battle. */
+export class LivingCreature {
+  private readonly scene: Phaser.Scene;
+  readonly sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+  private readonly species: SpeciesId;
+  private readonly mirrored: boolean;
+  private readonly world: boolean;
+  private readonly restKey: string;
+  private readonly kind: MotionKind;
+  private readonly seed: number;
+  private readonly blink: boolean;
+  private atlas: string | undefined;
+
+  constructor(
+    scene: Phaser.Scene,
+    sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite,
+    species: SpeciesId,
+    mirrored: boolean,
+    world: boolean,
+    salt = 0,
+  ) {
+    this.scene = scene;
+    this.sprite = sprite;
+    this.species = species;
+    this.mirrored = mirrored;
+    this.world = world;
+    this.restKey = sprite.texture.key;
+    this.kind = motionKind(species);
+    this.seed = motionSeed(species, salt);
+    this.blink = canBlink(BATTLERS[species]);
+  }
+
+  live(now: number): void {
+    if (!this.sprite.active || !this.sprite.scene) return;
+    if (calm()) return this.rest();
+    if (!this.sprite.visible || this.sprite.alpha <= 0) return;
+    this.atlas ??= livingCreature(this.scene, this.species, this.mirrored, this.world);
+    const frame = creatureFrame(now, this.kind, this.seed, this.blink, false);
+    if (this.sprite.texture.key !== this.atlas || String(this.sprite.frame.name) !== String(frame)) this.sprite.setTexture(this.atlas, frame);
+  }
+
+  rest(): void {
+    if (this.sprite.texture.key !== this.restKey) this.sprite.setTexture(this.restKey);
+  }
+
+  /** Battle switches free the previous large atlas; world actors share atlases until the map is rebuilt. */
+  release(): void {
+    this.rest();
+    if (this.atlas && !this.world) this.scene.textures.remove(this.atlas);
+    this.atlas = undefined;
+  }
+}
 /** Eyes open for a few seconds, shut for a moment. Now and then twice, like everybody. */
 class Eyes {
   private next = between(800, 4000);
