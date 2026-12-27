@@ -151,6 +151,12 @@ mechanics are unchanged. These original drawings retain the matte painterly rend
 
 Implementation: `src/art/battlers/plain.ts`, `src/art/battlers/tide.ts`, `src/art/battlers/moss.ts`.
 
+## 14. Grounded battle reactions
+
+A successful vow now earns a small bow; healing gets a relaxed breath. Neither reaction lifts the creature from
+the ground or relies on a repeated celebratory hop. Reduced motion leaves the sprite still. Existing attack playback,
+effects, verdicts and healing rules stay intact.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.

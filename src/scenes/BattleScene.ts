@@ -522,7 +522,7 @@ export class BattleScene extends Phaser.Scene {
         if (event.drained) await this.magic((s) => s.drain(this.spot(event.side === 'ally' ? 'wild' : 'ally'), this.spot(event.side), event.drained!));
         this.ui.setHp(event.side, event.hp);
         void this.magic((s) => s.bless(this.spot(event.side), 'moss'));
-        await this.tween({ targets: this.sprites[event.side], y: '-=10', duration: 140, yoyo: true, repeat: 1 });
+        await this.groundedReaction(event.side, false);
         return this.ui.announce(text.heals(who(event.side)));
       case 'grit':
         return this.ui.announce(text.grit(who('ally')));
@@ -660,12 +660,27 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(380);
     if (accepted) {
       this.tweens.add({ targets: vow, y: wild.y - wild.displayHeight / 2, scale: 0, duration: 240 });
-      await this.tween({ targets: wild, y: '-=26', duration: 150, yoyo: true, repeat: 1, ease: 'Quad.out' });
+      await this.groundedReaction('wild', true);
     } else {
       await this.tween({ targets: vow, x: ally.x + ally.displayWidth, y: ally.y, angle: -200, alpha: 0, duration: 380, ease: 'Quad.in' });
     }
     vow.destroy();
     await verdict();
+  }
+
+  /** Relief is a long breath; agreement is a small bow. Neither lifts the creature off the stage. */
+  private async groundedReaction(side: Side, bow: boolean): Promise<void> {
+    if (calm()) return this.wait(90);
+    const sprite = this.sprites[side];
+    await this.tween({
+      targets: sprite,
+      scaleY: sprite.scaleY * (bow ? 0.965 : 1.025),
+      angle: sprite.angle + (bow ? (side === 'ally' ? 3 : -3) : 0),
+      duration: bow ? 220 : 240,
+      hold: 60,
+      yoyo: true,
+      ease: 'Sine.inOut',
+    });
   }
 
   /** Where somebody stands, and how big they are without the empty space around them. */
