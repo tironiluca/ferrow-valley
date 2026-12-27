@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bestiary } from '../scripts/bestiary.ts';
+import { digest, portraitSource } from '../scripts/bestiary-art.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES, totalOf } from '../src/data/creatures.ts';
 
@@ -18,6 +19,13 @@ describe('docs/BESTIARY.md', () => {
       expect(text, id).toContain(`| **${SPECIES[id].name}** |`);
       expect(existsSync(file(`images/bestiary/${id}.webp`)), id).toBe(true);
     }
+  });
+
+  it('keeps the artwork current and complete. If this fails: npm run bestiary:art', () => {
+    const manifest = JSON.parse(readFileSync(file('images/bestiary/manifest.json'), 'utf8'));
+    expect(manifest.source).toBe(portraitSource());
+    expect(Object.keys(manifest.portraits).sort()).toEqual([...ALL].sort());
+    for (const id of ALL) expect(digest(readFileSync(file(`images/bestiary/${id}.webp`))), id).toBe(manifest.portraits[id]);
   });
 
   it('adds up all eight stats, and growing up is always worth it', () => {

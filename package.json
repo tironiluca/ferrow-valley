@@ -16,7 +16,8 @@
     "test": "vitest run --testTimeout=20000",
     "balance": "node scripts/balance.ts",
     "progression": "node scripts/progression.ts",
-    "bestiary": "node scripts/bestiary.ts"
+    "bestiary": "node scripts/bestiary.ts",
+    "bestiary:art": "node scripts/bestiary-art.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",

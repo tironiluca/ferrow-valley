@@ -145,8 +145,8 @@ Implementation: `src/art/creatureMotion.ts`, `src/art/sculpt.ts`, `src/art/textu
 
 ![Six actual creature renders before and after the storybook art pass](images/creature-before-after.png)
 
-The comparison uses the original creature renderer at branch commit `3da3da92e5c6` and the storybook sprite pass at
-`a12e30ba3576`. Each pair uses the same scale and neutral pose; it is a record of the in-game artwork, not concept art.
+The comparison uses the original creature renderer at branch commit `3da3da92e5c6` and the connected-anatomy pass at
+`f58a66b81c96`. Each pair uses the same scale and neutral pose; it is a record of the in-game artwork, not concept art.
 
 Sootkit has a cleaner feline profile, continuous back and tail, tapered paws, quieter whiskers, and a worn cloth hat.
 Weirling has a longer, connected otter torso, a more natural snout, curved water and a broad wet tail. Thatchling wears
@@ -163,6 +163,8 @@ the ground or relies on a repeated celebratory hop. Reduced motion leaves the sp
 effects, verdicts and healing rules stay intact.
 
 ## 15. Connected anatomy and articulated action poses
+
+![Lancelynx neutral, attack, defence, hit and walking poses from the game renderer](images/lancelynx-action-poses.png)
 
 Shoulders, hips and necks now blend through a wider shared pigment wash. Organic coverage is tracked separately
 from metal, wood, roof and cloth coverage, so same-material overlaps lose their artificial dark seam without
@@ -186,6 +188,14 @@ Implementation: `src/art/creatureActions.ts`, `src/art/sculpt.ts`, `src/art/text
 `src/art/battlers/tide.ts`, `src/scenes/Actors.ts`, `src/scenes/BattleScene.ts`, `src/scenes/NightOnTheDam.ts`.
 Tests in `tests/creatureActions.test.ts` check a connected silhouette on every Lancelynx pose, fixed canvas, grounded
 family actions, and alternating step phases.
+
+## 16. Keep the illustrated bestiary current
+
+All 107 transparent WebP portraits are rendered at the same detail as the in-game Roll of Honour, using the
+current creature drawings and pigment renderer. Run `npm run bestiary:art` after changing creature artwork
+(requires ImageMagick with WebP support). The portrait manifest records the renderer fingerprint and every
+image checksum; the bestiary test catches a stale source fingerprint or a missing/changed portrait.
+Run `npm run bestiary` separately for changes to stats or descriptions.
 
 ## Next visual passes
 

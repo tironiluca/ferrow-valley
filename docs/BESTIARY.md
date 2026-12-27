@@ -4,6 +4,8 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
+Portraits use the current game renderer. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
+
 ## 👑 Legends
 
 There are 6, and they don’t grow into anything. Three of them are beasts, far above everybody else: the best total without a crown is **146.8**. They don’t hide. They wait in spring, for whoever has enough laurels, and they stay until one of your vows convinces them.
