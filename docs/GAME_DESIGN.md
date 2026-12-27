@@ -160,3 +160,5 @@ whether asking creatures to join you is fun.
 Ordinary movement uses grounded footfalls rather than hops; gap-crossing wonders retain their distinct leap animation. This is presentation only, not a change to the field rules.
 
 The people and companion retain their distinctive designs, with more natural proportions, quieter colours, softer drawing lines and matte shading in both field sprites and portraits.
+
+Creatures use quieter organic connections and matte pigment with preserved material distinctions, magical lighting and species silhouettes. Idle motion is subtle; battle and world balance are unchanged.

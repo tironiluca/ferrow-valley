@@ -10,12 +10,12 @@ export type ActorKind = 'person' | 'creature' | 'oxbough' | 'legend';
 export function worldBreath(kind: ActorKind, reducedMotion: boolean, age = 0): Breath | undefined {
   if (reducedMotion) return undefined;
   switch (kind) {
-    case 'person': return { stretch: 0.977, duration: 950 };
-    case 'oxbough': return { stretch: 0.985, duration: 2800 };
-    case 'legend': return { stretch: 0.975, duration: 1900 };
+    case 'person': return { stretch: 0.992, duration: 950 };
+    case 'oxbough': return { stretch: 0.994, duration: 2800 };
+    case 'legend': return { stretch: 0.991, duration: 1900 };
     case 'creature': {
       const stage = Math.max(0, Math.min(2, age));
-      return { stretch: 1.035 - stage * 0.006, duration: 750 + stage * 200 };
+      return { stretch: 1.014 - stage * 0.003, duration: 750 + stage * 200 };
     }
   }
 }

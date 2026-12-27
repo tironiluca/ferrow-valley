@@ -64,6 +64,7 @@ In battaglia le creature respirano mentre scegli e reagiscono alla direzione di 
 Nel mondo, persone, creature e giganti respirano con ritmi differenti; anche questi movimenti si disattivano con il movimento ridotto.
 Quando si cammina i piedi si alternano senza saltellare; solo il prodigio che attraversa un varco solleva l’eroe.
 I personaggi hanno proporzioni più naturali, abiti e arti affusolati, ombre opache e occhi meno lucidi; Lancelynx ha una silhouette più felina.
+I ritratti delle creature hanno una resa più calda e opaca, giunture organiche meno marcate, contorni colorati e riflessi discreti negli occhi; le luci magiche e le armature restano riconoscibili.
 Ogni paesaggio ha luce e atmosfera proprie, dai petali dei prati alla nebbia della cascata e ai fiocchi d’inverno.
 Una nuova partita si apre con una copertina illustrata; con un salvataggio già avviato si torna direttamente nella valle.
 Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.

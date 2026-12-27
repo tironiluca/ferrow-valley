@@ -26,7 +26,7 @@ function atAge(sculpture: Sculpture, stage: number): Sculpture {
       if (!('glare' in part)) return part;
       const { glare } = part;
       const { w, h, tilt, lid, pupil } = glare;
-      return { glare: { ...glare, tilt: tilt * FROWN[stage]!, lid: lid * FROWN[stage]!, ...(small && { w: w * 1.1, h: Math.max(h, Math.min(h * 1.3, w * 0.95)), pupil: pupil === 'slit' ? 'dot' : pupil }) } };
+      return { glare: { ...glare, tilt: tilt * FROWN[stage]!, lid: lid * FROWN[stage]!, ...(small && { w: w * 1.02, h: Math.max(h, Math.min(h * 1.1, w * 0.95)), pupil: pupil === 'slit' ? 'dot' : pupil }) } };
     }),
   };
 }

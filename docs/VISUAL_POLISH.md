@@ -106,6 +106,22 @@ body and a smaller head, with the familiar red scarf, stripes, tail, sitting and
 upward without moving its foot anchor. Dialogue portraits use the same geometry and paint as the map.
 Procedural source: `src/art/folk.ts`, `src/art/brush.ts`. No external or copied assets.
 
+## 11. Creature paint and organic silhouettes
+
+All 107 species and the giant Oxbough use the same matte portrait renderer. Warm restrained highlights, less contrast
+in curved shadows, and a softer coloured contour reduce the moulded-plastic look. Overlapping organic parts with a
+similar pigment meet in a shallow crease; metal, wood, roofs and woven garments keep their deliberate seams.
+Ordinary eyes have one quiet glint, not an aura. Creatures that genuinely emit light keep their magical glow and
+the grade-dependent aura remains governed by the existing rules. The painterly surface does not change hitboxes,
+species data or saves. The portrait renderer still tests every species, mirrored silhouettes and unique eyes.
+
+Lancelynx and Peatchick receive hand-authored silhouette revisions: a longer feline body, draped cape and restrained
+expression for the squire, and coherent leaf plumage for the bird in its cracked pot. Both keep their original
+identities and props. Idle breathing is more subtle in the world and battles to avoid rubber-like squash.
+Implementation: `src/art/sculpt.ts`, `src/art/battlers.ts`, `src/art/battlers/ember.ts`, `src/art/battlers/moss.ts`,
+`src/scenes/actorPresentation.ts`, `src/scenes/battlePresentation.ts`; tests in `tests/portraits.test.ts` and
+`tests/presentation.test.ts`.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.
