@@ -2,7 +2,9 @@ import type Phaser from 'phaser';
 import type { CatPose } from '../art/folk.ts';
 import type { Facing, PersonId } from '../art/cast.ts';
 import { look, PAINTED, livingCreature, creatureAction, clearCreatureActions } from '../art/textures.ts';
-import type { ActionPose, CreaturePose } from '../art/creatureActions.ts';
+import { stepPose, type ActionPose, type CreaturePose } from '../art/creatureActions.ts';
+import { illustratedWalkPose, needsPassing } from '../art/illustrationFrames.ts';
+import { hasIllustration } from '../art/illustrations.ts';
 import { BATTLERS } from '../art/battlers.ts';
 import { canBlink, creatureFrame, motionKind, motionSeed, type MotionKind } from '../art/creatureMotion.ts';
 import type { SpeciesId } from '../core/types.ts';
@@ -55,7 +57,7 @@ export class LivingCreature {
     this.restKey = sprite.texture.key;
     this.kind = motionKind(species);
     this.seed = motionSeed(species, salt);
-    this.blink = canBlink(BATTLERS[species]);
+    this.blink = hasIllustration(species) || canBlink(BATTLERS[species]);
   }
 
   live(now: number): void {
@@ -75,6 +77,11 @@ export class LivingCreature {
   prepare(poses: readonly ActionPose[]): void {
     if (calm()) return;
     for (const pose of poses) creatureAction(this.scene, this.species, this.mirrored, this.world, pose);
+    if (hasIllustration(this.species) && needsPassing(poses)) creatureAction(this.scene, this.species, this.mirrored, this.world, 'passing');
+  }
+
+  walk(progress: number, reverse = false, cycles = 1): void {
+    this.pose(hasIllustration(this.species) ? illustratedWalkPose(progress, reverse, cycles) : stepPose(progress, reverse, cycles));
   }
 
   pose(pose: CreaturePose): void {

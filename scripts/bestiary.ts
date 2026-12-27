@@ -76,7 +76,7 @@ export function bestiary(): string {
     '# Bestiary',
     `<!-- Made by scripts/bestiary.ts. Don't edit this file: change src/data/creatures.ts and run "npm run bestiary". -->`,
     `All ${ALL.length} creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.`,
-    'Portraits use the current game renderer. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).',
+    'Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).',
     legends(),
     '## How to read it',
     [

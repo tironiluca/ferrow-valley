@@ -4,7 +4,7 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
-Portraits use the current game renderer. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
+Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
 
 ## 👑 Legends
 

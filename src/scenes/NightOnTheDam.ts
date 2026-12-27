@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { feetOf, look, PAINTED, stamp, texture } from '../art/textures.ts';
-import { stepPose } from '../art/creatureActions.ts';
 import { balanceOf, fitOf, isOver, nightfall, rested, takeTurn, type Night, type Trouble, type Turn } from '../core/night.ts';
 import { MAX_SPEND } from '../core/battle.ts';
 import type { Light } from '../core/light.ts';
@@ -185,7 +184,7 @@ export class NightOnTheDam {
     let working: Phaser.Time.TimerEvent | undefined;
     let ready = false;
     scene.tweens.add({ targets: sprite, x: at.x, y: at.y + 4, duration: 520, ease: 'Sine.inOut',
-      onUpdate: (tween) => actor.pose(stepPose(tween.progress, false, 2)),
+      onUpdate: (tween) => actor.walk(tween.progress, false, 2),
       onComplete: () => {
         actor.pose('guard');
         if (!calm()) working = scene.time.addEvent({ delay: 270, loop: true, callback: () => { ready = !ready; actor.pose(ready ? 'ready' : 'guard'); } });

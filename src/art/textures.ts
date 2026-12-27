@@ -11,6 +11,7 @@ import { BLINK_FRAME, canBlink, livingFrame, MOTION_POSES, motionKind } from './
 import { actionPicture, type ActionPose } from './creatureActions.ts';
 import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { good } from './goods.ts';
+import { hasIllustration, illustrationCanvas, illustrationEyes, illustrationPicture } from './illustrations.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
 import { SPRING, tiltLand } from './ledges.ts';
@@ -171,8 +172,12 @@ const finished = new Map<string, { picture: Picture; canvas: HTMLCanvasElement }
 const KEPT = 16;
 function finish(species: SpeciesId, mirrored: boolean) {
   const key = `${species}/${mirrored}`;
-  const picture = finished.get(key)?.picture ?? render(BATTLERS[species], mirrored);
-  const found = finished.get(key) ?? { picture, canvas: print(picture.size, picture.size, picture.pixels) };
+  let found = finished.get(key);
+  if (!found) {
+    const illustrated = illustrationCanvas(species, 'rest', mirrored, DETAIL);
+    const picture = illustrated ? illustrationPicture(illustrated) : render(BATTLERS[species], mirrored);
+    found = { picture, canvas: illustrated ?? print(picture.size, picture.size, picture.pixels) };
+  }
   finished.delete(key);
   finished.set(key, found);
   for (const old of [...finished.keys()].slice(0, -KEPT)) finished.delete(old);
@@ -186,8 +191,12 @@ const stamps = new Map<SpeciesId, HTMLCanvasElement>();
 export function stamp(species: SpeciesId): HTMLCanvasElement {
   let found = stamps.get(species);
   if (!found) {
-    const { size, pixels } = render(BATTLERS[species], false, STAMP);
-    stamps.set(species, (found = print(size, size, pixels)));
+    found = illustrationCanvas(species, 'rest', false, STAMP);
+    if (!found) {
+      const { size, pixels } = render(BATTLERS[species], false, STAMP);
+      found = print(size, size, pixels);
+    }
+    stamps.set(species, found);
   }
   return found;
 }
@@ -242,11 +251,18 @@ export function livingCreature(scene: Phaser.Scene, species: SpeciesId, mirrored
   const ctx = canvas.getContext('2d')!;
   const put = (frame: number, pixels: Uint8ClampedArray<ArrayBuffer>) =>
     ctx.putImageData(new ImageData(pixels, size, size), frame % 3 * size, Math.floor(frame / 3) * size);
-  MOTION_POSES.forEach((amount, frame) => put(frame, livingFrame(image.data, size, foot, motionKind(species), amount, mirrored)));
-  if (canBlink(BATTLERS[species])) {
-    const closed = render(BATTLERS[species], mirrored, detail, true);
-    put(BLINK_FRAME, closed.pixels);
-  } else put(BLINK_FRAME, image.data);
+  if (hasIllustration(species)) {
+    // Illustrated figures hold their proportions instead of stretching or warping the painting.
+    MOTION_POSES.forEach((_, frame) => put(frame, image.data));
+    const blink = illustrationCanvas(species, 'blink', mirrored, detail)!;
+    put(BLINK_FRAME, blink.getContext('2d')!.getImageData(0, 0, size, size).data);
+  } else {
+    MOTION_POSES.forEach((amount, frame) => put(frame, livingFrame(image.data, size, foot, motionKind(species), amount, mirrored)));
+    if (canBlink(BATTLERS[species])) {
+      const closed = render(BATTLERS[species], mirrored, detail, true);
+      put(BLINK_FRAME, closed.pixels);
+    } else put(BLINK_FRAME, image.data);
+  }
   const texture = scene.textures.addCanvas(key, canvas)!;
   texture.setFilter(LINEAR);
   for (let frame = 0; frame <= BLINK_FRAME; frame++) texture.add(frame, 0, frame % 3 * size, Math.floor(frame / 3) * size, size, size);
@@ -261,11 +277,14 @@ export function clearLivingWorld(scene: Phaser.Scene): void {
 const actionPrefix = (species: SpeciesId, mirrored: boolean, world: boolean) => `${world ? 'world' : 'stage'}/action/${species}/${mirrored}/`;
 
 /** Render/calculate each action once on demand; the same frame can be used repeatedly without repainting. */
-export function creatureAction(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, world: boolean, pose: ActionPose): string {
+export function creatureAction(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, world: boolean, pose: ActionPose | 'passing'): string {
   const key = actionPrefix(species, mirrored, world) + pose;
   return hang(scene, key, () => {
     const detail = world ? STAMP : DETAIL;
+    const painted = illustrationCanvas(species, pose, mirrored, detail);
+    if (painted) return painted;
     const base = world ? stamp(species) : portrait(species, mirrored);
+    if (pose === 'passing') return base;
     const size = base.width;
     const pixels = base.getContext('2d')!.getImageData(0, 0, size, size).data;
     return print(size, size, actionPicture(species, BATTLERS[species], { size, pixels }, detail, pose, mirrored));
@@ -317,7 +336,7 @@ export function clearStage(scene: Phaser.Scene): void {
 export function cutIn(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, width: number, height: number): string {
   const { canvas: face } = finish(species, mirrored);
   const { aura: light } = BATTLERS[species];
-  const eyes = eyesOf(BATTLERS[species], mirrored);
+  const eyes = illustrationEyes(species, mirrored) ?? eyesOf(BATTLERS[species], mirrored);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

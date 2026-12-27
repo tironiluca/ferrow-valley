@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BATTLERS } from '../art/battlers.ts';
-import { stepPose } from '../art/creatureActions.ts';
+import { hasIllustration } from '../art/illustrations.ts';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, savesUp, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
@@ -137,7 +137,7 @@ export class BattleScene extends Phaser.Scene {
       const base = this.idleBase?.[side];
       if (base && sprite.alpha > 0) {
         this.living[side]?.live(now);
-        const stretch = idleStretch(now, base.age, side === 'ally' ? 0 : 0.37, quiet);
+        const stretch = idleStretch(now, base.age, side === 'ally' ? 0 : 0.37, quiet || hasIllustration(this.speciesOf(side)));
         sprite.setScale(base.x * stretch.x, base.y * stretch.y);
       }
       const { x, y, scaleX, scaleY, angle, alpha } = sprite;
@@ -718,7 +718,7 @@ export class BattleScene extends Phaser.Scene {
       actor?.pose('ready');
       await this.wait(close ? 110 : 140);
       if (close) {
-        await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: 240, ease: 'Sine.inOut', onUpdate: (tween) => actor?.pose(stepPose(tween.progress)) });
+        await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: 240, ease: 'Sine.inOut', onUpdate: (tween) => actor?.walk(tween.progress) });
       } else {
         await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, duration: 90, ease: 'Sine.out' });
       }
@@ -731,7 +731,7 @@ export class BattleScene extends Phaser.Scene {
       await this.strikes.strike(move, from, to, glory);
       // Wait until both creatures are home before the idle loop can remember their stage layout.
       await Promise.all([dodge, this.tween({ targets: attacker, ...home, duration: close ? 250 : 140, ease: 'Sine.inOut',
-        ...(close && { onUpdate: (tween: Phaser.Tweens.Tween) => actor?.pose(stepPose(tween.progress, true)) }),
+        ...(close && { onUpdate: (tween: Phaser.Tweens.Tween) => actor?.walk(tween.progress, true) }),
       })]);
     } finally {
       actor?.rest();

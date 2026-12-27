@@ -3,7 +3,7 @@ import { motionKind, type MotionKind } from './creatureMotion.ts';
 import { PAD, render, type Part, type Picture, type Point, type RigGroup, type Sculpture } from './sculpt.ts';
 
 export type ActionPose = 'ready' | 'strike' | 'guard' | 'recoil' | 'step-left' | 'step-right';
-export type CreaturePose = ActionPose | 'rest';
+export type CreaturePose = ActionPose | 'rest' | 'passing';
 export const ACTION_POSES = ['ready', 'strike', 'guard', 'recoil', 'step-left', 'step-right'] as const satisfies readonly ActionPose[];
 const clamp = (n: number): number => Math.max(0, Math.min(1, n));
 const smooth = (n: number): number => { const t = clamp(n); return t * t * (3 - 2 * t); };

@@ -141,12 +141,12 @@ for every species.
 Implementation: `src/art/creatureMotion.ts`, `src/art/sculpt.ts`, `src/art/textures.ts`, `src/scenes/Actors.ts`,
 `src/scenes/BattleScene.ts`, `src/scenes/OverworldScene.ts`; tests in `tests/creatureMotion.test.ts`.
 
-## 13. More individual creature drawings
+## 13. Earlier individual creature drawings (historical comparison)
 
 ![Six actual creature renders before and after the storybook art pass](images/creature-before-after.png)
 
 The comparison uses the original creature renderer at branch commit `3da3da92e5c6` and the connected-anatomy pass at
-`f58a66b81c96`. Each pair uses the same scale and neutral pose; it is a record of the in-game artwork, not concept art.
+`f58a66b81c96`. Each pair uses the same scale and neutral pose; it is a historical record of actual in-game artwork, not concept art. Lancelynx has since been replaced by the illustration below.
 
 Sootkit has a cleaner feline profile, continuous back and tail, tapered paws, quieter whiskers, and a worn cloth hat.
 Weirling has a longer, connected otter torso, a more natural snout, curved water and a broad wet tail. Thatchling wears
@@ -162,9 +162,9 @@ A successful vow now earns a small bow; healing gets a relaxed breath. Neither r
 the ground or relies on a repeated celebratory hop. Reduced motion leaves the sprite still. Existing attack playback,
 effects, verdicts and healing rules stay intact.
 
-## 15. Connected anatomy and articulated action poses
+## 15. Earlier connected anatomy and articulated action poses
 
-![Lancelynx neutral, attack, defence, hit and walking poses from the game renderer](images/lancelynx-action-poses.png)
+This procedural pass remains the fallback if illustrated artwork cannot be decoded; the active Lancelynx uses the full-frame illustrations in §18.
 
 Shoulders, hips and necks now blend through a wider shared pigment wash. Organic coverage is tracked separately
 from metal, wood, roof and cloth coverage, so same-material overlaps lose their artificial dark seam without
@@ -192,7 +192,7 @@ family actions, and alternating step phases.
 ## 16. Keep the illustrated bestiary current
 
 All 107 transparent WebP portraits are rendered at the same detail as the in-game Roll of Honour, using the
-current creature drawings and pigment renderer. Run `npm run bestiary:art` after changing creature artwork
+current creature drawings, pigment renderer and any approved illustrated atlas. Run `npm run bestiary:art` after changing creature artwork
 (requires ImageMagick with WebP support). The portrait manifest records the renderer fingerprint and every
 image checksum; the bestiary test catches a stale source fingerprint or a missing/changed portrait.
 Run `npm run bestiary` separately for changes to stats or descriptions.
@@ -206,6 +206,34 @@ information. The screenshot save-state levels and percentages are examples, not 
 The same image paths are preserved so existing README links still work. These are gameplay captures,
 not concept images.
 
+## 18. Individually illustrated creatures: Lancelynx pilot
+
+![Original, rejected smooth procedural version, and approved illustrated Lancelynx at the same in-game size](images/lancelynx-illustration-comparison.png)
+
+The soft procedural pass lost the character's distinct face, strong silhouette and texture. The new approved
+direction is richer, individually illustrated creature artwork with coherent anatomy, expressive eyes, distinctive
+poses, and readable accessories. Lancelynx is the first pilot; the other 106 creatures are unchanged for now.
+
+![Nine full-body battle and walking illustrations, extracted directly from the in-game atlas](images/lancelynx-action-poses.png)
+
+The local transparent WebP atlas contains nine full-body 308 × 308 frames: neutral, anticipation, strike, shield
+guard, recoil, two walking contacts, passing and a blink. All frames register at the same 288px planted-foot line,
+and each depicts an attached body and a held shield rather than moving independent cut-out limbs. During an
+ordinary walk, contact and passing frames alternate; each has a planted paw. The neutral art remains still apart
+from the blink; reduced motion uses neutral only. The portrait, team icons, field creature textures, aura mask and
+battle close-up use the same illustration. The separate little overworld companion continues its existing walking
+animation and is not redesigned in this pilot.
+
+The atlas is generated artwork approved as the visual direction and prepared for the game's fixed canvases. It is
+bundled in the self-contained HTML and decoded before the UI starts. If decoding fails, the original procedural
+drawing remains a complete fallback. The bestiary export uses its neutral frame and includes the atlas in the
+freshness fingerprint. Combat, species data, levels, save format and encounter rules are unchanged.
+
+Implementation: `src/art/illustrated/lancelynx.webp`, `src/art/illustrationFrames.ts`, `src/art/illustrations.ts`,
+`src/art/textures.ts`, `src/scenes/Actors.ts` and `src/scenes/BattleScene.ts`.
+Tests in `tests/illustratedCreatures.test.ts` validate atlas dimensions, alpha channel, frame layout and gait order.
+
 ## Next visual passes
 
-Review game screens and accessibility during actual play; keep improving small areas without changing the art style.
+Review the illustrated Lancelynx in actual play, then individually illustrate the next creature family; preserve
+its distinctive expression, silhouette and identifying props rather than changing the whole bestiary at once.

@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { BATTLERS } from '../src/art/battlers.ts';
 import { render } from '../src/art/sculpt.ts';
+import { frameCell, illustrationPath, ILLUSTRATED_SIZE } from '../src/art/illustrationFrames.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES } from '../src/data/creatures.ts';
 
@@ -19,6 +20,11 @@ export function portraitSource() {
   const sources = ['src/art/sculpt.ts', 'src/art/colour.ts', 'src/art/battlers.ts', ...readdirSync(new URL('../src/art/battlers/', import.meta.url)).filter(p => p.endsWith('.ts')).sort().map(p => 'src/art/battlers/' + p)];
   const hash = createHash('sha256');
   for (const source of sources) hash.update(source).update(readFileSync(new URL('../' + source, import.meta.url)));
+  hash.update(readFileSync(new URL('../src/art/illustrationFrames.ts', import.meta.url)));
+  for (const id of ids) {
+    const path = illustrationPath(id);
+    if (path) hash.update(readFileSync(new URL('../' + path, import.meta.url)));
+  }
   // Stage and legendary status affect the expression rendered by BATTLERS.
   for (const id of ids) hash.update(JSON.stringify([id, BATTLERS[id]]));
   return hash.digest('hex');
@@ -30,9 +36,16 @@ export function exportBestiaryArt() {
   // Keep the encoder outside the game/browser bundle and its dependencies.
   const encoder = spawnSync('magick', ['-version']).status === 0 ? 'magick' : 'convert';
   for (const id of ids) {
-    const { size, pixels } = render(BATTLERS[id], false, DETAIL);
     const target = new URL(id + '.webp', directory);
-    const result = spawnSync(encoder, ['-size', size + 'x' + size, '-depth', '8', 'rgba:-', '-define', 'webp:lossless=true', fileURLToPath(target)], { input: Buffer.from(pixels) });
+    const path = illustrationPath(id);
+    const size = Math.round(ILLUSTRATED_SIZE * DETAIL / 4);
+    const { x, y, size: full } = frameCell('rest');
+    const result = path
+      ? spawnSync(encoder, [fileURLToPath(new URL('../' + path, import.meta.url)), '-crop', `${full}x${full}+${x}+${y}`, '+repage', '-resize', `${size}x${size}`, '-define', 'webp:lossless=true', fileURLToPath(target)])
+      : (() => {
+        const { size, pixels } = render(BATTLERS[id], false, DETAIL);
+        return spawnSync(encoder, ['-size', size + 'x' + size, '-depth', '8', 'rgba:-', '-define', 'webp:lossless=true', fileURLToPath(target)], { input: Buffer.from(pixels) });
+      })();
     if (result.status !== 0) throw new Error('ImageMagick with WebP support is required: ' + (result.error ?? result.stderr.toString()));
     portraits[id] = digest(readFileSync(target));
   }
