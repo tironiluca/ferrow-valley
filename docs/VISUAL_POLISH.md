@@ -224,6 +224,8 @@ from the blink; reduced motion uses neutral only. The portrait, team icons, fiel
 battle close-up use the same illustration. The separate little overworld companion continues its existing walking
 animation and is not redesigned in this pilot.
 
+The [walking loop](images/lancelynx-walk.gif) and [combat pose preview](images/lancelynx-combat.gif) show the actual atlas cells at slower review timing. All eight gameplay screenshots and the main preview have been recaptured on this build, including the illustrated Lancelynx in the vow screen and team icons.
+
 The atlas is generated artwork approved as the visual direction and prepared for the game's fixed canvases. It is
 bundled in the self-contained HTML and decoded before the UI starts. If decoding fails, the original procedural
 drawing remains a complete fallback. The bestiary export uses its neutral frame and includes the atlas in the
