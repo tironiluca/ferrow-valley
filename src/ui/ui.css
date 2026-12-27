@@ -39,7 +39,7 @@ html, body {
   overflow: hidden;
   background: #2c5a45;
   color: var(--light);
-  font: 500 var(--text)/1.3 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  font: 500 var(--text)/1.3 'Atkinson Hyperlegible Next', 'Open Sans', Arial, system-ui, sans-serif;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;

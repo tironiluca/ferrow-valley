@@ -200,7 +200,8 @@ Run `npm run bestiary` separately for changes to stats or descriptions.
 ## 17. Current gameplay screenshots
 
 The eight screenshots in `docs/images/` (offer, road, labours, progress, meadow, winter, legend and beast)
-and `public/preview.png` have been recaptured from the current game with illustrative save/battle states.
+and `public/preview.png` were recaptured during the Lancelynx pilot with illustrative save/battle states.
+The vow screen has since been refreshed in the three-creature batch; older map and story captures may retain the pilot team icons.
 They show the actual current map, seasonal terrain, creature renders, battle panels and level-scaling
 information. The screenshot save-state levels and percentages are examples, not promised milestones.
 The same image paths are preserved so existing README links still work. These are gameplay captures,
@@ -260,7 +261,23 @@ to its procedural artwork. The same art is used for battle, map encounters, team
 and aura masks, with the original reduced-motion behavior. All 107 bestiary portraits were regenerated from the current assets.
 Combat, progression and saves are unchanged.
 
+![Actual battle with the illustrated Peatchick and Weirling, including current party icons](images/illustrated-creatures-battle.webp)
+
+The vow screenshot (`images/offer.png`) and the new Peatchick/Weirling battle screenshot are captures of the current
+game scene with review parties and sample levels. A small font-stack fix adds Open Sans and Arial as fallbacks:
+the browser check found a failed regular-weight font decode in its offline environment, which had left ordinary
+menu text blank. The normal Atkinson font remains first choice.
+
+Verification: `npm test` (481 passing tests), `npm run build`, an offline opening screen and actual battle browser checks.
+All 36 decoded atlas cells had a visible silhouette and stayed inside the canvas, with the last opaque row at 287
+(the 288px baseline). Three new combatants used their walking/swimming contact, passing and strike frames at a fixed
+canvas size and origin; reduced motion stayed on the neutral texture.
+
 ## Next visual passes
 
-Review the four individually illustrated creatures in play, then continue with the next creature family. Preserve
-distinctive expression, silhouette and identifying props rather than changing the whole bestiary at once.
+The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference
+and Lancelynx as the illustration-quality reference; check the neutral and combat drawing first, then draw matching
+movement, recoil and blink poses. Register the nine cells to a shared ground line, check the held props and joints
+in every pose, preview the actual atlas in battle and at stamp size, then refresh the bestiary manifest and the
+affected screenshots before committing the next group. Preserve distinctive expression, silhouette and identifying
+props rather than changing the whole bestiary at once.
