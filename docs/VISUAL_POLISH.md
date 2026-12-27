@@ -143,6 +143,11 @@ Implementation: `src/art/creatureMotion.ts`, `src/art/sculpt.ts`, `src/art/textu
 
 ## 13. More individual creature drawings
 
+![Six actual creature renders before and after the storybook art pass](images/creature-before-after.png)
+
+The comparison uses the original creature renderer at branch commit `3da3da92e5c6` and the storybook sprite pass at
+`a12e30ba3576`. Each pair uses the same scale and neutral pose; it is a record of the in-game artwork, not concept art.
+
 Sootkit has a cleaner feline profile, continuous back and tail, tapered paws, quieter whiskers, and a worn cloth hat.
 Weirling has a longer, connected otter torso, a more natural snout, curved water and a broad wet tail. Thatchling wears
 an asymmetrical straw brim and an overlapping leaf mantle with drawn leaf veins instead of a single zigzag shape.
