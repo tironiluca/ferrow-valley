@@ -131,7 +131,7 @@ seconds, staggered by species and actor; magical eyes and eyes with light trails
 breath accompanies the local movement. There is no vertical jump, no extra particles and no new combat rule.
 
 The local horizontal deformation reuses the finished matte painting with alpha-aware interpolation, fixes the bottom
-portion of the drawing and preserves the canvas and pivot. Atlases are generated only for visible field creatures
+portion of the drawing and preserves the canvas and pivot. Atlases are generated only for the current map’s stationary creatures
 or the two active battle portraits, then reused. Battle actions restore the neutral portrait before their existing
 animations; swapping a creature frees its previous atlas. Map redraws and battle shutdown release the relevant
 atlases. Reduced motion uses the neutral sprite and does not create animated textures. Menus and evolution retain
@@ -140,6 +140,16 @@ for every species.
 
 Implementation: `src/art/creatureMotion.ts`, `src/art/sculpt.ts`, `src/art/textures.ts`, `src/scenes/Actors.ts`,
 `src/scenes/BattleScene.ts`, `src/scenes/OverworldScene.ts`; tests in `tests/creatureMotion.test.ts`.
+
+## 13. More individual creature drawings
+
+Sootkit has a cleaner feline profile, continuous back and tail, tapered paws, quieter whiskers, and a worn cloth hat.
+Weirling has a longer, connected otter torso, a more natural snout, curved water and a broad wet tail. Thatchling wears
+an asymmetrical straw brim and an overlapping leaf mantle with drawn leaf veins instead of a single zigzag shape.
+The chimney, candle, fishing pole, straw hat, glowing eyes and staff remain recognizable; the species and their
+mechanics are unchanged. These original drawings retain the matte painterly rendering and grounded pose animation.
+
+Implementation: `src/art/battlers/plain.ts`, `src/art/battlers/tide.ts`, `src/art/battlers/moss.ts`.
 
 ## Next visual passes
 
