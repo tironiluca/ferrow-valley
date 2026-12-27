@@ -8,6 +8,7 @@ import { BUILDINGS, rockModel, ROCKS, wheel, type Building, type Open } from './
 import type { Facing, PersonId } from './cast.ts';
 import { hash, hills } from './colour.ts';
 import { BLINK_FRAME, canBlink, livingFrame, MOTION_POSES, motionKind } from './creatureMotion.ts';
+import { actionPicture, type ActionPose } from './creatureActions.ts';
 import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { good } from './goods.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
@@ -254,7 +255,26 @@ export function livingCreature(scene: Phaser.Scene, species: SpeciesId, mirrored
 
 /** Map actors are discarded on a redraw; so are their animated atlases. Battle atlases use clearStage. */
 export function clearLivingWorld(scene: Phaser.Scene): void {
-  for (const key of scene.textures.getTextureKeys()) if (key.startsWith('world/living/')) scene.textures.remove(key);
+  for (const key of scene.textures.getTextureKeys()) if (key.startsWith('world/living/') || key.startsWith('world/action/')) scene.textures.remove(key);
+}
+
+const actionPrefix = (species: SpeciesId, mirrored: boolean, world: boolean) => `${world ? 'world' : 'stage'}/action/${species}/${mirrored}/`;
+
+/** Render/calculate each action once on demand; the same frame can be used repeatedly without repainting. */
+export function creatureAction(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, world: boolean, pose: ActionPose): string {
+  const key = actionPrefix(species, mirrored, world) + pose;
+  return hang(scene, key, () => {
+    const detail = world ? STAMP : DETAIL;
+    const base = world ? stamp(species) : portrait(species, mirrored);
+    const size = base.width;
+    const pixels = base.getContext('2d')!.getImageData(0, 0, size, size).data;
+    return print(size, size, actionPicture(species, BATTLERS[species], { size, pixels }, detail, pose, mirrored));
+  });
+}
+
+export function clearCreatureActions(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): void {
+  const prefix = actionPrefix(species, mirrored, false);
+  for (const key of scene.textures.getTextureKeys()) if (key.startsWith(prefix)) scene.textures.remove(key);
 }
 
 /** Where the feet are, for setOrigin(). A bigger picture grows upwards and to both sides, so this depends on its size. */

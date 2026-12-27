@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
 import type { CatPose } from '../art/folk.ts';
 import type { Facing, PersonId } from '../art/cast.ts';
-import { look, PAINTED, livingCreature } from '../art/textures.ts';
+import { look, PAINTED, livingCreature, creatureAction, clearCreatureActions } from '../art/textures.ts';
+import type { ActionPose, CreaturePose } from '../art/creatureActions.ts';
 import { BATTLERS } from '../art/battlers.ts';
 import { canBlink, creatureFrame, motionKind, motionSeed, type MotionKind } from '../art/creatureMotion.ts';
 import type { SpeciesId } from '../core/types.ts';
@@ -70,10 +71,24 @@ export class LivingCreature {
     if (this.sprite.texture.key !== this.restKey) this.sprite.setTexture(this.restKey);
   }
 
+  /** Prepare the needed frames before starting a tween, never during its update loop. */
+  prepare(poses: readonly ActionPose[]): void {
+    if (calm()) return;
+    for (const pose of poses) creatureAction(this.scene, this.species, this.mirrored, this.world, pose);
+  }
+
+  pose(pose: CreaturePose): void {
+    if (!this.sprite.active || !this.sprite.scene) return;
+    if (pose === 'rest' || calm()) return this.rest();
+    const key = creatureAction(this.scene, this.species, this.mirrored, this.world, pose);
+    if (this.sprite.texture.key !== key) this.sprite.setTexture(key);
+  }
+
   /** Battle switches free the previous large atlas; world actors share atlases until the map is rebuilt. */
   release(): void {
     this.rest();
     if (this.atlas && !this.world) this.scene.textures.remove(this.atlas);
+    if (!this.world) clearCreatureActions(this.scene, this.species, this.mirrored);
     this.atlas = undefined;
   }
 }

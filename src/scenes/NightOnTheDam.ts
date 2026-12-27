@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { feetOf, look, PAINTED, stamp, texture } from '../art/textures.ts';
+import { stepPose } from '../art/creatureActions.ts';
 import { balanceOf, fitOf, isOver, nightfall, rested, takeTurn, type Night, type Trouble, type Turn } from '../core/night.ts';
 import { MAX_SPEND } from '../core/battle.ts';
 import type { Light } from '../core/light.ts';
@@ -9,6 +10,7 @@ import { SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
 import { calm } from './screen.ts';
+import { LivingCreature } from './Actors.ts';
 
 /*
  * The last battle, on the same picture you have been walking around in. Everybody who is standing there is there because of
@@ -168,7 +170,7 @@ export class NightOnTheDam {
     worker.leave();
   }
 
-  /** Whoever has the turn runs up and gets to work. */
+  /** Whoever has the turn walks to the wall and braces for work. */
   private goToTheWall(species: SpeciesId, hour: number) {
     const { scene } = this;
     const place = PLACES[(hour - 1) % PLACES.length]!;
@@ -176,13 +178,25 @@ export class NightOnTheDam {
     const from = scene.screenOf({ x: 12, y: 11 });
     const key = look.creature(scene, species);
     const sprite = scene.add.sprite(from.x, from.y + 4, key).setOrigin(0.5, feetOf(scene, key)).setScale(PAINTED.scale).setDepth(at.y + 2);
+    sprite.setFlipX(at.x > from.x);
+    const actor = new LivingCreature(scene, sprite, species, false, true, hour);
+    actor.prepare(['step-left', 'step-right', 'ready', 'guard']);
     const light = scene.add.image(from.x, from.y - 6, texture.glow).setTint(0xffd75a).setAlpha(0.35).setDepth(1_000_002).setScale(0.9);
-    scene.tweens.add({ targets: sprite, x: at.x, y: at.y + 4, duration: 520, ease: 'Sine.inOut' });
+    let working: Phaser.Time.TimerEvent | undefined;
+    let ready = false;
+    scene.tweens.add({ targets: sprite, x: at.x, y: at.y + 4, duration: 520, ease: 'Sine.inOut',
+      onUpdate: (tween) => actor.pose(stepPose(tween.progress, false, 2)),
+      onComplete: () => {
+        actor.pose('guard');
+        if (!calm()) working = scene.time.addEvent({ delay: 270, loop: true, callback: () => { ready = !ready; actor.pose(ready ? 'ready' : 'guard'); } });
+      },
+    });
     scene.tweens.add({ targets: light, x: at.x, y: at.y - 8, duration: 520, ease: 'Sine.inOut' });
-    if (!calm()) scene.tweens.add({ targets: sprite, angle: { from: -7, to: 7 }, duration: 160, yoyo: true, repeat: -1, delay: 520 });
     return {
       leave: () => {
+        working?.remove(false);
         scene.tweens.killTweensOf([sprite, light]);
+        actor.rest();
         scene.tweens.add({ targets: [sprite, light], alpha: 0, duration: 300, onComplete: () => [sprite, light].forEach((object) => object.destroy()) });
       },
     };

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BATTLERS } from '../art/battlers.ts';
+import { stepPose } from '../art/creatureActions.ts';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, savesUp, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
@@ -563,7 +564,9 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.gainsGlory(event.amount));
       case 'brace':
         void this.magic((s) => s.shield(this.spot(event.side), 'iron'));
-        await this.tween({ targets: this.sprites[event.side], scaleY: '*=0.85', duration: 110, yoyo: true });
+        this.living[event.side]?.pose('guard');
+        await this.wait(260);
+        this.living[event.side]?.rest();
         return this.ui.announce(text.digsIn(who(event.side)));
       case 'foeGlory':
         this.ui.showFoeGlory(event.held);
@@ -704,15 +707,36 @@ export class BattleScene extends Phaser.Scene {
     const [attacker, target] = side === 'ally' ? [this.sprites.ally, this.sprites.wild] : [this.sprites.wild, this.sprites.ally];
     const [from, to] = [this.spot(side), this.spot(side === 'ally' ? 'wild' : 'ally')];
     const home = { x: attacker.x, y: attacker.y };
+    const actor = this.living[side];
+    const other = this.living[side === 'ally' ? 'wild' : 'ally'];
     if (glory > 0) await this.strikes.charge(from, move.element, glory);
     const close = UP_CLOSE.has(gestureOf(move.id));
-    const reach = close ? 0.42 : 0.07;
-    await this.tween({ targets: attacker, x: home.x - (to.x - from.x) * 0.06, duration: 90, ease: 'Quad.out' });
-    await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: close ? 110 : 80, ease: 'Quad.in' });
-    if (misses) this.tweens.add({ targets: target, x: target.x + Math.sign(to.x - from.x) * to.width * 0.32, duration: 150, hold: 260, yoyo: true, ease: 'Quad.out' });
-    await this.strikes.strike(move, from, to, glory);
-    this.tweens.add({ targets: attacker, ...home, duration: 220, ease: 'Quad.out' });
-    if (misses) await this.wait(260);
+    const reach = close ? 0.42 : 0.035;
+    actor?.prepare(close ? ['ready', 'strike', 'step-left', 'step-right'] : ['ready', 'strike']);
+    if (misses) other?.prepare(['recoil']);
+    try {
+      actor?.pose('ready');
+      await this.wait(close ? 110 : 140);
+      if (close) {
+        await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: 240, ease: 'Sine.inOut', onUpdate: (tween) => actor?.pose(stepPose(tween.progress)) });
+      } else {
+        await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, duration: 90, ease: 'Sine.out' });
+      }
+      actor?.pose('strike');
+      let dodge = Promise.resolve();
+      if (misses) {
+        other?.pose('recoil');
+        dodge = this.tween({ targets: target, x: target.x + Math.sign(to.x - from.x) * to.width * 0.32, duration: 150, hold: 150, yoyo: true, ease: 'Quad.out' });
+      }
+      await this.strikes.strike(move, from, to, glory);
+      // Wait until both creatures are home before the idle loop can remember their stage layout.
+      await Promise.all([dodge, this.tween({ targets: attacker, ...home, duration: close ? 250 : 140, ease: 'Sine.inOut',
+        ...(close && { onUpdate: (tween: Phaser.Tweens.Tween) => actor?.pose(stepPose(tween.progress, true)) }),
+      })]);
+    } finally {
+      actor?.rest();
+      other?.rest();
+    }
   }
 
   /** A strip of comic across the screen, just before something big. It is over in under a second, so it never gets in the way. */
@@ -741,12 +765,16 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     const weight = Math.max(0.35, Math.min(2, strength));
+    const side = sprite === this.sprites.ally ? 'ally' : 'wild';
+    const actor = this.living[side];
+    actor?.pose('recoil');
     sprite.setTintMode(Phaser.TintModes.FILL).setTint(0xffffff);
     this.cameras.main.shake(130 * weight, 0.004 * weight * weight);
     await this.wait(70 * weight);
     sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-    const away = sprite === this.sprites.ally ? -1 : 1;
-    await this.tween({ targets: sprite, x: sprite.x + away * 6 * weight, scaleY: sprite.scaleY * (1 - 0.035 * weight), duration: 65, ease: 'Quad.out', yoyo: true, repeat: 1 });
+    const away = side === 'ally' ? -1 : 1;
+    await this.tween({ targets: sprite, x: sprite.x + away * 6 * weight, duration: 110, ease: 'Quad.out', yoyo: true });
+    actor?.rest();
     await this.wait(120);
   }
 

@@ -57,7 +57,10 @@ export interface Glare {
   /** The light it leaves behind when it moves, from the outer corner. */
   trail?: Point;
 }
-export type Part = Solid | { glare: Glare };
+/** Named articulation groups are optional; the ordinary painter ignores them. */
+export type RigGroup = 'cape' | 'tail' | 'farLeg' | 'body' | 'nearLeg' | 'arm' | 'head' | 'scarf' | 'shield';
+export type Part = (Solid | { glare: Glare }) & { rig?: RigGroup };
+export const rigged = (rig: RigGroup, ...parts: readonly Part[]): Part[] => parts.map((part) => ({ ...part, rig }));
 export interface Sculpture {
   parts: readonly Part[];
   /** The light on the far side, and the aura. */
@@ -415,9 +418,10 @@ export function eyesOf(sculpture: Sculpture, mirrored = false): { x: number; y: 
  *
  * `mirrored` turns the creature around, but not the light. `detail` is the number of pixels per unit: small pictures are much quicker.
  */
-export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, blink = false): Picture {
+export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, blink = false, frameSize?: number): Picture {
   const { parts, aura, size: sheet = 64 } = sculpture;
-  const extra = growthOf(sculpture);
+  // Articulated frames use the neutral portrait's exact canvas and ground origin.
+  const extra = frameSize === undefined ? growthOf(sculpture) : frameSize / detail - sheet - 2 * PAD;
   const size = (sheet + extra + 2 * PAD) * detail;
   const count = size * size;
   const [red, green, blue] = [new Float32Array(count), new Float32Array(count), new Float32Array(count)];
@@ -430,6 +434,8 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, 
   /** 1: takes no light. For ink, paper, and everything that shines. */
   const plain = new Float32Array(count);
   const shine = new Float32Array(count);
+  /** Coverage by natural, non-flat material: wood/metal never fuse into fur. */
+  const organic = new Float32Array(count);
   const [dx, dy] = [PAD + extra / 2, PAD + extra];
 
   /** Every pixel in a box given in units. `u` and `v` are where it is in the drawing. */
@@ -441,7 +447,7 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, 
     }
   };
   /** Paints over what is there. `share` is how much of the pixel. */
-  const put = (at: number, paint: Rgb, share: number, light: number, ink: number, flat: number, shines: number) => {
+  const put = (at: number, paint: Rgb, share: number, light: number, ink: number, flat: number, shines: number, living = 0) => {
     const keep = 1 - share;
     red[at] = red[at]! * keep + paint[0] * share;
     green[at] = green[at]! * keep + paint[1] * share;
@@ -451,13 +457,15 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, 
     line[at] = line[at]! * keep + ink * share;
     plain[at] = plain[at]! * keep + flat * share;
     shine[at] = shine[at]! * keep + shines * share;
+    organic[at] = organic[at]! * keep + living * share;
   };
 
-  // Where overlapping forms have the same material, use a small crease, not a dark toy-joint outline.
-  const joins = (at: number, colour: Rgb): boolean => {
+  // Sample the underpainting at a shoulder/hip/neck. A gradually merged wash makes connected anatomy read as one surface.
+  const joins = (at: number, colour: Rgb): number => {
     const full = cover[at]!;
-    if (full < 0.85 || plain[at]! / full > 0.5) return false;
-    return (Math.abs(red[at]! / full - colour[0]) + Math.abs(green[at]! / full - colour[1]) + Math.abs(blue[at]! / full - colour[2])) / 3 < 26;
+    if (full < 0.75 || plain[at]! / full > 0.5 || organic[at]! / full < 0.6) return 0;
+    const difference = (Math.abs(red[at]! / full - colour[0]) + Math.abs(green[at]! / full - colour[1]) + Math.abs(blue[at]! / full - colour[2])) / 3;
+    return step(49, 18, difference) * step(0.75, 0.96, full);
   };
 
   const out = new Float64Array(4);
@@ -476,7 +484,7 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, 
         field(u, v, out);
         const share = Math.max(0, Math.min(1, out[0]! * detail + 0.5)) * Math.min(1, cover[at]!);
         if (share <= 0) return;
-        put(at, colour, share, tone[at]! + (tex ? STROKES[tex](u, v) * 0.6 : 0), line[at]!, glow || flat ? 1 : 0, glow ? 1 : 0);
+        put(at, colour, share, tone[at]! + (tex ? STROKES[tex](u, v) * 0.6 : 0), line[at]!, glow || flat ? 1 : 0, glow ? 1 : 0, organic[at]! / Math.max(0.001, cover[at]!));
       });
       continue;
     }
@@ -486,10 +494,12 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, 
       each([box[0] - 1, box[1], box[2] + 1, box[3] + 2.4], (at, u, v) => {
         if (cover[at]! < 0.5) return;
         field(u - 0.9 * side, v - 1.7, out);
-        if (out[0]! > 0) tone[at] = tone[at]! - (natural && joins(at, colour) ? 0.18 : 0.53) * step(0, 1.3, out[0]!);
+        if (out[0]! > 0) tone[at] = tone[at]! - (0.53 - (natural ? joins(at, colour) * 0.48 : 0)) * step(0, 1.3, out[0]!);
       });
     }
-    const width = Math.min(0.43, thicknessOf(form) * 0.28);
+    const thickness = thicknessOf(form);
+    const width = Math.min(0.43, thickness * 0.28);
+    const joinWidth = Math.max(0.7, Math.min(3.4, thickness * 0.55));
     const bright = tex === 'metal' ? 0.56 : 0.6;
     const best = tex === 'metal' ? 0.86 : 0.93;
     each(box, (at, u, v) => {
@@ -505,9 +515,13 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, 
       const lit = 0.45 + step(-0.18, 0.12, light) * 0.9 + step(0.14, 0.48, light) * 0.8 + step(bright, bright + 0.24, light) * 0.42 + step(best, best + 0.12, light) * 0.18;
       // The line is a brush too: thicker here, thinner there.
       const ink = soft ? 0 : step(width, width * 0.35, inside + cloud(u * 0.45, v * 0.45, 23) * width * 0.9);
-      const joined = natural && ink > 0 && joins(at, colour);
-      const shade = joined ? (lit + strokes) * 0.55 + tone[at]! / cover[at]! * 0.45 : lit + strokes;
-      put(at, colour, share, shade, joined ? ink * 0.2 : ink, 0, 0);
+      const joint = natural ? joins(at, colour) : 0;
+      const fusion = joint * step(joinWidth, 0, inside) * 0.9;
+      const shade = fusion ? (lit + strokes) * (1 - fusion) + tone[at]! / cover[at]! * fusion : lit + strokes;
+      const pigment = fusion ? blend(colour, [red[at]! / cover[at]!, green[at]! / cover[at]!, blue[at]! / cover[at]!], fusion * 0.55) : colour;
+      // Only a true exterior or a different material needs a full outline. Preserve the underpainting's contour at a meeting edge.
+      const seam = ink * (1 - joint * 0.96);
+      put(at, pigment, share, shade, seam, 0, 0, natural ? 1 : 0);
     });
   }
 

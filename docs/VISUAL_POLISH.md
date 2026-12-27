@@ -162,6 +162,31 @@ A successful vow now earns a small bow; healing gets a relaxed breath. Neither r
 the ground or relies on a repeated celebratory hop. Reduced motion leaves the sprite still. Existing attack playback,
 effects, verdicts and healing rules stay intact.
 
+## 15. Connected anatomy and articulated action poses
+
+Shoulders, hips and necks now blend through a wider shared pigment wash. Organic coverage is tracked separately
+from metal, wood, roof and cloth coverage, so same-material overlaps lose their artificial dark seam without
+erasing deliberate edges on constructed accessories. Lancelynx's shoulder and thigh start deeper inside its torso,
+its tail grows from the hip, and an actual forepaw grips the shield rim. Weirling's forelimbs and tail join its back
+through broader roots. This pass improves material joins across the bestiary; it does not hand-redraw every species.
+
+Lancelynx has a named-part rig: cape, tail, legs, torso, arm, head, scarf and shield move together through distinct
+anticipation, strike, raised-shield defence, recoil and alternating step poses. The shield cross and its grasp remain
+rigid. The neutral picture and action frames share one fixed canvas and ground origin. Other species use family
+poses for leaning, wing/fins, foliage and heavy body movement, including alternating lower-body steps where
+appropriate. The rendered pose cache is lazy, prepared before a travel tween, and released when a combatant
+is switched or the stage/map is cleared. Reduced motion keeps the neutral pose.
+
+Close-range attacks now take grounded approach and return steps rather than sliding the stationary portrait across
+the arena. Ranged attacks stay near their spot. A brace tucks into a guard pose; hit and miss reactions use recoil poses.
+Dam helpers step to the wall and alternate work/brace poses instead of rocking the entire sprite. Battle rules, hit
+probabilities, field positions and save formats are unchanged; presentation timing is a little longer on close attacks.
+
+Implementation: `src/art/creatureActions.ts`, `src/art/sculpt.ts`, `src/art/textures.ts`, `src/art/battlers/ember.ts`,
+`src/art/battlers/tide.ts`, `src/scenes/Actors.ts`, `src/scenes/BattleScene.ts`, `src/scenes/NightOnTheDam.ts`.
+Tests in `tests/creatureActions.test.ts` check a connected silhouette on every Lancelynx pose, fixed canvas, grounded
+family actions, and alternating step phases.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.
