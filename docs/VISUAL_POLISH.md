@@ -197,6 +197,15 @@ current creature drawings and pigment renderer. Run `npm run bestiary:art` after
 image checksum; the bestiary test catches a stale source fingerprint or a missing/changed portrait.
 Run `npm run bestiary` separately for changes to stats or descriptions.
 
+## 17. Current gameplay screenshots
+
+The eight screenshots in `docs/images/` (offer, road, labours, progress, meadow, winter, legend and beast)
+and `public/preview.png` have been recaptured from the current game with illustrative save/battle states.
+They show the actual current map, seasonal terrain, creature renders, battle panels and level-scaling
+information. The screenshot save-state levels and percentages are examples, not promised milestones.
+The same image paths are preserved so existing README links still work. These are gameplay captures,
+not concept images.
+
 ## Next visual passes
 
 Review game screens and accessibility during actual play; keep improving small areas without changing the art style.

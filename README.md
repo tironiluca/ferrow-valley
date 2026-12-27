@@ -17,6 +17,8 @@ to come back: you have to work out what they want, and ask.
 
 The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecies, that keeps tripping over its own cape.
 
+Screenshots from the visual-enhancement branch, using the current game and staged example save states.
+
 | | |
 | --- | --- |
 | ![Making a vow to a wild creature](docs/images/offer.png) | ![The mountain road at night, lit by lamps](docs/images/road.png) |
@@ -91,6 +93,7 @@ npm test          # rules, map, story and balance
 npm run progression # compare the late XP curve and uneven-party catch-up
 npm run balance   # simulate thousands of battles; try: npm run balance 5 6 steadyHand,earlyBird
 npm run bestiary  # write docs/BESTIARY.md again, after you have changed a creature
+npm run bestiary:art # regenerate all creature portraits (ImageMagick with WebP support)
 npm run build     # one self-contained file: dist/index.html
 ```
 

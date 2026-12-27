@@ -92,7 +92,7 @@ npm run build     # un solo file: dist/index.html
 - **Storia, testi, grafica e documentazione:** [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Puoi condividerli e adattarli citando
   l'autore e con la stessa licenza, ma non a scopo commerciale.
 
-Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base e il totale.
+Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base, il totale e i ritratti aggiornati. Per rigenerare le immagini: `npm run bestiary:art` (richiede ImageMagick con WebP).
 
 Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) descrivono le modifiche apportate.
 
