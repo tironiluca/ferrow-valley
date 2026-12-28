@@ -466,7 +466,8 @@ The encoded quality gate passed all 441 cells. Browser checks decoded the 135 ne
 on demand with exact ground/waterline registration, and exercised every new creature's
 combat and movement poses (including reduced-motion neutral). The seven targeted test files
 passed all 72 tests, 107 current portraits and the manifest were regenerated, and the offline
-game built and opened successfully.
+game built and opened successfully. The milestone full regression also passed all 535 tests
+across 32 files (`npm test -- --maxWorkers=2`).
 
 ## Next visual passes
 
