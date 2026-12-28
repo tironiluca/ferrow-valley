@@ -198,7 +198,9 @@ image checksum; the bestiary test catches a stale source fingerprint or a missin
 Run `npm run bestiary` separately for changes to stats or descriptions.
 For a new transparent 3 × 3 illustrated sheet, run `npm run bestiary:register -- <sheet.png> <species-id>`
 to register nine drawings on the fixed 308px canvas. Registration searches for transparent gutters, rejects
-empty or clipped poses and leaves existing atlases untouched. Inspect the result visually, set the eye region
+empty or clipped poses and leaves existing atlases untouched. If a wide tool crosses a column, the fallback
+can repack exactly nine independently connected alpha silhouettes, but refuses touching or ambiguous drawings.
+Harevest’s scythe sheet was registered this way without clipping its blade. Inspect the result visually, set the eye region
 and register the species before regenerating the bestiary.
 
 ## 17. Current gameplay screenshots

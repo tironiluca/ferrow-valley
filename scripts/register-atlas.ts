@@ -68,9 +68,66 @@ function expanded(r: Rect, cell: Rect): Rect {
 }
 const signed = (n: number) => n >= 0 ? '+' + n : String(n);
 
-/** Register the artist's nine finished drawings; only crop, scale and translate the whole drawing. */
+interface SeparatedComponent extends Rect { id: number; cx: number; cy: number }
+
+/** Overlapping bounding boxes are fine, touching silhouettes are not. Require exactly one
+ *  large connected foreground silhouette in each of the nine artist cells. */
+export function componentGrid(report: string, width: number, height: number): SeparatedComponent[] {
+  const regions: SeparatedComponent[] = [];
+  for (const line of report.split('\n')) {
+    const match = line.match(/^\s*(\d+):\s+(\d+)x(\d+)\+(\d+)\+(\d+)\s+([\d.]+),([\d.]+)\s+([\d.e+]+)\s+(?:s?rgb\(255,255,255\)|gray\(255\)|gray\(100%\))\s*$/);
+    if (!match) continue;
+    const [, id, w, h, x, y, cx, cy, area] = match;
+    if (Number(area) < 100) continue;
+    regions.push({ id: Number(id), width: Number(w), height: Number(h), x: Number(x), y: Number(y), cx: Number(cx), cy: Number(cy) });
+  }
+  if (regions.length !== 9) throw new Error('Expected nine separate complete silhouettes; inspect or regenerate the sheet');
+  const grid: (SeparatedComponent | undefined)[] = new Array(9);
+  for (const region of regions) {
+    const col = Math.floor(region.cx / width * 3), row = Math.floor(region.cy / height * 3);
+    const i = row * 3 + col;
+    if (row < 0 || row > 2 || col < 0 || col > 2 || grid[i]) throw new Error('Ambiguous silhouette layout; inspect or regenerate the sheet');
+    grid[i] = region;
+  }
+  if (grid.some(region => !region)) throw new Error('Missing silhouette');
+  return grid as SeparatedComponent[];
+}
+
+/** If a held tool or wing crosses a nominal column but the nine images are alpha-separated,
+ *  isolate the existing pixels, retaining their original soft edges, and repack the cells.
+ *  Never cut through connected artwork or silently discard a separate substantial prop. */
+function repackSeparated(input: string, temp: string): string {
+  const [w, h] = dimensions(input);
+  const componentArgs = [input, '-alpha', 'extract', '-threshold', '5%', '-define', 'connected-components:area-threshold=100'];
+  const report = magick([...componentArgs, '-define', 'connected-components:verbose=true', '-connected-components', '8', 'null:']).toString();
+  const cells = componentGrid(report, w, h);
+  const span = Math.max(...cells.map(cell => cell.width)) + 24;
+  const tall = Math.max(...cells.map(cell => cell.height)) + 24;
+  const frames = cells.map((cell, index) => {
+    const mask = join(temp, 'mask.png'), frame = join(temp, `isolated-${index}.png`);
+    magick([...componentArgs, '-define', `connected-components:keep=${cell.id}`, '-connected-components', '8', mask]);
+    magick([input, '(', mask, '-threshold', '0', '-morphology', 'Dilate', 'Diamond:2', '-alpha', 'copy', ')',
+      '-compose', 'DstIn', '-composite', '-trim', '+repage', '-compose', 'Over', '-background', 'none', '-gravity', 'center', '-extent', `${span}x${tall}`, frame]);
+    return frame;
+  });
+  const result = join(temp, 'repacked.png');
+  magick(['montage', ...frames, '-background', 'none', '-tile', '3x3', '-geometry', `${span}x${tall}+0+0`, result]);
+  return result;
+}
+
+/** Register the artist's nine finished drawings; only isolate, crop, scale and translate whole drawings. */
 export function registerAtlas(input: string, output: string): Rect[] {
   if (existsSync(output)) throw new Error('Atlas already exists; preserve the approved drawing and review changes first');
+  try { return registerGrid(input, output); }
+  catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('No clear alpha gutter')) throw error;
+    const temp = mkdtempSync(resolve('.atlas-repack-'));
+    try { return registerGrid(repackSeparated(input, temp), output); }
+    finally { rmSync(temp, { recursive: true, force: true }); }
+  }
+}
+
+function registerGrid(input: string, output: string): Rect[] {
   const [w, h] = dimensions(input);
   const a = alpha(input), cells = sheetCells(a, w, h);
   const solid = cells.map(cell => alphaBounds(a, w, cell));
