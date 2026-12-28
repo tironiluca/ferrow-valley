@@ -438,6 +438,36 @@ retaining six action atlases at most; all new species were checked in battle and
 motion held the neutral pose. All 107 current bestiary portraits and the manifest were
 regenerated. The offline build opened successfully.
 
+## 25. Candle-makers, grill cooks, fireworks, chefs and medics
+
+![Before and after: all fifteen species in the five evolution families](images/crafts-and-medics-comparison.webp)
+
+- Beeswhacks, Bumblaze and Waxcalibur retain the candle, boxer gloves and crowned sword;
+  connected legs, articulated wings and distinct expressions preserve the bee family's identity.
+- Paprigka's chili cap, Hamburner's fiery crest and cleaver, and Swinferno's tusks and volcanic
+  back remain recognizable, with weight-bearing pig and boar anatomy.
+- Sparrocket's strapped rocket, Crackaw's firecracker belt and Peacrackatoa's luminous tail
+  retain the fireworks theme. Their distinct wings, talons and fan are connected to the body.
+- Stewt's cauldron shuffles on sturdy pot feet; Axoladle carries its ladle and Gourmander
+  retains its monstrous grin and cutlery. Their gills are organically attached, not separate pieces.
+- Apothecarp, Barracurer and Sturgeneral keep their goggles, headlamp, medical and military
+  accessories respectively, with fins and tails articulated for swimming rather than walking.
+
+![The fifteen complete nine-pose sprite atlases](images/crafts-and-medics-poses.webp)
+
+[Movement loop: grounded steps, wing strokes and swimming strokes](images/crafts-and-medics-walk.gif).
+
+![The fish physicians in the live battle renderer](images/crafts-and-medics-battle.webp)
+
+![The candle-makers in the live battle renderer](images/crafts-and-medics-battle-alt.webp)
+
+49 of 107 species now have nine illustrated poses; 58 retain their procedural sprites.
+The encoded quality gate passed all 441 cells. Browser checks decoded the 135 new cells
+on demand with exact ground/waterline registration, and exercised every new creature's
+combat and movement poses (including reduced-motion neutral). The seven targeted test files
+passed all 72 tests, 107 current portraits and the manifest were regenerated, and the offline
+game built and opened successfully.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
