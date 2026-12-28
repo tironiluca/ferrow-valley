@@ -25,6 +25,15 @@ const EYES = {
   tickadee: { x: 78, y: 109, width: 72, height: 36 },
   clockatoo: { x: 125, y: 113, width: 37, height: 34 },
   grandfeather: { x: 122, y: 114, width: 49, height: 23 },
+  turnibble: { x: 144, y: 143, width: 70, height: 32 },
+  harevest: { x: 147, y: 122, width: 32, height: 18 },
+  jackalantern: { x: 132, y: 117, width: 57, height: 24 },
+  canoodle: { x: 119, y: 87, width: 68, height: 34 },
+  barkentine: { x: 105, y: 144, width: 70, height: 25 },
+  dreadnoodle: { x: 94, y: 135, width: 50, height: 20 },
+  hedgelock: { x: 91, y: 191, width: 35, height: 27 },
+  portcupine: { x: 92, y: 177, width: 59, height: 23 },
+  drawbristle: { x: 110, y: 165, width: 70, height: 27 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.

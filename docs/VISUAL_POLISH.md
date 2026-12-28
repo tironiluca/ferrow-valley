@@ -355,6 +355,46 @@ demand and retained only six full sheets after visiting every illustrated specie
 neutral portraits still present. A real party switch reloaded an evicted action sheet at full
 resolution. Full animation and reduced-motion behavior were checked in battle.
 
+## 23. Harvest, seafarer and locksmith families
+
+![The Turnibble and Canoodle evolution families before and after the illustrated overhaul](images/harvest-seafarers-comparison.webp)
+
+Turnibble keeps the oversized turnip, pink eyes and long rabbit ears; Harevest wears the harvest hat
+and purple tunic, carrying the original scythe and straw stem. Jackalantern retains the carved
+pumpkin face, antlers, drooping ears and leafy cloak, now with natural clawed hands and grounded
+feet. Canoodle is still an affectionate poodle ferry with an oar; Barkentine keeps the captain's
+hat, pipe, eyepatch, wooden hull and sail; Dreadnoodle wears the red bow and admiral's visor, with
+a slate hull and smokestacks. The marine family moves along an attached waterline, using oar or
+forepaw strokes and shifts in the hull instead of airborne jumps.
+
+![All nine combat and locomotion poses for the harvest and seafarer families](images/harvest-seafarers-poses.webp)
+
+[Harvest walk and seafarer rowing/gliding preview](images/harvest-seafarers-walk.gif).
+
+![The Hedgelock, Portcupine and Drawbristle family before and after](images/locksmiths-comparison.webp)
+
+Hedgelock's brass lock and key quills, Portcupine's portcullis and lanterns, and Drawbristle's
+drawbridge, stone battlements and teeth remain the unmistakable family motifs. Spear quills
+emerge from their backs, while the forelegs and hindlegs grow naturally from the furry bodies.
+Heavier quadrupedal steps and guarded crouches keep the creatures grounded.
+
+![Registered locksmith family poses](images/locksmiths-poses.webp)
+
+[Locksmith family walking loop](images/locksmiths-walk.gif).
+
+![Jackalantern and Barkentine in a live battle](images/harvest-seafarers-battle.webp)
+
+![Drawbristle and Portcupine in the same live battle renderer](images/locksmiths-battle.webp)
+
+Twenty-five of 107 species now have nine new painted poses; 82 retain their procedural sprites.
+All 508 tests passed on the full rerun (`npm test -- --maxWorkers=2`); the first concurrent
+browser/test run had one long simulation time out at the 20-second test limit. The offline
+build opened successfully. Browser checks decoded all 225 atlas cells on demand,
+confirming nonempty, unclipped alpha silhouettes with the last opaque row at 287 and a
+maximum of six resident full action atlases. Battle checks exercised ready, strike, guard,
+recoil, both contacts, passing and neutral textures for every new species. Reduced motion
+held the neutral pose. All 107 bestiary portraits and their manifest were regenerated.
+
 ## Next visual passes
 
 The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference
