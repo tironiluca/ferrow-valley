@@ -201,7 +201,10 @@ to register nine drawings on the fixed 308px canvas. Registration searches for t
 empty or clipped poses and leaves existing atlases untouched. If a wide tool crosses a column, the fallback
 can repack exactly nine independently connected alpha silhouettes, but refuses touching or ambiguous drawings.
 Harevest’s scythe sheet was registered this way without clipping its blade. Inspect the result visually, set the eye region
-and register the species before regenerating the bestiary.
+and register the species before regenerating the bestiary. Run `npm run bestiary:check` to validate all
+final encoded atlas files against the registry, safe margins, nonempty drawings and the exact common
+ground/waterline. It accepts an optional list of species IDs after `--` for focused checks; visual review
+and a live-renderer check remain necessary to assess anatomy and animation.
 
 ## 17. Current gameplay screenshots
 

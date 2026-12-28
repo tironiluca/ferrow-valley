@@ -19,7 +19,8 @@
     "bestiary": "node scripts/bestiary.ts",
     "bestiary:art": "node scripts/bestiary-art.ts",
     "bestiary:register": "node scripts/register-atlas.ts",
-    "bestiary:preview": "node scripts/bestiary-preview.ts"
+    "bestiary:preview": "node scripts/bestiary-preview.ts",
+    "bestiary:check": "node scripts/check-atlases.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
