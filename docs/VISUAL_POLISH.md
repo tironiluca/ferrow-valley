@@ -196,6 +196,10 @@ current creature drawings, pigment renderer and any approved illustrated atlas. 
 (requires ImageMagick with WebP support). The portrait manifest records the renderer fingerprint and every
 image checksum; the bestiary test catches a stale source fingerprint or a missing/changed portrait.
 Run `npm run bestiary` separately for changes to stats or descriptions.
+For a new transparent 3 × 3 illustrated sheet, run `npm run bestiary:register -- <sheet.png> <species-id>`
+to register nine drawings on the fixed 308px canvas. Registration searches for transparent gutters, rejects
+empty or clipped poses and leaves existing atlases untouched. Inspect the result visually, set the eye region
+and register the species before regenerating the bestiary.
 
 ## 17. Current gameplay screenshots
 
