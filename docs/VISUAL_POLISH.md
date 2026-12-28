@@ -440,6 +440,12 @@ regenerated. The offline build opened successfully.
 
 ## Next visual passes
 
+For larger batches, the preview exporter supports up to 18 species in a single comparison,
+pose sheet and movement loop. `npm run bestiary` now also synchronizes the illustration count in
+both README files and the design guide. Use the encoded atlas check and targeted art, cache
+and documentation tests for each batch; reserve the full regression suite for major milestones
+and the completed bestiary.
+
 The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference
 and Lancelynx as the illustration-quality reference; check the neutral and combat drawing first, then draw matching
 movement, recoil and blink poses. Register the nine cells to a shared ground line, check the held props and joints

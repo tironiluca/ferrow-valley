@@ -16,15 +16,15 @@ const title = (id: SpeciesId) => SPECIES[id].name;
 
 /** Review actual registered game cells, never regenerate the artist's drawing for a documentation image. */
 export function previewBatch(base: string, prefix: string, ids: readonly SpeciesId[]): void {
-  if (!/^[a-z0-9-]+$/.test(prefix) || !ids.length || ids.length > 6 || new Set(ids).size !== ids.length) {
-    throw new Error('Provide a lowercase output prefix and 1–6 distinct illustrated species.');
+  if (!/^[a-z0-9-]+$/.test(prefix) || !ids.length || ids.length > 18 || new Set(ids).size !== ids.length) {
+    throw new Error('Provide a lowercase output prefix and 1–18 distinct illustrated species.');
   }
   for (const id of ids) {
     if (!illustrationPath(id) || !existsSync(illustrationPath(id)!)) throw new Error(`Missing illustrated atlas: ${id}`);
   }
   const temp = mkdtempSync(resolve('.bestiary-preview-'));
   const output = resolve('docs/images', prefix);
-  const columns = Math.min(3, ids.length);
+  const columns = Math.min(ids.length > 12 ? 5 : ids.length > 6 ? 4 : 3, ids.length);
   const tile = `${columns}x`;
   const label = (text: string, width: number, height: number, size = 17): string[] =>
     ['-size', `${width}x${height}`, '-background', PAGE, '-fill', INK, '-font', 'DejaVu-Sans', '-pointsize', String(size), '-gravity', 'center', `label:${text}`];

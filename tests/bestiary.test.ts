@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { bestiary } from '../scripts/bestiary.ts';
+import { bestiary, PROGRESS_DOCS, withIllustrationProgress } from '../scripts/bestiary.ts';
 import { digest, portraitSource } from '../scripts/bestiary-art.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES, totalOf } from '../src/data/creatures.ts';
@@ -11,6 +11,13 @@ const file = (path: string) => new URL(`../docs/${path}`, import.meta.url);
 describe('docs/BESTIARY.md', () => {
   it('says what the game says. If this fails: npm run bestiary', () => {
     expect(readFileSync(file('BESTIARY.md'), 'utf8')).toBe(bestiary());
+  });
+
+  it('keeps the illustration counts in the English and Italian guides current', () => {
+    for (const { path, noun } of PROGRESS_DOCS) {
+      const current = readFileSync(new URL(path, import.meta.url), 'utf8');
+      expect(withIllustrationProgress(current, noun), path).toBe(current);
+    }
   });
 
   it('has everybody in it, with a portrait', () => {
