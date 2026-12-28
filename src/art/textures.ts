@@ -284,7 +284,8 @@ export function creatureAction(scene: Phaser.Scene, species: SpeciesId, mirrored
     const painted = illustrationCanvas(species, pose, mirrored, detail);
     if (painted) return painted;
     const base = world ? stamp(species) : portrait(species, mirrored);
-    if (pose === 'passing') return base;
+    // A missing painted action should never deform the finished figure into its old procedural anatomy.
+    if (pose === 'passing' || hasIllustration(species)) return base;
     const size = base.width;
     const pixels = base.getContext('2d')!.getImageData(0, 0, size, size).data;
     return print(size, size, actionPicture(species, BATTLERS[species], { size, pixels }, detail, pose, mirrored));

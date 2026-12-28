@@ -333,6 +333,26 @@ atlas cells and confirmed nonempty silhouettes, no clipping and the common basel
 reduced-motion neutral fallback. The offline opening screen loaded successfully. All 107 bestiary
 portraits and their manifest were regenerated.
 
+## 22. Keep the illustrated catalogue lightweight
+
+The artwork still ships inside the single offline HTML. At startup only the full-size neutral and
+stamp-size closed-eye drawings are retained for each species. Full nine-cell sheets are decoded
+when a creature enters battle or walks to the dam, including party switches and reserve foes.
+A least-recently-used cache retains at most six complete sheets; on modern browsers the evicted
+bitmap is explicitly closed. If an action decode fails, the neutral illustration remains in place
+rather than warping it with the original procedural anatomy.
+
+At 107 illustrated species this bounds the loader's retained raw RGBA pixel data to about 71 MB
+with six action atlases, instead of about 365 MB for 107 always-decoded full atlases.
+This is a calculated image-buffer budget, not the browser's total memory use; it excludes
+temporary decodes, compressed assets and the separate Phaser texture cache.
+
+Verification with the 16 illustrated species: 498 tests passed, including full 107-entry cache
+eviction tests, and the offline HTML built and opened. The browser decoded all 144 poses on
+demand and retained only six full sheets after visiting every illustrated species, with all
+neutral portraits still present. A real party switch reloaded an evicted action sheet at full
+resolution. Full animation and reduced-motion behavior were checked in battle.
+
 ## Next visual passes
 
 The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference

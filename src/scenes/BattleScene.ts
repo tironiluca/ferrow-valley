@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BATTLERS } from '../art/battlers.ts';
-import { hasIllustration } from '../art/illustrations.ts';
+import { hasIllustration, prepareIllustrationActions } from '../art/illustrations.ts';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, savesUp, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
@@ -83,6 +83,8 @@ export class BattleScene extends Phaser.Scene {
   private blow: { side: Side; move: Move; glory: number } | undefined;
   private shadows!: Record<Side, Phaser.GameObjects.Image>;
   private backdrop!: Backdrop;
+  private ready = false;
+  private stageEpoch = 0;
   /** Only while waiting for the player, never while a move is being animated. */
   private idleBase: Record<Side, { x: number; y: number; age: number }> | undefined;
 
@@ -92,6 +94,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create(data: BattleData): void {
+    this.ready = false;
     this.idleBase = undefined;
     this.living = {};
     this.lessons = { ...data.lessons };
@@ -99,7 +102,19 @@ export class BattleScene extends Phaser.Scene {
     this.state = startBattle(data.party, data.wild, data.setup);
     this.foe = data.wild.species;
     this.tell = this.newTell();
+    const epoch = ++this.stageEpoch;
+    this.events.once('shutdown', () => {
+      this.stageEpoch++;
+      this.ready = false;
+      this.scale.off('resize', this.layout, this);
+      clearStage(this);
+    });
+    void this.openStage(data, epoch);
+  }
 
+  private async openStage(data: BattleData, epoch: number): Promise<void> {
+    await prepareIllustrationActions([this.state.wild.species, activeOf(this.state).species]);
+    if (epoch !== this.stageEpoch) return;
     usePageSize(this);
     this.backdrop = new Backdrop(this, data.sky);
     this.strikes = new Strikes(this);
@@ -111,10 +126,7 @@ export class BattleScene extends Phaser.Scene {
     this.dress('wild', this.state.wild);
     this.dress('ally', activeOf(this.state));
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => {
-      this.scale.off('resize', this.layout, this);
-      clearStage(this);
-    });
+    this.ready = true;
 
     if (!calm()) this.time.addEvent({ delay: AURA_MS, loop: true, callback: () => this.burn() });
 
@@ -130,6 +142,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** The light belongs to its creature, so it goes wherever the creature goes. */
   override update(now: number): void {
+    if (!this.ready) return;
     this.backdrop.move(now);
     const quiet = calm();
     for (const side of SIDES) {
@@ -587,6 +600,7 @@ export class BattleScene extends Phaser.Scene {
         if (event.side === 'ally') return this.ui.announce(text.allyFaints(who('ally')));
         return this.ui.announce(next.foe === 'pact' ? text.backInLine(who('wild')) : next.foe === 'rival' ? text.concedes(who('wild')) : text.wildFaints(who('wild')));
       case 'nextFoe':
+        await prepareIllustrationActions([this.speciesOf('ally'), event.creature.species]);
         this.foe = event.creature.species;
         this.state = { ...this.state, wild: event.creature };
         this.tell = this.newTell();
@@ -599,6 +613,7 @@ export class BattleScene extends Phaser.Scene {
         return this.tellBlinks();
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
+        await prepareIllustrationActions([this.foe, creature.species]);
         this.dress('ally', creature);
         this.layout();
         this.showMine(creature, this.state.glory);

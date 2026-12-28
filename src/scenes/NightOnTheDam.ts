@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { prepareIllustrationActions } from '../art/illustrations.ts';
 import { feetOf, look, PAINTED, stamp, texture } from '../art/textures.ts';
 import { balanceOf, fitOf, isOver, nightfall, rested, takeTurn, type Night, type Trouble, type Turn } from '../core/night.ts';
 import { MAX_SPEND } from '../core/battle.ts';
@@ -156,6 +157,7 @@ export class NightOnTheDam {
   private async show(before: Night, { night, fits, lost, gained, leaned, allRested }: Turn, creature: Creature): Promise<void> {
     const text = t().later.night;
     const { species } = creature;
+    await prepareIllustrationActions([species]);
     const worker = this.goToTheWall(species, before.hour);
     await this.ui.announce(`${SPECIES[species].name} ${text.does[before.now][fits]}`);
     if (lost > 0 && !calm()) this.scene.cameras.main.shake(260, 0.004 + lost / 6000);
