@@ -257,10 +257,10 @@ two foot contacts and the passing frame; Weirling alternates swimming strokes on
 independent limb transforms or idle warp are used. [Slow walking/swimming preview](images/illustrated-creatures-walk.gif).
 Atlas cells were registered from two original illustrated pose sheets per creature, retaining the neutral from the
 movement sheet to minimise blink changes. The remaining 103 species, small overworld companion and people artwork
-are unchanged in this batch.
+were unchanged in that batch.
 
 The shared registry in `src/art/illustrationFrames.ts` defines supported creatures, sizes and eye regions.
-`src/art/illustrations.ts` decodes the four atlases in parallel; any failed image falls back independently
+`src/art/illustrations.ts` originally decoded the four atlases in parallel; any failed image falls back independently
 to its procedural artwork. The same art is used for battle, map encounters, team and bestiary portraits, eye close-ups
 and aura masks, with the original reduced-motion behavior. All 107 bestiary portraits were regenerated from the current assets.
 Combat, progression and saves are unchanged.
@@ -276,6 +276,35 @@ Verification: `npm test` (481 passing tests), `npm run build`, an offline openin
 All 36 decoded atlas cells had a visible silhouette and stayed inside the canvas, with the last opaque row at 287
 (the 288px baseline). Three new combatants used their walking/swimming contact, passing and strike frames at a fixed
 canvas size and origin; reduced motion stayed on the neutral texture.
+
+## 20. Complete the first three evolution families
+
+![The approved roots, original evolutions and new neutral atlas cells](images/evolution-families-comparison.webp)
+
+Gableback and Mansaurd retain their living cottages, straw roofs, moss-green bodies and distinguishing horn
+or neck shapes. Compostrich retains the long pink neck, compost-mound body and leaf wings; Mulchiraptor retains
+the green reptilian outline, leaf spines and held gardening fork. Weirwolf retains the wooden waterwheel and
+wolf anatomy, while Fenriver becomes the river itself, with jagged blue spines and a continuous low waterline.
+Their evolution families now share material, expression and visual language without becoming identical.
+
+![All nine registered in-game atlas cells for the six new evolutions](images/evolution-families-poses.webp)
+
+Each uses nine full-body cells, including grounded quadruped or biped steps, and swimming strokes for Fenriver.
+[Walking and swimming loop](images/evolution-families-walk.gif). The registration utility finds the actual
+transparent gutters and fixes a consistent baseline. It refuses overlapping sheets and clips no solid pixels;
+wide attack/guard drawings are fitted within the frame. The registry now drives both Vite asset discovery
+and the generated [bestiary progress table](BESTIARY.md#illustration-progress-by-evolution-family), and atlas
+decoding is batched to limit concurrent work at startup. Ten of 107 species are individually illustrated;
+97 still use their original procedural sprites. All bestiary images were regenerated. The main branch, story,
+balance and save formats are unchanged.
+
+![Mansaurd and Weirwolf in the live battle renderer](images/evolution-families-battle.webp)
+
+Verification: all 490 tests passed and the single-file build succeeded. Browser checks decoded all 90
+atlas cells and confirmed nonempty silhouettes, no clipping and the same final opaque row (287).
+Three live battles exercised ready, strike, guard, recoil and four movement contacts for all six new
+evolutions. A fourth battle verified the static neutral fallback with reduced motion enabled, and
+the offline game opened successfully.
 
 ## Next visual passes
 

@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { illustratedWalkPose, frameCell, illustrationPath, ILLUSTRATED_FOOT, ILLUSTRATED_SIZE, ILLUSTRATED_FRAMES, ILLUSTRATED_SPECIES, illustratedEyeRegion, needsPassing } from '../src/art/illustrationFrames.ts';
 import { ACTION_POSES } from '../src/art/creatureActions.ts';
+import type { SpeciesId } from '../src/core/types.ts';
+import { SPECIES } from '../src/data/creatures.ts';
 import { DETAIL, PAD } from '../src/art/sculpt.ts';
 
 describe('individually illustrated creatures', () => {
@@ -20,12 +22,19 @@ describe('individually illustrated creatures', () => {
     const cells = ILLUSTRATED_FRAMES.map(frameCell);
     expect(new Set(cells.map(c => `${c.x},${c.y}`)).size).toBe(9);
     expect(cells.every(c => c.size === ILLUSTRATED_SIZE && c.x >= 0 && c.y >= 0 && c.x + c.size <= ILLUSTRATED_SIZE * 3 && c.y + c.size <= ILLUSTRATED_SIZE * 3)).toBe(true);
-    expect(illustrationPath('wickit')).toBeUndefined();
     const eye = illustratedEyeRegion(species, false), mirrored = illustratedEyeRegion(species, true);
     expect(mirrored).toEqual({ ...eye, x: ILLUSTRATED_SIZE - eye.x });
     expect(eye.x - eye.width / 2).toBeGreaterThan(0);
     expect(eye.x + eye.width / 2).toBeLessThan(ILLUSTRATED_SIZE);
     expect(eye.y + eye.height / 2).toBeLessThan(ILLUSTRATED_FOOT);
+  });
+
+  it('keeps the artwork directory, registry and procedural fallback in agreement', () => {
+    const files = readdirSync(new URL('../src/art/illustrated/', import.meta.url)).filter(p => p.endsWith('.webp')).sort();
+    expect(files).toEqual(ILLUSTRATED_SPECIES.map(id => id + '.webp').sort());
+    for (const id of Object.keys(SPECIES) as SpeciesId[]) {
+      expect(!!illustrationPath(id), id).toBe(files.includes(id + '.webp'));
+    }
   });
 
   it('walks on alternating contact and passing frames instead of restoring neutral between strides', () => {

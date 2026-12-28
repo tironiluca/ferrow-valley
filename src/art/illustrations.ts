@@ -1,30 +1,32 @@
 import type { SpeciesId } from '../core/types.ts';
-import { frameCell, illustratedEyeRegion, isIllustratedSpecies, ILLUSTRATED_SPECIES, ILLUSTRATED_SIZE, type IllustratedSpecies, type IllustrationPose } from './illustrationFrames.ts';
+import { frameCell, illustratedEyeRegion, isIllustratedSpecies, ILLUSTRATED_SPECIES, ILLUSTRATED_SIZE, type IllustrationPose } from './illustrationFrames.ts';
 import type { Picture } from './sculpt.ts';
-import lancelynx from './illustrated/lancelynx.webp?inline';
-
-import thatchling from './illustrated/thatchling.webp?inline';
-import peatchick from './illustrated/peatchick.webp?inline';
-import weirling from './illustrated/weirling.webp?inline';
-
-const sources: Record<IllustratedSpecies, string> = { lancelynx, thatchling, peatchick, weirling };
+// Vite embeds every registered atlas in the self-contained HTML; no extra import list per batch.
+const sources = import.meta.glob<string>('./illustrated/*.webp', { query: '?inline', import: 'default', eager: true });
 const sheets = new Map<SpeciesId, HTMLImageElement>();
 let loading: Promise<void> | undefined;
 
-/** Bundled local WebPs decode in parallel before building synchronous menus/textures. */
+/** Bound concurrent atlas decodes as the bestiary grows, keeping synchronous texture consumers unchanged. */
 export function prepareIllustrations(): Promise<void> {
-  loading ??= Promise.all(ILLUSTRATED_SPECIES.map(async (species) => {
-    try {
-      const image = new Image();
-      image.src = sources[species];
-      await image.decode();
-      if (image.naturalWidth !== ILLUSTRATED_SIZE * 3 || image.naturalHeight !== ILLUSTRATED_SIZE * 3) throw new Error('Unexpected artwork atlas dimensions');
-      sheets.set(species, image);
-    } catch (error) {
-      // The original procedural artwork remains a complete fallback, including offline play.
-      console.warn(`Illustration for ${species} unavailable; using its procedural portrait.`, error);
+  loading ??= (async () => {
+    const concurrency = 4;
+    for (let i = 0; i < ILLUSTRATED_SPECIES.length; i += concurrency) {
+      await Promise.all(ILLUSTRATED_SPECIES.slice(i, i + concurrency).map(async (species) => {
+        try {
+          const image = new Image();
+          const source = sources[`./illustrated/${species}.webp`];
+          if (!source) throw new Error('Registered atlas is missing');
+          image.src = source;
+          await image.decode();
+          if (image.naturalWidth !== ILLUSTRATED_SIZE * 3 || image.naturalHeight !== ILLUSTRATED_SIZE * 3) throw new Error('Unexpected artwork atlas dimensions');
+          sheets.set(species, image);
+        } catch (error) {
+          // The original procedural artwork remains a complete fallback, including offline play.
+          console.warn(`Illustration for ${species} unavailable; using its procedural portrait.`, error);
+        }
+      }));
     }
-  })).then(() => undefined);
+  })();
   return loading;
 }
 

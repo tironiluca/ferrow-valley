@@ -4,7 +4,55 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
+**Illustration progress: 10/107 species with nine individually drawn frames.** 97 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+
 Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
+
+### Illustration progress by evolution family
+
+| Family | Illustrated | Remaining |
+| :--- | :--- | :--- |
+| Lancelynx | Lancelynx | ✓ Complete |
+| Thatchling | Thatchling, Gableback, Mansaurd | ✓ Complete |
+| Wickit | — | Wickit, Lampyre, Beamoth |
+| Weirling | Weirling, Weirwolf, Fenriver | ✓ Complete |
+| Tickadee | — | Tickadee, Clockatoo, Grandfeather |
+| Turnibble | — | Turnibble, Harevest, Jackalantern |
+| Canoodle | — | Canoodle, Barkentine, Dreadnoodle |
+| Peatchick | Peatchick, Compostrich, Mulchiraptor | ✓ Complete |
+| Hedgelock | — | Hedgelock, Portcupine, Drawbristle |
+| Bobbinsect | — | Bobbinsect, Arachknit, Tarantuloom |
+| Doughmouse | — | Doughmouse, Bruinoche, Ursourdough |
+| Scaredycrow | — | Scaredycrow, Scarecrew, Scarecrowd |
+| Beeswhacks | — | Beeswhacks, Bumblaze, Waxcalibur |
+| Paprigka | — | Paprigka, Hamburner, Swinferno |
+| Sparrocket | — | Sparrocket, Crackaw, Peacrackatoa |
+| Stewt | — | Stewt, Axoladle, Gourmander |
+| Apothecarp | — | Apothecarp, Barracurer, Sturgeneral |
+| Shrimpoo | — | Shrimpoo, Lobstyler, Crabarossa |
+| Tadstool | — | Tadstool, Croakabinet, Toadthrone |
+| Drizzelly | — | Drizzelly, Umbrellyfish, Tempestacle |
+| Tinkerrier | — | Tinkerrier, Ironmongrel, Cerburnace |
+| Kindlekid | — | Kindlekid, Cabrazier, Ibexplosion |
+| Potmole | — | Potmole, Tarmole, Moletorway |
+| Dingbat | — | Dingbat, Belfright, Cathedracula |
+| Fawneral | — | Fawneral, Cariburial, Moosoleum |
+| Quetzel | — | Quetzel, Quetzalcoat, Quetzalcoatlas |
+| Ocelatte | — | Ocelatte, Jaguarnache, Balamocha |
+| Claygator | — | Claygator, Crockodile, Kilnosaur |
+| Acorntant | — | Acorntant, Squirrency, Treasurrel |
+| Owlphabet | — | Owlphabet, Owlmanac, Owlmighty |
+| Recordadder | — | Recordadder, Oboa, Symphython |
+| Squidoodle | — | Squidoodle, Calamarchive, Manuskraken |
+| Dripphin | — | Dripphin, Narwrench, Leviatap |
+| Sootkit | — | Sootkit, Smokestoat, Stoatosphere |
+| Ballotross | — | Ballotross |
+| Tollwether | — | Tollwether |
+| Fafnirvana | — | Fafnirvana |
+| Itzamnesia | — | Itzamnesia |
+| Krakendelabra | — | Krakendelabra |
+| Cerberest | — | Cerberest |
+| Ragnarook | — | Ragnarook |
 
 ## 👑 Legends
 

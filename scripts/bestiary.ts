@@ -6,6 +6,7 @@ import { mortalBest, rootOf, SPECIES, stageOf, totalOf } from '../src/data/creat
 import { beast, isBeast, type LegendId } from '../src/data/legends.ts';
 import { hauntsOf, LEGENDARY } from '../src/data/map.ts';
 import { en } from '../src/text/en.ts';
+import { ILLUSTRATED_SPECIES, isIllustratedSpecies } from '../src/art/illustrationFrames.ts';
 
 /*
  * npm run bestiary
@@ -76,7 +77,14 @@ export function bestiary(): string {
     '# Bestiary',
     `<!-- Made by scripts/bestiary.ts. Don't edit this file: change src/data/creatures.ts and run "npm run bestiary". -->`,
     `All ${ALL.length} creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.`,
+    `**Illustration progress: ${ILLUSTRATED_SPECIES.length}/${ALL.length} species with nine individually drawn frames.** ${ALL.length - ILLUSTRATED_SPECIES.length} retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.`,
     'Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).',
+    '### Illustration progress by evolution family',
+    table(['Family', 'Illustrated', 'Remaining'], [':---', ':---', ':---'], roots.map(root => {
+      const family = ALL.filter(id => rootOf(id) === root);
+      const ready = family.filter(isIllustratedSpecies), remaining = family.filter(id => !isIllustratedSpecies(id));
+      return [SPECIES[root].name, ready.length ? ready.map(id => SPECIES[id].name).join(', ') : '—', remaining.length ? remaining.map(id => SPECIES[id].name).join(', ') : '✓ Complete'];
+    })),
     legends(),
     '## How to read it',
     [
