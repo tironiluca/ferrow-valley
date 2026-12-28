@@ -4,7 +4,7 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
-**Illustration progress: 10/107 species with nine individually drawn frames.** 97 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+**Illustration progress: 16/107 species with nine individually drawn frames.** 91 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
 
 Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
 
@@ -14,9 +14,9 @@ Portraits use the current game renderer or approved illustrated atlas. To refres
 | :--- | :--- | :--- |
 | Lancelynx | Lancelynx | ✓ Complete |
 | Thatchling | Thatchling, Gableback, Mansaurd | ✓ Complete |
-| Wickit | — | Wickit, Lampyre, Beamoth |
+| Wickit | Wickit, Lampyre, Beamoth | ✓ Complete |
 | Weirling | Weirling, Weirwolf, Fenriver | ✓ Complete |
-| Tickadee | — | Tickadee, Clockatoo, Grandfeather |
+| Tickadee | Tickadee, Clockatoo, Grandfeather | ✓ Complete |
 | Turnibble | — | Turnibble, Harevest, Jackalantern |
 | Canoodle | — | Canoodle, Barkentine, Dreadnoodle |
 | Peatchick | Peatchick, Compostrich, Mulchiraptor | ✓ Complete |

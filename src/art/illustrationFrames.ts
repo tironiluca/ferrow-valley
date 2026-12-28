@@ -19,6 +19,12 @@ const EYES = {
   weirling: { x: 116, y: 69, width: 81, height: 28 },
   weirwolf: { x: 113, y: 97, width: 45, height: 24 },
   fenriver: { x: 107, y: 156, width: 65, height: 24 },
+  wickit: { x: 94, y: 181, width: 46, height: 48 },
+  lampyre: { x: 80, y: 135, width: 66, height: 24 },
+  beamoth: { x: 92, y: 117, width: 51, height: 23 },
+  tickadee: { x: 78, y: 109, width: 72, height: 36 },
+  clockatoo: { x: 125, y: 113, width: 37, height: 34 },
+  grandfeather: { x: 122, y: 114, width: 49, height: 23 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.

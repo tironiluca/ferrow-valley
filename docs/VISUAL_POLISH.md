@@ -306,6 +306,33 @@ Three live battles exercised ready, strike, guard, recoil and four movement cont
 evolutions. A fourth battle verified the static neutral fallback with reduced motion enabled, and
 the offline game opened successfully.
 
+## 21. Lamplighters and timekeepers
+
+![The original and updated six species, with the same family motifs](images/lamplight-timekeepers-comparison.webp)
+
+Wickit keeps its candle, gold-ringed eye, antennae and cricket legs. Lampyre's amber striped abdomen and
+creamy eyespot wings glow with lamplight, while Beamoth retains the lighthouse stripes, central forehead
+lantern and full wing pattern. Tickadee has blue feathers and a little belly clock; Clockatoo keeps its
+golden crest and pocket-watch pendant, losing only the stationary perch so it can walk. Grandfeather
+retains its gold-edged dark wings, snowy owl face and wooden pendulum-clock torso, with coherent talons
+under the body. The clocks, eyespots and lanterns move with their bodies rather than as independent parts.
+
+![Nine registered poses for all six species](images/lamplight-timekeepers-poses.webp)
+
+[Movement preview](images/lamplight-timekeepers-walk.gif): the cricket and birds take grounded steps, Lampyre
+moves its wings whilst suspended, and the heavier Beamoth walks on its feet. The reusable
+`npm run bestiary:preview -- <previous-git-ref> <output-prefix> <species-id>...` command exports a before/after
+sheet, the pose sheets and a looping contact/passing animation from the exact game atlases.
+Sixteen of 107 species now have individual illustrations; 91 retain their procedural sprites.
+
+![Grandfeather and Beamoth in the current battle renderer](images/lamplight-timekeepers-battle.webp)
+
+Verification: all 496 tests passed and the single-file build succeeded. Browser checks decoded all 144
+atlas cells and confirmed nonempty silhouettes, no clipping and the common baseline (last opaque row
+287). Live battles exercised combat and locomotion poses for all six new creatures, including the
+reduced-motion neutral fallback. The offline opening screen loaded successfully. All 107 bestiary
+portraits and their manifest were regenerated.
+
 ## Next visual passes
 
 The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference
