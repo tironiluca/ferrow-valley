@@ -398,6 +398,46 @@ maximum of six resident full action atlases. Battle checks exercised ready, stri
 recoil, both contacts, passing and neutral textures for every new species. Reduced motion
 held the neutral pose. All 107 bestiary portraits and their manifest were regenerated.
 
+## 24. Weaver, baker and scarecrow families
+
+![The weaver and baker families before and after the illustrated overhaul](images/weavers-bakers-comparison.webp)
+
+Bobbinsect keeps its teal thread spool, large mint eyes, and needle, now held by jointed spider
+legs. Arachknit's raspberry yarn and knitting needles are grasped by the forelegs; Tarantuloom's
+wooden loom and diamond-patterned cloth sit securely on its substantial body. The legs use
+alternating contact and passing poses, without the body jumping. Doughmouse retains its cross-scored
+bun cap, rolling pin, apron and pink tail. Bruinoche is still a stern baker, with a scar and a
+brioche topknot, kneading with anatomically connected bear arms. Ursourdough's massive scored
+loaf back and glowing oven mouth remain unmistakable, with heavy quadrupedal steps.
+
+![The weaver and baker families' nine registered poses](images/weavers-bakers-poses.webp)
+
+[Weaver and baker locomotion preview](images/weavers-bakers-walk.gif).
+
+![The scarecrow family before and after](images/scarecrows-comparison.webp)
+
+Scaredycrow keeps the worried eyes, straw hat and patched blue robe; the original single scarecrow
+peg becomes two straw-bound feet so it can visibly walk. Scarecrew remains three crows in a
+battered coat and red-banded hat, with the smaller birds peering through the front. Scarecrowd
+retains a flock of eyes among its feather cloak and crows perched on the hat and shoulders;
+the flock and articulated wings move with the main body, rather than as detached sprite parts.
+
+![The scarecrow family's nine registered poses](images/scarecrows-poses.webp)
+
+[Scarecrow family's grounded walking preview](images/scarecrows-walk.gif).
+
+![Tarantuloom and Ursourdough in the live battle renderer](images/weavers-bakers-battle.webp)
+
+![Scarecrowd and Scarecrew in the live battle renderer](images/scarecrows-battle.webp)
+
+Thirty-four of 107 species now have nine illustrated poses; 73 retain their procedural sprites.
+The encoded WebP quality gate (`npm run bestiary:check`) verifies the complete atlas registry,
+dimensions, safe alpha margins, minimum opaque coverage, and the exact ground/waterline for
+every frame. Browser checks decoded all 306 frames with the last opaque row at 287,
+retaining six action atlases at most; all new species were checked in battle and reduced
+motion held the neutral pose. All 107 current bestiary portraits and the manifest were
+regenerated. The offline build opened successfully.
+
 ## Next visual passes
 
 The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference

@@ -34,6 +34,15 @@ const EYES = {
   hedgelock: { x: 91, y: 191, width: 35, height: 27 },
   portcupine: { x: 92, y: 177, width: 59, height: 23 },
   drawbristle: { x: 110, y: 165, width: 70, height: 27 },
+  bobbinsect: { x: 104, y: 134, width: 65, height: 34 },
+  arachknit: { x: 119, y: 126, width: 66, height: 31 },
+  tarantuloom: { x: 128, y: 161, width: 63, height: 24 },
+  doughmouse: { x: 118, y: 140, width: 68, height: 24 },
+  bruinoche: { x: 125, y: 87, width: 46, height: 18 },
+  ursourdough: { x: 93, y: 147, width: 58, height: 16 },
+  scaredycrow: { x: 129, y: 103, width: 74, height: 39 },
+  scarecrew: { x: 137, y: 96, width: 60, height: 22 },
+  scarecrowd: { x: 141, y: 94, width: 57, height: 16 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.

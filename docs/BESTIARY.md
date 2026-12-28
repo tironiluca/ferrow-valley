@@ -4,7 +4,7 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
-**Illustration progress: 25/107 species with nine individually drawn frames.** 82 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+**Illustration progress: 34/107 species with nine individually drawn frames.** 73 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
 
 Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
 
@@ -21,9 +21,9 @@ Portraits use the current game renderer or approved illustrated atlas. To refres
 | Canoodle | Canoodle, Barkentine, Dreadnoodle | ✓ Complete |
 | Peatchick | Peatchick, Compostrich, Mulchiraptor | ✓ Complete |
 | Hedgelock | Hedgelock, Portcupine, Drawbristle | ✓ Complete |
-| Bobbinsect | — | Bobbinsect, Arachknit, Tarantuloom |
-| Doughmouse | — | Doughmouse, Bruinoche, Ursourdough |
-| Scaredycrow | — | Scaredycrow, Scarecrew, Scarecrowd |
+| Bobbinsect | Bobbinsect, Arachknit, Tarantuloom | ✓ Complete |
+| Doughmouse | Doughmouse, Bruinoche, Ursourdough | ✓ Complete |
+| Scaredycrow | Scaredycrow, Scarecrew, Scarecrowd | ✓ Complete |
 | Beeswhacks | — | Beeswhacks, Bumblaze, Waxcalibur |
 | Paprigka | — | Paprigka, Hamburner, Swinferno |
 | Sparrocket | — | Sparrocket, Crackaw, Peacrackatoa |
