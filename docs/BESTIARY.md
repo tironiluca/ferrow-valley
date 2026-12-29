@@ -4,7 +4,7 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
-**Illustration progress: 67/107 species with nine individually drawn frames.** 40 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+**Illustration progress: 76/107 species with nine individually drawn frames.** 31 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
 
 Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
 
@@ -35,9 +35,9 @@ Portraits use the current game renderer or approved illustrated atlas. To refres
 | Tinkerrier | Tinkerrier, Ironmongrel, Cerburnace | ✓ Complete |
 | Kindlekid | Kindlekid, Cabrazier, Ibexplosion | ✓ Complete |
 | Potmole | Potmole, Tarmole, Moletorway | ✓ Complete |
-| Dingbat | — | Dingbat, Belfright, Cathedracula |
-| Fawneral | — | Fawneral, Cariburial, Moosoleum |
-| Quetzel | — | Quetzel, Quetzalcoat, Quetzalcoatlas |
+| Dingbat | Dingbat, Belfright, Cathedracula | ✓ Complete |
+| Fawneral | Fawneral, Cariburial, Moosoleum | ✓ Complete |
+| Quetzel | Quetzel, Quetzalcoat, Quetzalcoatlas | ✓ Complete |
 | Ocelatte | — | Ocelatte, Jaguarnache, Balamocha |
 | Claygator | — | Claygator, Crockodile, Kilnosaur |
 | Acorntant | — | Acorntant, Squirrency, Treasurrel |

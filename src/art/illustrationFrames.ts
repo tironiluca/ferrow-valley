@@ -43,9 +43,9 @@ const EYES = {
   scaredycrow: { x: 129, y: 103, width: 74, height: 39 },
   scarecrew: { x: 137, y: 96, width: 60, height: 22 },
   scarecrowd: { x: 141, y: 94, width: 57, height: 16 },
-  beeswhacks: { x: 105, y: 125, width: 98, height: 45 },
+  beeswhacks: { x: 109, y: 126, width: 86, height: 40 },
   bumblaze: { x: 126, y: 132, width: 77, height: 27 },
-  waxcalibur: { x: 121, y: 105, width: 45, height: 22 },
+  waxcalibur: { x: 123, y: 110, width: 39, height: 22 },
   paprigka: { x: 128, y: 148, width: 100, height: 31 },
   hamburner: { x: 125, y: 132, width: 75, height: 21 },
   swinferno: { x: 100, y: 155, width: 70, height: 24 },
@@ -76,6 +76,15 @@ const EYES = {
   potmole: { x: 149, y: 137, width: 91, height: 39 },
   tarmole: { x: 117, y: 135, width: 69, height: 19 },
   moletorway: { x: 149, y: 102, width: 74, height: 20 },
+  cathedracula: { x: 133, y: 108, width: 42, height: 13 },
+  belfright: { x: 124, y: 171, width: 44, height: 15 },
+  quetzel: { x: 128, y: 101, width: 51, height: 30 },
+  quetzalcoat: { x: 129, y: 112, width: 32, height: 15 },
+  dingbat: { x: 130, y: 222, width: 67, height: 28 },
+  moosoleum: { x: 134, y: 104, width: 23, height: 11 },
+  quetzalcoatlas: { x: 145, y: 104, width: 70, height: 17 },
+  fawneral: { x: 126, y: 78, width: 53, height: 24 },
+  cariburial: { x: 139, y: 101, width: 19, height: 10 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.

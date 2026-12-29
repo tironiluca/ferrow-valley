@@ -675,6 +675,66 @@ sheets remained cached within the six-sheet limit. The single-file build opened 
 uncaught errors or HTTP requests.
 
 
+## 33. Art quality reset — Lancelynx standard
+
+The complete review of 76 illustrated creatures and their 684 poses found that 43 could be
+retained, 13 needed retouching, and 20 needed repainting. All technical atlas checks had passed,
+but visible background rectangles on Beeswhacks and Waxcalibur and the flattening of the later
+illustrations showed why geometry checks alone are not an art approval.
+
+The reference is the original Lancelynx illustration: selective painterly detail, sculpted depth,
+directional colored light, material-specific texture, organic anatomy, natural expressive eyes,
+and readable silhouettes. Use Lancelynx as a separate style reference, the original sprite only as
+an identity reference, and approve a new neutral character design before drawing the nine poses.
+The corrected neutral design—not the old flat sheet—anchors each new atlas. Keep the 43 stronger
+illustrations and the selected human hero design unchanged.
+
+![Previously rejected drafts next to their corrected registered neutral portraits](images/art-quality-first-pass-drafts.webp)
+
+This first pass corrects 11 of the 33 flagged creatures. Beeswhacks and Waxcalibur retain their
+existing designs and pose order, with the background mattes removed. Dingbat, Belfright and
+Cathedracula now have dimensional leathery wings, antique brass and sculpted cathedral stone.
+Fawneral, Cariburial and Moosoleum have natural facial expressions, modeled fur, fabric, stone
+and their original mourning props. Fawneral holds the flowers with a raised forelimb;
+Cariburial has a separately corrected closed-eye frame. Quetzel, Quetzalcoat and Quetzalcoatlas
+retain their original markings, layered feather crests, embroidery and serpentine coils, now
+with directional light and material depth. The last nine were redrawn from rejected drafts and
+are integrated for the first time, rather than counting a draft as complete.
+
+![Before and after the first correction batch](images/art-quality-bells-memorials-quetzals-comparison.webp)
+
+![The eleven registered nine-pose sprite atlases](images/art-quality-bells-memorials-quetzals-poses.webp)
+
+[Movement preview](images/art-quality-bells-memorials-quetzals-walk.gif).
+
+![Belfright and Cathedracula in battle](images/art-quality-bells-memorials-quetzals-battle-bells.webp)
+
+![Cariburial and Moosoleum in battle](images/art-quality-bells-memorials-quetzals-battle-memorials.webp)
+
+![Quetzalcoat and Quetzalcoatlas in battle](images/art-quality-bells-memorials-quetzals-battle-quetzals.webp)
+
+![Dingbat and Fawneral in battle](images/art-quality-bells-memorials-quetzals-battle-first-stages.webp)
+
+![Quetzel in battle](images/art-quality-bells-memorials-quetzals-battle-quetzel.webp)
+
+![Cleaned Beeswhacks and Waxcalibur in battle](images/art-quality-bells-memorials-quetzals-battle-winged.webp)
+
+76 of 107 species now have individually illustrated nine-frame atlases; 31 remain procedural.
+All 99 corrected encoded frames passed geometry and alpha checks, and all 11 sheets were reviewed
+against dark terrain. The complete export changed exactly 11 of the 107 portrait checksums.
+All 100 focused tests across seven files passed. Live browser checks decoded all 99 changed
+cells, verified stamps, exercised seven distinct action textures in both battle roles and
+confirmed reduced-motion neutral restoration. All 76 neutral portraits loaded; two action atlases
+were retained within the six-sheet limit. The built single-file HTML opened offline without
+uncaught errors or HTTP requests.
+
+**Remaining quality correction queue (22):**
+
+- Repaint Drizzelly, Umbrellyfish, Tinkerrier, Ironmongrel, Cerburnace, Kindlekid, Cabrazier,
+  Ibexplosion, Potmole, Tarmole and Moletorway; retouch Tempestacle within its family.
+- Retouch Paprigka, Peacrackatoa, Axoladle, Sturgeneral, Shrimpoo, Lobstyler, Crabarossa,
+  Tadstool, Croakabinet and Toadthrone, retaining the existing identities and articulated poses.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
@@ -691,8 +751,10 @@ both README files and the design guide. Use the encoded atlas check and targeted
 and documentation tests for each batch; reserve the full regression suite for major milestones
 and the completed bestiary.
 
-The approved pattern is to illustrate one small group at a time: use each original sprite as the identity reference
-and Lancelynx as the illustration-quality reference; check the neutral and combat drawing first, then draw matching
+The approved pattern is to illustrate one family concept at a time: use each original sprite as the identity reference
+and Lancelynx as a separate illustration-quality reference; accept the corrected neutral artwork against Lancelynx before
+using it as the anchor for the combat and movement sheets. Reject any regression into flat icon shapes, texture-only
+cutouts or visible background mattes even when automated tests pass. Draw matching
 movement, recoil and blink poses. Register the nine cells to a shared ground line, check the held props and joints
 in every pose, preview the actual atlas in battle and at stamp size, then refresh the bestiary manifest and the
 affected screenshots before committing the next group. Preserve distinctive expression, silhouette and identifying
