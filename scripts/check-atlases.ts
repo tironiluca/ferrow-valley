@@ -9,16 +9,33 @@ const SPAN = ILLUSTRATED_SIZE * 3;
 const ALPHA_THRESHOLD = 128;
 const SOFT_THRESHOLD = 13;
 
+/** How much of the outline has to stay where it is while the eyes are closed. */
+export const STEADY = 0.99;
+
 export interface AtlasCellQuality {
   pose: (typeof ILLUSTRATED_FRAMES)[number];
   bounds: Rect;
   opaque: number;
 }
 
+/** The share of the outline that the neutral and the blink drawing have in common. Anything below 1 is a creature that moves when it blinks. */
+export function blinkOverlap(alpha: Uint8Array): number {
+  const rest = frameCell('rest'), blink = frameCell('blink');
+  let both = 0, either = 0;
+  for (let y = 0; y < ILLUSTRATED_SIZE; y++) {
+    for (let x = 0; x < ILLUSTRATED_SIZE; x++) {
+      const a = alpha[(rest.y + y) * SPAN + rest.x + x]! >= ALPHA_THRESHOLD, b = alpha[(blink.y + y) * SPAN + blink.x + x]! >= ALPHA_THRESHOLD;
+      both += Number(a && b);
+      either += Number(a || b);
+    }
+  }
+  return either ? both / either : 0;
+}
+
 /** Check the final encoded WebP alpha, not just the input or the uncompressed registration result. */
 export function validateAtlasAlpha(alpha: Uint8Array): AtlasCellQuality[] {
   if (alpha.length !== SPAN * SPAN) throw new Error(`Expected ${SPAN} × ${SPAN} alpha pixels`);
-  return ILLUSTRATED_FRAMES.map(pose => {
+  const cells = ILLUSTRATED_FRAMES.map(pose => {
     const cell = frameCell(pose);
     const bbox = alphaBounds(alpha, SPAN, { x: cell.x, y: cell.y, width: cell.size, height: cell.size }, ALPHA_THRESHOLD);
     const bounds = { ...bbox, x: bbox.x - cell.x, y: bbox.y - cell.y };
@@ -41,6 +58,9 @@ export function validateAtlasAlpha(alpha: Uint8Array): AtlasCellQuality[] {
     if (soft > opaque * 1.5 || distant > opaque * .5) throw new Error(`${pose}: excessive translucent background; inspect over dark terrain`);
     return { pose, bounds, opaque };
   });
+  const overlap = blinkOverlap(alpha);
+  if (overlap < STEADY) throw new Error(`blink: the body moves with the eyes (${(overlap * 100).toFixed(1)}% of the outline stays); run npm run bestiary:blink`);
+  return cells;
 }
 
 function magick(args: string[]): Buffer {

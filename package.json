@@ -19,6 +19,7 @@
     "bestiary": "node scripts/bestiary.ts",
     "bestiary:art": "node scripts/bestiary-art.ts",
     "bestiary:register": "node scripts/register-atlas.ts",
+    "bestiary:blink": "node scripts/steady-blink.ts",
     "bestiary:preview": "node scripts/bestiary-preview.ts",
     "bestiary:check": "node scripts/check-atlases.ts",
     "bestiary:batch": "node scripts/bestiary-batch.ts"

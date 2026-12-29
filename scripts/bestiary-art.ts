@@ -15,6 +15,10 @@ const DETAIL = 2;
 
 export const digest = (data: Uint8Array): string => createHash('sha256').update(data).digest('hex');
 
+/** Sines and cosines differ in the last digit from one version of Node to the next, and nobody can see a millionth of a pixel. */
+export const steadyJson = (value: unknown): string =>
+  JSON.stringify(value, (_, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v));
+
 /** Fingerprint the portrait renderer and its actual species drawings, not unrelated balance changes. */
 export function portraitSource() {
   const sources = ['src/art/sculpt.ts', 'src/art/colour.ts', 'src/art/battlers.ts', ...readdirSync(new URL('../src/art/battlers/', import.meta.url)).filter(p => p.endsWith('.ts')).sort().map(p => 'src/art/battlers/' + p)];
@@ -26,7 +30,7 @@ export function portraitSource() {
     if (path) hash.update(readFileSync(new URL('../' + path, import.meta.url)));
   }
   // Stage and legendary status affect the expression rendered by BATTLERS.
-  for (const id of ids) hash.update(JSON.stringify([id, BATTLERS[id]]));
+  for (const id of ids) hash.update(steadyJson([id, BATTLERS[id]]));
   return hash.digest('hex');
 }
 

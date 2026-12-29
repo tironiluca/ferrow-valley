@@ -201,7 +201,8 @@ to register nine drawings on the fixed 308px canvas. Registration searches for t
 empty or clipped poses and leaves existing atlases untouched. If a wide tool crosses a column, the fallback
 can repack exactly nine independently connected alpha silhouettes, but refuses touching or ambiguous drawings.
 Harevest’s scythe sheet was registered this way without clipping its blade. Inspect the result visually, set the eye region
-and register the species before regenerating the bestiary. Run `npm run bestiary:check` to validate all
+and register the species, then run `npm run bestiary:blink -- <species-id>` so that only its eyes close (§39),
+before regenerating the bestiary. Run `npm run bestiary:check` to validate all
 final encoded atlas files against the registry, safe margins, nonempty drawings and the exact common
 ground/waterline. It accepts an optional list of species IDs after `--` for focused checks; visual review
 and a live-renderer check remain necessary to assess anatomy and animation.
@@ -935,6 +936,28 @@ The original Lancelynx, approved hero, terrain, and mechanics were preserved.
 All creature families and legendary creatures are represented in the illustrated
 Roll of Honour, bestiary and battle rendering. The procedural art fallback is
 retained for future species; no current species relies on it.
+
+## 39. Steady blinks and three turned heads
+
+The ninth cell of every sheet was a drawing of its own, a little larger or further to one side than the neutral
+one. Shown for an eighth of a second, it made the whole creature twitch: the two outlines had a median of 88%
+in common, and Oboa's only 65%. `npm run bestiary:blink` finds where the face of the blink drawing belongs on
+the neutral drawing, compares only what is around the eyes, and brings over the eyelids. The outline is now
+the neutral one, pixel for pixel, for all 107 species. `npm run bestiary:check` rejects a sheet with less than
+99% in common.
+
+The right steps of Recordadder, Ragnarook and Fafnirvana looked the other way, so their heads turned around
+in the middle of a walk. Those three cells are mirrored. The right steps of Itzamnesia, Calamarchive, Owlmighty
+and Stoatosphere have the same problem and still need a new drawing: mirroring would swap the props in their hands,
+or move the moon to the other side.
+
+Belfright's eye region was on its mouth, for the blink and for the close-up in battle. It is on the eyes now.
+
+The bestiary fingerprint rounds the coordinates of the drawings to a millionth. Node 22 and Node 24 disagree about
+the last digit of a sine, so a manifest made with one never passed the test on the other.
+
+Every sheet was encoded once more, at the quality of `npm run bestiary:register`. The other cells differ from before by
+compression only (at least 37 dB), and all portraits were exported again.
 
 ## Future illustration maintenance
 

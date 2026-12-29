@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bestiary, PROGRESS_DOCS, withIllustrationProgress } from '../scripts/bestiary.ts';
-import { digest, portraitSource } from '../scripts/bestiary-art.ts';
+import { digest, portraitSource, steadyJson } from '../scripts/bestiary-art.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES, totalOf } from '../src/data/creatures.ts';
 
@@ -33,6 +33,11 @@ describe('docs/BESTIARY.md', () => {
     expect(manifest.source).toBe(portraitSource());
     expect(Object.keys(manifest.portraits).sort()).toEqual([...ALL].sort());
     for (const id of ALL) expect(digest(readFileSync(file(`images/bestiary/${id}.webp`))), id).toBe(manifest.portraits[id]);
+  });
+
+  it('gives the drawings the same fingerprint on every version of Node', () => {
+    expect(steadyJson({ at: [0.1 + 0.2, Math.sin(1)] })).toBe(steadyJson({ at: [0.3, Math.sin(1) + 1e-15] }));
+    expect(steadyJson([1.00001])).not.toBe(steadyJson([1.00002]));
   });
 
   it('adds up all eight stats, and growing up is always worth it', () => {

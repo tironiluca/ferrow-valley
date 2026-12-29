@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateAtlasAlpha } from '../scripts/check-atlases.ts';
+import { blinkOverlap, validateAtlasAlpha } from '../scripts/check-atlases.ts';
 import { ILLUSTRATED_SIZE, ILLUSTRATED_FOOT, ILLUSTRATED_FRAMES, frameCell } from '../src/art/illustrationFrames.ts';
 
 const span = ILLUSTRATED_SIZE * 3;
@@ -34,5 +34,16 @@ describe('encoded atlas quality gate', () => {
     const off = fixture();
     off[ILLUSTRATED_FOOT * span + 150] = 255;
     expect(() => validateAtlasAlpha(off)).toThrow('ground/waterline');
+  });
+  it('rejects a blink that moves the body', () => {
+    const alpha = fixture(), { x, y } = frameCell('blink');
+    expect(blinkOverlap(alpha)).toBe(1);
+    // The same drawing, three pixels to the right.
+    for (let row = y + ILLUSTRATED_FOOT - 50; row < y + ILLUSTRATED_FOOT; row++) {
+      alpha.fill(0, row * span + x + 120, row * span + x + 123);
+      alpha.fill(255, row * span + x + 180, row * span + x + 183);
+    }
+    expect(blinkOverlap(alpha)).toBeCloseTo(57 / 63, 5);
+    expect(() => validateAtlasAlpha(alpha)).toThrow('the body moves with the eyes');
   });
 });

@@ -77,7 +77,7 @@ const EYES = {
   tarmole: { x: 115, y: 150, width: 30, height: 16 },
   moletorway: { x: 141, y: 94, width: 55, height: 18 },
   cathedracula: { x: 133, y: 108, width: 42, height: 13 },
-  belfright: { x: 124, y: 171, width: 44, height: 15 },
+  belfright: { x: 126, y: 143, width: 46, height: 17 },
   quetzel: { x: 128, y: 101, width: 51, height: 30 },
   quetzalcoat: { x: 129, y: 112, width: 32, height: 15 },
   dingbat: { x: 130, y: 222, width: 67, height: 28 },
