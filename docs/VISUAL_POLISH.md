@@ -776,6 +776,47 @@ and reduced motion, and retained two action sheets within the six-sheet memory l
 Peacrackatoa, Axoladle, Sturgeneral, Shrimpoo, Lobstyler, Crabarossa, Tadstool, Croakabinet
 and Toadthrone.
 
+## 35. Quality corrections: final ten retouches and audit closure
+
+The final batch preserves the existing designs while repainting their surfaces and facial
+expression. Paprigka has short directional bristles and a modeled pepper; Peacrackatoa
+has layered feathers and controlled luminous tail eyes. Axoladle retains its cheerful
+closed-eye expression, coat and ladle; Sturgeneral retains its hat, whiskers, medals
+and saber. Shrimpoo, Lobstyler and Crabarossa have articulated shell segments, modeled
+soap, hair and work tools. The frog family's wood grain, brass fittings, rounded skin
+and expressions are differentiated while the furniture silhouettes stay recognizable.
+Shrimpoo's first retouch was rejected for a translucent matte and regenerated with
+clean transparency.
+
+![Before and after the final retouches](images/art-quality-retouches-comparison.webp)
+
+![Registered nine-pose sprite atlases](images/art-quality-retouches-poses.webp)
+
+[Movement preview](images/art-quality-retouches-walk.gif).
+
+![Paprigka and Peacrackatoa in battle](images/art-quality-retouches-battle-paprigka-peacrackatoa.webp)
+
+![Axoladle and Sturgeneral in battle](images/art-quality-retouches-battle-axoladle-sturgeneral.webp)
+
+![Shrimpoo and Lobstyler in battle](images/art-quality-retouches-battle-shrimpoo-lobstyler.webp)
+
+![Crabarossa and Tadstool in battle](images/art-quality-retouches-battle-crabarossa-tadstool.webp)
+
+![Croakabinet and Toadthrone in battle](images/art-quality-retouches-battle-croakabinet-toadthrone.webp)
+
+The final 90 frames passed encoded checks, dark-background visual review, browser
+decoding, both battle roles, stamp checks and reduced motion. All 100 focused tests
+passed, and the final offline single-file build loaded without HTTP requests.
+The full encoded registry check passed all 684 frames across 76 species.
+
+The three correction batches complete the **33 flagged creatures** (20 repaints and
+13 retouches), with 297 corrected nine-pose cells. The manifest comparison confirms
+exactly 33 changed bestiary portraits and 74 unchanged portraits: the 43 approved
+illustrated creatures and the 31 procedural species. The hero, terrain, mechanics
+and other artwork are unchanged. The bestiary remains at 76 illustrated of 107
+species; continue with the 31 remaining procedural species only after confirming the
+revised art direction.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
