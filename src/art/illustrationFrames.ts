@@ -70,6 +70,9 @@ const EYES = {
   tinkerrier: { x: 132, y: 158, width: 76, height: 24 },
   ironmongrel: { x: 120, y: 114, width: 76, height: 20 },
   cerburnace: { x: 154, y: 125, width: 180, height: 22 },
+  kindlekid: { x: 111, y: 130, width: 63, height: 26 },
+  cabrazier: { x: 114, y: 138, width: 56, height: 21 },
+  ibexplosion: { x: 136, y: 124, width: 58, height: 22 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.

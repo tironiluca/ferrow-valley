@@ -609,6 +609,38 @@ sheets remained cached within the six-sheet limit. The single-file build opened 
 uncaught errors or HTTP requests.
 
 
+## 31. The volcanic goats
+
+![Kindlekid, Cabrazier and Ibexplosion before and after the illustrated overhaul](images/volcanic-goats-comparison.webp)
+
+Kindlekid keeps its cream coat, horizontal-pupilled yellow eyes, two matchstick horns (one lit),
+red strap and wooden kindling bundle. Cabrazier retains its shaggy grey-purple coat, stern ember
+eyes, pale goatee and bronze brazier bowl carried between dark curved horns. Ibexplosion keeps
+its angular brown face, golden forehead fissure, white beard and two curled horns made of
+rounded dark volcanic stones interspersed with incandescent lava nodes. Kindlekid and Ibexplosion
+retain their original stone platforms, with hoof contacts and weight shifts on them; Cabrazier
+walks with alternating cloven-hoof contacts, keeping its brazier attached between the horns.
+All three have individually illustrated anticipation, strike, guard, recoil, locomotion and blink frames.
+
+![The three registered nine-pose goat atlases](images/volcanic-goats-poses.webp)
+
+[Hoof-contact animation preview](images/volcanic-goats-walk.gif).
+
+![Cabrazier and Ibexplosion in the live battle renderer](images/volcanic-goats-battle.webp)
+
+![Kindlekid and Cabrazier in a second live battle](images/volcanic-goats-battle-alt.webp)
+
+64 of 107 species now have individually illustrated nine-frame atlases; 43 retain their procedural sprites.
+All 27 new encoded frames passed registration and alpha quality checks and were visually reviewed
+against dark terrain. The batch regenerated all 107 portraits with exactly three changed portrait
+checksums, synchronized the guide counts, and produced the review previews. All 88 focused tests
+across seven files passed. Live browser checks decoded all 27 new cells at the shared baseline,
+verified stamps, exercised seven distinct action/locomotion textures in both battle roles and
+confirmed reduced-motion neutral restoration. All 64 neutral portraits loaded; three full action
+sheets remained cached within the six-sheet limit. The single-file build opened offline without
+uncaught errors or HTTP requests.
+
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
