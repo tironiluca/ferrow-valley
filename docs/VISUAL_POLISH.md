@@ -531,6 +531,22 @@ textures and restored neutral with reduced motion. All 55 neutral portraits load
 action sheets were retained within the six-sheet limit. The single-file build succeeded and opened
 from disk without uncaught errors or HTTP requests.
 
+## 28. Human hero — review draft
+
+![Storybook restyle of the human hero: front, right-facing side and rear, each with a neutral and two walking contacts](images/hero-restyle-draft.webp)
+
+This concept uses the actual procedural hero in three directions as its identity reference, and Lancelynx
+as the painting benchmark. It preserves the slightly oversized silver helmet and red plume, brown hair,
+blue eyes, freckles, blue tunic, red cape, belt, dark trousers and brown boots. The draft uses warmer
+pigment, matte metal, natural cloth folds and a clearer face; it does not introduce new equipment.
+
+The nine drawings are a **review draft**, not game textures. The side-view walking contacts still need
+more distinct opposite arm and leg positions. On approval, register the direction-specific frames to
+`SHEET` and the existing planted-foot anchor, mirror the side view for the opposite direction, add
+front/side blink and speaking expressions and a matched dialogue portrait, and check map readability in
+both projections. Keep the procedural character as a fallback and reuse the hero's design for the
+reflection. This draft changes neither the playable hero nor the creature illustration count.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
