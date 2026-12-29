@@ -8,8 +8,8 @@ import type { SpeciesId } from '../src/core/types.ts';
 let asked: { who: string; cache: RequestCache | undefined; priority: string | undefined }[];
 /** What goes wrong for whom. */
 let trouble: Map<string, 'missing' | 'never' | 'offline'>;
-const nameOf = (url: string) => (url.startsWith('data:') ? 'stamps' : /([a-z]+)[^/]*\.webp/.exec(url)![1]!);
-const sheets = () => asked.map(({ who }) => who).filter((who) => who !== 'stamps');
+const nameOf = (url: string) => /([a-z]+)[^/]*\.webp/.exec(url)![1]!;
+const sheets = () => asked.map(({ who }) => who);
 /** Which way round everything was painted, and nothing else. */
 const canvas = () => {
   let way = 1;
@@ -29,14 +29,16 @@ beforeEach(() => {
   asked = [];
   trouble = new Map();
   vi.stubGlobal('fetch', async (url: string, { cache, priority }: RequestInit = {}) => {
+    // Not everywhere, but claude.ai does this, and then there was nobody left but the procedural creatures.
+    if (url.startsWith('data:')) throw new TypeError('Refused to connect');
     const who = nameOf(url), wrong = trouble.get(who);
     asked.push({ who, cache, priority });
     if (wrong === 'never') return new Promise(() => {});
     if (wrong === 'offline') throw new TypeError('Failed to fetch');
     return { ok: !wrong, status: wrong ? 404 : 200, blob: async () => ({ who }) };
   });
-  vi.stubGlobal('createImageBitmap', async ({ who }: { who: string }) =>
-    who === 'stamps' ? { width: STAMPS.width, height: STAMPS.height, close() {} } : { width: 3 * cellSizeOf(who as SpeciesId), height: 3 * cellSizeOf(who as SpeciesId), close() {} });
+  vi.stubGlobal('createImageBitmap', async (blob: Blob | { who: string }) =>
+    blob instanceof Blob ? { width: STAMPS.width, height: STAMPS.height, close() {} } : { width: 3 * cellSizeOf(blob.who as SpeciesId), height: 3 * cellSizeOf(blob.who as SpeciesId), close() {} });
   vi.stubGlobal('HTMLImageElement', class {});
   vi.stubGlobal('document', { createElement: canvas });
   vi.stubGlobal('navigator', {});
@@ -52,7 +54,7 @@ describe('the big drawings', () => {
   it('opens the game with a stamp of everybody, and without a single big sheet', async () => {
     const art = await load();
     await art.prepareIllustrations();
-    expect(asked.map(({ who }) => who)).toEqual(['stamps']);
+    expect(asked).toEqual([]);
     for (const id of ILLUSTRATED_SPECIES) {
       expect(art.hasIllustration(id), id).toBe(true);
       expect(art.isSharp(id), id).toBe(false);

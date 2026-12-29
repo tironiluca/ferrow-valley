@@ -25,7 +25,16 @@ const COPY: RequestCache = import.meta.env.DEV ? 'default' : 'force-cache';
 /** Whoever didn't arrive in one piece is asked for again, and not looked up again. */
 const broken = new Set<string>();
 
+/** What is in the page already is unpacked by hand. A host with strict rules for its pages doesn't let them fetch a data address. */
+function unpack(source: string): Blob {
+  const comma = source.indexOf(','), text = atob(source.slice(comma + 1));
+  const bytes = new Uint8Array(text.length);
+  for (let at = 0; at < text.length; at++) bytes[at] = text.charCodeAt(at);
+  return new Blob([bytes], { type: source.slice('data:'.length, source.indexOf(';')) });
+}
+
 async function download(source: string, priority: RequestPriority = 'auto'): Promise<Blob> {
+  if (source.startsWith('data:')) return unpack(source);
   const response = await fetch(source, { cache: broken.has(source) ? 'reload' : COPY, priority });
   if (!response.ok) throw new Error(`${response.status} for ${source}`);
   return response.blob();
