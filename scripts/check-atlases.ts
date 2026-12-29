@@ -7,6 +7,7 @@ import { alphaBounds, type Rect } from './register-atlas.ts';
 
 const SPAN = ILLUSTRATED_SIZE * 3;
 const ALPHA_THRESHOLD = 128;
+const SOFT_THRESHOLD = 13;
 
 export interface AtlasCellQuality {
   pose: (typeof ILLUSTRATED_FRAMES)[number];
@@ -21,13 +22,23 @@ export function validateAtlasAlpha(alpha: Uint8Array): AtlasCellQuality[] {
     const cell = frameCell(pose);
     const bbox = alphaBounds(alpha, SPAN, { x: cell.x, y: cell.y, width: cell.size, height: cell.size }, ALPHA_THRESHOLD);
     const bounds = { ...bbox, x: bbox.x - cell.x, y: bbox.y - cell.y };
-    let opaque = 0;
-    for (let y = bbox.y; y < bbox.y + bbox.height; y++) {
-      for (let x = bbox.x; x < bbox.x + bbox.width; x++) if (alpha[y * SPAN + x]! >= ALPHA_THRESHOLD) opaque++;
+    let opaque = 0, soft = 0, distant = 0;
+    for (let y = cell.y; y < cell.y + cell.size; y++) {
+      for (let x = cell.x; x < cell.x + cell.size; x++) {
+        const a = alpha[y * SPAN + x]!;
+        if (a >= ALPHA_THRESHOLD) opaque++;
+        else if (a >= SOFT_THRESHOLD) {
+          soft++;
+          if (x < bbox.x - 4 || x >= bbox.x + bbox.width + 4 || y < bbox.y - 4 || y >= bbox.y + bbox.height + 4) distant++;
+        }
+      }
     }
     if (opaque < 1000 || bounds.width < 20 || bounds.height < 20) throw new Error(`${pose}: tiny or empty drawing`);
     if (bounds.x < 3 || bounds.x + bounds.width > ILLUSTRATED_SIZE - 3 || bounds.y < 3) throw new Error(`${pose}: clipped or outside safe cell margins`);
     if (bounds.y + bounds.height !== ILLUSTRATED_FOOT) throw new Error(`${pose}: expected ground/waterline ${ILLUSTRATED_FOOT}, found ${bounds.y + bounds.height}`);
+    // Permit antialiasing and the existing magical glows, but reject a broad translucent
+    // matte: it may pass the solid bounds check and look like a rectangle in-game.
+    if (soft > opaque * 1.5 || distant > opaque * .5) throw new Error(`${pose}: excessive translucent background; inspect over dark terrain`);
     return { pose, bounds, opaque };
   });
 }

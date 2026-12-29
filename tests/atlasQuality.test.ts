@@ -19,6 +19,14 @@ describe('encoded atlas quality gate', () => {
     expect(quality.map(cell => cell.pose)).toEqual(ILLUSTRATED_FRAMES);
     expect(quality.every(cell => cell.bounds.y + cell.bounds.height === ILLUSTRATED_FOOT && cell.opaque === 3000)).toBe(true);
   });
+  it('rejects diffuse translucent backgrounds while allowing a soft edge', () => {
+    const clean = fixture();
+    clean[(ILLUSTRATED_FOOT - 51) * span + 150] = 100;
+    expect(() => validateAtlasAlpha(clean)).not.toThrow();
+    const haze = fixture();
+    for (let y = 10; y < 200; y++) haze.fill(60, y * span + 10, y * span + 200);
+    expect(() => validateAtlasAlpha(haze)).toThrow('translucent background');
+  });
   it('rejects clipping and an off-baseline pose', () => {
     const alpha = fixture();
     alpha[200 * span] = 255;

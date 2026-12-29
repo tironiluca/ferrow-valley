@@ -469,10 +469,50 @@ passed all 72 tests, 107 current portraits and the manifest were regenerated, an
 game built and opened successfully. The milestone full regression also passed all 535 tests
 across 32 files (`npm test -- --maxWorkers=2`).
 
+## 26. Salon crustaceans
+
+![The three salon crustaceans before and after the illustrated overhaul](images/salon-crustaceans-comparison.webp)
+
+Shrimpoo keeps its coral segmented body, long antennae, large pink eyes and shampoo foam with bubbles;
+its tail and swimmerets flex during the three swimming frames. Lobstyler retains the violet pompadour,
+black-and-gold salon waistcoat, scissors and comb, with connected claws and alternating lobster legs.
+Crabarossa keeps the pirate hat with its crossed scissors, orange beard, eyepatch and large claws.
+All three have expressive combat and blink frames, and their tools remain attached during the action.
+
+![The nine registered poses for each member of the family](images/salon-crustaceans-poses.webp)
+
+[Swimming and walking loop](images/salon-crustaceans-walk.gif).
+
+![Lobstyler and Crabarossa in the live battle renderer](images/salon-crustaceans-battle.webp)
+
+![Shrimpoo and Lobstyler in a second live battle](images/salon-crustaceans-battle-alt.webp)
+
+52 of 107 species now have individually illustrated nine-frame atlases; 55 retain their procedural sprites.
+The three new atlases passed the encoded quality gate (27 frames, common ground/waterline at row 287).
+The browser decoded all 27 new cells, exercised seven distinct battle/locomotion textures for each species,
+checked stamps and neutral restoration, and confirmed the reduced-motion neutral fallback. All 52 neutral
+portraits loaded, and the action cache held three sheets within its six-sheet limit. The current bestiary
+was regenerated; only the three changed species had new portrait checksums. The targeted checks and design
+regression passed 160 tests across eight files. The self-contained HTML built successfully and opened
+from disk without uncaught errors or HTTP requests.
+
+The first Shrimpoo source had a translucent background that passed the solid-alpha registration test but
+showed a rectangle on dark terrain. It was rejected and corrected before registration. The encoded quality
+gate now also rejects excessive diffuse alpha (while allowing ordinary soft edges and existing magical glows).
+All 51 other registered atlases passed this gate; the new Shrimpoo atlas passed it as well.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
-pose sheet and movement loop. `npm run bestiary` now also synchronizes the illustration count in
+pose sheet and movement loop. After manually registering the sheets, adding their eye regions to the registry
+and reviewing their appearance on light and dark terrain, run the single batch command:
+
+`npm run bestiary:batch -- <previous-git-ref> <output-prefix> <species-id>...`
+
+It checks the selected encoded atlases and the entire registry, rebuilds the bestiary and its manifest,
+synchronizes the guide counts, creates the comparison/pose/movement previews, runs the focused art and documentation
+tests with two workers, and builds the offline HTML. It stops on the first failure without writing to Git.
+Review the actual battle and stamps before committing; keep full regression runs for milestones. `npm run bestiary` now also synchronizes the illustration count in
 both README files and the design guide. Use the encoded atlas check and targeted art, cache
 and documentation tests for each batch; reserve the full regression suite for major milestones
 and the completed bestiary.
