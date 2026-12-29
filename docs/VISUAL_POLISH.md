@@ -578,6 +578,37 @@ loaded, with three full action sheets retained within the six-sheet limit. The o
 succeeded and opened from disk without uncaught errors or HTTP requests.
 
 
+## 30. The mechanical hounds
+
+![Tinkerrier, Ironmongrel and Cerburnace before and after the illustrated overhaul](images/mechanical-hounds-comparison.webp)
+
+Tinkerrier keeps its scruffy brown coat, yellow eyes, brass-framed orange goggles and steel spanner
+held firmly in its mouth. Ironmongrel retains its charcoal iron body, amber furnace eyes, red-orange
+collar and gold tag, glowing orange seams, steel fangs and articulated hammer-tail. Cerburnace
+keeps three distinct heads, its central forehead seam, narrow furnace eyes, flame behind the right
+head and the glowing grated chest furnace. Their four legs brace and alternate through grounded
+walking contacts while the tools, metalwork and expressive faces remain coherent. All three have
+individually illustrated anticipation, strike, guard, recoil, locomotion and blink frames.
+
+![The three registered nine-pose hound atlases](images/mechanical-hounds-poses.webp)
+
+[Grounded walking preview](images/mechanical-hounds-walk.gif).
+
+![Ironmongrel and Cerburnace in the live battle renderer](images/mechanical-hounds-battle.webp)
+
+![Tinkerrier and Ironmongrel in a second live battle](images/mechanical-hounds-battle-alt.webp)
+
+61 of 107 species now have individually illustrated nine-frame atlases; 46 retain their procedural sprites.
+All 27 new encoded frames passed registration and alpha quality checks and were visually reviewed
+against dark terrain. The batch regenerated all 107 portraits with exactly three changed portrait
+checksums, synchronized the guide counts, and produced the review previews. All 85 focused tests
+across seven files passed. Live browser checks decoded all 27 new cells at the shared baseline,
+verified stamps, exercised seven distinct action/locomotion textures in both battle roles and
+confirmed reduced-motion neutral restoration. All 61 neutral portraits loaded; three full action
+sheets remained cached within the six-sheet limit. The single-file build opened offline without
+uncaught errors or HTTP requests.
+
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,

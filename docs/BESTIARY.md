@@ -4,7 +4,7 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
-**Illustration progress: 58/107 species with nine individually drawn frames.** 49 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+**Illustration progress: 61/107 species with nine individually drawn frames.** 46 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
 
 Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
 
@@ -32,7 +32,7 @@ Portraits use the current game renderer or approved illustrated atlas. To refres
 | Shrimpoo | Shrimpoo, Lobstyler, Crabarossa | ✓ Complete |
 | Tadstool | Tadstool, Croakabinet, Toadthrone | ✓ Complete |
 | Drizzelly | Drizzelly, Umbrellyfish, Tempestacle | ✓ Complete |
-| Tinkerrier | — | Tinkerrier, Ironmongrel, Cerburnace |
+| Tinkerrier | Tinkerrier, Ironmongrel, Cerburnace | ✓ Complete |
 | Kindlekid | — | Kindlekid, Cabrazier, Ibexplosion |
 | Potmole | — | Potmole, Tarmole, Moletorway |
 | Dingbat | — | Dingbat, Belfright, Cathedracula |
