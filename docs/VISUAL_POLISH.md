@@ -735,6 +735,47 @@ uncaught errors or HTTP requests.
 - Retouch Paprigka, Peacrackatoa, Axoladle, Sturgeneral, Shrimpoo, Lobstyler, Crabarossa,
   Tadstool, Croakabinet and Toadthrone, retaining the existing identities and articulated poses.
 
+## 34. Quality corrections: hounds, fire goats, construction moles and storm jellyfish
+
+The second correction batch repaints eleven flagged creatures and retouches Tempestacle.
+Tinkerrier's fur and wrench, Ironmongrel's metal plating and hammer, and Cerburnace's
+three heads and furnace are modeled as real forms. Kindlekid retains its matchsticks,
+Cabrazier its brazier, and Ibexplosion its arc of heated horn segments. Cabrazier's
+neutral pose uses its original freestanding silhouette rather than adding a permanent base.
+Potmole, Tarmole and Moletorway now have fur, distinct construction materials and weight.
+Drizzelly, Umbrellyfish and Tempestacle have dimensional cloud or jelly bodies, consistent
+tendril articulation and distinct expressions. The first Umbrellyfish sheet was rejected
+because of a background matte; the revised transparent atlas passed review.
+
+![Before and after the second correction batch](images/art-quality-hounds-goats-moles-jellies-comparison.webp)
+
+![Registered nine-pose sprite atlases](images/art-quality-hounds-goats-moles-jellies-poses.webp)
+
+[Movement preview](images/art-quality-hounds-goats-moles-jellies-walk.gif).
+
+![Hounds in battle](images/art-quality-hounds-goats-moles-jellies-battle-hounds.webp)
+
+![Cerburnace and Kindlekid in battle](images/art-quality-hounds-goats-moles-jellies-battle-hounds-goats.webp)
+
+![Cabrazier and Ibexplosion in battle](images/art-quality-hounds-goats-moles-jellies-battle-goats.webp)
+
+![Construction moles in battle](images/art-quality-hounds-goats-moles-jellies-battle-moles.webp)
+
+![Moletorway and Drizzelly in battle](images/art-quality-hounds-goats-moles-jellies-battle-moles-jellies.webp)
+
+![Storm jellyfish in battle](images/art-quality-hounds-goats-moles-jellies-battle-jellies.webp)
+
+All 108 registered frames passed encoded checks, and all 12 sheets were inspected over
+dark terrain. Exactly the twelve selected portrait checksums changed. The 100 focused
+tests passed, and the built single-file game loaded offline without HTTP requests.
+The live browser decoded all 108 changed cells, verified stamps, exercised both battle roles
+and reduced motion, and retained two action sheets within the six-sheet memory limit.
+76 of 107 species remain individually illustrated.
+
+**23 of 33 flagged creatures corrected.** The ten remaining retouches are Paprigka,
+Peacrackatoa, Axoladle, Sturgeneral, Shrimpoo, Lobstyler, Crabarossa, Tadstool, Croakabinet
+and Toadthrone.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
