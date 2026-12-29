@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bestiary, PROGRESS_DOCS, withIllustrationProgress } from '../scripts/bestiary.ts';
-import { digest, portraitSource, steadyJson } from '../scripts/bestiary-art.ts';
+import { digest, portraitSource, STAMP_SHEET, steadyJson } from '../scripts/bestiary-art.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES, totalOf } from '../src/data/creatures.ts';
 
@@ -31,6 +31,7 @@ describe('docs/BESTIARY.md', () => {
   it('keeps the artwork current and complete. If this fails: npm run bestiary:art', () => {
     const manifest = JSON.parse(readFileSync(file('images/bestiary/manifest.json'), 'utf8'));
     expect(manifest.source).toBe(portraitSource());
+    expect(digest(readFileSync(STAMP_SHEET))).toBe(manifest.stamps);
     expect(Object.keys(manifest.portraits).sort()).toEqual([...ALL].sort());
     for (const id of ALL) expect(digest(readFileSync(file(`images/bestiary/${id}.webp`))), id).toBe(manifest.portraits[id]);
   });

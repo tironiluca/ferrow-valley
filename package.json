@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:offline": "tsc && vite build --mode offline",
     "preview": "vite preview",
     "test": "vitest run --testTimeout=20000",
     "balance": "node scripts/balance.ts",

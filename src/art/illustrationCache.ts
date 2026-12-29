@@ -11,6 +11,7 @@ export class IllustrationCache<K, V> {
   }
 
   get size(): number { return this.entries.size; }
+  values(): V[] { return [...this.entries.values()]; }
 
   get(key: K): V | undefined {
     const value = this.entries.get(key);

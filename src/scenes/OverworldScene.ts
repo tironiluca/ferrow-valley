@@ -7,6 +7,7 @@ import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
+import { prepareIllustrationActions, warmIllustrations } from '../art/illustrations.ts';
 import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
@@ -34,7 +35,7 @@ import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
-  catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
+  catCell, editionOf, exitAt, habitatAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
 import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
@@ -1278,6 +1279,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   async showEvolution(from: SpeciesId, into: SpeciesId): Promise<void> {
     this.ui.showHud(false);
+    await prepareIllustrationActions([from, into]);
     await new Promise<void>((done) => {
       this.scene.launch('evolution', { from, into, done } satisfies EvolutionData);
       this.scene.bringToTop('evolution');
@@ -1327,6 +1329,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.busy = true;
     this.route = [];
     this.marker.setVisible(true).setPosition(this.player.x, this.player.y - 21).setDepth(this.player.depth + 1);
+    // The battle waits for these two. Until the curtain is down, that costs nothing.
+    const first = this.session.party.find(({ hp }) => hp > 0);
+    void prepareIllustrationActions([wild.species, ...(first ? [first.species] : [])]);
+    warmIllustrations((how.reserve ?? []).map(({ species }) => species));
     await this.wait(420);
     this.cameras.main.fadeOut(240, 35, 38, 58);
     await this.wait(260);
@@ -1461,6 +1467,15 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.ui.showHud(!MAPS[this.session.map].silent, true);
     this.worldCamera.follow(this.session, this.player);
     this.refresh();
+    this.expect();
+  }
+
+  /** Whoever could fight here soon is fetched while you look around. Whoever stands here goes first: they would like to blink. */
+  private expect(): void {
+    this.time.delayedCall(1200, () => {
+      const { party, map, flags } = this.session;
+      warmIllustrations([...party.map(({ species }) => species), ...locals(map, flags)]);
+    });
   }
 
   private buildGround(): void {

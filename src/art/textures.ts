@@ -11,7 +11,7 @@ import { BLINK_FRAME, canBlink, livingFrame, MOTION_POSES, motionKind } from './
 import { actionPicture, type ActionPose } from './creatureActions.ts';
 import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { good } from './goods.ts';
-import { hasIllustration, illustrationCanvas, illustrationEyes, illustrationPicture } from './illustrations.ts';
+import { hasIllustration, illustrationCanvas, illustrationEyes, illustrationPicture, isSharp, loadIllustration } from './illustrations.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
 import { SPRING, tiltLand } from './ledges.ts';
@@ -168,15 +168,17 @@ function hang(scene: Phaser.Scene, key: string, make: () => HTMLCanvasElement): 
 const LINEAR = 0;
 
 /** The last few portraits. A fight, the evolution and the info page all want the same ones, but a hundred of them would fill a phone. */
-const finished = new Map<string, { picture: Picture; canvas: HTMLCanvasElement }>();
+const finished = new Map<string, { picture: Picture; canvas: HTMLCanvasElement; sharp: boolean }>();
 const KEPT = 16;
 function finish(species: SpeciesId, mirrored: boolean) {
   const key = `${species}/${mirrored}`;
   let found = finished.get(key);
-  if (!found) {
+  // An enlarged stamp only counts until the real thing is here.
+  if (!found || (!found.sharp && isSharp(species))) {
+    const sharp = !hasIllustration(species) || isSharp(species);
     const illustrated = illustrationCanvas(species, 'rest', mirrored, DETAIL);
     const picture = illustrated ? illustrationPicture(illustrated) : render(BATTLERS[species], mirrored);
-    found = { picture, canvas: illustrated ?? print(picture.size, picture.size, picture.pixels) };
+    found = { picture, canvas: illustrated ?? print(picture.size, picture.size, picture.pixels), sharp };
   }
   finished.delete(key);
   finished.set(key, found);
@@ -185,6 +187,19 @@ function finish(species: SpeciesId, mirrored: boolean) {
 }
 
 export const portrait = (species: SpeciesId, mirrored = false): HTMLCanvasElement => finish(species, mirrored).canvas;
+
+/** For a page, which is opened at once and doesn't wait: what there is now, and the finished painting as soon as it arrives. */
+export function pagePortrait(species: SpeciesId): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  const hangUp = () => {
+    const { canvas: painting } = finish(species, false);
+    [canvas.width, canvas.height] = [painting.width, painting.height];
+    canvas.getContext('2d')!.drawImage(painting, 0, 0);
+  };
+  hangUp();
+  if (hasIllustration(species) && !isSharp(species)) void loadIllustration(species).then(() => { if (isSharp(species)) hangUp(); });
+  return canvas;
+}
 
 /** For the Roll of Honour, which shows a hundred of them at the size of a stamp. */
 const stamps = new Map<SpeciesId, HTMLCanvasElement>();
@@ -232,40 +247,67 @@ export function itemPicture(item: ItemId): HTMLCanvasElement {
 export const scrollPicture = (name: keyof typeof SCROLLS): HTMLCanvasElement => develop(draw(SCROLLS[name]));
 
 /** Drawn when somebody first needs it. Drawing a hundred at the start would make a phone wait for creatures it may never meet. */
-export const battler = (scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): string =>
-  hang(scene, `stage/battler/${species}/${mirrored ? 'ally' : 'wild'}`, () => portrait(species, mirrored));
+/**
+ * On a bad line, somebody goes on stage as an enlarged stamp. As soon as the big sheet is here, the same texture is painted once more.
+ * So whoever shows it, needn't know.
+ */
+function sharpenLater({ textures }: Phaser.Scene, key: string, species: SpeciesId, repaint: (ctx: CanvasRenderingContext2D) => void): void {
+  if (!hasIllustration(species) || isSharp(species)) return;
+  void loadIllustration(species).then(() => {
+    if (!isSharp(species) || !textures.exists(key)) return;
+    const texture = textures.get(key) as Phaser.Textures.CanvasTexture;
+    repaint(texture.getContext());
+    // A refreshed texture forgets how it was filtered.
+    texture.refresh().setFilter(LINEAR);
+  });
+}
+
+export function battler(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean): string {
+  const key = `stage/battler/${species}/${mirrored ? 'ally' : 'wild'}`;
+  if (scene.textures.exists(key)) return key;
+  hang(scene, key, () => portrait(species, mirrored));
+  sharpenLater(scene, key, species, (ctx) => {
+    const painting = portrait(species, mirrored);
+    ctx.clearRect(0, 0, painting.width, painting.height);
+    ctx.drawImage(painting, 0, 0);
+  });
+  return key;
+}
 
 /** Six small, equally sized frames per active creature; nothing is repainted on the game update loop. */
 export function livingCreature(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, world: boolean): string {
   const key = `${world ? 'world' : 'stage'}/living/${species}/${mirrored}`;
   if (scene.textures.exists(key)) return key;
   const detail = world ? STAMP : DETAIL;
-  const base = world ? stamp(species) : portrait(species, mirrored);
-  const size = base.width;
+  const picture = () => world ? stamp(species) : portrait(species, mirrored);
+  const size = picture().width;
   const foot = 1 - PAD * detail / size;
-  const image = base.getContext('2d')!.getImageData(0, 0, size, size);
   const canvas = document.createElement('canvas');
   // A compact 3 × 2 atlas also fits the largest legendary portraits on mobile GPUs.
   canvas.width = size * 3;
   canvas.height = size * 2;
-  const ctx = canvas.getContext('2d')!;
-  const put = (frame: number, pixels: Uint8ClampedArray<ArrayBuffer>) =>
-    ctx.putImageData(new ImageData(pixels, size, size), frame % 3 * size, Math.floor(frame / 3) * size);
-  if (hasIllustration(species)) {
-    // Illustrated figures hold their proportions instead of stretching or warping the painting.
-    MOTION_POSES.forEach((_, frame) => put(frame, image.data));
-    const blink = illustrationCanvas(species, 'blink', mirrored, detail)!;
-    put(BLINK_FRAME, blink.getContext('2d')!.getImageData(0, 0, size, size).data);
-  } else {
-    MOTION_POSES.forEach((amount, frame) => put(frame, livingFrame(image.data, size, foot, motionKind(species), amount, mirrored)));
-    if (canBlink(BATTLERS[species])) {
-      const closed = render(BATTLERS[species], mirrored, detail, true);
-      put(BLINK_FRAME, closed.pixels);
-    } else put(BLINK_FRAME, image.data);
-  }
+  const fill = (ctx: CanvasRenderingContext2D) => {
+    const image = picture().getContext('2d')!.getImageData(0, 0, size, size);
+    const put = (frame: number, pixels: Uint8ClampedArray<ArrayBuffer>) =>
+      ctx.putImageData(new ImageData(pixels, size, size), frame % 3 * size, Math.floor(frame / 3) * size);
+    if (hasIllustration(species)) {
+      // Illustrated figures hold their proportions instead of stretching or warping the painting.
+      MOTION_POSES.forEach((_, frame) => put(frame, image.data));
+      const blink = illustrationCanvas(species, 'blink', mirrored, detail);
+      put(BLINK_FRAME, blink ? blink.getContext('2d')!.getImageData(0, 0, size, size).data : image.data);
+    } else {
+      MOTION_POSES.forEach((amount, frame) => put(frame, livingFrame(image.data, size, foot, motionKind(species), amount, mirrored)));
+      if (canBlink(BATTLERS[species])) {
+        const closed = render(BATTLERS[species], mirrored, detail, true);
+        put(BLINK_FRAME, closed.pixels);
+      } else put(BLINK_FRAME, image.data);
+    }
+  };
+  fill(canvas.getContext('2d')!);
   const texture = scene.textures.addCanvas(key, canvas)!;
   texture.setFilter(LINEAR);
   for (let frame = 0; frame <= BLINK_FRAME; frame++) texture.add(frame, 0, frame % 3 * size, Math.floor(frame / 3) * size, size, size);
+  if (!world) sharpenLater(scene, key, species, fill);
   return key;
 }
 
@@ -279,13 +321,15 @@ const actionPrefix = (species: SpeciesId, mirrored: boolean, world: boolean) => 
 /** Render/calculate each action once on demand; the same frame can be used repeatedly without repainting. */
 export function creatureAction(scene: Phaser.Scene, species: SpeciesId, mirrored: boolean, world: boolean, pose: ActionPose | 'passing'): string {
   const key = actionPrefix(species, mirrored, world) + pose;
+  // A missing painted action should never deform the finished figure into its old procedural anatomy. It stands still, and nobody
+  // writes that down, because the sheet may arrive before the next step.
+  if (hasIllustration(species) && !scene.textures.exists(key) && !isSharp(species)) return world ? look.creature(scene, species) : battler(scene, species, mirrored);
   return hang(scene, key, () => {
     const detail = world ? STAMP : DETAIL;
     const painted = illustrationCanvas(species, pose, mirrored, detail);
     if (painted) return painted;
     const base = world ? stamp(species) : portrait(species, mirrored);
-    // A missing painted action should never deform the finished figure into its old procedural anatomy.
-    if (pose === 'passing' || hasIllustration(species)) return base;
+    if (pose === 'passing') return base;
     const size = base.width;
     const pixels = base.getContext('2d')!.getImageData(0, 0, size, size).data;
     return print(size, size, actionPicture(species, BATTLERS[species], { size, pixels }, detail, pose, mirrored));

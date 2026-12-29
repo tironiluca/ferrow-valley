@@ -341,7 +341,7 @@ portraits and their manifest were regenerated.
 
 ## 22. Keep the illustrated catalogue lightweight
 
-The artwork still ships inside the single offline HTML. At startup only the full-size neutral and
+(How the artwork is delivered has changed since: see §40.) The artwork still ships inside the single offline HTML. At startup only the full-size neutral and
 stamp-size closed-eye drawings are retained for each species. Full nine-cell sheets are decoded
 when a creature enters battle or walks to the dam, including party switches and reserve foes.
 A least-recently-used cache retains at most six complete sheets; on modern browsers the evicted
@@ -959,6 +959,34 @@ the last digit of a sine, so a manifest made with one never passed the test on t
 Every sheet was encoded once more, at the quality of `npm run bestiary:register`. The other cells differ from before by
 compression only (at least 37 dB), and all portraits were exported again.
 
+## 40. Legends tower again, and drawings arrive when they are needed
+
+**Legends.** Every sheet has cells of 308 pixels, so on them a dragon is as tall as a mouse. The procedural legends
+had been drawn 1.8 to 2.7 times as tall as everybody else. `LEGENDS` in `illustrationFrames.ts` has those proportions
+again, one number per legend, and `framingOf()` turns it into the size of the finished picture. The battle, the map,
+the close-up of the eyes and the Roll of Honour all follow from that.
+
+Their six sheets now have cells of 616 pixels, because the old ones would have been a blur at that size. They were enlarged
+from the approved sheets with Real-ESRGAN (`realesrgan-x4plus` for the paint, `realesr-animevideov3` for the outline), and
+not drawn again: the tones are corrected back to the original, the feet stay on the ground line, and the blink only
+has new pixels at the eyelids. If the original artwork is still around at a higher resolution, it is better than this.
+`npm run bestiary:register` makes cells of 616 pixels for a legend.
+
+**Loading.** `npm run build` no longer puts the sheets into the page. The page has everybody as a stamp (`src/art/stamps.webp`,
+one sheet, written by `npm run bestiary:art`), and that is enough for every menu and every map. A big sheet is only
+fetched for whoever is about to fight, evolve or work on the dam:
+
+- While you walk, your team and whoever lives on this map are downloaded in the background, and not decoded.
+  Not if the browser has been asked to save data.
+- A battle starts to load when the exclamation mark appears, and waits for at most five seconds. After that it begins with
+  enlarged stamps. When a sheet arrives later, the pictures on stage are painted again from it, in the middle of the fight.
+- If a sheet doesn't arrive, that creature stands still in its stamp, and the next fight asks for it again.
+- The info page opens at once, and gets sharper when the sheet is there.
+- On a map, a creature begins to blink when its closed eyes have arrived.
+
+`npm run build:offline` writes the page as it was before: one file with everything in it, for a double-click. Browsers don't let a
+page from a disk read the files next to it, so there the normal build only has the stamps.
+
 ## Future illustration maintenance
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
@@ -969,7 +997,7 @@ and reviewing their appearance on light and dark terrain, run the single batch c
 
 It checks the selected encoded atlases and the entire registry, rebuilds the bestiary and its manifest,
 synchronizes the guide counts, creates the comparison/pose/movement previews, runs the focused art and documentation
-tests with two workers, and builds the offline HTML. It stops on the first failure without writing to Git.
+tests with two workers, and builds the game. It stops on the first failure without writing to Git.
 Review the actual battle and stamps before committing; keep full regression runs for milestones. `npm run bestiary` now also synchronizes the illustration count in
 both README files and the design guide. Use the encoded atlas check and targeted art, cache
 and documentation tests for each batch; reserve the full regression suite for major milestones

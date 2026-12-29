@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES } from '../src/data/creatures.ts';
-import { frameCell, illustrationPath, type IllustrationPose } from '../src/art/illustrationFrames.ts';
+import { cellSizeOf, frameCell, illustrationPath, type IllustrationPose } from '../src/art/illustrationFrames.ts';
 
 const PAGE = '#f2ecdc', INK = '#473b35';
 function command(name: string, args: string[]): Buffer {
@@ -29,7 +29,7 @@ export function previewBatch(base: string, prefix: string, ids: readonly Species
   const label = (text: string, width: number, height: number, size = 17): string[] =>
     ['-size', `${width}x${height}`, '-background', PAGE, '-fill', INK, '-font', 'DejaVu-Sans', '-pointsize', String(size), '-gravity', 'center', `label:${text}`];
   const crop = (id: SpeciesId, pose: IllustrationPose, px: number, target: string) => {
-    const { x, y, size } = frameCell(pose);
+    const { x, y, size } = frameCell(pose, cellSizeOf(id));
     magick([illustrationPath(id)!, '-crop', `${size}x${size}+${x}+${y}`, '+repage', '-resize', `${px}x${px}`, '-background', PAGE, '-alpha', 'remove', '-alpha', 'off', target]);
     return target;
   };

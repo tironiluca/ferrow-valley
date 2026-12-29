@@ -3,6 +3,8 @@ import { blinkOverlap, validateAtlasAlpha } from '../scripts/check-atlases.ts';
 import { ILLUSTRATED_SIZE, ILLUSTRATED_FOOT, ILLUSTRATED_FRAMES, frameCell } from '../src/art/illustrationFrames.ts';
 
 const span = ILLUSTRATED_SIZE * 3;
+/** The same sheet with every pixel twice as wide and twice as high. */
+const doubled = (alpha: Uint8Array) => Uint8Array.from({ length: 4 * alpha.length }, (_, i) => alpha[Math.floor(i / (4 * span)) * span + Math.floor((i % (2 * span)) / 2)]!);
 function fixture() {
   const alpha = new Uint8Array(span * span);
   for (const pose of ILLUSTRATED_FRAMES) {
@@ -34,6 +36,14 @@ describe('encoded atlas quality gate', () => {
     const off = fixture();
     off[ILLUSTRATED_FOOT * span + 150] = 255;
     expect(() => validateAtlasAlpha(off)).toThrow('ground/waterline');
+  });
+  it('measures the big sheet of a legend with the same ruler', () => {
+    const big = doubled(fixture());
+    expect(blinkOverlap(big, 2 * ILLUSTRATED_SIZE)).toBe(1);
+    expect(validateAtlasAlpha(big, 2 * ILLUSTRATED_SIZE)[0]!.bounds).toEqual({ x: 240, y: 2 * (ILLUSTRATED_FOOT - 50), width: 120, height: 100 });
+    expect(() => validateAtlasAlpha(big)).toThrow('Expected 924');
+    // Its cell is wider than its picture, so more has to stay empty at the sides.
+    expect(() => validateAtlasAlpha(big, 2 * ILLUSTRATED_SIZE, 121)).toThrow('safe cell margins');
   });
   it('rejects a blink that moves the body', () => {
     const alpha = fixture(), { x, y } = frameCell('blink');

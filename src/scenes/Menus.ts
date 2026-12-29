@@ -1,4 +1,4 @@
-import { itemPicture, personFace, portrait, scrollPicture, stamp } from '../art/textures.ts';
+import { itemPicture, personFace, pagePortrait, scrollPicture, stamp } from '../art/textures.ts';
 import { MAX_SPEND } from '../core/battle.ts';
 import { awake, bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, promiseOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
 import { leapChances, leapsAt, leapsOf, LESSONS_FOR_A_LEAP, MOST_TRAINING, teaches, TRAINING, untrained } from '../core/practice.ts';
@@ -631,7 +631,7 @@ export class Menus {
       name: t().common.creature(species, level),
       about: `${text.element(SPECIES[species].element)} ${t().jobs[species]}`,
       matchups: text.matchups(BEATS[SPECIES[species].element], fearsOf(SPECIES[species].element)),
-      picture: portrait(species),
+      picture: pagePortrait(species),
       grade,
       ...(SPECIES[species].legendary && { legend: here < 1 && wakes ? t().legends.counting(Math.round(here * 100), wakes.by) : t().legends.total(totalOf(species), Math.round(mortalBest())) }),
       verdict: species === 'lancelynx' ? text.squire : text.verdicts[grade],

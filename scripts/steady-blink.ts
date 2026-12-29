@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import type { SpeciesId } from '../src/core/types.ts';
-import { frameCell, illustratedEyeRegion, ILLUSTRATED_SIZE, ILLUSTRATED_SPECIES, illustrationPath, isIllustratedSpecies, type IllustrationPose } from '../src/art/illustrationFrames.ts';
+import { cellSizeOf, frameCell, illustratedEyeRegion, ILLUSTRATED_SIZE, ILLUSTRATED_SPECIES, illustrationPath, isIllustratedSpecies, type IllustrationPose } from '../src/art/illustrationFrames.ts';
 import { blinkOverlap, STEADY } from './check-atlases.ts';
 
 /*
@@ -8,7 +8,6 @@ import { blinkOverlap, STEADY } from './check-atlases.ts';
  * a little to the left there, and swapping the two for an eighth of a second makes the whole creature twitch. This finds out where
  * the face of the ninth cell belongs on the first, and brings over the eyelids and nothing else.
  */
-const SPAN = ILLUSTRATED_SIZE * 3;
 export interface Eyes { x: number; y: number; width: number; height: number }
 /** Where a point of the neutral drawing is on the blink drawing: turned and scaled around the eyes, then moved. */
 export interface Placement { dx: number; dy: number; scale: number; turn: number }
@@ -67,17 +66,17 @@ function mover(eyes: Eyes, { dx, dy, scale, turn }: Placement) {
 
 /** How far around the eyes the face still has to match, and how much of the middle is the eyes themselves. */
 const AROUND = { x: 24, y: 30 };
-const inEyes = (eyes: Eyes, x: number, y: number): boolean => Math.abs(x - eyes.x) < eyes.width / 2 + 3 && Math.abs(y - eyes.y) < eyes.height / 2 + 4;
+const inEyes = (eyes: Eyes, x: number, y: number, fine: number): boolean => Math.abs(x - eyes.x) < eyes.width / 2 + 3 * fine && Math.abs(y - eyes.y) < eyes.height / 2 + 4 * fine;
 
-/** Compares the face around the eyes, never the eyes. Those are supposed to be different. */
-export function placeBlink(rest: Cell, blink: Cell, eyes: Eyes, size = ILLUSTRATED_SIZE): Placement {
+/** Compares the face around the eyes, never the eyes. Those are supposed to be different. `fine` is 2 for a sheet with twice the pixels. */
+export function placeBlink(rest: Cell, blink: Cell, eyes: Eyes, size = ILLUSTRATED_SIZE, fine = 1): Placement {
   const pair = [premultiplied(rest), premultiplied(blink)] as const;
   const colour = new Float32Array(4);
   const differ = (detail: readonly [Float32Array, Float32Array], step: number) => {
     const points: [number, number][] = [];
-    const half = { x: eyes.width / 2 + AROUND.x, y: eyes.height / 2 + AROUND.y };
+    const half = { x: eyes.width / 2 + AROUND.x * fine, y: eyes.height / 2 + AROUND.y * fine };
     for (let y = Math.max(0, Math.ceil(eyes.y - half.y)); y < Math.min(size, eyes.y + half.y); y += step) {
-      for (let x = Math.max(0, Math.ceil(eyes.x - half.x)); x < Math.min(size, eyes.x + half.x); x += step) if (!inEyes(eyes, x, y)) points.push([x, y]);
+      for (let x = Math.max(0, Math.ceil(eyes.x - half.x)); x < Math.min(size, eyes.x + half.x); x += step) if (!inEyes(eyes, x, y, fine)) points.push([x, y]);
     }
     return (placement: Placement): number => {
       const move = mover(eyes, placement);
@@ -104,31 +103,31 @@ export function placeBlink(rest: Cell, blink: Cell, eyes: Eyes, size = ILLUSTRAT
     }
     return { at, cost: best };
   };
-  const far = differ([blurred(pair[0], size, 4), blurred(pair[1], size, 4)], 5);
+  const far = differ([blurred(pair[0], size, 4 * fine), blurred(pair[1], size, 4 * fine)], 5 * fine);
   const starts: { at: Placement; cost: number }[] = [];
   for (const scale of [0.9, 1, 1.1]) for (const turn of [-0.12, 0, 0.12]) {
     for (let dy = -24; dy <= 24; dy += 6) for (let dx = -24; dx <= 24; dx += 6) {
-      const at = { dx, dy, scale, turn };
+      const at = { dx: dx * fine, dy: dy * fine, scale, turn };
       starts.push({ at, cost: far(at) });
     }
   }
-  const near = differ(pair, 2);
+  const near = differ(pair, 2 * fine);
   return starts.sort((a, b) => a.cost - b.cost).slice(0, 6)
-    .map(({ at }) => refine(near, refine(far, at, { dx: 3, dy: 3, scale: 0.03, turn: 0.03 }, 3).at, { dx: 1, dy: 1, scale: 0.01, turn: 0.01 }, 4))
+    .map(({ at }) => refine(near, refine(far, at, { dx: 3 * fine, dy: 3 * fine, scale: 0.03, turn: 0.03 }, 3).at, { dx: fine, dy: fine, scale: 0.01, turn: 0.01 }, 4))
     .reduce((a, b) => (b.cost < a.cost ? b : a)).at;
 }
 
 /** Fully closed over the eyes, and gone a finger's breadth further out. An eyebrow moves with its eye, so there is more room above. */
 const EDGE = { over: 4, brow: 11, fade: 9 };
-function lidWeight(eyes: Eyes, x: number, y: number): number {
-  const over = y < eyes.y ? EDGE.brow : EDGE.over;
-  const beyond = Math.hypot(Math.max(0, Math.abs(x - eyes.x) - eyes.width / 2 - EDGE.over), Math.max(0, Math.abs(y - eyes.y) - eyes.height / 2 - over));
-  return smooth(1 - beyond / EDGE.fade);
+function lidWeight(eyes: Eyes, x: number, y: number, fine: number): number {
+  const over = (y < eyes.y ? EDGE.brow : EDGE.over) * fine;
+  const beyond = Math.hypot(Math.max(0, Math.abs(x - eyes.x) - eyes.width / 2 - EDGE.over * fine), Math.max(0, Math.abs(y - eyes.y) - eyes.height / 2 - over));
+  return smooth(1 - beyond / (EDGE.fade * fine));
 }
 
 /** The colour of the blink drawing. Closed eyes bulge less than open ones, so past its edge the nearest skin carries on. */
-function skin(cell: Float32Array, size: number) {
-  const layers = [cell, ...[2, 5, 10].map((radius) => blurred(cell, size, radius))], layer = new Float32Array(4);
+function skin(cell: Float32Array, size: number, fine: number) {
+  const layers = [cell, ...[2, 5, 10].map((radius) => blurred(cell, size, radius * fine))], layer = new Float32Array(4);
   return (x: number, y: number, into: Float32Array): boolean => {
     into.fill(0);
     // Each wider layer only fills what the ones before it left open, so there is no line where one takes over from another.
@@ -144,16 +143,16 @@ function skin(cell: Float32Array, size: number) {
 }
 
 /** The neutral drawing with the eyelids of the blink drawing. The outline is the neutral one, pixel for pixel. */
-export function steadyBlink(rest: Cell, blink: Cell, eyes: Eyes, size = ILLUSTRATED_SIZE): Uint8ClampedArray<ArrayBuffer> {
-  const move = mover(eyes, placeBlink(rest, blink, eyes, size));
-  const paint = skin(premultiplied(blink), size), colour = new Float32Array(4);
+export function steadyBlink(rest: Cell, blink: Cell, eyes: Eyes, size = ILLUSTRATED_SIZE, fine = 1): Uint8ClampedArray<ArrayBuffer> {
+  const move = mover(eyes, placeBlink(rest, blink, eyes, size, fine));
+  const paint = skin(premultiplied(blink), size, fine), colour = new Float32Array(4);
   const out = new Uint8ClampedArray(rest);
   // The two were not always painted with the same light. The skin where they meet says how different it is.
   const light = [0, 0, 0];
   let count = 0;
   const each = (visit: (x: number, y: number, at: number, weight: number) => void) => {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      const weight = lidWeight(eyes, x, y);
+      const weight = lidWeight(eyes, x, y, fine);
       if (weight > 0) visit(x, y, (y * size + x) * 4, weight);
     }
   };
@@ -172,41 +171,43 @@ export function steadyBlink(rest: Cell, blink: Cell, eyes: Eyes, size = ILLUSTRA
   return out;
 }
 
+const spanOf = (atlas: Uint8ClampedArray): number => Math.sqrt(atlas.length / 4);
 export function cellOf(atlas: Uint8ClampedArray, pose: IllustrationPose): Cell {
-  const { x, y, size } = frameCell(pose);
+  const span = spanOf(atlas), { x, y, size } = frameCell(pose, span / 3);
   const cell = new Uint8ClampedArray(size * size * 4);
-  for (let row = 0; row < size; row++) cell.set(atlas.subarray(((y + row) * SPAN + x) * 4, ((y + row) * SPAN + x + size) * 4), row * size * 4);
+  for (let row = 0; row < size; row++) cell.set(atlas.subarray(((y + row) * span + x) * 4, ((y + row) * span + x + size) * 4), row * size * 4);
   return cell;
 }
 export function putCell(atlas: Uint8ClampedArray, pose: IllustrationPose, cell: Cell): void {
-  const { x, y, size } = frameCell(pose);
-  for (let row = 0; row < size; row++) atlas.set(cell.subarray(row * size * 4, (row + 1) * size * 4), ((y + row) * SPAN + x) * 4);
+  const span = spanOf(atlas), { x, y, size } = frameCell(pose, span / 3);
+  for (let row = 0; row < size; row++) atlas.set(cell.subarray(row * size * 4, (row + 1) * size * 4), ((y + row) * span + x) * 4);
 }
 
 function magick(args: string[], input?: Uint8Array): Buffer {
-  const result = spawnSync('magick', args, { maxBuffer: 32 * 1024 * 1024, ...(input && { input }) });
+  const result = spawnSync('magick', args, { maxBuffer: 64 * 1024 * 1024, ...(input && { input }) });
   if (result.status !== 0) throw new Error(`ImageMagick 7 with WebP support required: ${result.error ?? result.stderr.toString()}`);
   return result.stdout;
 }
-export function readAtlas(path: string): Uint8ClampedArray {
+export function readAtlas(path: string, cell = ILLUSTRATED_SIZE): Uint8ClampedArray {
   const pixels = new Uint8ClampedArray(magick([path, '-depth', '8', 'rgba:-']));
-  if (pixels.length !== SPAN * SPAN * 4) throw new Error(`Unexpected atlas size: ${path}`);
+  if (pixels.length !== (cell * 3) ** 2 * 4) throw new Error(`Unexpected atlas size: ${path}`);
   return pixels;
 }
 /** The same encoding as a newly registered sheet. */
 export const writeAtlas = (path: string, atlas: Uint8ClampedArray): void =>
-  void magick(['-size', `${SPAN}x${SPAN}`, '-depth', '8', 'rgba:-', '-define', 'webp:alpha-quality=100', '-define', 'webp:method=6', '-quality', '91', path], new Uint8Array(atlas));
+  void magick(['-size', `${spanOf(atlas)}x${spanOf(atlas)}`, '-depth', '8', 'rgba:-', '-define', 'webp:alpha-quality=100', '-define', 'webp:method=6', '-quality', '91', path], new Uint8Array(atlas));
 
-const alphaOf = (atlas: Uint8ClampedArray): Uint8Array => Uint8Array.from({ length: SPAN * SPAN }, (_, i) => atlas[i * 4 + 3]!);
+const alphaOf = (atlas: Uint8ClampedArray): Uint8Array => Uint8Array.from({ length: atlas.length / 4 }, (_, i) => atlas[i * 4 + 3]!);
 
 if (import.meta.main ?? process.argv[1]?.endsWith('steady-blink.ts')) {
   const wanted = process.argv.slice(2) as SpeciesId[];
   for (const id of wanted.length ? wanted : ILLUSTRATED_SPECIES) {
     if (!isIllustratedSpecies(id)) throw new Error(`Not illustrated: ${id}. Add its eye region first.`);
-    const path = illustrationPath(id)!, atlas = readAtlas(path);
+    const path = illustrationPath(id)!, size = cellSizeOf(id), fine = size / ILLUSTRATED_SIZE, atlas = readAtlas(path, size);
     // Encoding costs a little every time, so whoever is steady already stays as they are.
-    if (blinkOverlap(alphaOf(atlas)) >= STEADY) { console.log(`${id}: steady`); continue; }
-    putCell(atlas, 'blink', steadyBlink(cellOf(atlas, 'rest'), cellOf(atlas, 'blink'), illustratedEyeRegion(id, false)));
+    if (blinkOverlap(alphaOf(atlas), size) >= STEADY) { console.log(`${id}: steady`); continue; }
+    const { x, y, width, height } = illustratedEyeRegion(id, false), eyes = { x: x * fine, y: y * fine, width: width * fine, height: height * fine };
+    putCell(atlas, 'blink', steadyBlink(cellOf(atlas, 'rest'), cellOf(atlas, 'blink'), eyes, size, fine));
     writeAtlas(path, atlas);
     console.log(`${id}: only the eyes close now`);
   }

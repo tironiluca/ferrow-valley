@@ -93,8 +93,9 @@ npm test          # rules, map, story and balance
 npm run progression # compare the late XP curve and uneven-party catch-up
 npm run balance   # simulate thousands of battles; try: npm run balance 5 6 steadyHand,earlyBird
 npm run bestiary  # write docs/BESTIARY.md again, after you have changed a creature
-npm run bestiary:art # regenerate all creature portraits (ImageMagick with WebP support)
-npm run build     # one self-contained file: dist/index.html
+npm run bestiary:art # regenerate all creature portraits and stamps (ImageMagick with WebP support)
+npm run build     # for a server: dist/index.html, and dist/creatures with a drawing for everybody who can fight
+npm run build:offline # one self-contained file that opens by double-click: dist-offline/index.html
 ```
 
 Built with TypeScript, [Phaser](https://phaser.io) and Vite. Every push runs the tests, and every push to `main` puts the

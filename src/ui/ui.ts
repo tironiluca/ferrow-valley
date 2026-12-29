@@ -1,7 +1,7 @@
 import type { Pad } from '../core/pad.ts';
 import { PadView } from './pad.ts';
 import { radar } from './radar.ts';
-import { catFace, portrait, stamp, type Face } from '../art/textures.ts';
+import { catFace, pagePortrait, stamp, type Face } from '../art/textures.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
 import type { LooseEnd } from '../core/ends.ts';
 import type { Progress } from '../core/progress.ts';
@@ -1040,7 +1040,7 @@ export class Ui {
     const { call, subtitle, begin } = t().story.opening;
     const mark = el('div', 'opening-mark');
     mark.setAttribute('aria-hidden', 'true');
-    mark.append(copyOf(portrait('lancelynx')));
+    mark.append(pagePortrait('lancelynx'));
     const words = el('div', 'opening-words');
     const heading = el('h1', '', 'Ferrow Valley');
     heading.id = 'opening-title';

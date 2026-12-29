@@ -126,15 +126,67 @@ export const isIllustratedSpecies = (species: SpeciesId): species is Illustrated
 export const illustrationPath = (species: SpeciesId): string | undefined =>
   isIllustratedSpecies(species) ? `src/art/illustrated/${species}.webp` : undefined;
 
+/**
+ * Every sheet has cells of the same size, so in there a mouse is as tall as a dragon. For almost everybody that is close enough.
+ * A legend has to tower over the rest: this is how much taller it stands. Its sheet has twice the pixels, or you could count them.
+ */
+const LEGENDS: Partial<Record<SpeciesId, number>> = { ballotross: 1.85, krakendelabra: 2.25, itzamnesia: 2.25, cerberest: 2.3, fafnirvana: 2.55, ragnarook: 2.65 };
+export const TOWERING = Object.keys(LEGENDS) as SpeciesId[];
+export const growthOf = (species: SpeciesId): number => LEGENDS[species] ?? 1;
+/** Width and height of one cell on the sheet of a species. */
+export const cellSizeOf = (species: SpeciesId): number => (growthOf(species) > 1 ? 2 * ILLUSTRATED_SIZE : ILLUSTRATED_SIZE);
+
+/** Room under the feet, in a cell and in every finished picture. feetOf() counts on it. */
+const INSET = ILLUSTRATED_SIZE - ILLUSTRATED_FOOT;
+export interface Framing {
+  /** Width and height of the finished picture. */
+  size: number;
+  /** Where a whole cell goes on it, and how big. A legend's cell sticks out at the sides, where nothing is drawn. */
+  left: number;
+  top: number;
+  span: number;
+}
+/** `detail` is pixels per unit of the drawing: 4 in a fight, 2 on a map. */
+export function framingOf(species: SpeciesId, detail: number): Framing {
+  const growth = growthOf(species), fine = detail / 4;
+  const size = Math.round((ILLUSTRATED_FOOT * growth + INSET) * fine), span = ILLUSTRATED_SIZE * growth * fine;
+  return { size, left: (size - span) / 2, top: size - INSET * fine - ILLUSTRATED_FOOT * growth * fine, span };
+}
+
+/** The eyes on the sheet, in cells of ILLUSTRATED_SIZE. */
 export function illustratedEyeRegion(species: IllustratedSpecies, mirrored: boolean): EyeRegion {
   const eyes = EYES[species];
   return { ...eyes, x: mirrored ? ILLUSTRATED_SIZE - eyes.x : eyes.x };
 }
 
-export function frameCell(pose: IllustrationPose): { x: number; y: number; size: number } {
-  const frame = ILLUSTRATED_FRAMES.indexOf(pose);
-  return { x: frame % 3 * ILLUSTRATED_SIZE, y: Math.floor(frame / 3) * ILLUSTRATED_SIZE, size: ILLUSTRATED_SIZE };
+/** The eyes on the finished picture of a fight. */
+export function framedEyes(species: IllustratedSpecies, mirrored: boolean): EyeRegion {
+  const { x, y, width, height } = illustratedEyeRegion(species, mirrored), { left, top } = framingOf(species, 4), growth = growthOf(species);
+  return { x: left + x * growth, y: top + y * growth, width: width * growth, height: height * growth };
 }
+
+export function frameCell(pose: IllustrationPose, size = ILLUSTRATED_SIZE): { x: number; y: number; size: number } {
+  const frame = ILLUSTRATED_FRAMES.indexOf(pose);
+  return { x: frame % 3 * size, y: Math.floor(frame / 3) * size, size };
+}
+
+/**
+ * Everybody at the size of a stamp, on one sheet that is part of the game itself. Menus and maps show a hundred of them at once and
+ * can't wait for a hundred downloads. Tall ones first, in rows, like books on a shelf.
+ */
+export const STAMP_DETAIL = 2;
+const SHELF = 11 * ILLUSTRATED_SIZE / 2;
+export const STAMPS: { width: number; height: number; at: ReadonlyMap<SpeciesId, { x: number; y: number; size: number }> } = (() => {
+  const at = new Map<SpeciesId, { x: number; y: number; size: number }>();
+  let x = 0, y = 0, tall = 0;
+  for (const { id, size } of ILLUSTRATED_SPECIES.map((id) => ({ id, size: framingOf(id, STAMP_DETAIL).size })).sort((a, b) => b.size - a.size)) {
+    if (x + size > SHELF) [x, y, tall] = [0, y + tall, 0];
+    at.set(id, { x, y, size });
+    x += size;
+    tall = Math.max(tall, size);
+  }
+  return { width: SHELF, height: y + tall, at };
+})();
 
 /** A continuous contact/passing/contact/passing cycle (swim strokes for water-bound creatures), neutral at the ends. */
 export function illustratedWalkPose(progress: number, reverse = false, cycles = 1): CreaturePose {

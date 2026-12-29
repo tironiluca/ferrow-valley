@@ -4,7 +4,7 @@ import type { Facing, PersonId } from '../art/cast.ts';
 import { look, PAINTED, livingCreature, creatureAction, clearCreatureActions } from '../art/textures.ts';
 import { stepPose, type ActionPose, type CreaturePose } from '../art/creatureActions.ts';
 import { illustratedWalkPose, needsPassing } from '../art/illustrationFrames.ts';
-import { hasIllustration } from '../art/illustrations.ts';
+import { hasBlink, hasIllustration } from '../art/illustrations.ts';
 import { BATTLERS } from '../art/battlers.ts';
 import { canBlink, creatureFrame, motionKind, motionSeed, type MotionKind } from '../art/creatureMotion.ts';
 import type { SpeciesId } from '../core/types.ts';
@@ -64,6 +64,8 @@ export class LivingCreature {
     if (!this.sprite.active || !this.sprite.scene) return;
     if (calm()) return this.rest();
     if (!this.sprite.visible || this.sprite.alpha <= 0) return;
+    // Its closed eyes are still on their way. In a fight they came with everything else.
+    if (!this.atlas && this.world && hasIllustration(this.species) && !hasBlink(this.species)) return this.rest();
     this.atlas ??= livingCreature(this.scene, this.species, this.mirrored, this.world);
     const frame = creatureFrame(now, this.kind, this.seed, this.blink, false);
     if (this.sprite.texture.key !== this.atlas || String(this.sprite.frame.name) !== String(frame)) this.sprite.setTexture(this.atlas, frame);

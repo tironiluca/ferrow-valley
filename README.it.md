@@ -83,7 +83,8 @@ npm install
 npm run dev       # gioca su http://localhost:5173
 npm test          # regole, mappa, storia, traduzioni e bilanciamento
 npm run progression # confronto della progressione e del recupero dei compagni
-npm run build     # un solo file: dist/index.html
+npm run build     # per un server: dist/index.html, e in dist/creatures un disegno per ogni creatura
+npm run build:offline # un solo file, si apre con un doppio clic: dist-offline/index.html
 ```
 
 ## Licenza

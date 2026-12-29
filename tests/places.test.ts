@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildingAt, propAt, sizeOf, tuftAt } from '../src/art/land.ts';
 import type { View } from '../src/core/projection.ts';
-import { isWalkable, MAPS, tileAt, tilesOf, type Flags, type MapId } from '../src/data/map.ts';
+import { habitatAt, isWalkable, locals, MAPS, tileAt, tilesOf, type Flags, type MapId } from '../src/data/map.ts';
 import { FLAGS } from '../src/data/story.ts';
 import { newSession } from '../src/state.ts';
 
@@ -44,6 +44,13 @@ describe('places', () => {
         const [wide, deep] = building ? sizeOf(building) : [0, 0];
         for (let dy = 0; dy < deep; dy++) for (let dx = 0; dx < wide; dx++) expect(isWalkable(map, { x: x + dx, y: y + dy }, flags), `${building} in ${map}`).toBe(false);
       }));
+    }
+  });
+
+  it('knows beforehand who could jump out at you, so that their drawings can be fetched', () => {
+    for (const [map, flags] of EDITIONS) {
+      const met = tilesOf(map, flags).flatMap((row, y) => [...row].flatMap((_, x) => habitatAt(map, { x, y }, [], flags)?.rows.map(({ species }) => species) ?? []));
+      for (const species of new Set(met)) expect(locals(map, flags), map).toContain(species);
     }
   });
 });
