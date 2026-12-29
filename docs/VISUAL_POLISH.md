@@ -501,6 +501,36 @@ showed a rectangle on dark terrain. It was rejected and corrected before registr
 gate now also rejects excessive diffuse alpha (while allowing ordinary soft edges and existing magical glows).
 All 51 other registered atlases passed this gate; the new Shrimpoo atlas passed it as well.
 
+## 27. The carpenter amphibians
+
+![Tadstool, Croakabinet and Toadthrone before and after the illustrated overhaul](images/carpenter-amphibians-comparison.webp)
+
+Tadstool retains the golden bar-pupilled eyes, cream belly, green tail and wooden carpenter's stool;
+the four stool legs alternate contact as the tadpole holds the seat. Croakabinet keeps its wooden
+four-drawer chest, brass knobs, mysterious eye in the open drawer and forehead finial, with naturally
+connected frog limbs that brace and step. Toadthrone retains the gold crown with its red jewel,
+three golden throne finials, cream belly and imposing green limbs; throne and body move together
+through grounded steps and combat poses. All three have individually painted anticipation, strike,
+guard, recoil, locomotion and blink frames.
+
+![The three registered nine-pose atlases](images/carpenter-amphibians-poses.webp)
+
+[Grounded walking preview](images/carpenter-amphibians-walk.gif).
+
+![Croakabinet and Toadthrone in the live battle renderer](images/carpenter-amphibians-battle.webp)
+
+![Tadstool and Croakabinet in a second live battle](images/carpenter-amphibians-battle-alt.webp)
+
+55 of 107 species now have individually illustrated nine-frame atlases; 52 retain their procedural sprites.
+All three initial sheets passed the encoded alpha quality check and were visually reviewed against dark
+terrain. After registration, the batch command checked the 27 new encoded frames, regenerated the bestiary,
+synchronized counts and exported the actual atlas previews once for the whole family. Only the three new
+portrait checksums changed. All 79 focused tests across seven files passed. The browser decoded all
+27 new cells at the shared baseline, checked stamps, exercised the seven distinct action/locomotion
+textures and restored neutral with reduced motion. All 55 neutral portraits loaded; three full
+action sheets were retained within the six-sheet limit. The single-file build succeeded and opened
+from disk without uncaught errors or HTTP requests.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
