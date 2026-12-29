@@ -97,6 +97,17 @@ const EYES = {
   owlmighty: { x: 140, y: 133, width: 58, height: 27 },
   dripphin: { x: 115, y: 137, width: 28, height: 26 },
   ballotross: { x: 137, y: 95, width: 25, height: 18 },
+  balamocha: { x: 136, y: 123, width: 67, height: 22 },
+  tollwether: { x: 88, y: 100, width: 26, height: 19 },
+  kilnosaur: { x: 117, y: 79, width: 31, height: 16 },
+  cerberest: { x: 111, y: 108, width: 44, height: 21 },
+  claygator: { x: 150, y: 131, width: 80, height: 38 },
+  leviatap: { x: 133, y: 114, width: 32, height: 19 },
+  calamarchive: { x: 146, y: 155, width: 79, height: 34 },
+  ocelatte: { x: 120, y: 122, width: 95, height: 43 },
+  oboa: { x: 126, y: 116, width: 65, height: 18 },
+  squidoodle: { x: 138, y: 161, width: 97, height: 46 },
+  stoatosphere: { x: 118, y: 114, width: 28, height: 15 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.

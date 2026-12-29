@@ -4,7 +4,7 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
-**Illustration progress: 88/107 species with nine individually drawn frames.** 19 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+**Illustration progress: 99/107 species with nine individually drawn frames.** 8 retain their procedural poses for now. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
 
 Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
 
@@ -38,20 +38,20 @@ Portraits use the current game renderer or approved illustrated atlas. To refres
 | Dingbat | Dingbat, Belfright, Cathedracula | ✓ Complete |
 | Fawneral | Fawneral, Cariburial, Moosoleum | ✓ Complete |
 | Quetzel | Quetzel, Quetzalcoat, Quetzalcoatlas | ✓ Complete |
-| Ocelatte | Jaguarnache | Ocelatte, Balamocha |
-| Claygator | Crockodile | Claygator, Kilnosaur |
+| Ocelatte | Ocelatte, Jaguarnache, Balamocha | ✓ Complete |
+| Claygator | Claygator, Crockodile, Kilnosaur | ✓ Complete |
 | Acorntant | Acorntant, Squirrency | Treasurrel |
 | Owlphabet | Owlmighty | Owlphabet, Owlmanac |
-| Recordadder | Recordadder | Oboa, Symphython |
-| Squidoodle | Manuskraken | Squidoodle, Calamarchive |
-| Dripphin | Dripphin, Narwrench | Leviatap |
-| Sootkit | Sootkit | Smokestoat, Stoatosphere |
+| Recordadder | Recordadder, Oboa | Symphython |
+| Squidoodle | Squidoodle, Calamarchive, Manuskraken | ✓ Complete |
+| Dripphin | Dripphin, Narwrench, Leviatap | ✓ Complete |
+| Sootkit | Sootkit, Stoatosphere | Smokestoat |
 | Ballotross | Ballotross | ✓ Complete |
-| Tollwether | — | Tollwether |
+| Tollwether | Tollwether | ✓ Complete |
 | Fafnirvana | — | Fafnirvana |
 | Itzamnesia | — | Itzamnesia |
 | Krakendelabra | — | Krakendelabra |
-| Cerberest | — | Cerberest |
+| Cerberest | Cerberest | ✓ Complete |
 | Ragnarook | Ragnarook | ✓ Complete |
 
 ## 👑 Legends

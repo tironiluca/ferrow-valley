@@ -855,6 +855,42 @@ loaded offline with no HTTP requests. All 563 full regression tests for the prec
 76-species correction milestone also passed. The remaining 19 species will be integrated
 only after passing the same visual and technical gates.
 
+## 37. Final bestiary completion: eleven further creatures
+
+The second completion batch includes Balamocha, Tollwether, Kilnosaur, Cerberest,
+Claygator, Leviatap, Calamarchive, Ocelatte, Oboa, Squidoodle and Stoatosphere.
+Ocelatte, Squidoodle and Kilnosaur each underwent a second repaint to replace
+flat facial treatment with modeled anatomy and tactile material depth. The coffee,
+ceramic, construction, archival and musical props remain recognizable, as do
+Cerberest's three heads and serpent tail and the two legendary creatures' original motifs.
+The revised neutral poses and all distinct action drawings were inspected over dark terrain
+before atlas registration and integration.
+
+![Before and after the second completion batch](images/final-bestiary-batch-2-comparison.webp)
+
+![Registered poses](images/final-bestiary-batch-2-poses.webp)
+
+[Movement preview](images/final-bestiary-batch-2-walk.gif).
+
+![Balamocha And Tollwether in battle](images/final-bestiary-batch2-battle-balamocha-tollwether.webp)
+
+![Calamarchive And Ocelatte in battle](images/final-bestiary-batch2-battle-calamarchive-ocelatte.webp)
+
+![Claygator And Leviatap in battle](images/final-bestiary-batch2-battle-claygator-leviatap.webp)
+
+![Kilnosaur And Cerberest in battle](images/final-bestiary-batch2-battle-kilnosaur-cerberest.webp)
+
+![Oboa And Squidoodle in battle](images/final-bestiary-batch2-battle-oboa-squidoodle.webp)
+
+![Stoatosphere And Lancelynx in battle](images/final-bestiary-batch2-battle-stoatosphere-lancelynx.webp)
+
+99 of 107 species now have individually illustrated atlases.
+All 99 new encoded and decoded cells passed validation, both battle roles and stamps
+were exercised, reduced motion was verified and action atlases remained within the
+six-sheet limit. Exactly 11 portrait checksums changed. All 123 focused tests passed,
+the production build succeeded and the game opened offline without HTTP requests.
+The final eight species will complete the bestiary.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
