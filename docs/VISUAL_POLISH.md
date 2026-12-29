@@ -817,6 +817,44 @@ and other artwork are unchanged. The bestiary remains at 76 illustrated of 107
 species; continue with the 31 remaining procedural species only after confirming the
 revised art direction.
 
+## 36. Final bestiary completion: first twelve of the remaining 31
+
+The final illustration phase uses the original procedural portrait as the identity reference
+and Lancelynx as the strict quality benchmark. Each creature receives nine distinct poses
+rather than a procedural re-render. Acorntant and Squirrency have tactile fur, tailored
+fabric, and their original acorns and coins; Jaguarnache required a second repaint to
+achieve dimensional feline anatomy, fur, ceramic and copper. Crockodile retains its
+painted vessel and scaled reptilian silhouette. Sootkit retains its chimney, hat and flame.
+Recordadder, Dripphin and Narwrench preserve their instrument and plumbing props.
+Manuskraken and Owlmighty retain the original books, layered tentacles or feathers and
+distinct eyes. Ragnarook and Ballotross retain their original guardian motifs.
+
+![Before and after the first twelve final creatures](images/final-bestiary-batch-1-comparison.webp)
+
+![Registered poses](images/final-bestiary-batch-1-poses.webp)
+
+[Movement preview](images/final-bestiary-batch-1-walk.gif).
+
+![Acorntant And Recordadder in battle](images/final-bestiary-batch1-battle-acorntant-recordadder.webp)
+
+![Crockodile And Squirrency in battle](images/final-bestiary-batch1-battle-crockodile-squirrency.webp)
+
+![Dripphin And Ballotross in battle](images/final-bestiary-batch1-battle-dripphin-ballotross.webp)
+
+![Jaguarnache And Sootkit in battle](images/final-bestiary-batch1-battle-jaguarnache-sootkit.webp)
+
+![Manuskraken And Owlmighty in battle](images/final-bestiary-batch1-battle-manuskraken-owlmighty.webp)
+
+![Narwrench And Ragnarook in battle](images/final-bestiary-batch1-battle-narwrench-ragnarook.webp)
+
+88 of 107 species now have individually illustrated, registered nine-pose atlases.
+All 108 new encoded and decoded cells passed validation, as did stamp and both battle-role
+checks, reduced motion and the six-sheet action cache limit. The export changed exactly
+12 portrait checksums. All 112 focused tests passed, and the production single-file game
+loaded offline with no HTTP requests. All 563 full regression tests for the preceding
+76-species correction milestone also passed. The remaining 19 species will be integrated
+only after passing the same visual and technical gates.
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
