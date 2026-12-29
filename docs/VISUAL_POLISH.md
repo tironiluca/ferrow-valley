@@ -891,7 +891,52 @@ six-sheet limit. Exactly 11 portrait checksums changed. All 123 focused tests pa
 the production build succeeded and the game opened offline without HTTP requests.
 The final eight species will complete the bestiary.
 
-## Next visual passes
+## 38. Bestiary complete: final eight creatures and 107/107 illustration milestone
+
+Owlmanac, Itzamnesia, Treasurrel, Krakendelabra, Owlphabet, Symphython, Fafnirvana
+and Smokestoat complete the remaining illustration queue. The original owl scholar
+props, squirrel regalia, elaborate pipe organ and crowned or candle-lit legendary
+silhouettes are retained with hand-painted material depth and expressive eyes.
+Smokestoat's first sheet was rejected for ambiguous separation of its brush and
+neighboring pose; the revised artwork has complete silhouettes and clean gutters.
+All eight registered sheets were reviewed against Lancelynx and dark terrain.
+
+![Before and after the final eight creatures](images/final-bestiary-batch-3-comparison.webp)
+
+![Registered poses](images/final-bestiary-batch-3-poses.webp)
+
+[Movement preview](images/final-bestiary-batch-3-walk.gif).
+
+![Fafnirvana And Smokestoat in battle](images/final-bestiary-batch3-battle-fafnirvana-smokestoat.webp)
+
+![Owlmanac And Itzamnesia in battle](images/final-bestiary-batch3-battle-owlmanac-itzamnesia.webp)
+
+![Owlphabet And Symphython in battle](images/final-bestiary-batch3-battle-owlphabet-symphython.webp)
+
+![Treasurrel And Krakendelabra in battle](images/final-bestiary-batch3-battle-treasurrel-krakendelabra.webp)
+
+**107 of 107 species now have their own nine-pose sprite atlases.**
+The final three completion batches added 31 monsters and 279 individually drawn
+and registered cells, without replacing the 76 approved portraits. The full manifest
+comparison confirmed precisely 31 changed portraits and 76 unchanged. All 963
+encoded cells across the entire registry passed alpha and geometry checks.
+The final eight passed 72 new decoded cell checks, live battle and stamp checks,
+reduced motion, and the six-sheet action cache limit. All 107 neutral portraits
+loaded with two retained action sheets. The final focused suite passed 131 tests.
+The complete registry revealed a TypeScript inference edge case in the generated
+bestiary tracker; the remaining-species filter retains an explicit boolean return
+type so the tracker continues to support future unillustrated additions. The
+production build now passes, and the 40.94 MB single-file HTML opened offline
+with no uncaught errors or HTTP requests. All five bestiary tests also passed
+after the type fix. The complete regression suite passed all 594 tests across
+32 test files.
+
+The original Lancelynx, approved hero, terrain, and mechanics were preserved.
+All creature families and legendary creatures are represented in the illustrated
+Roll of Honour, bestiary and battle rendering. The procedural art fallback is
+retained for future species; no current species relies on it.
+
+## Future illustration maintenance
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
 pose sheet and movement loop. After manually registering the sheets, adding their eye regions to the registry

@@ -82,7 +82,8 @@ export function bestiary(): string {
     '### Illustration progress by evolution family',
     table(['Family', 'Illustrated', 'Remaining'], [':---', ':---', ':---'], roots.map(root => {
       const family = ALL.filter(id => rootOf(id) === root);
-      const ready = family.filter(isIllustratedSpecies), remaining = family.filter(id => !isIllustratedSpecies(id));
+      // Keep the remaining list typed for future additions even when today's registry covers all species.
+      const ready = family.filter(isIllustratedSpecies), remaining = family.filter((id): boolean => !isIllustratedSpecies(id));
       return [SPECIES[root].name, ready.length ? ready.map(id => SPECIES[id].name).join(', ') : '—', remaining.length ? remaining.map(id => SPECIES[id].name).join(', ') : '✓ Complete'];
     })),
     legends(),
