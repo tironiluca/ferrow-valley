@@ -641,6 +641,40 @@ sheets remained cached within the six-sheet limit. The single-file build opened 
 uncaught errors or HTTP requests.
 
 
+## 32. The road moles
+
+![Potmole, Tarmole and Moletorway before and after the illustrated overhaul](images/road-moles-comparison.webp)
+
+Potmole retains the miner helmet and headlamp, round luminous goggles, pink snout, lilac belly,
+ivory digging claws and surrounding dirt mound. Its locomotion uses alternating digging strokes
+above the original mound. Tarmole retains the charcoal coat, stern ember eyes, three striped
+road cones, orange fissure and silver road-compaction roller with its connected gold handle.
+Its visible digging paw uses three consistently drawn claws instead of the original four.
+Moletorway retains the helmet, golden lamp, wide pink muzzle, spiked steel shoulders and heavy
+foreclaws; its belly road and attached diagonal back ramp keep their yellow lane markings
+through every pose. The two larger moles use weighted contacts against the shared baseline,
+with the roller braced against the ground. All three have individually illustrated anticipation,
+strike, guard, recoil, locomotion and blink frames.
+
+![The three registered nine-pose mole atlases](images/road-moles-poses.webp)
+
+[Digging and walking animation preview](images/road-moles-walk.gif).
+
+![Tarmole and Moletorway in the live battle renderer](images/road-moles-battle.webp)
+
+![Potmole and Tarmole in a second live battle](images/road-moles-battle-alt.webp)
+
+67 of 107 species now have individually illustrated nine-frame atlases; 40 retain their procedural sprites.
+All 27 new encoded frames passed registration and alpha quality checks and were visually reviewed
+against dark terrain. The batch regenerated all 107 portraits with exactly three changed portrait
+checksums, synchronized the guide counts, and produced the review previews. All 91 focused tests
+across seven files passed. Live browser checks decoded all 27 new cells at the shared baseline,
+verified stamps, exercised seven distinct action/locomotion textures in both battle roles and
+confirmed reduced-motion neutral restoration. All 67 neutral portraits loaded; three full action
+sheets remained cached within the six-sheet limit. The single-file build opened offline without
+uncaught errors or HTTP requests.
+
+
 ## Next visual passes
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
