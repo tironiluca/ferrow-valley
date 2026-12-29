@@ -531,21 +531,52 @@ textures and restored neutral with reduced motion. All 55 neutral portraits load
 action sheets were retained within the six-sheet limit. The single-file build succeeded and opened
 from disk without uncaught errors or HTTP requests.
 
-## 28. Human hero — review draft
+## 28. Human hero — chosen visual direction
 
-![Storybook restyle of the human hero: front, right-facing side and rear, each with a neutral and two walking contacts](images/hero-restyle-draft.webp)
+![Chosen hand-inked storybook redesign of the human hero: front, right-facing side and rear](images/hero-restyle-reference.webp)
 
-This concept uses the actual procedural hero in three directions as its identity reference, and Lancelynx
-as the painting benchmark. It preserves the slightly oversized silver helmet and red plume, brown hair,
-blue eyes, freckles, blue tunic, red cape, belt, dark trousers and brown boots. The draft uses warmer
-pigment, matte metal, natural cloth folds and a clearer face; it does not introduce new equipment.
+The first [nine-pose concept](images/hero-restyle-draft.webp) felt too glossy and generic. The selected
+revision deliberately uses simpler matte blocks of pigment, more individual shapes, warmer ink lines,
+freckles and a naturally shaped human gaze with defined lids and blue irises. It retains the oversized
+silver helmet and red plume, brown hair, blue tunic, red cape, belt, dark trousers and brown boots.
+The three neutral views establish the visual identity for later walking and dialogue artwork.
 
-The nine drawings are a **review draft**, not game textures. The side-view walking contacts still need
-more distinct opposite arm and leg positions. On approval, register the direction-specific frames to
-`SHEET` and the existing planted-foot anchor, mirror the side view for the opposite direction, add
-front/side blink and speaking expressions and a matched dialogue portrait, and check map readability in
-both projections. Keep the procedural character as a fallback and reuse the hero's design for the
-reflection. This draft changes neither the playable hero nor the creature illustration count.
+This is the chosen design reference, **not game textures yet**. When the human sprite pass resumes,
+register the direction-specific frames to `SHEET` and the existing planted-foot anchor, mirror the side
+view for the opposite direction, add distinct left/right walking contacts, front/side blink and speaking
+expressions and a matched dialogue portrait, and check map readability in both projections. Keep the
+procedural character as a fallback and reuse the hero's design for the reflection. The playable hero and
+creature illustration count are unchanged by this reference update.
+
+## 29. The storm jellyfish
+
+![Drizzelly, Umbrellyfish and Tempestacle before and after the illustrated overhaul](images/storm-jellyfish-comparison.webp)
+
+Drizzelly retains its lavender bell, three raincloud puffs, worried eyes and falling droplets.
+Umbrellyfish keeps its alternating purple canopy panels, gold cap and tips, sly eyes and central
+hook handle. Tempestacle retains the dark thundercloud crown, single icy blue eye, white lightning
+marks and three bright yellow lightning tendrils. Their drawn contacts are alternating swimming
+strokes rather than walking feet; the canopy or bell and its attached appendages move together.
+All three have individually illustrated anticipation, strike, guard, recoil, locomotion and blink
+frames, with the shared registration baseline for battle.
+
+![The three registered nine-pose jellyfish atlases](images/storm-jellyfish-poses.webp)
+
+[Swimming animation preview](images/storm-jellyfish-walk.gif).
+
+![Umbrellyfish and Tempestacle in the live battle renderer](images/storm-jellyfish-battle.webp)
+
+![Drizzelly and Umbrellyfish in a second live battle](images/storm-jellyfish-battle-alt.webp)
+
+58 of 107 species now have individually illustrated nine-frame atlases; 49 retain their procedural sprites.
+The three source sheets were registered and visually reviewed on dark terrain. All 27 new encoded
+frames passed the batch quality checks; the bestiary regenerated all 107 portraits with exactly three
+changed portrait checksums. All 82 focused tests across seven files passed. Live browser checks decoded
+all 27 new cells at the shared baseline, checked stamps, exercised seven distinct action/locomotion
+textures in both battle roles and confirmed reduced-motion neutral restoration. All 58 neutral portraits
+loaded, with three full action sheets retained within the six-sheet limit. The offline HTML build
+succeeded and opened from disk without uncaught errors or HTTP requests.
+
 
 ## Next visual passes
 

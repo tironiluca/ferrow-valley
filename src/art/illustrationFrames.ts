@@ -64,6 +64,9 @@ const EYES = {
   tadstool: { x: 113, y: 72, width: 140, height: 62 },
   croakabinet: { x: 148, y: 90, width: 137, height: 40 },
   toadthrone: { x: 132, y: 124, width: 112, height: 38 },
+  drizzelly: { x: 150, y: 134, width: 87, height: 29 },
+  umbrellyfish: { x: 140, y: 176, width: 66, height: 20 },
+  tempestacle: { x: 148, y: 159, width: 77, height: 40 },
 } satisfies Partial<Record<SpeciesId, EyeRegion>>;
 
 // Kept separate from the browser loader so the documentation exporter and tests can use the same coordinates.
