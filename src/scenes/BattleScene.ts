@@ -18,7 +18,7 @@ import { isBeast, type LegendId } from '../data/legends.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
 import { Backdrop } from './Backdrop.ts';
 import { LivingCreature } from './Actors.ts';
-import { calm, pageSize, usePageSize } from './screen.ts';
+import { calm, flash, pageSize, shake, usePageSize } from './screen.ts';
 import { idleStretch } from './battlePresentation.ts';
 import { Strikes, type Spot } from './Strikes.ts';
 
@@ -206,11 +206,11 @@ export class BattleScene extends Phaser.Scene {
     light.setTint(parseInt(BATTLERS[species].aura.slice(1), 16)).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     this.children.moveBelow(light, wild);
     await this.tween({ targets: light, alpha: 1, duration: 420 });
-    if (!calm()) this.cameras.main.shake(900, 0.004);
+    shake(this, 900, 0.004);
     await this.closeUp('wild');
     await this.ui.herald(SPECIES[species].name, t().legends.titles[species]);
-    if (!calm()) this.cameras.main.shake(420, 0.008);
-    if (!calm()) this.cameras.main.flash(380, 255, 240, 200);
+    shake(this, 420, 0.008);
+    flash(this, 380, 255, 240, 200);
     wild.clearTint();
     this.ui.hush(false);
     this.tweens.add({ targets: light, alpha: 0, duration: 1200, onComplete: () => light.destroy() });
@@ -667,11 +667,11 @@ export class BattleScene extends Phaser.Scene {
     const { ally, wild } = this.sprites;
     const top = wild.y - wild.displayHeight * 0.9;
     const vow = this.add.image(ally.x, ally.y - ally.displayHeight / 2, look.scroll(this, VOW_ART[kind])).setScale(2);
-    this.tweens.add({ targets: vow, angle: 360, duration: 420 });
+    if (!calm()) this.tweens.add({ targets: vow, angle: 360, duration: 420 });
     await this.tween({ targets: vow, x: wild.x, y: top, duration: 420, ease: 'Quad.out' });
     for (let beat = 0; beat < beats; beat++) {
       await this.wait(330);
-      this.cameras.main.shake(60, 0.002);
+      shake(this, 60, 0.002);
       await this.tween({ targets: vow, y: top + 9, duration: 90, yoyo: true });
       await this.tween({ targets: wild, angle: beat % 2 ? 5 : -5, duration: 90, yoyo: true });
     }
@@ -763,7 +763,7 @@ export class BattleScene extends Phaser.Scene {
     const strip = this.add.image(width / 2 + from, height * 0.32, cutIn(this, this.speciesOf(side), side === 'ally', Math.round(width * density), Math.round(tall * density)));
     strip.setScale(1 / density).setDepth(20);
     await this.tween({ targets: strip, x: width / 2, duration: 130, ease: 'Quad.out' });
-    this.cameras.main.shake(120, 0.003);
+    shake(this, 120, 0.003);
     await this.tween({ targets: strip, x: width / 2 - from * 0.03, duration: 480 });
     await this.tween({ targets: strip, x: width / 2 - from, duration: 130, ease: 'Quad.in' });
     strip.destroy();
@@ -784,7 +784,7 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.living[side];
     actor?.pose('recoil');
     sprite.setTintMode(Phaser.TintModes.FILL).setTint(0xffffff);
-    this.cameras.main.shake(130 * weight, 0.004 * weight * weight);
+    shake(this, 130 * weight, 0.004 * weight * weight);
     await this.wait(70 * weight);
     sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     const away = side === 'ally' ? -1 : 1;

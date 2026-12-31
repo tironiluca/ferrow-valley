@@ -26,7 +26,6 @@
     conic-gradient(from -42deg at 50% 100%, #d3423a 84deg, transparent 0) 0 0 / 40px 12px repeat-x,
     conic-gradient(from -42deg at 50% 100%, #2f5f9e 84deg, transparent 0) 20px 0 / 40px 12px repeat-x;
   --star: polygon(50% 2%, 64% 33%, 98% 37%, 73% 60%, 80% 95%, 50% 78%, 20% 95%, 27% 60%, 2% 37%, 36% 33%);
-  --crystal: polygon(50% 0, 100% 34%, 78% 100%, 22% 100%, 0 34%);
   --crown: polygon(0 16%, 25% 52%, 50% 0, 75% 52%, 100% 16%, 90% 100%, 10% 100%);
   --royal: linear-gradient(135deg, #fff6cf, #ffd35c 38%, #e08a1e 62%, #ffe9a0);
 }
@@ -118,7 +117,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .member .level { color: var(--gold); font-weight: 700; }
 .tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .tools button { min-height: 44px; padding: 4px 14px; font-size: var(--note); }
-.tools .hot { background: linear-gradient(168deg, #f28a5c, #c93f4b); }
+.tools .hot { background: linear-gradient(168deg, #c04a2b, #a52a3a); }
 .goal {
   /* As if it weren't in that row at all. On a phone it is, see below. */
   position: fixed;
@@ -133,7 +132,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 }
 
 /* For two thumbs. You can see the valley through it, and it goes away whenever there is something to read. */
-.pad, .press { position: absolute; bottom: 20px; opacity: 0.6; touch-action: none; }
+.pad, .press { position: absolute; bottom: 20px; opacity: 0.72; touch-action: none; }
 .pad[data-way]:not([data-way='']), .press:active { opacity: 0.85; }
 .pad { left: 10px; width: var(--pad); height: var(--pad); pointer-events: auto; }
 .pad svg { display: block; width: 100%; height: 100%; padding: 6px; filter: drop-shadow(0 4px 9px #0a102a80); }
@@ -144,7 +143,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .pad[data-way]:not([data-way='']) .stick { fill: #6d93e4; }
 .pad.round .cross, .pad:not(.round) :is(.dish, .stick) { display: none; }
 .pad[data-way=up] .up, .pad[data-way=down] .down, .pad[data-way=left] .left, .pad[data-way=right] .right { fill: var(--gold); }
-#ui .press { right: 22px; bottom: 62px; width: 72px; height: 72px; border: 0; border-radius: 50%; background: linear-gradient(168deg, #f28a5c, #c93f4b); box-shadow: var(--rim); color: #fff; font: inherit; font-size: 28px; font-weight: 700; text-shadow: 0 1px 2px #0a1030; }
+#ui .press { right: 22px; bottom: 62px; width: 72px; height: 72px; border: 0; border-radius: 50%; background: linear-gradient(168deg, #c04a2b, #8f2234); box-shadow: var(--rim); color: #fff; font: inherit; font-size: 28px; font-weight: 700; text-shadow: 0 1px 2px #0a1030; }
 #ui .press:active { background: linear-gradient(168deg, #ffd35c, #e08a1e); }
 #ui .undo { position: absolute; right: 22px; bottom: 20px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(168deg, #5d86dd, #33509a); box-shadow: var(--rim); opacity: 0.72; }
 #ui .undo:active { opacity: 1; }
@@ -231,7 +230,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   text-align: left;
   line-height: 1.2;
 }
-.choices button:hover:not(:disabled), .choices button:focus-visible { background: linear-gradient(#ffe9a84d, #ffcf5a26); box-shadow: inset 0 0 0 1px var(--gold), 0 0 14px #ffd35c59; }
+.choices button:hover:not(:disabled), .choices button:focus-visible { background: linear-gradient(#ffe9a83d, #ffcf5a26); box-shadow: inset 0 0 0 1px var(--gold), 0 0 14px #ffd35c59; }
+.choices button:is(:hover, :focus-visible, .active, .crowned):not(:disabled) :is(small, .aside), .choices .back:is(:hover, :focus-visible) { color: var(--light); }
 .choices button:active:not(:disabled) { transform: translateY(2px); }
 .choices button:disabled { opacity: 0.5; cursor: default; }
 .choices .active { background: linear-gradient(#7fe0a04d, #3fae6a33); box-shadow: inset 0 0 0 1px #a5f0b8; }
@@ -257,10 +257,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 
 /* An element is a crystal in its own colour. The word is always there too. */
 .choices .element { padding-left: 32px; }
-.choices .element::before, .gem::before { content: ''; background: linear-gradient(135deg, #fff, var(--element) 45%, color-mix(in srgb, var(--element) 60%, #10183c)); clip-path: var(--crystal); }
-.choices .element::before { display: inline-block; width: 13px; height: 17px; margin: 0 8px 0 -21px; vertical-align: -2px; }
-.gem { display: inline-flex; align-items: center; gap: 7px; color: color-mix(in srgb, var(--element) 72%, #fff); }
-.gem::before { width: 12px; height: 16px; }
+.choices .element::before, .gem::before { content: ''; background: linear-gradient(135deg, #fff, var(--element) 45%, color-mix(in srgb, var(--element) 60%, #10183c)); clip-path: var(--sign); }
+.choices .element::before { display: inline-block; width: 16px; height: 16px; margin: 0 7px 0 -23px; vertical-align: -2px; }
+.gem { display: inline-flex; align-items: center; gap: 7px; color: color-mix(in srgb, var(--element) 57%, #fff); }
+.gem::before { width: 16px; height: 16px; }
 
 /* The main battle menu: a shape first, a word second. */
 .choices .big { padding-left: 48px; font-weight: 700; }
@@ -288,11 +288,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .choices.roster b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .choices.roster .bar { overflow: hidden; }
 
+/* A bookmark, for the ones you want to find again. */
+.ribbon { float: right; width: 15px; height: 25px; margin: -7px 0 2px 8px; background: linear-gradient(#ff8a6e, #c23a33); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+
 /* Menus that can get longer than the screen keep the way out in sight. */
-.list .back, .roster .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: var(--solid); }
+.list .back, .roster .back, .navigation .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
+:is(.list, .roster, .navigation, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: var(--solid); }
 /* Lit up, but still nothing to look through. */
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), var(--solid); }
+:is(.list, .roster, .navigation, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a83d, #ffcf5a26), var(--solid); }
 
 /* Glory comes in stars. */
 .glory i, .saved i { background: linear-gradient(135deg, #fffbe0, var(--gold) 45%, #f39a2d); clip-path: var(--star); }
@@ -329,6 +332,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .plate.ally { right: 4%; bottom: max(292px, calc(var(--menu, 0px) + 26px)); }
 
 .book { width: min(1120px, calc(100% - 16px)); }
+.book .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.book .choices .back { grid-column: auto; min-height: 52px; }
+/* The pages go by underneath. */
+.book .choices button:not(.back) { background: linear-gradient(155deg, #e1dbc21b, #b6c4ca0a), var(--solid); }
+.book .choices button:not(.back):is(:hover, :focus-visible) { background: linear-gradient(#ffe9a83d, #ffcf5a26), var(--solid); }
+.book .choices .active:not(:hover, :focus-visible) { background: linear-gradient(#7fe0a04d, #3fae6a33), var(--solid); }
+.pages .nobody { grid-column: 1 / -1; margin: 28px 0; text-align: center; }
 .pages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .page { padding: 10px; border-radius: 10px; background: linear-gradient(#ffffff24, #ffffff0a); box-shadow: inset 0 0 0 1px #ffffff40; text-align: center; line-height: 1.1; }
 /* Families are three wide. The two who have none get the whole row. */
@@ -356,6 +366,59 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .book .page:not(.crowned):is(.unknown, .seen) { background: linear-gradient(145deg, #e4d4b0, #c8b791); }
 .book .page:not(.crowned):is(.unknown, .seen) canvas { filter: brightness(0) drop-shadow(0 1px 2px #6c584466); }
 .book .page:not(.crowned).unknown canvas { opacity: 0.38; }
+
+/* The notebook: ruled paper, and ink. */
+.menu.notebook { width: min(720px, calc(100% - 16px)); background: linear-gradient(145deg, #fff5dc, #e6d5aa); color: #2e2933; text-shadow: none; }
+.notebook > p:first-child { padding-bottom: 8px; border-bottom: 2px solid #b19a6f; color: #594733; }
+.notebook h2 { margin: 14px 0 4px; color: #8a2f1c; font-size: calc(var(--text) * 1.05); }
+.notebook .now { margin: 0; font-weight: 700; }
+.notebook .nothing { margin: 14px 0 0; color: #594733; }
+.notebook ul { margin: 0; padding: 0; list-style: none; }
+.notebook li { padding: 5px 2px 6px; border-bottom: 1px solid #b19a6f80; }
+.notebook .choices { position: sticky; bottom: -10px; margin-top: 14px; }
+.notebook .choices .back { grid-column: 1 / -1; background: #2c3a4c; color: #fff5dc; }
+.notebook .choices .back:is(:hover, :focus-visible) { background: #3d5068; }
+
+/* The atlas: everything is where it is. The sheet is as high as the screen allows, and what you have picked is next to it. */
+.menu.atlas { display: grid; grid-template-columns: auto minmax(220px, 1fr); grid-template-rows: max-content minmax(max-content, 1fr) max-content; gap: 8px 20px; width: max-content; max-width: calc(100% - 16px); padding-bottom: 0; background: linear-gradient(145deg, #fff5dc, #e6d5aa); color: #2e2933; text-shadow: none; }
+.atlas .title { grid-column: 1 / -1; margin: 0; color: #594733; }
+.atlas .vellum { position: sticky; top: 0; align-self: start; grid-row: 2 / 4; aspect-ratio: var(--shape); width: min(60vw, 720px, (100dvh - 104px) * var(--shape)); margin: 0 auto 14px; border-radius: 6px; background: radial-gradient(#f8ecca, #ead7a6); box-shadow: inset 0 0 0 1px #b19a6f, inset 0 0 40px #b18a4a40; }
+.atlas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.atlas .road { fill: none; stroke: #8a5a3a; stroke-width: 0.9; stroke-dasharray: 0.1 1.9; stroke-linecap: round; }
+.atlas .river { fill: none; stroke: #7fb2c4; stroke-width: 2.2; stroke-linecap: round; }
+.atlas .site { position: absolute; padding: 0; border-radius: 6px; background: none; }
+.atlas .site canvas { display: block; width: 100%; height: 100%; }
+.atlas .site span { position: absolute; left: 50%; bottom: 2px; translate: -50% 0; padding: 0 6px 1px; border-radius: 4px; background: #fff5dce6; box-shadow: 0 0 0 1px #b19a6f; font-size: 13px; line-height: 1.3; white-space: nowrap; }
+.atlas .site span::first-letter, .atlas h2::first-letter { text-transform: uppercase; }
+.atlas .site:is(:hover, [aria-pressed='true']) { z-index: 1; box-shadow: 0 0 0 2px #8a2f1c; }
+.atlas .site:focus-visible { outline-color: #8a2f1c; }
+.atlas .site.here::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 50%; width: 14px; height: 14px; border: 3px solid #fff5dc; border-radius: 50% 50% 50% 0; background: #c8321e; box-shadow: 0 1px 4px #2e2933b0; rotate: -45deg; translate: -50% -100%; }
+.atlas .about { min-width: 0; width: 300px; max-width: 100%; }
+.atlas h2, .atlas h3 { margin: 0; color: #8a2f1c; font-size: calc(var(--text) * 1.05); }
+.atlas h2 { display: block; }
+.atlas h3 { margin-top: 12px; }
+.atlas .about p { margin: 6px 0 0; }
+.atlas .about small { color: #6b5540; font-size: var(--note); }
+.atlas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 4px 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.atlas li { display: grid; grid-template-columns: 34px 1fr; align-items: center; column-gap: 6px; font-size: var(--note); line-height: 1.15; }
+.atlas li canvas { grid-row: 1 / 3; width: 34px; height: 34px; object-fit: contain; }
+.atlas li:not(.seen) span { grid-row: 1 / 3; }
+.atlas .seen canvas { opacity: 0.55; }
+.atlas .choices { position: sticky; bottom: 0; align-self: end; padding: 14px 0; background: linear-gradient(#e9d9b000, #e9d9b0 14px calc(100% - 5px), #e9d9b000 calc(100% - 5px)); }
+.atlas .choices .walk { grid-column: 1 / -1; min-height: 44px; padding-block: 3px; background: #8a2f1c; color: #fff5dc; text-align: center; }
+.atlas .choices .walk:is(:hover, :focus-visible) { background: #a23a24; }
+.atlas .choices .back { grid-column: 1 / -1; background: #2c3a4c; color: #fff5dc; }
+.atlas .choices .back:is(:hover, :focus-visible) { background: #3d5068; }
+@media (max-aspect-ratio: 1/1) {
+  /* Always the same height, or the sheet would move away from under your finger. */
+  .menu.atlas { grid-template: max-content max-content 1fr max-content / minmax(0, 1fr); width: calc(100% - 16px); height: calc(100% - 20px); }
+  .atlas .vellum { position: relative; grid-row: auto; margin-bottom: 0; width: min(100%, 62dvh * var(--shape)); }
+  .atlas .about { width: auto; }
+}
+/* On something small there is room for one name at a time, and that is the one you have picked. */
+@media (max-width: 560px), (max-height: 500px) {
+  .atlas .site:not([aria-pressed='true']) span { display: none; }
+}
 
 /* You may know that they exist. That is what makes them legends. */
 .page.crowned { background: linear-gradient(168deg, #a8762f80, #3a2350cc); box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 26px #ffcf5a40; }
@@ -406,6 +469,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .progress h2 { margin: 10px 0 6px; font-size: calc(var(--text) * 1.05); }
 :is(.progress, .sheet) .legend { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: var(--note); }
 :is(.progress, .sheet) .legend i { width: 20px; height: 12px; border-radius: 3px; }
+:is(.progress, .sheet) .legend small { font-size: inherit; }
 :is(.progress, .sheet) .legend i + small { margin-right: 12px; }
 .progress .got { background: #4f9be0; }
 .progress .left { background: #ffffff24; }
@@ -515,6 +579,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .card h1 { margin: 0 0 12px; font-size: calc(var(--text) * 1.6); line-height: 1.15; }
 .card p { min-height: 0; margin-bottom: 12px; }
 .card .copy { display: block; width: 100%; height: 8em; margin-bottom: 12px; padding: 8px; border: 2px solid #23263a; border-radius: 4px; background: #fff; color: #23263a; font: 14px/1.4 monospace; user-select: text; -webkit-user-select: text; touch-action: auto; resize: none; }
+.card .word { height: 48px; font-size: 18px; text-align: center; }
 .card button { min-height: 48px; margin-top: 8px; padding: 6px 24px; border-radius: 999px; background: #c23a33; color: var(--paper); font-weight: 600; }
 .card .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
 .card .back { background: none; box-shadow: inset 0 0 0 2px #23263a; color: #23263a; }
@@ -711,13 +776,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .plate.wild { left: 3%; }
   .plate.ally { right: 3%; bottom: max(205px, calc(var(--menu, 0px) + 20px)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .panel .next, .panel .bust, .panel.slid, .sheet.fresh .frame .grade, .herald, .herald .words::before, .herald .words::after, .herald .words > * { animation: none; }
+/* Your device says so, or you do. See motion.ts. */
+.calm :is(.panel .next, .panel .bust, .panel.slid, .sheet.fresh .frame .grade, .herald, .herald .words::before, .herald .words::after, .herald .words > *) { animation: none; }
+
+/* A mouse can hit a thin row. A thumb would like some more. */
+@media (pointer: coarse) {
+  .waterfall .step { height: 42px; }
 }
 
 /* The smallest phones there are. The crown makes room for the grade. */
 @media (max-width: 340px) {
-  .plate .crest { right: 6px; padding: 2px 8px 2px 6px; font-size: 11px; letter-spacing: 0.05em; }
+  .plate .crest { right: 6px; padding: 2px 8px 2px 6px; font-size: 12px; letter-spacing: 0.02em; }
 }
 
 /* Saves. One line each, or you'd have to read them twice to know which is which. */
@@ -747,6 +816,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .tools { flex: none; flex-wrap: nowrap; gap: 6px; margin-left: auto; }
   .tools button { position: relative; min-width: 38px; min-height: 38px; padding: 2px 9px; border-radius: 12px; font-size: 14px; }
   .tools .short { display: block; }
+  /* Smaller than a thumb, so they also count what is around them, up to where the next one begins. */
+  :is(.member, .tools button)::after { content: ''; position: absolute; inset: -6px -2.5px; }
   .tools b { position: absolute; right: -5px; top: -5px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gold); color: #3a1d05; font-size: 12px; line-height: 18px; text-shadow: none; }
   /* The ground, the way you are looking at it. The button shows how it is now. */
   .tools .ground { width: 17px; height: 17px; margin: auto; border: 2px solid; border-radius: 3px; background: linear-gradient(currentColor 0 0) 50% / 2px 100% no-repeat, linear-gradient(currentColor 0 0) 50% / 100% 2px no-repeat; }

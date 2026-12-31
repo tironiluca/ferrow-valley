@@ -1,4 +1,7 @@
 import type Phaser from 'phaser';
+import { calm } from '../motion.ts';
+
+export { calm };
 
 /**
  * A phone has two or three real pixels for each one that a web page counts in. The game draws in real ones, or everything would look
@@ -28,4 +31,11 @@ export function fillWindow(game: Phaser.Game): void {
   game.events.once('ready', fit);
 }
 
-export const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The only way to shake the picture. Whoever has asked for less movement doesn't get any of it, and nobody has to remember that. */
+export function shake(scene: Phaser.Scene, duration: number, strength: number): void {
+  if (!calm()) scene.cameras.main.shake(duration, strength);
+}
+/** And the only way to light all of it up at once. */
+export function flash(scene: Phaser.Scene, duration: number, ...colour: [red: number, green: number, blue: number]): void {
+  if (!calm()) scene.cameras.main.flash(duration, ...colour);
+}

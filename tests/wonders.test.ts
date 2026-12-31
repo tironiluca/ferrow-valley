@@ -381,7 +381,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 21, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 22, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

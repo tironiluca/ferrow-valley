@@ -9,7 +9,9 @@ import { legends } from './legends.it.ts';
 import { caves } from './caves.it.ts';
 import { gorge } from './gorge.it.ts';
 import { below } from './below.it.ts';
-import { ends } from './ends.it.ts';
+import { atlas } from './atlas.it.ts';
+import { ends, places } from './ends.it.ts';
+import { notebook } from './notebook.it.ts';
 import { secrets } from './secrets.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
@@ -512,12 +514,19 @@ export const it: Messages = {
     bookDetail: (met, all) => `${met} su ${all} nell’albo`,
     progress: 'Progressi',
     progressDetail: (percent, laurels) => `${percent}%${laurels === undefined ? '' : `, ${laurels} allori su 10`}`,
+    atlas: 'Atlante',
+    atlasDetail: 'I luoghi che conosci',
+    notebook: 'Taccuino',
+    notebookDetail: 'A che punto eri',
     chart: 'Elementi',
     chartDetail: 'Chi batte chi, e perché',
     language: 'Lingua',
     pad: 'Comandi sullo schermo',
     padShown: 'Visibili',
     padHidden: 'Nascoste',
+    motion: 'Movimento',
+    motionAll: 'Tutto',
+    motionLess: 'Solo il necessario',
     guide: 'Come funziona',
     guideDetail: 'Giuramenti, cibo e riposo (H)',
     save: 'Salva',
@@ -604,6 +613,7 @@ export const it: Messages = {
     title: (met, all, seen, legends, of) => `Albo d’onore. Conosci ${met} creature su ${all}, ne hai viste ${seen}.${legends > 0 ? `\nLeggende: ${legends} su ${of}.` : ''}`,
     unknown: '???',
     onlySeen: 'Solo di vista.',
+    nobody: 'Nessuno così. Non ancora, almeno.',
     teaches: (stat) => `Insegna: ${stats[stat].name}`,
     where: {
       meadow: 'Villaggio, erba alta',
@@ -631,10 +641,32 @@ export const it: Messages = {
     },
   },
 
+  search: {
+    look: 'Cerca qualcuno',
+    lookDetail: (looking) => (looking ? 'Premi per cercare qualcun altro' : 'Per nome, per elemento, e così via'),
+    looking: ({ name: called, favourites, status, element, wonder }) =>
+      `Cerchi: ${[called && `«${called}»`, favourites && 'preferiti', status && { met: 'conosciuti', seen: 'solo di vista', unknown: 'ancora da trovare' }[status], element && elements[element], wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
+    title: { guild: 'Chi cerchi, alla Gilda?', book: 'Chi cerchi, nell’Albo d’onore?' },
+    name: 'Nome',
+    called: (called) => `«${called}»`,
+    nameDetail: 'Premi per scrivere',
+    nameAbout: { guild: 'Bastano poche lettere. Vale anche il nome che avevano da piccoli.', book: 'Bastano poche lettere. Trovi tutta la famiglia, per quanto la conosci.' },
+    find: 'Cerca',
+    fits: (n) => `${n}`,
+    favourites: 'Preferiti',
+    status: { met: 'Conosciuti', seen: 'Solo di vista', unknown: 'Ancora da trovare' },
+    byElement: 'Elemento',
+    element: (element) => capital(elements[element]),
+    byWonder: 'Ti può aiutare con',
+    everybody: 'Di nuovo tutti',
+    show: (n) => (n === 0 ? 'Nessuno corrisponde' : `Mostra: ${n}`),
+  },
+
   team: {
     title: 'La squadra al completo. Premi qualcuno per scambiarlo, cambiargli le mosse o fare due chiacchiere.',
     party: (count, limit) => `Con te: ${count} su ${limit}`,
     lodge: (count) => `Alla Gilda: ${count}`,
+    lodgeFound: (shown, all) => `Alla Gilda: ${shown} su ${all}`,
     sort: (by) => `In ordine di ${{ level: 'livello', grade: 'grado', strength: 'forza di oggi', promise: 'forza al livello 100', element: 'elemento', newest: 'arrivo' }[by]}`,
     sortDetail: 'Premi per cambiare ordine',
     swap: 'Scambia',
@@ -643,6 +675,10 @@ export const it: Messages = {
     goodbye: 'Saluta',
     goodbyeDetail: 'Torna alla sua saga',
     cannotLeave: 'Non va da nessuna parte',
+    favourite: 'Tra i preferiti',
+    favouriteOn: 'Sì. Premi per toglierlo',
+    favouriteOff: 'Così nessuno lo saluta per sbaglio',
+    favouriteStays: 'Non finché è tra i preferiti',
     goodbyeSure: (id, level) => `${name(id)}, livello ${level}, se ne va per sempre. Confermi?`,
     goodbyeYes: 'Addio, e grazie',
     goodbyeNo: 'No, resta',
@@ -655,7 +691,7 @@ export const it: Messages = {
     below: (id, grade, wanted) => `${name(id)} è di grado ${grade}, e tu volevi almeno ${wanted}. Ha già disfatto le valigie. Che si fa?`,
     belowStays: 'Il grado non è tutto',
     clear: (n) => `Saluta chi è sotto: ${n}`,
-    clearDetail: (grade) => `Tutti quelli della Gilda sotto il grado ${grade}`,
+    clearDetail: (grade, favourites) => `Tutti quelli della Gilda sotto il grado ${grade}${favourites ? ', tranne i preferiti' : ''}`,
     clearSure: (names, more) => `${names.join('; ')}${more > 0 ? `; e altri ${more}` : ''}. ${names.length + more === 1 ? 'Se ne va' : 'Se ne vanno'} per sempre. Confermi?`,
     clearYes: (n) => (n === 1 ? 'Sì, addio' : `Sì, addio a tutti e ${n}`),
     clearNo: 'No, restano tutti',
@@ -1068,7 +1104,7 @@ export const it: Messages = {
         'TALLOW, 2 ORE. Sotto, con il gesso: PORTATE UNA LUCE. Ancora sotto, a impronte di zampa, qualcosa di molto più lungo.',
         '(Lancelynx lo legge, e sbuffa. Non ti dice cosa c’è scritto.)',
       ],
-      floodStone: ['Una pietra delle piene. Accanto a ogni tacca c’è un anno. La più alta è vecchia quanto la diga.', 'L’acqua le ha superate tutte.'],
+      floodStone: ['Una pietra delle piene. Accanto a ogni tacca c’è un anno. La più alta è vecchia quanto la diga.', 'L’acqua le ha superate tutte.', '(Accanto a ogni anno, tranne questo, c’è scritto PARATOIE APERTE, con un’impronta di zampa.)'],
       townDoor: ['Non risponde nessuno. Si muove una tenda.'],
       hall: ['Il municipio. Un avviso sulla porta dice: LE PROFEZIE VANNO APPROVATE PRIMA CHE SI AVVERINO.', 'Non l’ha approvato nessuno.'],
       oil: ['Olio per lampade. Undici bottiglie.', 'Nella stanza c’è una sola lampada.'],
@@ -1077,7 +1113,7 @@ export const it: Messages = {
       lantern: ['Una lanterna di carta. Su ogni lato qualcuno ne ha dipinta un’altra, nel caso questa si spenga.'],
       smallDoor: ['Una porta tonda, alta esattamente quanto un Thatchling. Bussi con le ginocchia.', '(Dentro qualcuno abbassa la musica, e aspetta che tu te ne vada.)'],
       longTable: ['Una tavola apparecchiata per tutti. In fondo c’è un posto in più, e non ci siede nessuno.', '(La tazza è pulita. Qualcuno la lava ogni giorno.)'],
-      looseWheel: ['Una ruota da mulino. Non è attaccata a niente.', '(Lancelynx dice che a loro piace il rumore.)'],
+      looseWheel: ['Una ruota da mulino. Non è attaccata a niente.', '(Lancelynx dice che a loro piace il rumore.)', '(Sul mozzo c’è una targhetta: PARATOIA SEI. È molto consumata. Qualcuno deve averla girata tutti i giorni.)'],
       meadowSign: ['Sono tutte impronte di zampa, con un disegno accanto a ogni riga. Un sole. Un letto. Una pagnotta. Un letto.', '(Lancelynx dice che sono i comandamenti.)'],
       labours: {
         sign: ['LE DIECI FATICHE. INIZIATE CENTO ANNI FA, PER RIPARARLA. ERCOLE CI HA MESSO MENO.', '(Sotto, una freccia che punta in giù. Le scale vanno anche in su, ma nessun mito ne parla.)'],
@@ -1680,7 +1716,10 @@ export const it: Messages = {
   caves,
   mill,
   gorge,
+  places,
+  atlas,
   ends,
+  notebook,
   below,
   secrets,
   pyramid,

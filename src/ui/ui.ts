@@ -12,7 +12,11 @@ import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
 import { MENDED, WALL, type Night, type Trouble } from '../core/night.ts';
+import type { Atlas, Line, Site, SiteId } from '../data/atlas.ts';
+import type { Notebook } from '../data/notebook.ts';
+import type { Way } from '../data/routes.ts';
 import type { Paper } from '../data/talks.ts';
+import { calm } from '../motion.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
 import { drawPaper } from './papers.ts';
@@ -37,6 +41,8 @@ export interface Option<T> {
   grade?: Grade;
   /** It's a legend, and everybody can see that. */
   crowned?: boolean;
+  /** Has a ribbon on it, like a page you want to find again. Says what for. */
+  ribbon?: string;
   /** At the end of the line. For lists. */
   aside?: string;
   /** Filled and empty dots: how far you have come with something. */
@@ -66,6 +72,9 @@ const ICONS = {
   wonders: 'M8 0l2 3-2 3-2-3zM2 6l12 8-1 2L1 8zM12 1l1 2-2 1-1-2zM15 5l1 2-2 1-1-2z',
   book: 'M1 1h5l2 2 2-2h5v12h-5l-2 2-2-2H1zm2 2v8h3l1 1V4L6 3zm6 1v8l1-1h3V3h-3z',
   progress: 'M1 13h3v3H1zM5 9h3v7H5zM9 5h3v11H9zM13 1h3v15h-3z',
+  atlas: 'M0 2l5-2v14l-5 2zM6 0l4 2v14l-4-2zM11 2l5-2v14l-5 2z',
+  motion: 'M0 3h7v2H0zM0 7h5v2H0zM0 11h7v2H0zM9 8a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0z',
+  notebook: 'M3 0h11v16H3zM6 3v1h5V3zm0 3v1h5V6zm0 3v1h3V9zM0 3h4v1H0zm0 4h4v1H0zm0 4h4v1H0z',
   elements: 'M8 0l5 4-2 6-3 6-3-6-2-6zm0 2L5 5l3 2 3-2z',
   guide: 'M3 0h8l3 3v13H3zm2 2v12h7V4H9V2zm1 4h5v1H6zm0 3h5v1H6z',
   save: 'M1 1h12l2 2v12H1zm3 1v5h8V2h-2v4H8V2zm0 8v4h8v-4z',
@@ -246,6 +255,14 @@ function gallery(root: HTMLElement) {
 const crest = (): HTMLElement => el('span', 'crest', t().legends.tag);
 const isLegend = (species: SpeciesId): boolean => SPECIES[species].legendary ?? false;
 
+/** A bookmark. The shape says it, and so does the label. */
+function ribbon(label: string): HTMLElement {
+  const mark = el('span', 'ribbon');
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', label);
+  return mark;
+}
+
 function gradeBadge(grade?: Grade): HTMLElement {
   const badge = el('span', 'grade', grade ?? '?');
   badge.dataset.grade = grade ?? '?';
@@ -294,6 +311,9 @@ function setBar(bar: Element, hp: number, max: number): void {
 
 /** This far is on purpose, and this steep is somebody who wanted to scroll. */
 const SWIPE = 45;
+const SVG = 'http://www.w3.org/2000/svg';
+/** How far one press of an arrow key moves a page that you read. */
+const TURN = 90;
 const STEEP = 1.4;
 
 /**
@@ -542,7 +562,7 @@ export class Ui {
     show(quiet);
     frame.append(canvas);
     panel.prepend(frame);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+    if (calm()) return () => {};
     let tick = 0;
     const timer = setInterval(() => {
       tick += 1;
@@ -659,6 +679,7 @@ export class Ui {
         if (option.element) tint(button, option.element);
         if (option.picture) button.append(pictures.frame(option.picture));
         if (option.grade) button.append(gradeBadge(option.grade));
+        if (option.ribbon) button.append(ribbon(option.ribbon));
         if (option.aside) button.append(el('span', 'aside', option.aside));
         button.append(roster ? el('b', '', option.label) : option.label);
         if (option.crowned) button.append(crest());
@@ -695,7 +716,7 @@ export class Ui {
           panel.insertBefore(about, grid);
         }
       }
-      this.root.append(panel);
+      this.open(panel);
       if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       const enabled = grid.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
@@ -787,8 +808,11 @@ export class Ui {
     return button;
   }
 
-  /** The Roll of Honour: everybody there is to meet. A shape without a name is an invitation. */
-  book(title: string, entries: readonly BookEntry[]): Promise<void> {
+  /**
+   * The Roll of Honour: everybody there is to meet. A shape without a name is an invitation. `tool` is a button next to the way out, and
+   * resolves to true. `again`: you come from there, so that is where you still are.
+   */
+  book(title: string, entries: readonly BookEntry[], tool: { label: string; detail: string; active: boolean; again: boolean }): Promise<boolean> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu book');
       const pages = el('div', 'pages');
@@ -799,16 +823,144 @@ export class Ui {
         page.append(pictures.frame(picture), ...(legend ? [crest()] : []), el('b', '', status === 'unknown' ? text.unknown : name), ...(legend ? [el('i', '', legend)] : []), el('small', '', note), ...(lesson ? [el('small', 'lesson', lesson)] : []));
         pages.append(page);
       }
+      if (entries.length === 0) pages.append(el('p', 'nobody', text.nobody));
       const close = el('button', 'back', t().common.close);
+      const find = el('button', tool.active ? 'active' : '', tool.label);
+      find.append(el('small', '', tool.detail));
       const row = el('div', 'choices');
-      row.append(close);
-      close.addEventListener('click', () => {
+      row.append(find, close);
+      const answer = (looking: boolean) => {
         pictures.close();
+        panel.remove();
+        resolve(looking);
+      };
+      find.addEventListener('click', () => answer(true));
+      close.addEventListener('click', () => answer(false));
+      panel.append(el('p', '', title), pages, row);
+      this.open(panel);
+      (tool.again ? find : close).focus({ preventScroll: true });
+    });
+  }
+
+  /** Whoever can't see that there is a new window in front of everything gets told, and what it is about. */
+  private open(panel: HTMLElement): void {
+    if (panel.matches('.menu, .card') && !panel.hasAttribute('role')) {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+      const about = panel.querySelector('h1, h2, p')?.textContent;
+      if (about) panel.setAttribute('aria-label', about);
+    }
+    this.root.append(panel);
+  }
+
+  /** Where you have been, on one sheet. Everything on it can be picked, with a finger or with the arrows. Says where you want to go, if you do. */
+  atlas({ sites, roads, river, frame }: Atlas, picture: (site: SiteId) => HTMLCanvasElement, ways: ReadonlyMap<SiteId, Way>): Promise<SiteId | undefined> {
+    return new Promise((resolve) => {
+      const text = t().atlas;
+      const panel = el('div', 'panel menu wide atlas');
+      const about = el('div', 'about');
+      about.setAttribute('aria-live', 'polite');
+      const close = el('button', 'back', t().common.back);
+      // Always in the same place, or you would have to go past other places to get to it.
+      const walk = el('button', 'walk', text.walk);
+      walk.hidden = true;
+      const choices = el('div', 'choices');
+      choices.append(walk, close);
+      let picked: SiteId | undefined;
+      const leave = (to?: SiteId) => {
+        panel.remove();
+        resolve(to);
+      };
+      close.addEventListener('click', () => leave());
+      walk.addEventListener('click', () => leave(picked));
+
+      const paper = el('div', 'vellum');
+      paper.style.setProperty('--shape', String(frame.width / frame.height));
+      const lines = document.createElementNS(SVG, 'svg');
+      lines.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
+      lines.setAttribute('aria-hidden', 'true');
+      const draw = (kind: string, { from, to }: Line) => {
+        const path = document.createElementNS(SVG, 'path');
+        // Nobody has ever built a straight road here. Up and down first, then across.
+        const [middle, sideways] = [(from.y + to.y) / 2, Math.abs(to.x - from.x) > Math.abs(to.y - from.y) * 2];
+        path.setAttribute('class', kind);
+        path.setAttribute('d', sideways ? `M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${Math.max(from.y, to.y) + 3} ${to.x} ${to.y}` : `M${from.x} ${from.y}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y}`);
+        lines.append(path);
+      };
+      for (const line of river) draw('river', line);
+      for (const line of roads) draw('road', line);
+      paper.append(lines);
+
+      const buttons = new Map<SiteId, HTMLButtonElement>();
+      const pick = (site: Site) => {
+        for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === site.id));
+        picked = site.id;
+        const way = ways.get(site.id);
+        walk.hidden = !way?.open;
+        const facts = [
+          site.here && text.here, site.wakes && text.wakes, site.rooms.length > 0 && text.rooms(site.rooms.map((map) => t().places[map])),
+          site.lamps && text.lamps(site.lamps.lit, site.lamps.of), way?.open === false && text.refusals[way.why],
+        ].filter((line) => typeof line === 'string');
+        about.replaceChildren(el('h2', '', t().places[site.id]), ...(site.season ? [el('small', '', text.seasons[site.season])] : []), ...facts.map((line) => el('p', '', line)));
+        if (site.folk.length + site.unseen === 0) return;
+        const folk = el('ul');
+        for (const { species, met } of site.folk) {
+          const one = el('li', met ? 'met' : 'seen');
+          one.append(copyOf(stamp(species)), el('span', '', SPECIES[species].name));
+          if (!met) one.append(el('small', '', t().book.onlySeen));
+          folk.append(one);
+        }
+        about.append(el('h3', '', text.lives), folk);
+        if (site.unseen > 0) about.append(el('p', '', text.unseen(site.unseen)));
+      };
+      for (const site of sites) {
+        const button = el('button', site.here ? 'site here' : 'site');
+        const share = (part: number, whole: number) => `${(part / whole) * 100}%`;
+        Object.assign(button.style, {
+          left: share(site.x - frame.x, frame.width), top: share(site.y - frame.y, frame.height), width: share(site.width, frame.width), height: share(site.height, frame.height),
+        });
+        button.append(picture(site.id), el('span', '', t().places[site.id]));
+        button.addEventListener('focus', () => pick(site));
+        button.addEventListener('click', () => {
+          button.focus();
+          pick(site);
+          about.scrollIntoView({ block: 'nearest' });
+          // Pressing the same key again sets off.
+          if (!walk.hidden) walk.focus({ preventScroll: true });
+        });
+        buttons.set(site.id, button);
+        paper.append(button);
+      }
+      panel.append(el('p', 'title', text.title), paper, about, choices);
+      this.open(panel);
+      buttons.get(sites.find(({ here }) => here)!.id)!.focus({ preventScroll: true });
+    });
+  }
+
+  /** Where you were. The newest is at the top, because that is what you have forgotten. */
+  notebook({ now, open, chapters }: Notebook): Promise<void> {
+    return new Promise((resolve) => {
+      const text = t().notebook;
+      const panel = el('div', 'panel menu notebook');
+      const lines = (all: readonly string[]) => {
+        const list = el('ul');
+        list.append(...all.map((line) => el('li', '', line)));
+        return list;
+      };
+      const close = el('button', 'back', t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
         panel.remove();
         resolve();
       });
-      panel.append(el('p', '', title), pages, row);
-      this.root.append(panel);
+      panel.append(
+        el('p', '', text.title), el('h2', '', text.now), el('p', 'now', now),
+        ...(open.length ? [el('h2', '', text.stillOpen), lines(open)] : [el('p', 'nothing', text.nothing)]),
+        ...chapters.flatMap((chapter) => [el('h2', '', chapter.title), lines(chapter.lines)]),
+        choices,
+      );
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -840,7 +992,7 @@ export class Ui {
         resolve();
       });
       panel.append(el('p', '', title), page, choices);
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -870,7 +1022,7 @@ export class Ui {
         resolve();
       });
       panel.append(el('p', '', title), table, choices);
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -950,7 +1102,7 @@ export class Ui {
       if (ends.length) panel.append(el('h2', '', left.title), el('p', 'picked', left.note), list);
       panel.append(el('h2', '', text.chart), legend, chart, picked);
       panel.append(...(laboursSeen ? [el('h2', '', text.ledges), stairs] : [el('p', 'picked', text.unknown)]), choices);
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -1028,7 +1180,7 @@ export class Ui {
       };
       close.addEventListener('click', () => answer(undefined));
       panel.append(frame, words, judged, summary, details, choices);
-      this.root.append(panel);
+      this.open(panel);
       if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       close.focus({ preventScroll: true });
@@ -1057,7 +1209,7 @@ export class Ui {
         panel.remove();
         resolve();
       });
-      this.root.append(panel);
+      this.open(panel);
       button.focus({ preventScroll: true });
     });
   }
@@ -1091,8 +1243,35 @@ export class Ui {
       const foot = el('div', 'foot');
       foot.append(no, yes);
       panel.append(el('h1', '', title), el('p', '', line), field, foot);
-      this.root.append(panel);
+      this.open(panel);
       field.focus({ preventScroll: true });
+    });
+  }
+
+  /** One word, typed. Undefined if you would rather not. */
+  ask(title: string, line: string, value: string, action: string, back: string): Promise<string | undefined> {
+    return new Promise((resolve) => {
+      const panel = el('form', 'panel card');
+      const field = el('input', 'copy word');
+      Object.assign(field, { type: 'text', value, autocomplete: 'off', spellcheck: false, maxLength: 24, enterKeyHint: 'search' });
+      field.setAttribute('aria-label', title);
+      const [yes, no] = [el('button', '', action), el('button', 'back', back)];
+      no.type = 'button';
+      const close = (answer: string | undefined) => {
+        panel.remove();
+        resolve(answer);
+      };
+      panel.addEventListener('submit', (event) => {
+        event.preventDefault();
+        close(field.value.trim());
+      });
+      no.addEventListener('click', () => close(undefined));
+      const foot = el('div', 'foot');
+      foot.append(no, yes);
+      panel.append(el('h1', '', title), el('p', '', line), field, foot);
+      this.open(panel);
+      field.focus({ preventScroll: true });
+      field.select();
     });
   }
 
@@ -1133,7 +1312,7 @@ export class Ui {
         panel.remove();
         resolve();
       });
-      this.root.append(panel);
+      this.open(panel);
       button.focus({ preventScroll: true });
     });
   }
@@ -1246,8 +1425,16 @@ export class Ui {
     const confirm = event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'e';
     const menu = this.root.querySelector('.menu, .card');
     if (!menu && !this.advance) return;
+    // Around and around, and never out to the buttons underneath. They are still there, but they aren't what you are looking at.
+    if (event.key === 'Tab' && menu) {
+      const all = [...this.root.querySelectorAll<HTMLElement>(':is(.crew, .menu, .card) :is(button, input, textarea)')].filter((one) => !one.matches(':disabled') && one.getClientRects().length > 0);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      return all[(at < 0 ? 0 : at + (event.shiftKey ? -1 : 1) + all.length) % all.length]?.focus();
+    }
     // Whoever is writing gets every key, including the ones that walk.
-    if (event.target instanceof HTMLTextAreaElement && !event.target.readOnly) {
+    if ((event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement) && !event.target.readOnly) {
       event.stopImmediatePropagation();
       if (event.key === 'Escape') menu?.querySelector<HTMLButtonElement>('.back')?.click();
       return;
@@ -1269,8 +1456,11 @@ export class Ui {
     event.preventDefault();
     event.stopImmediatePropagation();
     const [dx, dy] = way as [number, number];
-    const buttons = [...(menu.matches('.sheet') ? menu : (menu.querySelector('.choices') ?? menu)).querySelectorAll('button')]
+    const buttons = [...(menu.matches('.sheet, .atlas') ? menu : (menu.querySelector('.choices') ?? menu)).querySelectorAll('button')]
       .filter((b) => !b.disabled && b.getClientRects().length > 0);
+    // A page to read has hardly any buttons on it. There the arrows turn the page, until it has been turned as far as it goes.
+    const ahead = dy > 0 ? menu.scrollHeight - menu.clientHeight - menu.scrollTop : menu.scrollTop;
+    if (dy && buttons.length < 3 && ahead > 1) return menu.scrollBy({ top: dy * TURN });
     const now = document.activeElement as HTMLButtonElement;
     if (!buttons.includes(now)) return buttons[0]?.focus();
     // Rows are not all equally long, so this goes by what you see and not by counting. Off the end of a row, on to the next.

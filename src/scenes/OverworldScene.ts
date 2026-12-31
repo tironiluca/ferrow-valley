@@ -4,11 +4,11 @@ import { BATTLERS } from '../art/battlers.ts';
 import { looksLike, type Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
-import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
+import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt, tuftsAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
 import { prepareIllustrationActions, warmIllustrations } from '../art/illustrations.ts';
-import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
+import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, GROWN, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { favourRare, rollEncounter, rollWild } from '../core/encounter.ts';
@@ -39,6 +39,7 @@ import {
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
 import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
+import { asOneDoor } from '../data/routes.ts';
 import { shadeOf } from '../data/shades.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
@@ -60,7 +61,7 @@ import type { EvolutionData } from './EvolutionScene.ts';
 import { NightOnTheDam, type DamStage } from './NightOnTheDam.ts';
 import { Double } from './Double.ts';
 import { Obstacles, trailOf } from './Obstacles.ts';
-import { calm } from './screen.ts';
+import { calm, shake } from './screen.ts';
 import { footfall, travelLift, type Stride } from './actorPresentation.ts';
 import { WorldCamera } from './WorldCamera.ts';
 import { GROUND_DEPTH, groundTint } from './worldPresentation.ts';
@@ -213,8 +214,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   override update(now: number): void {
     this.ambience.move(now);
-    if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(now / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
-    for (const fall of this.falls) fall(now);
+    // Water never stops, unless somebody has asked for less movement. Then it stops the way it does in a painting.
+    const flow = calm() ? 0 : now;
+    if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(flow / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
+    for (const fall of this.falls) fall(flow);
     this.hero.live(now);
     this.double?.live(now);
     this.cat.actor.live(now, this.cat.moving);
@@ -581,7 +584,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.forget();
     this.obstacles.shatter();
     this.double?.leave();
-    this.cameras.main.shake(calm() ? 0 : 220, 0.003);
+    shake(this, 220, 0.003);
     await this.wait(460);
     this.raise(flag);
     this.session.board = freshBoard();
@@ -640,7 +643,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const before = waterIn(session);
     session.board = after(session.board, field, session.cell, step);
     const now = session.board.full;
-    this.cameras.main.shake(calm() ? 0 : 260, 0.0025);
+    shake(this, 260, 0.0025);
     // The drain is for all of them, and for good.
     if (now === 0) this.obstacles.gush(1, 2, 3);
     else this.obstacles.gush(before, now);
@@ -766,6 +769,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   flyHome(): Promise<void> {
     const { map, cell } = this.session.rest;
     return this.go({ to: map, arrive: cell, facing: 'down' });
+  }
+  /** All the way there, without the part where you walk. */
+  walkBack(doors: readonly Exit[]): Promise<void> {
+    return this.go(asOneDoor(doors));
   }
   private async go(exit: Pick<Exit, 'to' | 'arrive' | 'facing' | 'rest'>): Promise<void> {
     const { session } = this;
@@ -1427,6 +1434,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.buildWorld(this.cat.cell);
   }
 
+  /** Even if nothing in the story has changed. Everybody stays where they are. */
+  repaint(): void {
+    this.buildWorld(this.cat.cell);
+  }
+
   /** Throws the picture away and draws it again from the session. Simple, and fast enough for a map this size. */
   buildWorld(cat: Cell = this.session.cell): void {
     this.drawn = this.picture;
@@ -1577,10 +1589,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     const tuft = tuftAt(tile);
     if (!tuft) return;
-    const blades = ([[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]] as const).map(([dx, dy], i) => {
+    // Under a roof it is always the same time of year.
+    const sheet = look.grass(this, tuft, MAPS[map].indoor ? 'summer' : season);
+    const blades = tuftsAt(map, cell, flags).map(({ dx, dy, frame, flip }) => {
       const at = this.projection.toScreen({ x: cell.x + dx, y: cell.y + dy });
-      const variant = Math.floor(hash(cell.x * 2 + i, cell.y, 8) * 4);
-      return stand(look.tuft(this, tuft, variant, snowy), Math.round(at.x - x), Math.round(at.y - y), 3).setFlipX(hash(cell.x, cell.y * 2 + i, 9) > 0.5);
+      return stand(sheet, at.x - x, at.y - y, 3).setFrame(String(frame)).setScale(GROWN.scale).setOrigin(0.5, GROWN.feet).setFlipX(flip);
     });
     this.tufts.set(`${cell.x},${cell.y}`, blades);
   }
@@ -1627,7 +1640,19 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private rustle({ x, y }: Cell): void {
     const blades = this.tufts.get(`${x},${y}`);
     if (!blades || calm()) return;
-    blades.forEach((blade, i) => this.tweens.add({ targets: blade, angle: i % 2 ? 13 : -13, duration: 95, yoyo: true, repeat: 1, ease: 'Sine.inOut', onComplete: () => blade.setAngle(0) }));
+    // Out of your way quickly, to the left and to the right, and then back at its own pace. What is in front of you lies down a little.
+    blades.forEach((blade, i) => {
+      this.tweens.killTweensOf(blade);
+      const [side, front] = [i % 2 ? 1 : -1, i > 1];
+      this.tweens.chain({
+        targets: blade,
+        tweens: [
+          { angle: side * (front ? 24 : 15), scaleY: GROWN.scale * (front ? 0.8 : 0.92), duration: 110, ease: 'Sine.out' },
+          { angle: side * -4, scaleY: GROWN.scale * 1.03, duration: 260, ease: 'Sine.inOut' },
+          { angle: 0, scaleY: GROWN.scale, duration: 240, ease: 'Sine.inOut' },
+        ],
+      });
+    });
   }
 
   private buildNpc(id: NpcId, { creature, looksAway, cell, size }: Npc): Phaser.GameObjects.Sprite {

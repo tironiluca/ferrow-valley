@@ -11,6 +11,8 @@ import type { NpcId } from './whereabouts.ts';
 
 /** Those who still don't know. */
 export const waiting = ({ flags }: Pick<StoryState, 'flags'>): Shade[] => SHADES.filter((id) => !flags[told(id)]);
+/** How many of the five have had their answer. */
+export const shadesTold = (s: Pick<StoryState, 'flags'>): number => SHADES.length - waiting(s).length;
 
 /** The dog wants one from each of us, and one for each of it. From left to right, and nobody minds if you have to guess. */
 export const HEADS: readonly Want[] = ['meal', 'rest', 'company'];

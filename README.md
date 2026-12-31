@@ -84,12 +84,13 @@ design decisions are written down as [lessons](#learn-from-it).
 The party HUD shows portraits, health and experience on larger screens, and compact health-ring portraits on phones.
 The active leader has a gold outline. The main menu uses familiar symbols beside the written options.
 Small houses are framed as complete rooms, with a closer view when the screen allows.
-Battle creatures breathe, blink and flex tails, wings or foliage while you choose; they react to the direction of a hit. Reduced-motion preferences suppress decorative motion. Healing and successful vows use grounded breaths and bows, not jumps.
+Battle creatures breathe, blink and flex tails, wings or foliage while you choose; they react to the direction of a hit. Reduced-motion preferences suppress decorative motion, and "Movement" in the menu does the same for this game only. Healing and successful vows use grounded breaths and bows, not jumps.
 In the world, people, young creatures and giants have different idle rhythms; stationary creatures share the planted pose animations from battle.
 Walking uses alternating footfalls with a steady body height; only a deliberate gap-crossing wonder lifts the hero.
 The cast has more natural storybook proportions, tapered cloth and limbs, matte shadows and quieter eyes; Lancelynx has a more feline silhouette.
 Creature portraits use warm, matte paint, coloured ink and subdued ordinary eye glints; magical lights and constructed armour remain distinct. <!-- bestiary-progress -->**107/107 species**<!-- /bestiary-progress --> have nine individually illustrated, registered frames: neutral, anticipation, attack, guard, recoil, two locomotion contacts, passing and blink. The distinctive eyes, silhouettes and held props are preserved; legs walk rather than hop, aquatic spirits follow their waterline, and flying moths use wing strokes. [First evolution families](docs/images/evolution-families-comparison.webp), [Lamplighter and Timekeeper families](docs/images/lamplight-timekeepers-comparison.webp), [Harvest and Seafarer families](docs/images/harvest-seafarers-comparison.webp), [Locksmith family](docs/images/locksmiths-comparison.webp), [Weaver and Baker families](docs/images/weavers-bakers-comparison.webp), [Scarecrow family](docs/images/scarecrows-comparison.webp), [combat poses](docs/images/weavers-bakers-poses.webp), [movement loop](docs/images/scarecrows-walk.gif), and [completion tracker](docs/BESTIARY.md#illustration-progress-by-evolution-family). See the [complete comparison and animation log](docs/VISUAL_POLISH.md).
 The scenery has its own light and weather, from meadow petals to waterfall mist and drifting winter flakes.
+Every element has a shape as well as a colour. What has been checked, and what hasn't, is in [the accessibility notes](docs/ACCESSIBILITY.md).
 A new game opens with an illustrated title cover; an existing save takes you directly back to the valley.
 Creature profiles show the essentials first, with detailed training charts available on demand; the Roll of Honour is an illustrated register.
 
@@ -159,6 +160,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 14: the way down](docs/lessons/14-the-way-down.md): how to make a story longer without making it slower, punishments as level design, and a button that takes things back (gives away chapter seven)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Visual polish notes](docs/VISUAL_POLISH.md): interface, artwork and presentation decisions as they are implemented
+- [Roadmap](docs/ROADMAP.md): what comes next, in which order, and what is waiting for a decision
 - [Progression rebalance](docs/PROGRESSION.md): XP curve, measurements and remaining balance questions
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)

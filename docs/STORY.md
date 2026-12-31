@@ -240,7 +240,7 @@ and it is only half of it.
 **The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Lancelynx
 won't either. A Wickit in your party lights a small circle around you, and you cross from lamp post to lamp post. Every lamp
 you light stays lit. By the bridge stands a flood stone, with a line for every high water in a hundred years. The river
-is over all of them, and has taken the middle of the bridge with it. There is a boulder close by, and next to the kettle an old stele
+is over all of them, and has taken the middle of the bridge with it. Next to every year but this one it says that the sluices were open, with a paw print. There is a boulder close by, and next to the kettle an old stele
 about a man who spent for ever pushing one, without anybody telling him where it was needed.
 
 **Tallow.** A whole town built for making light, and every window is dark except one. "A hero? That's nice. What I ordered was
@@ -322,8 +322,8 @@ The rocks that block the short way are gone once you have been to the meadow.*
 ### The nicest village in the valley
 
 You have packed a rope, bandages and a speech. You expect a miserable camp, and you find the nicest village in the valley. Thatchlings
-are putting a second roof on a house that already has one. Wickits light lanterns in patterns, for fun. Someone has made a mill wheel
-that isn't attached to anything, because they like the sound. The long table is laid for everybody, and for one more.
+are putting a second roof on a house that already has one. Wickits light lanterns in patterns, for fun. Someone has hung up an old
+sluice wheel that isn't attached to anything, because they like the sound. The long table is laid for everybody, and for one more.
 
 They never stopped working. They stopped working *for you*.
 
@@ -420,6 +420,9 @@ And then, gently:
 
 > "It could read them, you know. The cat. It carried every one."
 
+It used to wait next to the desk until the seal was on, and he thought that it wanted its supper. He never asked: the Temple had told him what the pleas were, and a
+hero doesn't have his letters read to him by his squire. That is his part in it, and not the cat's.
+
 One shelf is empty. It has a label in Josper's handwriting: *The next one.* It is exactly as wide as the letter in your bag.
 
 You come back up. Lancelynx is sitting where you left it. It does not defend itself. It looks at your bag, where the letter is, and doesn't
@@ -470,7 +473,8 @@ chest and grows.
 
 Adela Ferrow's plea comes last, because Josper asked for that. Nobody acts it out. She takes it from your hands and goes pale,
 because she does recognise the hoof. She has known for years. She tells you about the dam, and about the one creature
-nobody dares to ask:
+nobody dares to ask. For as long as creatures minded the sluices, it only had half a river to hold. On the night they walked out it got the other half, and
+that is what the prophecy was for: if everybody was ordered back to work, she would never have to go up there and ask.
 
 > "If I ask, it can say no. If it says no, there is no valley. So tell me, hero, how do I *ask*?"
 
@@ -538,7 +542,7 @@ the flood stone, and somebody has carved a new one above all the others, with a 
 
 ## The ending: the second drawer
 
-*The return with the elixir. Spring. The Guild.*
+*The return with the elixir. Spring, six weeks later: the Oxbough has slept through all of them, and Josper has answered the pile. The Guild.*
 
 The room is the one you started in, down to the rug, which somebody has rolled up. On the shelf, the last ballad doesn't stop
 halfway any more: Pim has written Josper an ending. There are two things left to do.
@@ -677,6 +681,7 @@ A twist is only fair if the player could have seen it coming.
 | Josper has been trying to learn to read | Ch. 2: eleven bottles of oil a month, for one lamp | Ch. 4 |
 | The dam is failing | The river is a little higher in every chapter. Ch. 2: it is over every line on the flood stone. Ch. 3: "Only until we mend it", and ten people who have forgotten what "it" is | Ch. 5, Adela Ferrow |
 | Who is holding everything up | "Even Atlas gets Sundays off", on the button for a vow of rest. Ch. 3: Constance's "Somebody else is", and a shelf full of the same hoofprint | Ch. 6 |
+| Why she wants everybody back at work | Ch. 2: SLUICES OPEN next to every year on the flood stone, except this one. Ch. 3: a wheel without a sluice | Ch. 5 |
 | Why Adela Ferrow will not ask | Ch. 2: she keeps looking uphill, and says "Don't be long" as if it were a question | Ch. 5 |
 | The bell | Ch. 3: the Tollwether takes it off. Ch. 5: the Temple rings its own all night, and nobody comes | Ch. 6, at dawn: you ring it once, and everybody may stop |
 | How the ending starts | Ch. 4: a shelf labelled *The next one*, exactly as wide as the letter in your bag | The ending |

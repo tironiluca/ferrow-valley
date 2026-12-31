@@ -5,6 +5,7 @@ import { SPECIES } from '../data/creatures.ts';
 import { BEASTS } from '../data/legends.ts';
 import type { Grade } from '../core/gifts.ts';
 import type { StepId } from '../core/progress.ts';
+import type { Search } from '../core/search.ts';
 import type { Sort } from '../core/team.ts';
 import type { SkillId } from '../data/skills.ts';
 import type { TaughtId, WonderId } from '../data/wonders.ts';
@@ -14,7 +15,9 @@ import { legends } from './legends.en.ts';
 import { caves } from './caves.en.ts';
 import { gorge } from './gorge.en.ts';
 import { below } from './below.en.ts';
-import { ends } from './ends.en.ts';
+import { atlas } from './atlas.en.ts';
+import { ends, places } from './ends.en.ts';
+import { notebook } from './notebook.en.ts';
 import { secrets } from './secrets.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
@@ -512,6 +515,10 @@ export const en = {
     bookDetail: (met: number, all: number) => `${met} of ${all} met`,
     progress: 'Progress',
     progressDetail: (percent: number, laurels: number | undefined) => `${percent}%${laurels === undefined ? '' : `, ${laurels} of 10 laurels`}`,
+    atlas: 'Atlas',
+    atlasDetail: 'Where you have been',
+    notebook: 'Notebook',
+    notebookDetail: 'Where you left off',
     chart: 'Elements',
     chartDetail: 'Who beats whom, and why',
     guide: 'How it works',
@@ -520,6 +527,9 @@ export const en = {
     pad: 'Controls on the screen',
     padShown: 'Shown',
     padHidden: 'Hidden',
+    motion: 'Movement',
+    motionAll: 'All of it',
+    motionLess: 'Only what has to',
     save: 'Save',
     saveDetail: 'Three slots, and a copy as text',
     load: 'Load',
@@ -607,6 +617,8 @@ export const en = {
     title: (met: number, all: number, seen: number, legends: number, of: number) => `Roll of Honour. ${met} of ${all} met, ${seen} seen.${legends > 0 ? `\nLegends: ${legends} of ${of}.` : ''}`,
     unknown: '???',
     onlySeen: 'Seen, not met.',
+    /** Nothing fits what you are looking for. */
+    nobody: 'Nobody like that. Not yet, anyway.',
     /** What somebody gets better at by beating one of these. */
     teaches: (stat: TrainedStat) => `Teaches: ${stats[stat].name}`,
     /** Where to look for somebody you haven't met. An empty page with a hint on it is an invitation. */
@@ -636,10 +648,33 @@ export const en = {
     } satisfies Record<Haunt, string> as Record<Haunt, string>,
   },
 
+  /** Looking for somebody, at the Guild or in the Roll of Honour. */
+  search: {
+    look: 'Look for somebody',
+    lookDetail: (looking: boolean): string => (looking ? 'Press to look for somebody else' : 'By name, by element, and so on'),
+    looking: ({ name: called, favourites, status, element, wonder }: Search): string =>
+      `Looking for: ${[called && `“${called}”`, favourites && 'favourites', status && { met: 'met', seen: 'only seen', unknown: 'not found yet' }[status], element && elements[element], wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
+    title: { guild: 'Who are you looking for at the Guild?', book: 'Who are you looking for in the Roll of Honour?' },
+    name: 'Name',
+    called: (called: string) => `“${called}”`,
+    nameDetail: 'Press to type',
+    nameAbout: { guild: 'A few letters will do. It also works with what they were called when they were small.', book: 'A few letters will do. You get the whole family, as far as you know them.' },
+    find: 'Look',
+    fits: (n: number) => `${n}`,
+    favourites: 'Favourites',
+    status: { met: 'Met', seen: 'Only seen', unknown: 'Not found yet' },
+    byElement: 'Element',
+    element: (element: ElementId) => `${elements[element][0]!.toUpperCase()}${elements[element].slice(1)}`,
+    byWonder: 'Can help you with',
+    everybody: 'Everybody again',
+    show: (n: number): string => (n === 0 ? 'Nobody fits' : `Show ${n}`),
+  },
+
   team: {
     title: 'The whole team. Press somebody to swap them, change their moves, or have a word.',
     party: (count: number, limit: number) => `With you: ${count} of ${limit}`,
     lodge: (count: number) => `At the Guild: ${count}`,
+    lodgeFound: (shown: number, all: number) => `At the Guild: ${shown} of ${all}`,
     sort: (by: Sort): string => `Sorted by ${{ level: 'level', grade: 'grade', strength: 'strength today', promise: 'strength at level 100', element: 'element', newest: 'arrival' }[by]}`,
     sortDetail: 'Press for another order',
     swap: 'Swap in',
@@ -648,6 +683,10 @@ export const en = {
     goodbye: 'Say goodbye',
     goodbyeDetail: 'It goes back to its own saga',
     cannotLeave: 'It isn’t going anywhere',
+    favourite: 'Favourite',
+    favouriteOn: 'Marked. Press to take that back',
+    favouriteOff: 'Keeps it safe from goodbyes',
+    favouriteStays: 'Not while it’s a favourite',
     goodbyeSure: (id: SpeciesId, level: number) => `${name(id)}, level ${level}, leaves for good. Are you sure?`,
     goodbyeYes: 'Goodbye, and thank you',
     goodbyeNo: 'No, stay',
@@ -661,7 +700,7 @@ export const en = {
     below: (id: SpeciesId, grade: Grade, wanted: Grade) => `${name(id)} is a grade ${grade}, and you asked for ${wanted} or better. It has already unpacked. What do you say?`,
     belowStays: 'A grade isn’t everything',
     clear: (n: number) => `Say goodbye to ${n}`,
-    clearDetail: (grade: Grade) => `Everybody at the Guild below ${grade}`,
+    clearDetail: (grade: Grade, favourites: boolean) => `Everybody at the Guild below ${grade}${favourites ? ', except your favourites' : ''}`,
     clearSure: (names: readonly string[], more: number) => `${names.join('; ')}${more > 0 ? `; and ${more} more` : ''}. They leave for good. Are you sure?`,
     clearYes: (n: number) => (n === 1 ? 'Yes, goodbye' : `Yes, goodbye to all ${n}`),
     clearNo: 'No, everybody stays',
@@ -1111,7 +1150,7 @@ export const en = {
         'TALLOW, 2 HOURS. Under it, in chalk: BRING A LIGHT. Under that, in paw prints, something much longer.',
         '(Lancelynx reads it, and snorts. It doesn’t pass it on.)',
       ],
-      floodStone: ['A flood stone. Every line has a year next to it. The highest one is as old as the dam.', 'The water is over all of them.'],
+      floodStone: ['A flood stone. Every line has a year next to it. The highest one is as old as the dam.', 'The water is over all of them.', '(Next to every year but this one it says SLUICES OPEN, with a paw print.)'],
       townDoor: ['Nobody answers. A curtain moves.'],
       hall: ['The town hall. A notice on the door says: PROPHECIES MUST BE APPROVED BEFORE THEY COME TRUE.', 'Nobody has approved it.'],
       oil: ['Lamp oil. Eleven bottles.', 'There is one lamp in the room.'],
@@ -1120,7 +1159,7 @@ export const en = {
       lantern: ['A paper lantern. Somebody has painted a different one on every side, in case this one goes out.'],
       smallDoor: ['A round door, exactly as high as a Thatchling. You knock on it with your knees.', '(Somebody inside turns the music down, and waits until you’ve gone.)'],
       longTable: ['A table, laid for everybody. At the end there is one more place, with nobody in it.', '(The cup is clean. Somebody washes it every day.)'],
-      looseWheel: ['A mill wheel. It isn’t attached to anything.', '(Lancelynx says they like the sound.)'],
+      looseWheel: ['A mill wheel. It isn’t attached to anything.', '(Lancelynx says they like the sound.)', '(There’s a label on the hub: SLUICE SIX. It’s very worn. Somebody must have turned it every day.)'],
       meadowSign: ['It’s all in paw prints, with a drawing next to each line. A sun. A bed. A loaf. A bed.', '(Lancelynx says these are the commandments.)'],
       labours: {
         sign: ['THE TEN LABOURS. BEGUN A HUNDRED YEARS AGO, TO MEND IT. HERCULES WAS QUICKER.', '(Under that, an arrow pointing down. The stairs go up as well, but none of the myths mention that.)'],
@@ -1747,7 +1786,10 @@ export const en = {
   caves,
   mill,
   gorge,
+  places,
+  atlas,
   ends,
+  notebook,
   below,
   secrets,
   pyramid,

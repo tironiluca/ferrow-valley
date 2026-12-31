@@ -826,7 +826,7 @@ describe('saves', () => {
       skills: { points: 1, learned: ['softShoes'], equipped: [] },
       missedLegendary: 4,
     })!;
-    expect(next).toMatchObject({ version: 21, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
+    expect(next).toMatchObject({ version: 22, map: 'village', cell: { x: 6, y: 5 }, missedLegendary: 4, skills: { points: 1, ranks: { softShoes: 2 }, equipped: [] } });
     expect(next.flags).toMatchObject({ steppedOut: true, tookCart: false, millRunning: true, metOdda: true, lancelynxRefused: false });
     expect(next.party.map((c) => c.species)).toEqual(['lancelynx', 'thatchling', 'wickit', 'weirling']);
     expect(next.lodge.map((c) => c.species)).toEqual(['ballotross']);
@@ -864,7 +864,7 @@ describe('saves', () => {
 
   it('turns a courier into a hero, with everything they were carrying', () => {
     const next = migrate(courierSave())!;
-    expect(next).toMatchObject({ version: 21, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
+    expect(next).toMatchObject({ version: 22, map: 'guild', vows: { plain: 2, solemn: 3, gold: 1 }, seen: ['lancelynx', 'wickit'], met: ['lancelynx', 'wickit'] });
     expect(next.party[0]).toMatchObject({ species: 'lancelynx', level: 9 });
     expect(next.lodge[0]).toMatchObject({ species: 'wickit' });
     expect(next.flags.lancelynxRefused).toBe(true);
@@ -891,13 +891,13 @@ describe('saves', () => {
       expect(Object.values(creature.gifts).every((gift) => gift >= 100 && gift <= 110)).toBe(true);
     });
     expect(migrate(save)).toEqual(next);
-    expect(next).toMatchObject({ version: 21, nails: 20, gear: {} });
+    expect(next).toMatchObject({ version: 22, nails: 20, gear: {} });
     expect(next.flags.metSmith).toBe(false);
   });
 
   it('explains vows to everybody once, however far they are', () => {
     const { vowsExplained: _, ...flags } = newSession().flags;
-    expect(migrate({ ...newSession(), version: 11, flags })).toMatchObject({ version: 21, flags: { ...flags, vowsExplained: false } });
+    expect(migrate({ ...newSession(), version: 11, flags })).toMatchObject({ version: 22, flags: { ...flags, vowsExplained: false } });
   });
 
   it('comes back the same from the text you can copy', () => {

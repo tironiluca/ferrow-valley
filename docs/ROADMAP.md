@@ -1,0 +1,66 @@
+# Roadmap
+
+What gets built, in which order, and why. It covers every issue that was open on 31 December 2026.
+The issues stay the place for details and acceptance criteria. This page only says what comes next and what is waiting for whom.
+
+Three rules decide the order:
+
+1. **Small and certain before large and uncertain.** Bugs first, then lines of text, then tools for the player, then new places to play.
+2. **Nothing that several others build on comes late.** Save format, menus and the overworld scene are touched by nearly everything.
+3. **No new hours before somebody has played the old ones.** #2, #3, #6 and #8 all say that they come from reading the source and not from watching players.
+
+Each phase is a branch of its own, on top of the one before, because several of them change the same texts and the save format. Merge them in this order.
+
+| Phase | Issues | Branch | Status |
+| --- | --- | --- | --- |
+| 0. Broken continuity | #10, #12 | `fix/sootkit-and-founder-continuity` (PR #23) | Ready to merge |
+| 1. Lines that explain too little | #9, #11, #14 | `story/continuity-lines` | Done |
+| 2. Finding somebody at the Guild | #25, first half | `feature/guild-favourites-and-filters` | Done |
+| 3. Knowing where you were | #27 | `feature/heros-notebook` | Done |
+| | #29, the map | `feature/valley-atlas` | Done |
+| | #29, the way back | `feature/return-routes` | Done |
+| 4. Looking at it properly | #21 | `feature/tall-grass` | Done |
+| | #4 | `feature/accessibility` | Done, see [the findings](ACCESSIBILITY.md) |
+| 5. Room to build | #5 | | Planned |
+| 6. More creatures in more places | #22, #30, then #24 | | Planned |
+| 7. One of each, to try out | #15, #26, #28 | | After a playtest |
+| 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
+| Alongside | #2, #3, #6 | | Needs players |
+| Not scheduled | #1 | | Needs a decision |
+
+## Why this order
+
+**#25 before #27 and #29.** All three add to the menu, and #25 is the one that protects players from losing somebody by accident. Its first half is favourites and searching. Comparing two of them, presets, and searching by role in battle are the second.
+
+**#27 before #29.** The notebook can be worked out from what a save already knows. The atlas has to remember where you have been, and the notebook then has somewhere to point.
+
+**The map of #29 before the way back.** Looking at a map can't break anything. Travelling on it can: most of the story happens when you walk through a door (`src/data/arrivals.ts`), and a shortcut that skips one of those doors skips a chapter. It gets a branch of its own, with a test that tries every shortcut after every flag. So the atlas doesn't jump: it walks the whole way by the rules of the game (`src/data/routes.ts`) and only leaves out the part where you watch.
+
+**#21 before #22 and #30.** Tall grass is how the game says "somebody lives here". If creatures are to live elsewhere as well, that sign has to be right first.
+
+**#5 before #22, #15 and #26.** `src/scenes/OverworldScene.ts` has 1,768 lines, and each of those three would add to it. Take out one responsibility at a time, with no change in behaviour, and only where the next feature needs the room.
+
+**#22 before #24.** A peaceful meeting needs a place to happen in, and #24 says itself that it builds on the wider habitats.
+
+## What needs a decision
+
+**The long expansion (#8, #13, #16 to #20).** These would add about two and a half hours. As they are written, several of them work against scenes that are already in the game:
+
+| Issue | What it runs into | A smaller version that wouldn't |
+| --- | --- | --- |
+| #13, the wheel | The plea says "*I* can fix it, if you say when". If the Hero fixes it, nobody has listened | Hold the water still on Thursday, while the Weirling does the repair |
+| #16, the plans | The Ten Labours *are* the plan to mend the dam. Another set of plans would make them pointless | Find the first page of that plan on the High Meadow, above the first ledge |
+| #17, the repair | Fifty minutes between the Oxbough's "no" and the night would come right in the middle of the climax | Let the pleas you have answered decide how the night starts: `nightfall()` in `src/core/night.ts` takes no such thing yet |
+| #18, the pact | At the dam Tobin asks the Gableback what it can do, for the first time. A training match before that takes the moment away | Leave the scene alone, and put the match into spring |
+| #19, the verse | The third verse begins as the credits start | Collect what the singers hum, and let Pim write it down. It gets sung at the end, as now |
+| #20, the gate | In spring the Portcupine lifts the gate because Bram says good morning. A counterweight would put it out of work | A prop for the nights, so that it can go home |
+
+There is also the question of size. `docs/STORY.md` calls the pleas "the smallest quests in the history of heroism", and the point of the chapter is how little was needed. An hour of puzzles says the opposite.
+
+**Sound (#1).** `docs/GAME_DESIGN.md` lists it under "left out on purpose". Either that changes, or the issue can be closed.
+
+## What needs players
+
+#2, #3 and the rest of #6 ask what people find confusing, slow or too hard, and only people can say. The least that would help: three who have never seen the game, for the first fifteen minutes (#2), and one who plays to the end of chapter six (#3, #6). Write down where they stop, what they try, and what they miss.
+
+Part of #6 is done already: see [progression](PROGRESSION.md). Its figure of 452 wins from level 20 to 96 is about 272 now.

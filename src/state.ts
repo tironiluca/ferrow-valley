@@ -17,7 +17,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 21;
+  version: 22;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -36,6 +36,8 @@ export interface Session {
   met: SpeciesId[];
   flags: Record<Flag, boolean>;
   map: MapId;
+  /** Everywhere you have been, for the atlas. */
+  visited: MapId[];
   cell: Cell;
   /** Where you wake up if you lose. */
   rest: Place;
@@ -72,6 +74,7 @@ const LANGUAGE_KEY = 'ferrow-valley.language';
 /** Somewhere else. Whatever you have been pushing around rolls back as soon as you aren't looking. */
 export function goTo(session: Session, map: MapId, cell: Cell): void {
   session.map = map;
+  if (!session.visited.includes(map)) session.visited.push(map);
   session.cell = { ...cell };
   session.entry = { ...cell };
   session.board = freshBoard();
@@ -79,7 +82,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 21,
+    version: 22,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -92,6 +95,7 @@ export function newSession(): Session {
     met: ['lancelynx'],
     flags: Object.fromEntries(FLAGS.map((flag) => [flag, false])) as Record<Flag, boolean>,
     map: START.map,
+    visited: [START.map],
     cell: { ...START.cell },
     rest: { map: 'village', cell: { ...SAFE_SPOT } },
     lamps: [],
@@ -303,6 +307,21 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
       'heardCerberest', 'solvedCerberest', 'joinedCerberest',
     ];
     return { ...save, version: 21, flags: { ...save.flags, ...Object.fromEntries(later.map((flag) => [flag, false])) } };
+  },
+  // Until version 21 nobody wrote down where you had been. This only counts what something proves: a story that has happened there, or a lamp,
+  // a treasure or some thorns. Whatever is missing is back on the sheet as soon as you walk in, and nothing is on it that you haven't seen.
+  21: (save) => {
+    const proof: Record<string, string[]> = {
+      steppedOut: ['village'], furtherSeen: ['commons', 'further'], roadSeen: ['road'], inTallow: ['tallow'], metJosper: ['jospers'],
+      echoSeen: ['echoCave'], firstGlassDone: ['firstGlass'], secondGlassDone: ['secondGlass'], highSeen: ['highMeadow'], laboursSeen: ['waterfall'],
+      millDrained: ['mill'], josperTold: ['cellar'], gorgeSeen: ['gorge'], gorgeCrossed: ['icefall'], damSeen: ['dam'],
+      lordsGreeted: ['lords'], darkCrossed: ['counting', 'darkHouse', 'jaguars'], roofSeen: ['roof'],
+      landingSeen: ['landing'], belowSeen: ['asphodel'], hillClimbed: ['hill'], topReached: ['hilltop'], firstWeave: ['loom'],
+      letheCrossed: ['lethe'], riverCrossed: ['farBank'], firstFlight: ['stairs'], upAgain: ['lastStairs'],
+    };
+    const things = [...(save.lamps ?? []), ...(save.found ?? []), ...(save.opened ?? [])].map((id: string) => id.split(':')[0]!);
+    const visited = ['guild', ...Object.keys(proof).filter((flag) => save.flags?.[flag]).flatMap((flag) => proof[flag]!), ...things, save.map, save.rest.map];
+    return { ...save, version: 22, visited: [...new Set(visited)] };
   },
 };
 
