@@ -239,7 +239,8 @@ and it is only half of it.
 
 **The road.** Night on the mountain is truly dark. You can't take one step into it without somebody who glows, and Lancelynx
 won't either. A Wickit in your party lights a small circle around you, and you cross from lamp post to lamp post. Every lamp
-you light stays lit. By the bridge stands a flood stone, with a line for every high water in a hundred years. The river
+you light stays lit. The old reflectors at the four road lamps can also be aligned: an [optional restoration sequence](LAST_LANTERN.md)
+lights the gaps between them, so the route can be walked safely in both directions once the bridge is repaired. By the bridge stands a flood stone, with a line for every high water in a hundred years. The river
 is over all of them, and has taken the middle of the bridge with it. Next to every year but this one it says that the sluices were open, with a paw print. There is a boulder close by, and next to the kettle an old stele
 about a man who spent for ever pushing one, without anybody telling him where it was needed.
 

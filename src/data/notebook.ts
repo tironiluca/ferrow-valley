@@ -5,6 +5,7 @@ import { BEAST_IDS, heard, joined } from './legends.ts';
 import { SHADES } from './shades.ts';
 import { PLEAS, ADDRESSEES, has, objective, type Flag, type StoryState } from './story.ts';
 import { NPCS } from './whereabouts.ts';
+import { RELAYS, relayCount } from './lanterns.ts';
 
 /*
  * The Hero's Notebook: where you were, for whoever comes back after a month. It is worked out from the story every time you open it, so it can't
@@ -70,6 +71,7 @@ export function notebook(s: StoryState): Notebook {
     title: text.chapters[i]!,
     lines: [
       ...(Object.entries(moments) as [HappenedId, When][]).filter(([, when]) => holds(when, s)).map(([id]) => text.happened[id]),
+      ...(i === 1 && s.flags.roadSeen && s.flags.lampExplained ? [t().lantern.notebook(relayCount(s.lamps), RELAYS.length)] : []),
       ...(i === 4 && read.length > 0 ? [text.read(read)] : []),
       ...(i === 6 && told > 0 ? [text.told(told)] : []),
     ],

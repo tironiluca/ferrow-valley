@@ -10,6 +10,7 @@ import { SHADES, told } from './shades.ts';
 import { beast, BEAST_IDS, heard, joined, solved, type BeastId } from './legends.ts';
 import type { MapId } from './map.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
+import { RELAYS, relayCount } from './lanterns.ts';
 
 /*
  * How far the story is, and what you are supposed to do next.
@@ -135,7 +136,7 @@ export function objective(s: StoryState): Objective {
   if (flags.beatTobin) return { text: goals.seeAdela, npc: 'adela' };
   if (flags.inTallow) return { text: goals.meetTobin, npc: 'tobin' };
   if (flags.roadSeen) {
-    if (glowOf(s.party) > 0) return { text: goals.followRoad };
+    if (glowOf(s.party) > 0 || relayCount(s.lamps) === RELAYS.length) return { text: goals.followRoad };
     return { text: glowOf(s.lodge) > 0 ? goals.bringLight : goals.findLight };
   }
   if (flags.gateOpen) return { text: goals.goNorth };

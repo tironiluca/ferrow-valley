@@ -22,6 +22,7 @@ import { secrets } from './secrets.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
 import { peaceful } from './peaceful.en.ts';
+import { lantern } from './lantern.en.ts';
 
 /*
  * Every word the player can read, in English. This file also decides which texts exist: the other languages have the type
@@ -1092,6 +1093,7 @@ export const en = {
   },
 
   peaceful,
+  lantern,
   wildlife: {
     signs: {
       tracks: 'Fresh tracks. Follow them and meet whoever left them?',
