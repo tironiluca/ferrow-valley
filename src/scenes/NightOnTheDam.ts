@@ -9,7 +9,7 @@ import type { Cell } from '../core/world.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
-import { calm } from './screen.ts';
+import { calm, shake } from './screen.ts';
 import { LivingCreature } from './Actors.ts';
 
 /*
@@ -160,7 +160,7 @@ export class NightOnTheDam {
     await prepareIllustrationActions([species]);
     const worker = this.goToTheWall(species, before.hour);
     await this.ui.announce(`${SPECIES[species].name} ${text.does[before.now][fits]}`);
-    if (lost > 0 && !calm()) this.scene.cameras.main.shake(260, 0.004 + lost / 6000);
+    if (lost > 0) shake(this.scene, 260, 0.004 + lost / 6000);
     this.ui.showNight({ ...night, hour: before.hour, now: before.now, next: before.next, glory: night.glory });
     if (leaned) {
       this.lean();

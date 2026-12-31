@@ -60,7 +60,7 @@ import type { EvolutionData } from './EvolutionScene.ts';
 import { NightOnTheDam, type DamStage } from './NightOnTheDam.ts';
 import { Double } from './Double.ts';
 import { Obstacles, trailOf } from './Obstacles.ts';
-import { calm } from './screen.ts';
+import { calm, shake } from './screen.ts';
 import { footfall, travelLift, type Stride } from './actorPresentation.ts';
 import { WorldCamera } from './WorldCamera.ts';
 import { GROUND_DEPTH, groundTint } from './worldPresentation.ts';
@@ -213,8 +213,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   override update(now: number): void {
     this.ambience.move(now);
-    if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(now / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
-    for (const fall of this.falls) fall(now);
+    // Water never stops, unless somebody has asked for less movement. Then it stops the way it does in a painting.
+    const flow = calm() ? 0 : now;
+    if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(flow / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
+    for (const fall of this.falls) fall(flow);
     this.hero.live(now);
     this.double?.live(now);
     this.cat.actor.live(now, this.cat.moving);
@@ -581,7 +583,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.forget();
     this.obstacles.shatter();
     this.double?.leave();
-    this.cameras.main.shake(calm() ? 0 : 220, 0.003);
+    shake(this, 220, 0.003);
     await this.wait(460);
     this.raise(flag);
     this.session.board = freshBoard();
@@ -640,7 +642,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const before = waterIn(session);
     session.board = after(session.board, field, session.cell, step);
     const now = session.board.full;
-    this.cameras.main.shake(calm() ? 0 : 260, 0.0025);
+    shake(this, 260, 0.0025);
     // The drain is for all of them, and for good.
     if (now === 0) this.obstacles.gush(1, 2, 3);
     else this.obstacles.gush(before, now);
@@ -1424,6 +1426,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (this.picture === this.drawn) return;
     // Somebody may have opened a hole where you were standing.
     if (this.field.ground(this.session.cell) === 'none') this.session.cell = { ...neighbour(this.session.cell, 'down') };
+    this.buildWorld(this.cat.cell);
+  }
+
+  /** Even if nothing in the story has changed. Everybody stays where they are. */
+  repaint(): void {
     this.buildWorld(this.cat.cell);
   }
 

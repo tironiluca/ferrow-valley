@@ -28,6 +28,7 @@ import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
 import { canKeep, fromText, isSaved, keep, slotAt, SLOT_IDS, type Slot, type SlotId } from '../saves.ts';
+import { calm, saveMotion } from '../motion.ts';
 import { asText, legendJoined, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
@@ -38,6 +39,7 @@ export interface MenuHost {
   session: Session;
   readonly modifiers: Modifiers;
   refresh(): void;
+  repaint(): void;
   showEvolution(from: SpeciesId, into: SpeciesId): Promise<void>;
   /** True if you did it. */
   restart(): Promise<boolean>;
@@ -125,6 +127,7 @@ export class Menus {
         { label: text.load, detail: text.loadDetail, icon: 'load', value: 'load' as const },
         { label: text.language, detail: LANGUAGES[language()], icon: 'language', value: 'language' as const },
         { label: text.pad, detail: this.ui.hasPad ? text.padShown : text.padHidden, icon: 'controls', value: 'pad' as const },
+        { label: text.motion, detail: calm() ? text.motionLess : text.motionAll, icon: 'motion', value: 'motion' as const },
         { label: t().common.close, back: true, value: undefined },
       ], { navigation: true });
       if (choice === 'team') await this.openTeam();
@@ -145,6 +148,11 @@ export class Menus {
       else if (choice === 'pad') {
         savePad(!this.ui.hasPad);
         this.ui.usePad(!this.ui.hasPad);
+      }
+      else if (choice === 'motion') {
+        saveMotion(!calm());
+        // Whatever is breathing or drifting out there was told when it was built.
+        this.host.repaint();
       }
       else if (choice === 'save') await this.openSave();
       else if (choice === 'load') {
