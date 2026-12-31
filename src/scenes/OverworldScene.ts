@@ -50,7 +50,7 @@ import { concede, speaker, talkTo, type Outcome, type Talk } from '../data/talks
 import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } from '../data/treasures.ts';
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { approach, beginPeaceful, offerPeaceful, PAPER, paperCost, peacefulOdds, peacefulPilot, type Pilot } from '../data/peaceful.ts';
-import { canInspectWildlife, visibleWildlife, wildlifeAt, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt, type WildMeeting } from '../data/wildEncounters.ts';
+import { canInspectWildlife, signInReach, visibleWildlife, wildlifeAt, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt, type WildMeeting } from '../data/wildEncounters.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
 import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
@@ -971,12 +971,16 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return tree && Math.abs(point.x - tree.x) < tree.displayWidth / 2 &&
         point.y < tree.y && point.y > tree.y - tree.displayHeight;
     }));
-    if (sign && canInspectWildlife(field, this.session.cell, sign)) {
-      return this.whenFree(() => void this.investigate(sign));
+    const near = !!sign && canInspectWildlife(field, this.session.cell, sign);
+    if (sign && near) {
+      // You tapped the river. If there is nothing new to see in it, you probably want to get across.
+      const way = directionTo(this.session.cell, goal);
+      const across = !!way && this.tile(goal) === '~' && stepOf(field, this.session.cell, way).kind !== 'blocked';
+      if (!across || signInReach(this.session, field, goal, across)) return this.whenFree(() => void this.investigate(sign));
     }
     if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact(true));
     // Distant taps on natural clues target the approach cell instead of a blocked tile.
-    this.route = tapRoute(this.session.cell, sign ? sign.cell : goal, field);
+    this.route = tapRoute(this.session.cell, sign && !near ? sign.cell : goal, field);
   }
 
   // ---------------------------------------------------------------- talking
@@ -1004,9 +1008,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       const relay = relayAt(map, cell);
       return this.pause(() => relay ? this.workLantern(relay) : this.ui.say('', this.useLamp(cell)));
     }
-    const sites = visibleWildlife(this.session, field);
-    const sign = [wildlifeAt(sites, cell), wildlifeAt(sites, this.session.cell)]
-      .find((site): site is WildlifeSite => !!site && canInspectWildlife(field, this.session.cell, site));
+    const sign = signInReach(this.session, field, cell, 'ke'.includes(tile) || (tile === '~' && step.kind !== 'blocked'));
     if (sign) return this.investigate(sign);
     if (tile === '~') {
       if (step.kind !== 'blocked') return this.take(step);

@@ -25,6 +25,8 @@ export function fillWindow(game: Phaser.Game): void {
   const fit = () => {
     const real = density();
     game.scale.setZoom(1 / real);
+    // Phaser only does this itself if the two sizes differ. Without it, a window on an ordinary screen kept the picture it had opened with.
+    Object.assign(game.canvas.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
     game.scale.resize(Math.ceil(innerWidth * real), Math.ceil(innerHeight * real));
   };
   addEventListener('resize', fit);

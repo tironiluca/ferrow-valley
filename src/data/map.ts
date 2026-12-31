@@ -1143,10 +1143,13 @@ export function hauntsOf(species: SpeciesId): Haunt[] {
   if (species === LEGENDARY.species) return ['legend'];
   if (isBeast(species)) return [species];
   if (species === 'tollwether') return ['heights'];
-  const habitats = [...Object.values(HABITATS).flatMap((map) => Object.values(map)), ...Object.values(WILDLIFE).flatMap((sites) => sites.map(({ habitat }) => habitat))];
-  const found = habitats.filter(({ rows }) => rows.some((r) => r.species === species)).map(({ haunt }) => haunt);
-  if (found.length > 0) return [...new Set(found)];
-  return rootOf(species) === species ? ['town'] : ['grown'];
+  const among = (habitats: readonly Habitat[]) => habitats.filter(({ rows }) => rows.some((r) => r.species === species)).map(({ haunt }) => haunt);
+  const roaming = among(Object.values(HABITATS).flatMap((map) => Object.values(map)));
+  const signs = among(Object.values(WILDLIFE).flatMap((sites) => sites.map(({ habitat }) => habitat)));
+  // Somebody grown who only leaves tracks, and late at that, is still somebody whom you mostly get to know by waiting.
+  const grown = rootOf(species) !== species && roaming.length === 0;
+  const found = [...new Set<Haunt>([...(grown ? ['grown' as const] : []), ...roaming, ...signs])];
+  return found.length > 0 ? found : ['town'];
 }
 
 /** Everybody you could meet somewhere on this map, including optional sign encounters. */

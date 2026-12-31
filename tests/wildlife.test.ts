@@ -10,7 +10,7 @@ import { exitAt, habitatAt, hauntsOf, lampId, lampsOf, landingOf, ledgeAt, LEGEN
 import { doneAt } from '../src/data/obstacles.ts';
 import { FLAGS, wildLimit, type Flag } from '../src/data/story.ts';
 import { treasureAt } from '../src/data/treasures.ts';
-import { canInspectWildlife, SIGN_SEARCH_STEPS, visibleWildlife, wildlifeAt, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt } from '../src/data/wildEncounters.ts';
+import { canInspectWildlife, SIGN_SEARCH_STEPS, signInReach, visibleWildlife, wildlifeAt, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt } from '../src/data/wildEncounters.ts';
 import { asText, migrate, newSession, type Session } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
@@ -266,5 +266,56 @@ describe('deliberately searching wildlife', () => {
         .filter((species) => species === 'wickit').length;
     };
     expect(countRare(3)).toBeGreaterThan(countRare(1) * 2);
+  });
+});
+
+describe('what the action button is for, on a bank with ripples', () => {
+  const bank = () => {
+    const s = atMap('village', 'millRunning');
+    const field = crowded(s, 'village');
+    const site = visibleWildlife(s, field).find(({ sign }) => sign === 'ripples')!;
+    s.cell = site.cell;
+    return { s, field, site };
+  };
+  const elsewhere = ({ cell, mark }: { cell: Cell; mark: Cell }) => DIRECTIONS.map((d) => neighbour(cell, d)).find((c) => key(c) !== key(mark))!;
+
+  it('takes you across as long as the wildlife is quiet or cannot see you', () => {
+    const { s, field, site } = bank();
+    s.stepsSinceBattle = 0;
+    expect(signInReach(s, field, site.mark, true)).toBeUndefined();
+    s.stepsSinceBattle = SIGN_SEARCH_STEPS;
+    s.unseen = 5;
+    expect(signInReach(s, field, site.mark, true)).toBeUndefined();
+  });
+
+  it('shows you fresh ripples first, but only the ones that you are looking at', () => {
+    const { s, field, site } = bank();
+    s.stepsSinceBattle = SIGN_SEARCH_STEPS;
+    expect(signInReach(s, field, site.mark, true)).toBe(site);
+    expect(signInReach(s, field, elsewhere(site), true)).toBeUndefined();
+  });
+
+  it('tells you about any sign in reach if there is nothing else to do', () => {
+    const { s, field, site } = bank();
+    s.stepsSinceBattle = 0;
+    expect(signInReach(s, field, site.mark, false)).toBe(site);
+    expect(signInReach(s, field, elsewhere(site), false)).toBe(site);
+  });
+});
+
+describe('where the Roll of Honour sends you', () => {
+  it('still says that somebody grows into this, if all you could find of them otherwise are tracks', () => {
+    expect(hauntsOf('weirwolf')[0]).toBe('grown');
+    expect(hauntsOf('belfright')[0]).toBe('grown');
+    expect(hauntsOf('weirwolf')).toContain('highBank');
+    expect(hauntsOf('weirling')).not.toContain('grown');
+  });
+
+  it('never leaves a page without a place to look, and never names one twice', () => {
+    for (const id of Object.keys(SPECIES) as (keyof typeof SPECIES)[]) {
+      const haunts = hauntsOf(id);
+      expect(haunts.length, id).toBeGreaterThan(0);
+      expect(new Set(haunts).size, id).toBe(haunts.length);
+    }
   });
 });
