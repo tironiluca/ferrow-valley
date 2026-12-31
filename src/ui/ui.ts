@@ -15,6 +15,7 @@ import { MENDED, WALL, type Night, type Trouble } from '../core/night.ts';
 import type { Atlas, Line, Site, SiteId } from '../data/atlas.ts';
 import type { Notebook } from '../data/notebook.ts';
 import type { Paper } from '../data/talks.ts';
+import { calm } from '../motion.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
 import { drawPaper } from './papers.ts';
@@ -71,6 +72,7 @@ const ICONS = {
   book: 'M1 1h5l2 2 2-2h5v12h-5l-2 2-2-2H1zm2 2v8h3l1 1V4L6 3zm6 1v8l1-1h3V3h-3z',
   progress: 'M1 13h3v3H1zM5 9h3v7H5zM9 5h3v11H9zM13 1h3v15h-3z',
   atlas: 'M0 2l5-2v14l-5 2zM6 0l4 2v14l-4-2zM11 2l5-2v14l-5 2z',
+  motion: 'M0 3h7v2H0zM0 7h5v2H0zM0 11h7v2H0zM9 8a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0z',
   notebook: 'M3 0h11v16H3zM6 3v1h5V3zm0 3v1h5V6zm0 3v1h3V9zM0 3h4v1H0zm0 4h4v1H0zm0 4h4v1H0z',
   elements: 'M8 0l5 4-2 6-3 6-3-6-2-6zm0 2L5 5l3 2 3-2z',
   guide: 'M3 0h8l3 3v13H3zm2 2v12h7V4H9V2zm1 4h5v1H6zm0 3h5v1H6z',
@@ -559,7 +561,7 @@ export class Ui {
     show(quiet);
     frame.append(canvas);
     panel.prepend(frame);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+    if (calm()) return () => {};
     let tick = 0;
     const timer = setInterval(() => {
       tick += 1;
@@ -713,7 +715,7 @@ export class Ui {
           panel.insertBefore(about, grid);
         }
       }
-      this.root.append(panel);
+      this.open(panel);
       if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       const enabled = grid.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
@@ -834,9 +836,20 @@ export class Ui {
       find.addEventListener('click', () => answer(true));
       close.addEventListener('click', () => answer(false));
       panel.append(el('p', '', title), pages, row);
-      this.root.append(panel);
+      this.open(panel);
       (tool.again ? find : close).focus({ preventScroll: true });
     });
+  }
+
+  /** Whoever can't see that there is a new window in front of everything gets told, and what it is about. */
+  private open(panel: HTMLElement): void {
+    if (panel.matches('.menu, .card') && !panel.hasAttribute('role')) {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+      const about = panel.querySelector('h1, h2, p')?.textContent;
+      if (about) panel.setAttribute('aria-label', about);
+    }
+    this.root.append(panel);
   }
 
   /** Where you have been, on one sheet. Everything on it can be picked, with a finger or with the arrows. */
@@ -907,7 +920,7 @@ export class Ui {
         paper.append(button);
       }
       panel.append(el('p', 'title', text.title), paper, about, choices);
-      this.root.append(panel);
+      this.open(panel);
       buttons.get(sites.find(({ here }) => here)!.id)!.focus({ preventScroll: true });
     });
   }
@@ -935,7 +948,7 @@ export class Ui {
         ...chapters.flatMap((chapter) => [el('h2', '', chapter.title), lines(chapter.lines)]),
         choices,
       );
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -967,7 +980,7 @@ export class Ui {
         resolve();
       });
       panel.append(el('p', '', title), page, choices);
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -997,7 +1010,7 @@ export class Ui {
         resolve();
       });
       panel.append(el('p', '', title), table, choices);
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -1077,7 +1090,7 @@ export class Ui {
       if (ends.length) panel.append(el('h2', '', left.title), el('p', 'picked', left.note), list);
       panel.append(el('h2', '', text.chart), legend, chart, picked);
       panel.append(...(laboursSeen ? [el('h2', '', text.ledges), stairs] : [el('p', 'picked', text.unknown)]), choices);
-      this.root.append(panel);
+      this.open(panel);
       close.focus({ preventScroll: true });
     });
   }
@@ -1155,7 +1168,7 @@ export class Ui {
       };
       close.addEventListener('click', () => answer(undefined));
       panel.append(frame, words, judged, summary, details, choices);
-      this.root.append(panel);
+      this.open(panel);
       if (crew) dismiss = this.lineUp(crew, panel, answer);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       close.focus({ preventScroll: true });
@@ -1184,7 +1197,7 @@ export class Ui {
         panel.remove();
         resolve();
       });
-      this.root.append(panel);
+      this.open(panel);
       button.focus({ preventScroll: true });
     });
   }
@@ -1218,7 +1231,7 @@ export class Ui {
       const foot = el('div', 'foot');
       foot.append(no, yes);
       panel.append(el('h1', '', title), el('p', '', line), field, foot);
-      this.root.append(panel);
+      this.open(panel);
       field.focus({ preventScroll: true });
     });
   }
@@ -1244,7 +1257,7 @@ export class Ui {
       const foot = el('div', 'foot');
       foot.append(no, yes);
       panel.append(el('h1', '', title), el('p', '', line), field, foot);
-      this.root.append(panel);
+      this.open(panel);
       field.focus({ preventScroll: true });
       field.select();
     });
@@ -1287,7 +1300,7 @@ export class Ui {
         panel.remove();
         resolve();
       });
-      this.root.append(panel);
+      this.open(panel);
       button.focus({ preventScroll: true });
     });
   }
@@ -1400,6 +1413,14 @@ export class Ui {
     const confirm = event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'e';
     const menu = this.root.querySelector('.menu, .card');
     if (!menu && !this.advance) return;
+    // Around and around, and never out to the buttons underneath. They are still there, but they aren't what you are looking at.
+    if (event.key === 'Tab' && menu) {
+      const all = [...this.root.querySelectorAll<HTMLElement>(':is(.crew, .menu, .card) :is(button, input, textarea)')].filter((one) => !one.matches(':disabled') && one.getClientRects().length > 0);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      return all[(at < 0 ? 0 : at + (event.shiftKey ? -1 : 1) + all.length) % all.length]?.focus();
+    }
     // Whoever is writing gets every key, including the ones that walk.
     if ((event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement) && !event.target.readOnly) {
       event.stopImmediatePropagation();

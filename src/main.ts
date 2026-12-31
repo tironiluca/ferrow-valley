@@ -6,12 +6,14 @@ import { BattleScene } from './scenes/BattleScene.ts';
 import { EvolutionScene } from './scenes/EvolutionScene.ts';
 import { OverworldScene } from './scenes/OverworldScene.ts';
 import { density, fillWindow } from './scenes/screen.ts';
+import { loadMotion } from './motion.ts';
 import { loadLanguage, loadSession } from './state.ts';
 import { Ui } from './ui/ui.ts';
 import { prepareIllustrations } from './art/illustrations.ts';
 
 // Composition root: the only place that knows about everything.
 loadLanguage();
+loadMotion();
 void prepareIllustrations().then(() => {
   const ui = new Ui(document.getElementById('ui')!);
 
