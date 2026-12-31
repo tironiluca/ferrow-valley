@@ -135,6 +135,9 @@ eternity. He has never noticed that his creatures cannot read them.
 at work before winter, and she calls that a prophecy, because nobody argues with one. She is not greedy and she is not cruel. She is frightened, she has a good reason,
 and she has told nobody what it is.
 
+**Noa, who builds boats.** Over the bridge, from the day the mill is running. She has been building one boat for nine years, and it isn't finished. It is, of course. Once it's in the water she has to go and
+ask Hild, the smith, whether she would like to come out in it, and Hild might say no. Meanwhile she buys one nail every Thursday, for a boat without a nail in it. Nobody says any of this out loud.
+
 **The other chosen ones.** Wilmot, Ottoline Thwack and Corvin the Magnificent answered the same call, a little later. They show what
 sort of person does. Wilmot's copy of the call had one more line on it.
 
@@ -654,6 +657,15 @@ evil. Each has been waiting for much longer than the Hero has.
 
 The first three wake one after the other, after four, seven and ten laurels. The fourth is on top of [the pyramid](#the-pyramid). The mock-epic voice is back for them, and the joke is on the Hero, as always: the ballad already has you defeating the dragon, and it was finished this morning.
 
+## Noa's boat
+
+An aside, from chapter one on, and nothing waits for it. Something knocks on the wheel of a shed: a bolt that has been pushed in from the inside, and tied with a bow. Somebody has to go into the water for it, so you ask one of
+your creatures, **and the first one says no**, whoever it is. It sits down, and eats a flower. That is the whole consequence, and Noa is watching.
+
+After that there is only one more question, and it's hers. Hild says no as well: she gets seasick in the bath. She comes on Thursday, and brings cake.
+
+The Hero does not repair anybody's heart here. They get a bolt out, turn some cogwheels, and say what they have seen: nine coats of varnish. See [the first commission](GUILD_COMMISSION.md).
+
 ## The pyramid
 
 It stands Slightly Further, behind the thorns, and has been there since long before chapter one. On the first day of spring the shadow of a snake comes down the stairs, meets a snake's head made of stone at the bottom, and its mouth is open. Inside there are the
@@ -689,6 +701,7 @@ A twist is only fair if the player could have seen it coming.
 | Lancelynx put out the call | Ch. 1: crooked letters, a smudge, Odda's "I didn't know we'd asked for one", the cape on the road. Wilmot's copy says NO CAT REQUIRED, underlined | The ending |
 | Why Lancelynx won't evolve | At level 10: it glows, and stops. "Whatever it is waiting for, it isn't a level." | The ending |
 | You never asked Lancelynx | It is beside you from the first second | The ending |
+| The boat has been finished for years | The hinges on the shed are oiled every week. Nine coats of varnish. 468 nails, and not one in the boat. A second mug with the price still on | When the front of the shed is up, and there is light on it |
 | Somebody is behind the gate | Ch. 1: Odda, about Bram's good mornings. Ch. 4: "a very polite gate" | Ch. 5, his plea |
 | Somebody is listening to the ballad | Ch. 1: two verses, and Thatchlings who "slept through both" | Ch. 5, Pim's plea |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |

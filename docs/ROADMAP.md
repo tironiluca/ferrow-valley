@@ -27,7 +27,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | | #30 | `enhance/biome-transitions` | Done (PR #42) |
 | | #24 | `feature/peaceful-encounters` | Done (PR #43), see [peaceful encounters](PEACEFUL_ENCOUNTERS.md) |
 | 7. One of each, to try out | #15 | `feature/last-lantern` | Optional pilot ready for review, see [The Last Lantern](LAST_LANTERN.md) |
-| | #26, #28 | | After a playtest |
+| | #26 | `feature/guild-commission` | Optional pilot ready for review, see [the first commission](GUILD_COMMISSION.md) |
+| | #28 | | After a playtest |
 | 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
 | A living valley | no issue, asked for directly | `feature/weather-and-daylight` | Done, see [the notes](VISUAL_POLISH.md#day-night-sun-clouds-rain-and-fog) |
 | Alongside | #2, #3, #6 | | Needs players |
@@ -44,6 +45,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 **#21 before #22 and #30.** Tall grass is how the game says "somebody lives here". If creatures are to live elsewhere as well, that sign has to be right first.
 
 **#5 before #22, #15 and #26.** `src/scenes/OverworldScene.ts` has 1,768 lines, and each of those three would add to it. Take out one responsibility at a time, with no change in behaviour, and only where the next feature needs the room.
+
+**#26 before anybody has played the rest.** Rule 3 says to wait, and this one didn't. So it is one commission and not five, nothing in the story leads to it or waits for it, and whether there should be a second one is a question for whoever plays the first.
 
 **#22 before #24.** A peaceful meeting needs a place to happen in, and #24 says itself that it builds on the wider habitats.
 
