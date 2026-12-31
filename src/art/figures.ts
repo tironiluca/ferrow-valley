@@ -1,4 +1,4 @@
-import { blend, hash, hills, int, snow, times } from './colour.ts';
+import { blend, hash, hills, int, snow } from './colour.ts';
 import { ball, blob, cut, limb, mark, spikes, surfaceOf, boundsOf, TEXTURES, type Solid } from './sculpt.ts';
 
 /*
@@ -181,46 +181,6 @@ export const BUSHES: readonly Figure[] = [
 ];
 
 export type Tuft = 'tall' | 'reeds' | 'wheat';
-const BLADES: Record<Tuft, { dark: string; light: string; tip: string }> = {
-  tall: { dark: '#3f7d3f', light: '#6fb556', tip: '#a6dc78' },
-  reeds: { dark: '#5f8146', light: '#a0b866', tip: '#8a5a3a' },
-  wheat: { dark: '#a0782f', light: '#d9b04e', tip: '#f6dc92' },
-};
-const FROZEN = { dark: '#7f8a86', light: '#c2cfd6', tip: '#ffffff' };
-/** Drawn in front of your feet, which is what makes you look like you are *in* the grass. */
-export function tuft(kind: Tuft, variant: number, snowy = false): Drawing {
-  const [width, height] = [24, 24];
-  const pixels = new Uint32Array(width * height);
-  const { dark, light, tip } = snowy ? FROZEN : BLADES[kind];
-  const put = (x: number, y: number, colour: string, factor = 1) => {
-    if (x >= 0 && y >= 0 && x < width && y < height) pixels[Math.floor(y) * width + Math.floor(x)] = times(int(colour), factor);
-  };
-  const count = kind === 'wheat' ? 8 : 9;
-  // From the back to the front: dark ones first.
-  for (const back of [true, false]) {
-    for (let i = 0; i < count; i++) {
-      if ((i % 2 === 0) !== back) continue;
-      const foot = 3 + (i / (count - 1)) * 17 + (hash(i, variant, 91) - 0.5) * 2;
-      const tall = (kind === 'tall' ? 12 : 15) + hash(i, variant, 92) * 6 - Math.abs(i - (count - 1) / 2) * 0.8;
-      const bend = (hash(i, variant, 93) - 0.4) * 7;
-      for (let up = 0; up <= tall; up++) {
-        const s = up / tall;
-        const [x, y] = [foot + bend * s * s, height - 1 - up];
-        const wide = kind === 'tall' && s < 0.55 ? 2 : 1;
-        for (let k = 0; k < wide; k++) put(x + k, y, s > 0.82 && kind === 'tall' ? tip : back ? dark : light, back ? 0.92 : k ? 0.82 : 1);
-        if (kind === 'wheat' && s > 0.62) {
-          put(x - 1 + (up % 2) * 2, y, back ? light : tip);
-          put(x, y, light);
-        }
-        if (kind === 'reeds' && back && s > 0.66 && s < 0.94) {
-          put(x, y, tip);
-          put(x + 1, y, tip, 0.75);
-        }
-      }
-    }
-  }
-  return { width, height, pixels };
-}
 
 // ---------------------------------------------------------------- props
 

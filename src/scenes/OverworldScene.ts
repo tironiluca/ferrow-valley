@@ -4,11 +4,11 @@ import { BATTLERS } from '../art/battlers.ts';
 import { looksLike, type Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
-import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
+import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt, tuftsAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
 import { prepareIllustrationActions, warmIllustrations } from '../art/illustrations.ts';
-import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
+import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, GROWN, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
 import { favourRare, rollEncounter, rollWild } from '../core/encounter.ts';
@@ -1577,10 +1577,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     const tuft = tuftAt(tile);
     if (!tuft) return;
-    const blades = ([[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]] as const).map(([dx, dy], i) => {
+    // Under a roof it is always the same time of year.
+    const sheet = look.grass(this, tuft, MAPS[map].indoor ? 'summer' : season);
+    const blades = tuftsAt(map, cell, flags).map(({ dx, dy, frame, flip }) => {
       const at = this.projection.toScreen({ x: cell.x + dx, y: cell.y + dy });
-      const variant = Math.floor(hash(cell.x * 2 + i, cell.y, 8) * 4);
-      return stand(look.tuft(this, tuft, variant, snowy), Math.round(at.x - x), Math.round(at.y - y), 3).setFlipX(hash(cell.x, cell.y * 2 + i, 9) > 0.5);
+      return stand(sheet, at.x - x, at.y - y, 3).setFrame(String(frame)).setScale(GROWN.scale).setOrigin(0.5, GROWN.feet).setFlipX(flip);
     });
     this.tufts.set(`${cell.x},${cell.y}`, blades);
   }
@@ -1627,7 +1628,19 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private rustle({ x, y }: Cell): void {
     const blades = this.tufts.get(`${x},${y}`);
     if (!blades || calm()) return;
-    blades.forEach((blade, i) => this.tweens.add({ targets: blade, angle: i % 2 ? 13 : -13, duration: 95, yoyo: true, repeat: 1, ease: 'Sine.inOut', onComplete: () => blade.setAngle(0) }));
+    // Out of your way quickly, to the left and to the right, and then back at its own pace. What is in front of you lies down a little.
+    blades.forEach((blade, i) => {
+      this.tweens.killTweensOf(blade);
+      const [side, front] = [i % 2 ? 1 : -1, i > 1];
+      this.tweens.chain({
+        targets: blade,
+        tweens: [
+          { angle: side * (front ? 24 : 15), scaleY: GROWN.scale * (front ? 0.8 : 0.92), duration: 110, ease: 'Sine.out' },
+          { angle: side * -4, scaleY: GROWN.scale * 1.03, duration: 260, ease: 'Sine.inOut' },
+          { angle: 0, scaleY: GROWN.scale, duration: 240, ease: 'Sine.inOut' },
+        ],
+      });
+    });
   }
 
   private buildNpc(id: NpcId, { creature, looksAway, cell, size }: Npc): Phaser.GameObjects.Sprite {

@@ -9,7 +9,7 @@ import type { Facing, PersonId } from './cast.ts';
 import { hash, hills } from './colour.ts';
 import { BLINK_FRAME, canBlink, livingFrame, MOTION_POSES, motionKind } from './creatureMotion.ts';
 import { actionPicture, type ActionPose } from './creatureActions.ts';
-import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, tuft, type Drawing, type Prop, type Tuft } from './figures.ts';
+import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { good } from './goods.ts';
 import { hasIllustration, illustrationCanvas, illustrationEyes, illustrationPicture, isSharp, loadIllustration } from './illustrations.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
@@ -18,6 +18,7 @@ import { SPRING, tiltLand } from './ledges.ts';
 import { OXBOUGH, OXBOUGH_ASLEEP } from './oxbough.ts';
 import { AURA_FRAMES, AURA_ROOM, AURA_SCALE, auraOf, DETAIL, eyesOf, INK, PAD, render, type Picture } from './sculpt.ts';
 import { paintCloud, paintPatch, paintScene } from './skies.ts';
+import { CLUMP, FRINGE, FULL, GRASS_FINER, paintGrass } from './grass.ts';
 import { paintLand, type Plane } from './terrain.ts';
 import { ART, shoot, type Shot } from './voxels.ts';
 
@@ -56,6 +57,8 @@ function once(scene: Phaser.Scene, key: string, make: () => Drawing): string {
 const FINER = 4;
 /** For setScale() and setOrigin(). */
 export const PAINTED = { scale: 1 / (ART * FINER), feet: SHEET.feet / SHEET.height };
+/** The same for grass. */
+export const GROWN = { scale: 1 / (ART * GRASS_FINER), feet: CLUMP.foot / CLUMP.height };
 /** A portrait has twice as many units as somebody on a map has pixels. */
 const STAMP = 2;
 
@@ -69,7 +72,14 @@ export const look = {
   scroll: (scene: Phaser.Scene, name: keyof typeof SCROLLS) => once(scene, `scroll/${name}`, () => draw(SCROLLS[name])),
   tree: (scene: Phaser.Scene, variant: number) => once(scene, `tree/${variant}`, () => draw(TREES[variant]!)),
   bush: (scene: Phaser.Scene, variant: number, snowy = false) => once(scene, `bush/${variant}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(BUSHES[variant]!) : BUSHES[variant]!)),
-  tuft: (scene: Phaser.Scene, kind: Tuft, variant: number, snowy = false) => once(scene, `tuft/${kind}/${variant}${snowy ? '/snow' : ''}`, () => tuft(kind, variant, snowy)),
+  /** One sheet for each kind and season. The frames are numbered, see tuftsAt(). */
+  grass: (scene: Phaser.Scene, kind: Tuft, season: Season) => {
+    const key = hang(scene, `grass/${kind}/${season}`, () => paintGrass(kind, season));
+    const sheet = scene.textures.get(key);
+    const [wide, high] = [CLUMP.width * GRASS_FINER, CLUMP.height * GRASS_FINER];
+    if (!sheet.has('0')) for (let i = 0; i < FULL + FRINGE; i++) sheet.add(String(i), 0, i * wide, 0, wide, high);
+    return key;
+  },
   oxbough: (scene: Phaser.Scene, asleep: boolean) =>
     hang(scene, `oxbough/${asleep ? 'asleep' : 'awake'}`, () => {
       const { size, pixels } = render(asleep ? OXBOUGH_ASLEEP : OXBOUGH, false, DETAIL);
