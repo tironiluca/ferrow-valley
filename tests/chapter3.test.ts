@@ -21,7 +21,7 @@ import { migrate, newSession } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
-import { onFoot } from './explore.ts';
+import { isAside, onFoot } from './explore.ts';
 
 /** Chapter three, the Waterfall, and everything that came with them. */
 
@@ -159,6 +159,78 @@ describe('the High Meadow and the Waterfall', () => {
       const all = JSON.stringify(messages.story);
       for (const line of lines) expect(all).toContain(line);
     }
+  });
+});
+
+describe('the Sootkit nobody asked', () => {
+  const LANGUAGE_IDS = Object.keys(LANGUAGES) as Language[];
+  /** The story up to here, with Tobin beaten and nothing said to the Sootkit, except for `answer`. */
+  const upTo = (last: Flag, ...answer: Flag[]) => {
+    const settled: Flag[] = ['sootkitAsked', 'sootkitLeft'];
+    return after(...everyFlagBefore(last).filter((flag) => !isAside(flag) && !settled.includes(flag)), last, 'beatTobin', ...answer);
+  };
+  const placesOf = (state: { flags: Flags }) => (['sootkit', 'sootkitHome'] as const).flatMap((id) => whereIs(id, state)?.map ?? []);
+
+  it('waits in the square until the others have their pacts back, and then goes up the hill by itself', () => {
+    // Not a word to it, or "Say nothing yet". The game can't tell them apart, and shouldn't.
+    const [wait] = talkTo('sootkit', upTo('chapterTwoDone')).choice!.options;
+    expect([wait!.sets, wait!.then]).toEqual([undefined, undefined]);
+    for (const last of ['inTallow', 'chapterTwoDone', 'highSeen', 'catLeft', 'pimAnswered'] as const) expect(placesOf(upTo(last)), last).toEqual(['tallow']);
+    expect(placesOf(upTo('tobinAnswered'))).toEqual(['highMeadow']);
+    // Everybody is there that night. Nobody was ordered to come, and this one least of all.
+    expect(placesOf(upTo('adelaAnswered'))).toEqual(['dam']);
+    for (const last of ['damMended', 'letterOpened', 'wayDownDone'] as const) expect(placesOf(upTo(last)), last).toEqual(['highMeadow']);
+  });
+
+  it('is never in two places, and never in none unless it is with you', () => {
+    for (const last of FLAGS.slice(FLAGS.indexOf('sootkitLeft') + 1, FLAGS.indexOf('wayDownDone') + 1)) {
+      expect(placesOf(upTo(last)), `${last}, nothing said`).toHaveLength(1);
+      expect(placesOf(upTo(last, 'sootkitLeft')), `${last}, sent away`).toHaveLength(1);
+      expect(placesOf(upTo(last, 'sootkitAsked')), `${last}, asked`).toHaveLength(0);
+    }
+  });
+
+  it('can be walked up to, and still only wants to be asked', () => {
+    const square = MAPS.echoCave.exits.find((exit) => exit.to === 'highMeadow')!.arrive;
+    for (const last of ['tobinAnswered', 'letterOpened'] as const) {
+      expect(findPath(square, NPCS.sootkitHome.cell, onFoot(upTo(last), 'highMeadow')), last).toBeDefined();
+      for (const language of LANGUAGE_IDS) {
+        setLanguage(language);
+        const state = upTo(last);
+        const { pacts, upHere } = t().story;
+        const talk = talkTo('sootkitHome', state);
+        expect(talk.lines).toEqual(upHere.sootkitAlone);
+        // It isn't recruited behind your back, and it doesn't count your visits: that is for whoever has something to make up for.
+        expect([talk.sets, talk.then, talk.visit]).toEqual([undefined, undefined, undefined]);
+        expect(talk.choice!.options.map(({ label, sets, then }) => [label, sets, then])).toEqual([[pacts.wait.label, undefined, undefined], [pacts.ask.label, 'sootkitAsked', 'sootkitJoins']]);
+        state.flags.sootkitAsked = true;
+        expect(placesOf(state)).toEqual([]);
+      }
+    }
+  });
+
+  it('is not the one you sent away, which takes nine visits', () => {
+    for (const language of LANGUAGE_IDS) {
+      setLanguage(language);
+      const talk = talkTo('sootkitHome', upTo('tobinAnswered', 'sootkitLeft'));
+      expect(talk.lines).toEqual(t().story.upHere.sootkit);
+      expect(talk.choice).toBeUndefined();
+      expect(talk.visit).toEqual({ friend: 'sootkit', joins: false });
+      expect(t().story.upHere.sootkitAlone).not.toEqual(t().story.upHere.sootkit);
+      expect(talkTo('sootkitHome', upTo('adelaAnswered')).lines).toEqual(t().later.dam.crowd.sootkitHome);
+    }
+  });
+
+  it('has moved in old saves, too, whatever you had told it', () => {
+    /** Before chapter seven, and before anybody counted visits. */
+    const saved = (...answer: Flag[]) => {
+      const { visits: _visits, surprises: _surprises, flags, ...old } = upTo('letterOpened', ...answer);
+      return JSON.parse(JSON.stringify({ ...old, version: 19, flags: Object.fromEntries(Object.entries(flags).filter(([flag]) => !/^befriended/.test(flag))) }));
+    };
+    expect(placesOf(migrate(saved())!)).toEqual(['highMeadow']);
+    expect(talkTo('sootkitHome', migrate(saved())!).choice!.options).toHaveLength(2);
+    expect(talkTo('sootkitHome', migrate(saved('sootkitLeft'))!).visit).toBeDefined();
+    expect(placesOf(migrate(saved('sootkitAsked'))!)).toEqual([]);
   });
 });
 

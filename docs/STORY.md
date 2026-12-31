@@ -281,6 +281,10 @@ creature in the game that the player can lose by assuming, and there are two kin
 No Sootkit lives anywhere else in the valley. One that you lost can be found again in chapter three. It has no number on it any more, and it
 moves over to make room for you. It doesn't get up. Not the first time.
 
+You can also walk away without saying anything. Then it goes on waiting in the square until Tobin gives the other eight their pacts back, in chapter
+five. After that it makes up its own mind, and goes up to the High Meadow. Nobody sent it, so there is nothing to make up for: it still has both
+halves of its pact, and is still waiting for the same question.
+
 **Adela Ferrow** stands by the top gate, with her back to you. She has a prophecy: with the first snow,
 every creature returns to its post. Signed, A. Ferrow. Prophecies don't usually come signed. She keeps looking up the hill, towards the dam. "You're the hero. That makes it a quest." She
 has a seal for that, and she uses it. You put the prophecy in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
