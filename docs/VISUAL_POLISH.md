@@ -1011,3 +1011,7 @@ movement, recoil and blink poses. Register the nine cells to a shared ground lin
 in every pose, preview the actual atlas in battle and at stamp size, then refresh the bestiary manifest and the
 affected screenshots before committing the next group. Preserve distinctive expression, silhouette and identifying
 props rather than changing the whole bestiary at once.
+
+## Seasonal vegetation
+
+The [vegetation polish comparison](VEGETATION_POLISH.md) records the new curved grass, reeds and wheat, seasonal pigments, rooted movement and before/after captures in both views.
