@@ -1,7 +1,7 @@
 :root {
   --ink: #131b3c;
-  --light: #f4f6ff;
-  --faint: #c3cdee;
+  --light: #f7f2e7;
+  --faint: #c8d4dc;
   --paper: #fdf6e3;
   --red: #e2564c;
   --blue: #3f74c8;
@@ -12,8 +12,11 @@
   --text: 20px;
   --note: calc(var(--text) * 0.8);
   /* The windows: the sky just after sunset, with a pale rim. Solid enough to read on, whatever goes on behind them. */
-  --window: linear-gradient(168deg, #35579ff5, #22387cf7 38%, #151f4ffa);
-  --rim: inset 0 0 0 2px #eef3ff, inset 0 0 0 4px #1a265c99, inset 0 3px 10px 3px #ffffff24, 0 6px 22px #0a102a80;
+  --window: linear-gradient(155deg, #30475bf9 0%, #23394efb 42%, #14253afb 100%);
+  --brass: #c9ab70;
+  /* The same ink, but nothing shows through: for a button that stays put while a page scrolls behind it. */
+  --solid: #1c3044;
+  --rim: inset 0 0 0 1px #e1c994, inset 0 0 0 3px #172638, inset 0 0 0 4px #987c493d, 0 6px 24px #0a102a99;
   --round: 14px;
   /* Three times a thumb. */
   --pad: 164px;
@@ -36,7 +39,7 @@ html, body {
   overflow: hidden;
   background: #2c5a45;
   color: var(--light);
-  font: 500 var(--text)/1.3 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  font: 500 var(--text)/1.3 'Atkinson Hyperlegible Next', 'Open Sans', Arial, system-ui, sans-serif;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -92,13 +95,24 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 }
 .party { display: flex; flex-wrap: wrap; gap: 6px; }
 .member {
-  min-width: 122px;
-  min-height: 44px;
-  padding: 5px 11px 8px;
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: 7px;
+  width: clamp(132px, 13vw, 157px);
+  min-height: 54px;
+  padding: 6px 9px;
   text-align: left;
   font-size: var(--note);
   line-height: 1.3;
 }
+.member .frame { display: block; grid-row: 1 / 4; width: 35px; height: 35px; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #829da8, #23394e 75%); }
+.member .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.member.out .frame { filter: grayscale(1) brightness(0.6); }
+.member[aria-current] { outline: 2px solid var(--gold); outline-offset: -2px; }
+.member.crowned .frame { background: radial-gradient(circle at 50% 35%, #ffe08a, #7a3f1c 80%); }
+.member .bar { grid-column: 2; margin-top: 2px; }
 .member .line { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
 .member .name { overflow: hidden; text-overflow: ellipsis; }
 .member .level { color: var(--gold); font-weight: 700; }
@@ -212,8 +226,8 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   min-height: 52px;
   padding: 6px 12px 7px;
   border-radius: 10px;
-  background: linear-gradient(#ffffff26, #ffffff0d);
-  box-shadow: inset 0 0 0 1px #ffffff59;
+  background: linear-gradient(155deg, #e1dbc21b, #b6c4ca0a);
+  box-shadow: inset 0 0 0 1px #b8b2a34d;
   text-align: left;
   line-height: 1.2;
 }
@@ -222,13 +236,24 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .choices button:disabled { opacity: 0.5; cursor: default; }
 .choices .active { background: linear-gradient(#7fe0a04d, #3fae6a33); box-shadow: inset 0 0 0 1px #a5f0b8; }
 /* The way out is always in the same place, and never the biggest thing there. */
-.choices .back { grid-column: 1 / -1; min-height: 44px; padding-block: 3px; background: none; text-align: center; }
+.choices .back { grid-column: 1 / -1; min-height: 44px; padding-block: 3px; background: none; color: var(--faint); text-align: center; }
 /* Except next to five moves, where there is exactly one place left. */
 .choices.rows .back:nth-child(6) { grid-column: auto; min-height: 52px; }
 .choices .slim { grid-column: 1 / -1; }
 .choices .crowned { background: linear-gradient(168deg, #a8762f8c, #4a2c6480); box-shadow: inset 0 0 0 2px #ffe08a, 0 0 12px #ffcf5a59; }
 .choices.roster .crowned .frame { background: radial-gradient(closest-side, #ffd35c80, transparent); }
 .choices small { display: block; white-space: pre-line; margin-top: 1px; color: var(--faint); font-size: var(--note); }
+
+/* The Guild's register: familiar symbols over a quiet, readable surface. */
+.choices.navigation button:not(.back) { padding: 9px 10px 9px 44px; }
+.choices.navigation .nav-icon::before { content: ''; position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; background: var(--brass); clip-path: var(--icon); translate: 0 -50%; scale: 1.35; transform-origin: center; }
+.choices.navigation .nav-icon:is(:hover, :focus-visible)::before { background: var(--gold); }
+.choices.navigation .nav-icon:disabled::before { background: var(--faint); }
+.choices.navigation .back { border-top: 1px solid #c9ab7050; box-shadow: none; }
+@media (max-width: 560px) {
+  .choices.navigation button:not(.back) { padding: 8px 8px 8px 33px; }
+  .choices.navigation .nav-icon::before { left: 8px; scale: 1; }
+}
 
 /* An element is a crystal in its own colour. The word is always there too. */
 .choices .element { padding-left: 32px; }
@@ -265,9 +290,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 
 /* Menus that can get longer than the screen keep the way out in sight. */
 .list .back, .roster .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: #1c2b67; }
+:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: var(--solid); }
 /* Lit up, but still nothing to look through. */
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), #1c2b67; }
+:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), var(--solid); }
 
 /* Glory comes in stars. */
 .glory i, .saved i { background: linear-gradient(135deg, #fffbe0, var(--gold) 45%, #f39a2d); clip-path: var(--star); }
@@ -316,6 +341,21 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .page.unknown, .page.seen { background: #0a113066; }
 .page.unknown canvas, .page.seen canvas { filter: brightness(0) drop-shadow(0 0 3px #b9ccff99); }
 .page.unknown canvas { opacity: 0.55; }
+/* The register is a book: known creatures are painted on warm paper, and the empty places wait in ink. */
+.book { background: linear-gradient(160deg, #47443d, #292e34 65%, #1c2834); }
+.book > p { padding-bottom: 10px; border-bottom: 1px solid #c9ab7066; font-weight: 700; }
+.book .page:not(.crowned) {
+  color: #2e2933;
+  text-shadow: none;
+  background: linear-gradient(145deg, #fff5dc, #e6d5aa);
+  box-shadow: inset 0 0 0 1px #b19a6f, inset 0 0 0 3px #f6e8c1, 0 3px 8px #1119;
+  border-radius: 6px;
+}
+.book .page:not(.crowned) small, .book .page:not(.crowned) .lesson { color: #594733; }
+.book .page:not(.crowned) .frame { background: radial-gradient(ellipse at 50% 70%, #b9955644, transparent 70%); }
+.book .page:not(.crowned):is(.unknown, .seen) { background: linear-gradient(145deg, #e4d4b0, #c8b791); }
+.book .page:not(.crowned):is(.unknown, .seen) canvas { filter: brightness(0) drop-shadow(0 1px 2px #6c584466); }
+.book .page:not(.crowned).unknown canvas { opacity: 0.38; }
 
 /* You may know that they exist. That is what makes them legends. */
 .page.crowned { background: linear-gradient(168deg, #a8762f80, #3a2350cc); box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 26px #ffcf5a40; }
@@ -431,10 +471,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .sheet .might { grid-column: 1 / -1; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 0 14px; padding: 4px 10px; border-radius: 10px; background: #0a113059; }
 .sheet .might .radar { grid-row: 1 / 3; width: 100%; }
 .sheet .might > div:not(.legend) { align-self: center; }
-.sheet .might .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.sheet .might .total b + small { margin-left: 8px; }
-.sheet .might .total small { color: var(--faint); }
-.sheet .might .total b { font-size: calc(var(--text) * 1.9); line-height: 1.1; }
+.sheet .profile-summary .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.sheet .profile-summary .total b + small { margin-left: 8px; }
+.sheet .profile-summary .total small { color: var(--faint); }
+.sheet .profile-summary .total b { font-size: calc(var(--text) * 1.9); line-height: 1.1; }
 .sheet .might .line { font-size: var(--note); }
 .radar .ring { fill: none; stroke: #ffffff26; }
 .radar .peak { fill: #ffffff14; stroke: #e6ecff; stroke-width: 1.5; stroke-dasharray: 4 3; }
@@ -449,10 +489,17 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .sheet .stat b, .sheet .stat span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .sheet .stats .more { color: var(--good); }
 .sheet .stats .less { color: var(--bad); }
+.sheet .profile-summary { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 12px; border-radius: 8px; border: 1px solid #c9ab7055; background: #0a162b60; }
+.sheet .profile-summary .total { margin: 0; min-height: 0; }
+.sheet .profile-toggle { min-height: 44px; padding: 8px 12px; border-radius: 7px; color: var(--gold); background: #ffffff10; box-shadow: inset 0 0 0 1px #c9ab7073; font-size: var(--note); text-align: left; }
+.sheet .profile-toggle::after { content: '▸'; margin-left: 9px; }
+.sheet .profile-toggle[aria-expanded=true]::after { content: '▾'; }
+.sheet .profile-toggle:hover { background: #ffffff1a; }
+.sheet .profile-details { grid-column: 1 / -1; display: grid; gap: 10px; }
 .sheet .note, .sheet .choices { grid-column: 1 / -1; margin: 0; }
-/* What a stat is for has to be in sight while you press them, so it stays at the bottom, together with the way out. */
+/* The explanation sits with the statistics; the way out is always visible. */
 .sheet .note { min-height: 2.6em; color: var(--faint); font-size: var(--note); }
-.sheet .choices { padding-top: 6px; background: #17245a; box-shadow: 0 -8px 10px #17245a; }
+.sheet .choices { padding-top: 6px; background: #172a3d; box-shadow: 0 -8px 10px #172a3d; }
 
 /* A new level. Whatever took a leap gets a star. A name never gives way to a number: if the text is too large for two columns, there is one. */
 .panel p:has(+ .gains) { min-height: 0; }
@@ -472,6 +519,41 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .card .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
 .card .back { background: none; box-shadow: inset 0 0 0 2px #23263a; color: #23263a; }
 .card button:focus-visible { outline-color: #2f5f9e; }
+
+/* The cover of the book, in the same ink and brass as the Guild. The squire is the game's own painted model. */
+#ui:has(> .opening) :is(.hud, .goal, .pad, .press, .undo) { visibility: hidden; }
+.card.opening {
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  width: min(580px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: clamp(20px, 5vh, 40px);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 10%, #425567 0%, #23394e 45%, #14253a 92%);
+  box-shadow: inset 0 0 0 1px #e1c994, inset 0 0 0 6px #14253a, inset 0 0 0 7px #c9ab7080, 0 10px 60px #060e20b3, 0 0 0 100vmax #131b3cbf;
+  color: var(--light);
+}
+.opening-mark { width: clamp(100px, 22vh, 172px); aspect-ratio: 1; display: grid; place-items: center; border: 2px solid #dcbf80; border-radius: 50%; background: radial-gradient(circle at 50% 34%, #f8e9ae, #9b7750 78%); box-shadow: inset 0 0 0 5px #23263a44, 0 0 24px #dcbf8033; }
+.opening-mark canvas { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 5px #18202b66); }
+.opening-words { width: 100%; }
+.opening h1 { margin: 0 0 8px; color: #ffe4a3; font: 700 clamp(38px, 7.5vw, 66px)/1.01 Georgia, serif; text-wrap: balance; text-shadow: 0 3px 0 #111e32; }
+.opening p { margin: 0; }
+.opening .opening-subtitle { color: #dce5e6; font-size: calc(var(--text) * 0.9); font-style: italic; }
+.opening .opening-call { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid #c9ab7066; color: #f0d7a1; font-size: calc(var(--text) * 0.85); font-weight: 700; letter-spacing: 0.05em; text-wrap: balance; }
+.opening button { margin: 6px 0 0; background: linear-gradient(155deg, #f8e0a5, #c9ab70); color: #182b3c; font-weight: 700; min-width: min(240px, 100%); }
+.opening button:focus-visible { outline-color: #fff3cc; outline-offset: 4px; }
+@media (max-height: 430px) {
+  .card.opening { grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; padding: 18px 24px; }
+  .opening-mark { grid-row: 1 / 3; width: min(26vw, 132px); }
+  .opening h1 { font-size: clamp(28px, 6vw, 48px); }
+  .opening .opening-call { margin-top: 10px; padding-top: 8px; }
+  .opening .foot { grid-column: 2; }
+}
 
 /* Paper you hold in your hand. No bunting: these were never meant to be looked at by many people. */
 .paper { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; padding: 26px 26px 20px; background: linear-gradient(100deg, #0000 48%, #7c6a4a1c 49.5%, #0000 51%), linear-gradient(#fdf6e3, #f3e7c8); }
@@ -506,10 +588,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 /* What to do next can wait until you have decided what to do now. */
 #ui:has(> .menu, > .card) .goal { visibility: hidden; }
 
-:is(.member, .tools) .short, .member .frame { display: none; }
+:is(.member, .tools) .short { display: none; }
 
 /* A place that nobody else can take. */
-.member.gone { display: grid; place-items: center; background: linear-gradient(to top right, #0000 48.5%, #ffffff80 49.5% 50.5%, #0000 51.5%), #151f4f99; box-shadow: inset 0 0 0 2px #ffffff59; color: var(--faint); text-align: center; pointer-events: none; }
+.member.gone { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; place-items: center; background: linear-gradient(to top right, #0000 48.5%, #ffffff80 49.5% 50.5%, #0000 51.5%), #151f4f99; box-shadow: inset 0 0 0 2px #ffffff59; color: var(--faint); text-align: center; pointer-events: none; }
 
 /* One night on the dam. */
 .plate.watch { left: 50%; top: 10px; translate: -50% 0; width: min(520px, calc(100% - 16px)); padding: 9px 16px 11px; }
@@ -652,7 +734,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 @media (max-width: 560px), (max-height: 500px) {
   .hud { inset: 8px 8px auto; align-items: center; gap: 6px 8px; --face: min(38px, calc((100vw - 156px) / 6)); }
   .party { flex-wrap: nowrap; gap: 5px; }
-  .member { --ring: #6fd078; flex: none; position: relative; width: var(--face); min-width: 0; height: var(--face); min-height: 0; padding: 3px; border-radius: 50%; background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px var(--ink), 0 2px 7px #0a102a99; }
+  .member { --ring: #6fd078; display: block; flex: none; position: relative; width: var(--face); min-width: 0; height: var(--face); min-height: 0; padding: 3px; border-radius: 50%; background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px var(--ink), 0 2px 7px #0a102a99; }
   .member.crowned { background: conic-gradient(var(--ring) var(--left), #0c1334 0); box-shadow: 0 0 0 1.5px #ffd35c, 0 0 9px #ffcf5a99; }
   .member.mid { --ring: #f0b040; }
   .member.low { --ring: #ee5a4e; }
@@ -661,7 +743,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .member.out .frame { filter: grayscale(1) brightness(0.6); }
   .member .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
   .member :is(.line, .bar, .long), .tools .long { display: none; }
-  .member.gone { background: linear-gradient(to top right, #0000 47%, #ffffff80 48% 52%, #0000 53%), #151f4f99; box-shadow: inset 0 0 0 1.5px #ffffff59; }
+  .member.gone { display: block; background: linear-gradient(to top right, #0000 47%, #ffffff80 48% 52%, #0000 53%), #151f4f99; box-shadow: inset 0 0 0 1.5px #ffffff59; }
   .tools { flex: none; flex-wrap: nowrap; gap: 6px; margin-left: auto; }
   .tools button { position: relative; min-width: 38px; min-height: 38px; padding: 2px 9px; border-radius: 12px; font-size: 14px; }
   .tools .short { display: block; }

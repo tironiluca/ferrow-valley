@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { growth, MAX_LEVEL } from '../src/core/formulas.ts';
 import type { SpeciesId, Stats } from '../src/core/types.ts';
 import { LESSONS_FOR_A_LEAP, teaches } from '../src/core/practice.ts';
@@ -6,6 +6,7 @@ import { mortalBest, rootOf, SPECIES, stageOf, totalOf } from '../src/data/creat
 import { beast, isBeast, type LegendId } from '../src/data/legends.ts';
 import { hauntsOf, LEGENDARY } from '../src/data/map.ts';
 import { en } from '../src/text/en.ts';
+import { ILLUSTRATED_SPECIES, isIllustratedSpecies } from '../src/art/illustrationFrames.ts';
 
 /*
  * npm run bestiary
@@ -76,6 +77,15 @@ export function bestiary(): string {
     '# Bestiary',
     `<!-- Made by scripts/bestiary.ts. Don't edit this file: change src/data/creatures.ts and run "npm run bestiary". -->`,
     `All ${ALL.length} creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.`,
+    `**Illustration progress: ${ILLUSTRATED_SPECIES.length}/${ALL.length} species with nine individually drawn frames.** ${ILLUSTRATED_SPECIES.length === ALL.length ? 'Every species has its own action atlas.' : `${ALL.length - ILLUSTRATED_SPECIES.length} retain their procedural poses for now.`} See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.`,
+    'Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).',
+    '### Illustration progress by evolution family',
+    table(['Family', 'Illustrated', 'Remaining'], [':---', ':---', ':---'], roots.map(root => {
+      const family = ALL.filter(id => rootOf(id) === root);
+      // Keep the remaining list typed for future additions even when today's registry covers all species.
+      const ready = family.filter(isIllustratedSpecies), remaining = family.filter((id): boolean => !isIllustratedSpecies(id));
+      return [SPECIES[root].name, ready.length ? ready.map(id => SPECIES[id].name).join(', ') : '—', remaining.length ? remaining.map(id => SPECIES[id].name).join(', ') : '✓ Complete'];
+    })),
     legends(),
     '## How to read it',
     [
@@ -94,7 +104,25 @@ export function bestiary(): string {
   ].join('\n\n')}\n`;
 }
 
+/** Mirror the count into hand-written guides without replacing their prose or examples. */
+export const PROGRESS_DOCS = [
+  { path: '../README.md', noun: 'species' },
+  { path: '../README.it.md', noun: 'specie' },
+  { path: '../docs/GAME_DESIGN.md', noun: 'species' },
+] as const;
+export function withIllustrationProgress(text: string, noun: string): string {
+  const pattern = /<!-- bestiary-progress -->.*?<!-- \/bestiary-progress -->/g;
+  if (Array.from(text.matchAll(pattern)).length !== 1) throw new Error('Expected exactly one bestiary-progress marker');
+  return text.replace(pattern, `<!-- bestiary-progress -->**${ILLUSTRATED_SPECIES.length}/${ALL.length} ${noun}**<!-- /bestiary-progress -->`);
+}
+
 if (import.meta.main ?? process.argv[1]?.endsWith('bestiary.ts')) {
   writeFileSync(new URL('../docs/BESTIARY.md', import.meta.url), bestiary());
-  console.log(`docs/BESTIARY.md: ${ALL.length} creatures.`);
+  for (const { path, noun } of PROGRESS_DOCS) {
+    const file = new URL(path, import.meta.url);
+    const previous = readFileSync(file, 'utf8');
+    const current = withIllustrationProgress(previous, noun);
+    if (previous !== current) writeFileSync(file, current);
+  }
+  console.log(`docs/BESTIARY.md: ${ALL.length} creatures, ${ILLUSTRATED_SPECIES.length} illustrated; guide counts synced.`);
 }

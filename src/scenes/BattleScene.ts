@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BATTLERS } from '../art/battlers.ts';
+import { hasIllustration, prepareIllustrationActions } from '../art/illustrations.ts';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, savesUp, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
@@ -8,7 +9,7 @@ import { evenGifts, gradeOf, type Grade } from '../core/gifts.ts';
 import { movesOf } from '../core/moves.ts';
 import { pick } from '../core/rng.ts';
 import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type Stats, type VowKind, type Want } from '../core/types.ts';
-import { VOWS, SPECIES } from '../data/creatures.ts';
+import { VOWS, SPECIES, stageOf } from '../data/creatures.ts';
 import { inFight, isForOne, ITEM_EFFECTS } from '../data/items.ts';
 import { t } from '../text/index.ts';
 import type { Sky } from '../data/map.ts';
@@ -16,7 +17,9 @@ import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
 import { isBeast, type LegendId } from '../data/legends.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
 import { Backdrop } from './Backdrop.ts';
+import { LivingCreature } from './Actors.ts';
 import { calm, pageSize, usePageSize } from './screen.ts';
+import { idleStretch } from './battlePresentation.ts';
 import { Strikes, type Spot } from './Strikes.ts';
 
 /** What the overworld hands over when a battle starts. */
@@ -70,6 +73,7 @@ export class BattleScene extends Phaser.Scene {
   private foe!: SpeciesId;
   private grades: Record<Side, Grade> = { wild: 'C', ally: 'C' };
   private sprites!: Record<Side, Phaser.GameObjects.Image>;
+  private living: Partial<Record<Side, LivingCreature>> = {};
   private auras!: Record<Side, Phaser.GameObjects.Image>;
   private flicker = 0;
   /** One close-up per attack is enough. */
@@ -79,6 +83,10 @@ export class BattleScene extends Phaser.Scene {
   private blow: { side: Side; move: Move; glory: number } | undefined;
   private shadows!: Record<Side, Phaser.GameObjects.Image>;
   private backdrop!: Backdrop;
+  private ready = false;
+  private stageEpoch = 0;
+  /** Only while waiting for the player, never while a move is being animated. */
+  private idleBase: Record<Side, { x: number; y: number; age: number }> | undefined;
 
   constructor(ui: Ui) {
     super('battle');
@@ -86,12 +94,27 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create(data: BattleData): void {
+    this.ready = false;
+    this.idleBase = undefined;
+    this.living = {};
     this.lessons = { ...data.lessons };
     this.onLesson = data.onLesson;
     this.state = startBattle(data.party, data.wild, data.setup);
     this.foe = data.wild.species;
     this.tell = this.newTell();
+    const epoch = ++this.stageEpoch;
+    this.events.once('shutdown', () => {
+      this.stageEpoch++;
+      this.ready = false;
+      this.scale.off('resize', this.layout, this);
+      clearStage(this);
+    });
+    void this.openStage(data, epoch);
+  }
 
+  private async openStage(data: BattleData, epoch: number): Promise<void> {
+    await prepareIllustrationActions([this.state.wild.species, activeOf(this.state).species]);
+    if (epoch !== this.stageEpoch) return;
     usePageSize(this);
     this.backdrop = new Backdrop(this, data.sky);
     this.strikes = new Strikes(this);
@@ -103,10 +126,7 @@ export class BattleScene extends Phaser.Scene {
     this.dress('wild', this.state.wild);
     this.dress('ally', activeOf(this.state));
     this.scale.on('resize', this.layout, this);
-    this.events.once('shutdown', () => {
-      this.scale.off('resize', this.layout, this);
-      clearStage(this);
-    });
+    this.ready = true;
 
     if (!calm()) this.time.addEvent({ delay: AURA_MS, loop: true, callback: () => this.burn() });
 
@@ -122,9 +142,18 @@ export class BattleScene extends Phaser.Scene {
 
   /** The light belongs to its creature, so it goes wherever the creature goes. */
   override update(now: number): void {
+    if (!this.ready) return;
     this.backdrop.move(now);
+    const quiet = calm();
     for (const side of SIDES) {
-      const { x, y, scaleX, scaleY, angle, alpha } = this.sprites[side];
+      const sprite = this.sprites[side];
+      const base = this.idleBase?.[side];
+      if (base && sprite.alpha > 0) {
+        this.living[side]?.live(now);
+        const stretch = idleStretch(now, base.age, side === 'ally' ? 0 : 0.37, quiet || hasIllustration(this.speciesOf(side)));
+        sprite.setScale(base.x * stretch.x, base.y * stretch.y);
+      }
+      const { x, y, scaleX, scaleY, angle, alpha } = sprite;
       this.auras[side].setPosition(x, y).setScale(scaleX * AURA_SCALE, scaleY * AURA_SCALE).setAngle(angle).setAlpha(alpha * 0.9);
     }
   }
@@ -136,9 +165,11 @@ export class BattleScene extends Phaser.Scene {
   /** Puts somebody on the stage. Every picture has its own size, so the feet have to be found again. */
   private dress(side: Side, creature: Creature): void {
     const { species } = creature;
+    this.living[side]?.release();
     const key = battler(this, species, side === 'ally');
     this.grades[side] = gradeOf(creature);
     this.sprites[side].setTexture(key).setOrigin(0.5, feetOf(this, key)).setData('species', species);
+    this.living[side] = new LivingCreature(this, this.sprites[side], species, side === 'ally', false, side === 'ally' ? 13 : 29);
     this.glow(side);
   }
 
@@ -235,7 +266,7 @@ export class BattleScene extends Phaser.Scene {
     // One lesson per battle. Glory comes first, then this.
     if (!this.lessons.boost && softSpot(this.state.wild)) await this.teach('stats', t().battle.statsLesson);
     while (!isOver(this.state)) {
-      const { state, events } = step(this.state, await this.askAction(), Math.random);
+      const { state, events } = step(this.state, await this.breatheWhileChoosing(), Math.random);
       for (const event of events) await this.play(event, state);
       this.state = state;
       this.sizeUp();
@@ -277,6 +308,30 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------- choosing
+
+  /** Remember the layout, not the last animated frame, and restore it before the next action. */
+  private rememberIdle(): void {
+    const base = (side: Side) => {
+      const sprite = this.sprites[side];
+      const species = this.speciesOf(side);
+      return { x: sprite.scaleX, y: sprite.scaleY, age: SPECIES[species].legendary ? 3 : stageOf(species) };
+    };
+    this.idleBase = { ally: base('ally'), wild: base('wild') };
+  }
+
+  private async breatheWhileChoosing(): Promise<BattleAction> {
+    this.rememberIdle();
+    try {
+      return await this.askAction();
+    } finally {
+      if (this.idleBase) for (const side of SIDES) {
+        const base = this.idleBase[side];
+        this.living[side]?.rest();
+        this.sprites[side].setScale(base.x, base.y);
+      }
+      this.idleBase = undefined;
+    }
+  }
 
   private async askAction(): Promise<BattleAction> {
     if (this.state.phase === 'mustSwitch') return (await this.askSwitch(t().battle.whoNext, false))!;
@@ -481,7 +536,7 @@ export class BattleScene extends Phaser.Scene {
         if (event.drained) await this.magic((s) => s.drain(this.spot(event.side === 'ally' ? 'wild' : 'ally'), this.spot(event.side), event.drained!));
         this.ui.setHp(event.side, event.hp);
         void this.magic((s) => s.bless(this.spot(event.side), 'moss'));
-        await this.tween({ targets: this.sprites[event.side], y: '-=10', duration: 140, yoyo: true, repeat: 1 });
+        await this.groundedReaction(event.side, false);
         return this.ui.announce(text.heals(who(event.side)));
       case 'grit':
         return this.ui.announce(text.grit(who('ally')));
@@ -522,7 +577,9 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.gainsGlory(event.amount));
       case 'brace':
         void this.magic((s) => s.shield(this.spot(event.side), 'iron'));
-        await this.tween({ targets: this.sprites[event.side], scaleY: '*=0.85', duration: 110, yoyo: true });
+        this.living[event.side]?.pose('guard');
+        await this.wait(260);
+        this.living[event.side]?.rest();
         return this.ui.announce(text.digsIn(who(event.side)));
       case 'foeGlory':
         this.ui.showFoeGlory(event.held);
@@ -543,6 +600,7 @@ export class BattleScene extends Phaser.Scene {
         if (event.side === 'ally') return this.ui.announce(text.allyFaints(who('ally')));
         return this.ui.announce(next.foe === 'pact' ? text.backInLine(who('wild')) : next.foe === 'rival' ? text.concedes(who('wild')) : text.wildFaints(who('wild')));
       case 'nextFoe':
+        await prepareIllustrationActions([this.speciesOf('ally'), event.creature.species]);
         this.foe = event.creature.species;
         this.state = { ...this.state, wild: event.creature };
         this.tell = this.newTell();
@@ -555,6 +613,7 @@ export class BattleScene extends Phaser.Scene {
         return this.tellBlinks();
       case 'switchIn': {
         const creature = this.state.party[event.index]!;
+        await prepareIllustrationActions([this.foe, creature.species]);
         this.dress('ally', creature);
         this.layout();
         this.showMine(creature, this.state.glory);
@@ -619,12 +678,27 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(380);
     if (accepted) {
       this.tweens.add({ targets: vow, y: wild.y - wild.displayHeight / 2, scale: 0, duration: 240 });
-      await this.tween({ targets: wild, y: '-=26', duration: 150, yoyo: true, repeat: 1, ease: 'Quad.out' });
+      await this.groundedReaction('wild', true);
     } else {
       await this.tween({ targets: vow, x: ally.x + ally.displayWidth, y: ally.y, angle: -200, alpha: 0, duration: 380, ease: 'Quad.in' });
     }
     vow.destroy();
     await verdict();
+  }
+
+  /** Relief is a long breath; agreement is a small bow. Neither lifts the creature off the stage. */
+  private async groundedReaction(side: Side, bow: boolean): Promise<void> {
+    if (calm()) return this.wait(90);
+    const sprite = this.sprites[side];
+    await this.tween({
+      targets: sprite,
+      scaleY: sprite.scaleY * (bow ? 0.965 : 1.025),
+      angle: sprite.angle + (bow ? (side === 'ally' ? 3 : -3) : 0),
+      duration: bow ? 220 : 240,
+      hold: 60,
+      yoyo: true,
+      ease: 'Sine.inOut',
+    });
   }
 
   /** Where somebody stands, and how big they are without the empty space around them. */
@@ -648,15 +722,36 @@ export class BattleScene extends Phaser.Scene {
     const [attacker, target] = side === 'ally' ? [this.sprites.ally, this.sprites.wild] : [this.sprites.wild, this.sprites.ally];
     const [from, to] = [this.spot(side), this.spot(side === 'ally' ? 'wild' : 'ally')];
     const home = { x: attacker.x, y: attacker.y };
+    const actor = this.living[side];
+    const other = this.living[side === 'ally' ? 'wild' : 'ally'];
     if (glory > 0) await this.strikes.charge(from, move.element, glory);
     const close = UP_CLOSE.has(gestureOf(move.id));
-    const reach = close ? 0.42 : 0.07;
-    await this.tween({ targets: attacker, x: home.x - (to.x - from.x) * 0.06, duration: 90, ease: 'Quad.out' });
-    await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: close ? 110 : 80, ease: 'Quad.in' });
-    if (misses) this.tweens.add({ targets: target, x: target.x + Math.sign(to.x - from.x) * to.width * 0.32, duration: 150, hold: 260, yoyo: true, ease: 'Quad.out' });
-    await this.strikes.strike(move, from, to, glory);
-    this.tweens.add({ targets: attacker, ...home, duration: 220, ease: 'Quad.out' });
-    if (misses) await this.wait(260);
+    const reach = close ? 0.42 : 0.035;
+    actor?.prepare(close ? ['ready', 'strike', 'step-left', 'step-right'] : ['ready', 'strike']);
+    if (misses) other?.prepare(['recoil']);
+    try {
+      actor?.pose('ready');
+      await this.wait(close ? 110 : 140);
+      if (close) {
+        await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, y: home.y + (to.feet - from.feet) * reach, duration: 240, ease: 'Sine.inOut', onUpdate: (tween) => actor?.walk(tween.progress) });
+      } else {
+        await this.tween({ targets: attacker, x: home.x + (to.x - from.x) * reach, duration: 90, ease: 'Sine.out' });
+      }
+      actor?.pose('strike');
+      let dodge = Promise.resolve();
+      if (misses) {
+        other?.pose('recoil');
+        dodge = this.tween({ targets: target, x: target.x + Math.sign(to.x - from.x) * to.width * 0.32, duration: 150, hold: 150, yoyo: true, ease: 'Quad.out' });
+      }
+      await this.strikes.strike(move, from, to, glory);
+      // Wait until both creatures are home before the idle loop can remember their stage layout.
+      await Promise.all([dodge, this.tween({ targets: attacker, ...home, duration: close ? 250 : 140, ease: 'Sine.inOut',
+        ...(close && { onUpdate: (tween: Phaser.Tweens.Tween) => actor?.walk(tween.progress, true) }),
+      })]);
+    } finally {
+      actor?.rest();
+      other?.rest();
+    }
   }
 
   /** A strip of comic across the screen, just before something big. It is over in under a second, so it never gets in the way. */
@@ -679,11 +774,22 @@ export class BattleScene extends Phaser.Scene {
    * Stronger hits get more of it, so you can feel the element triangle before you read about it.
    */
   private async impact(sprite: Phaser.GameObjects.Image, strength: number): Promise<void> {
+    if (calm()) {
+      // The HP bar and written feedback already convey the hit. No flash or recoil is needed.
+      await this.wait(90);
+      return;
+    }
+    const weight = Math.max(0.35, Math.min(2, strength));
+    const side = sprite === this.sprites.ally ? 'ally' : 'wild';
+    const actor = this.living[side];
+    actor?.pose('recoil');
     sprite.setTintMode(Phaser.TintModes.FILL).setTint(0xffffff);
-    if (!calm()) this.cameras.main.shake(130 * strength, 0.004 * strength * strength);
-    await this.wait(70 * strength);
+    this.cameras.main.shake(130 * weight, 0.004 * weight * weight);
+    await this.wait(70 * weight);
     sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-    await this.tween({ targets: sprite, x: '+=7', duration: 45, yoyo: true, repeat: 2 });
+    const away = side === 'ally' ? -1 : 1;
+    await this.tween({ targets: sprite, x: sprite.x + away * 6 * weight, duration: 110, ease: 'Quad.out', yoyo: true });
+    actor?.rest();
     await this.wait(120);
   }
 
@@ -753,6 +859,7 @@ export class BattleScene extends Phaser.Scene {
       this.shadows[side].setPosition(x, y).setDisplaySize(across * 0.92, own * 15).setAlpha(0.55);
       this.backdrop.patches[side].setPosition(x, y).setDisplaySize(across * 1.7, own * 34);
     }
+    if (this.idleBase) this.rememberIdle();
   }
 }
 

@@ -27,9 +27,22 @@ export interface LegendaryHunt {
   missed: number;
 }
 
-/** Some places keep up with you: `best` is the level of your strongest, and `upTo` is where that place stops. */
+/**
+ * What the sagas are good for once the legend walks beside you: whoever is rarest here turns up `rate` times as often, and everybody
+ * else makes room. If two are equally rare, both do. The rate is of the chance and not of the weight, so "twice as likely" is twice.
+ */
+export function favourRare(table: readonly EncounterRow[], rate: number): readonly EncounterRow[] {
+  const sum = (rows: readonly EncounterRow[]) => rows.reduce((total, { weight }) => total + weight, 0);
+  const least = Math.min(...table.map(({ weight }) => weight));
+  const [all, rare] = [sum(table), sum(table.filter(({ weight }) => weight === least))];
+  if (rate <= 1 || rare === all) return table;
+  const wanted = Math.min(all, rare * rate);
+  return table.map((row) => ({ ...row, weight: row.weight * (row.weight === least ? wanted / rare : (all - wanted) / (all - rare)) }));
+}
+
+/** Some places keep up with you: `ready` represents the travelling party, and `upTo` is the adaptive scaling limit. */
 export interface KeepingUp {
-  best: number;
+  ready: number;
   upTo: number;
 }
 
@@ -41,12 +54,15 @@ export function rollWild(
   rng: Rng,
   keepingUp?: KeepingUp,
 ): { species: SpeciesId; level: number } {
-  if (hunt && rng() < legendaryChance(hunt.missed, m)) return { species: hunt.species, level: Math.max(hunt.level, (keepingUp?.best ?? 0) - 1) };
+  if (hunt && rng() < legendaryChance(hunt.missed, m)) {
+    const scaled = keepingUp ? Math.min(keepingUp.upTo, keepingUp.ready - 1) : hunt.level;
+    return { species: hunt.species, level: Math.max(hunt.level, scaled) };
+  }
   const row = pickWeighted(table, rng);
   const usual = between(row.min, row.max, rng);
   if (!keepingUp) return { species: row.species, level: usual };
   // A little below you, so that a tired team can still walk home.
-  const level = Math.max(usual, Math.min(keepingUp.upTo, keepingUp.best - between(1, 5, rng)));
+  const level = Math.max(usual, Math.min(keepingUp.upTo, keepingUp.ready - between(1, 5, rng)));
   return { species: level > row.max ? grownFor(row.species, level, rng) : row.species, level };
 }
 

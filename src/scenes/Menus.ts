@@ -1,4 +1,4 @@
-import { itemPicture, personFace, portrait, scrollPicture, stamp } from '../art/textures.ts';
+import { itemPicture, personFace, pagePortrait, scrollPicture, stamp } from '../art/textures.ts';
 import { MAX_SPEND } from '../core/battle.ts';
 import { awake, bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, promiseOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
 import { leapChances, leapsAt, leapsOf, LESSONS_FOR_A_LEAP, MOST_TRAINING, teaches, TRAINING, untrained } from '../core/practice.ts';
@@ -24,7 +24,7 @@ import { TREASURES } from '../data/treasures.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, TAUGHT, WONDER_IDS, type TaughtId, type WonderId } from '../data/wonders.ts';
 import { canKeep, fromText, isSaved, keep, slotAt, SLOT_IDS, type Slot, type SlotId } from '../saves.ts';
-import { asText, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
+import { asText, legendJoined, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
 import type { Option, Ui } from '../ui/ui.ts';
 import { copyText } from '../ui/clipboard.ts';
@@ -99,26 +99,26 @@ export class Menus {
       const text = t().menu;
       const held = ITEMS.reduce((sum, id) => sum + items[id], 0);
       const choice = await this.ui.choose(`${text.vows(vows)} ${text.nails(nails, flags.metSmith)}`, [
-        { label: text.team, detail: text.teamDetail, value: 'team' as const },
-        { label: text.satchel, detail: text.satchelDetail(held), disabled: held === 0, value: 'satchel' as const },
+        { label: text.team, detail: text.teamDetail, icon: 'team', value: 'team' as const },
+        { label: text.satchel, detail: text.satchelDetail(held), disabled: held === 0, icon: 'items', value: 'satchel' as const },
         {
           label: text.skills,
           detail: this.hasHandbook ? text.skillsDetail(skills.points) : text.noHandbook,
           active: this.toSpend() > 0,
           disabled: !this.hasHandbook,
-          value: 'skills' as const,
+          icon: 'skills', value: 'skills' as const,
         },
-        { label: text.wonders, detail: text.wondersDetail(WONDER_IDS.filter((id) => knows(id, this.session)).length, WONDER_IDS.length), value: 'wonders' as const },
-        { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), value: 'book' as const },
-        { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), value: 'progress' as const },
-        { label: text.chart, detail: text.chartDetail, value: 'chart' as const },
-        { label: text.guide, detail: text.guideDetail, value: 'guide' as const },
-        { label: text.save, detail: text.saveDetail, value: 'save' as const },
-        { label: text.load, detail: text.loadDetail, value: 'load' as const },
-        { label: text.language, detail: LANGUAGES[language()], value: 'language' as const },
-        { label: text.pad, detail: this.ui.hasPad ? text.padShown : text.padHidden, value: 'pad' as const },
+        { label: text.wonders, detail: text.wondersDetail(WONDER_IDS.filter((id) => knows(id, this.session)).length, WONDER_IDS.length), icon: 'wonders', value: 'wonders' as const },
+        { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), icon: 'book', value: 'book' as const },
+        { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), icon: 'progress', value: 'progress' as const },
+        { label: text.chart, detail: text.chartDetail, icon: 'elements', value: 'chart' as const },
+        { label: text.guide, detail: text.guideDetail, icon: 'guide', value: 'guide' as const },
+        { label: text.save, detail: text.saveDetail, icon: 'save', value: 'save' as const },
+        { label: text.load, detail: text.loadDetail, icon: 'load', value: 'load' as const },
+        { label: text.language, detail: LANGUAGES[language()], icon: 'language', value: 'language' as const },
+        { label: text.pad, detail: this.ui.hasPad ? text.padShown : text.padHidden, icon: 'controls', value: 'pad' as const },
         { label: t().common.close, back: true, value: undefined },
-      ]);
+      ], { navigation: true });
       if (choice === 'team') await this.openTeam();
       else if (choice === 'satchel') {
         if (await this.openSatchel()) return;
@@ -631,7 +631,7 @@ export class Menus {
       name: t().common.creature(species, level),
       about: `${text.element(SPECIES[species].element)} ${t().jobs[species]}`,
       matchups: text.matchups(BEATS[SPECIES[species].element], fearsOf(SPECIES[species].element)),
-      picture: portrait(species),
+      picture: pagePortrait(species),
       grade,
       ...(SPECIES[species].legendary && { legend: here < 1 && wakes ? t().legends.counting(Math.round(here * 100), wakes.by) : t().legends.total(totalOf(species), Math.round(mortalBest())) }),
       verdict: species === 'lancelynx' ? text.squire : text.verdicts[grade],
@@ -817,7 +817,7 @@ export class Menus {
               label: t().skills[id].name,
               pips: { now: rank, max: maxRank(id) },
               aside: inUse ? text.inUse : canImprove(book, id) ? text.price(price!) : '',
-              detail: t().skills[id].detail(Math.max(1, rank)),
+              detail: this.skillText(id).detail(Math.max(1, rank)),
               active: inUse,
               value: id,
             };
@@ -853,15 +853,22 @@ export class Menus {
     }
   }
 
+  /** What a skill does for you today. One of them is about somebody you look for, and what it says has to change on the day you stop looking. */
+  private skillText(id: SkillId): { name: string; detail: (rank: number) => string; news?: string } {
+    const { name, detail, told } = t().skills[id];
+    return told && legendJoined(this.session) ? { name, detail: told, news: t().skillBook.told } : { name, detail };
+  }
+
   /** One skill: make it better, or put it to use. Two different questions, so two different buttons. */
   private async openSkill(id: SkillId): Promise<void> {
     for (;;) {
       const book = this.session.skills;
       const text = t().skillBook;
-      const { name, detail } = t().skills[id];
+      const { name, detail, news } = this.skillText(id);
       const [rank, price, inUse] = [rankOf(book, id), priceOf(book, id), book.equipped.includes(id)];
       const about = [
         `${name}. ${rank > 0 ? `${text.rank(rank, maxRank(id))}.` : ''}`,
+        news ?? '',
         rank > 0 ? text.now(detail(rank)) : '',
         price ? text.next(rank + 1, detail(rank + 1)) : '',
       ];

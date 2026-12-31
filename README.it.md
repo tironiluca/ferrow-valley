@@ -57,6 +57,18 @@ I sette capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 | Il prossimo della squadra | Da 1 a 6 | Scorri a destra o a sinistra, o tocca un ritratto |
 | Cambiare vista | V, fuori dalle battaglie | Pulsante Vista |
 
+La squadra mostra ritratti, salute ed esperienza sugli schermi grandi; sui telefoni, ritratti compatti con un anello per la salute.
+Chi guida ha un bordo dorato. Nel menu principale le voci scritte sono accompagnate da simboli.
+Nelle case piccole la stanza resta interamente in vista, più da vicino quando lo schermo lo consente.
+In battaglia le creature respirano mentre scegli e reagiscono alla direzione di un colpo; la preferenza di movimento ridotto disattiva questi effetti.
+Nel mondo, persone, creature e giganti respirano con ritmi differenti; anche questi movimenti si disattivano con il movimento ridotto.
+Quando si cammina i piedi si alternano senza saltellare; solo il prodigio che attraversa un varco solleva l’eroe.
+I personaggi hanno proporzioni più naturali, abiti e arti affusolati, ombre opache e occhi meno lucidi; Lancelynx ha una silhouette più felina.
+I ritratti delle creature hanno una resa più calda e opaca, giunture organiche meno marcate, contorni colorati e riflessi discreti negli occhi; le luci magiche e le armature restano riconoscibili.
+Le creature in attesa, in battaglia e sulla mappa, battono le palpebre e muovono code, ali o foglie con i piedi fermi; il movimento ridotto mantiene la posa neutra. <!-- bestiary-progress -->**107/107 specie**<!-- /bestiary-progress --> sono illustrate individualmente, con nove pose complete per attacco, difesa, reazione, cammino e battito delle palpebre. Occhi, silhouette e accessori mantengono il carattere originale; i piedi camminano senza salti e gli spiriti acquatici si muovono lungo la superficie dell’acqua e le falene in volo battono le ali. [Prime famiglie prima e dopo](docs/images/evolution-families-comparison.webp), [famiglie di Wickit e Tickadee](docs/images/lamplight-timekeepers-comparison.webp), [famiglie del raccolto e della navigazione](docs/images/harvest-seafarers-comparison.webp), [famiglia dei fabbri](docs/images/locksmiths-comparison.webp), [famiglie dei tessitori e dei fornai](docs/images/weavers-bakers-comparison.webp), [famiglia degli spaventapasseri](docs/images/scarecrows-comparison.webp), [pose](docs/images/weavers-bakers-poses.webp), [animazione di movimento](docs/images/scarecrows-walk.gif), [avanzamento del bestiario](docs/BESTIARY.md#illustration-progress-by-evolution-family). Vedi il [registro completo di confronti e animazioni](docs/VISUAL_POLISH.md).
+Ogni paesaggio ha luce e atmosfera proprie, dai petali dei prati alla nebbia della cascata e ai fiocchi d’inverno.
+Una nuova partita si apre con una copertina illustrata; con un salvataggio già avviato si torna direttamente nella valle.
+Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.
 "Salva", nel menu, ha tre posti che cambiano solo quando lo dici tu, e "Carica" ti riporta indietro. Resta conservato anche il punto in cui eri prima di caricare.
@@ -70,7 +82,9 @@ Serve Node 22.18 o successivo.
 npm install
 npm run dev       # gioca su http://localhost:5173
 npm test          # regole, mappa, storia, traduzioni e bilanciamento
-npm run build     # un solo file: dist/index.html
+npm run progression # confronto della progressione e del recupero dei compagni
+npm run build     # per un server: dist/index.html, e in dist/creatures un disegno per ogni creatura
+npm run build:offline # un solo file, si apre con un doppio clic: dist-offline/index.html
 ```
 
 ## Licenza
@@ -79,6 +93,12 @@ npm run build     # un solo file: dist/index.html
 - **Storia, testi, grafica e documentazione:** [CC BY-NC-SA 4.0](LICENSE-CONTENT.md). Puoi condividerli e adattarli citando
   l'autore e con la stessa licenza, ma non a scopo commerciale.
 
-Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base e il totale.
+Nel [bestiario](docs/BESTIARY.md) (in inglese) ci sono tutte le creature, con le statistiche di base, il totale e i ritratti aggiornati. Per rigenerare le immagini: `npm run bestiary:art` (richiede ImageMagick con WebP).
+
+Le [note sulla grafica e l’interfaccia](docs/VISUAL_POLISH.md) (in inglese) descrivono le modifiche apportate.
+
+Le [note sul bilanciamento](docs/PROGRESSION.md) (in inglese) documentano l’esperienza più generosa nelle prove avanzate, il recupero dei compagni rimasti indietro e la difficoltà adattiva basata sulla squadra in viaggio.
+
+L’inquadratura delle mappe ha un modulo separato (`WorldCamera.ts`), con geometria verificata dai test. Quando si cambia proiezione, i limiti della telecamera vengono aggiornati prima di seguire il personaggio.
 
 La struttura del codice, le lezioni di game design e i crediti sono nel [README in inglese](README.md).

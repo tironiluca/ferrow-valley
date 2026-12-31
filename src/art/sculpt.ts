@@ -1,7 +1,7 @@
 /*
  * Battle portraits. Nobody paints a hundred of these by hand, so each creature is a list of simple solids: balls, limbs and cut-out
- * shapes, back to front. One renderer paints them all the same way, like a gouache on a storyboard: warm light from the top left,
- * shadows that turn blue instead of black, a thin line in the colour of the thing itself, and a glint in every eye.
+ * shapes, back to front. A storybook paint pass favours matte colour washes, warm light and coloured ink.
+ * Organic surfaces join at shared pigments rather than looking like separate moulded pieces; made objects keep their seams.
  *
  * The light is what they share. Shape, pose and eyes are what they don't: see src/art/battlers.ts.
  * Everything here is plain arithmetic: no canvas, so the tests can look at the pictures too.
@@ -57,7 +57,10 @@ export interface Glare {
   /** The light it leaves behind when it moves, from the outer corner. */
   trail?: Point;
 }
-export type Part = Solid | { glare: Glare };
+/** Named articulation groups are optional; the ordinary painter ignores them. */
+export type RigGroup = 'cape' | 'tail' | 'farLeg' | 'body' | 'nearLeg' | 'arm' | 'head' | 'scarf' | 'shield';
+export type Part = (Solid | { glare: Glare }) & { rig?: RigGroup };
+export const rigged = (rig: RigGroup, ...parts: readonly Part[]): Part[] => parts.map((part) => ({ ...part, rig }));
 export interface Sculpture {
   parts: readonly Part[];
   /** The light on the far side, and the aura. */
@@ -186,10 +189,12 @@ type Rgb = readonly [number, number, number];
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
 
 /** What is left of red, green and blue in each tone: deep shade, shade, full colour, light, shine. Shadows keep the most blue. */
-const TONES = [[0.36, 0.3, 0.5], [0.64, 0.57, 0.76], [1, 1, 1], [1, 1, 1], [1, 1, 1]] as const;
+const TONES = [[0.62, 0.57, 0.67], [0.81, 0.76, 0.85], [1, 1, 1], [1, 1, 1], [1, 1, 1]] as const;
 /** How much sunlight is added on top. */
-const SUNNY = [0, 0, 0, 0.36, 0.7] as const;
-const SUN = rgb('#fff1c8');
+const SUNNY = [0, 0, 0, 0.15, 0.30] as const;
+const SUN = rgb('#f6e2ba');
+const PAPER_TONE = rgb('#c6b28a');
+const STRUCTURED: readonly (Texture | undefined)[] = ['planks', 'roof', 'weave', 'metal'];
 
 // ---------------------------------------------------------------- light
 
@@ -413,9 +418,10 @@ export function eyesOf(sculpture: Sculpture, mirrored = false): { x: number; y: 
  *
  * `mirrored` turns the creature around, but not the light. `detail` is the number of pixels per unit: small pictures are much quicker.
  */
-export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL): Picture {
+export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL, blink = false, frameSize?: number): Picture {
   const { parts, aura, size: sheet = 64 } = sculpture;
-  const extra = growthOf(sculpture);
+  // Articulated frames use the neutral portrait's exact canvas and ground origin.
+  const extra = frameSize === undefined ? growthOf(sculpture) : frameSize / detail - sheet - 2 * PAD;
   const size = (sheet + extra + 2 * PAD) * detail;
   const count = size * size;
   const [red, green, blue] = [new Float32Array(count), new Float32Array(count), new Float32Array(count)];
@@ -428,6 +434,8 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL):
   /** 1: takes no light. For ink, paper, and everything that shines. */
   const plain = new Float32Array(count);
   const shine = new Float32Array(count);
+  /** Coverage by natural, non-flat material: wood/metal never fuse into fur. */
+  const organic = new Float32Array(count);
   const [dx, dy] = [PAD + extra / 2, PAD + extra];
 
   /** Every pixel in a box given in units. `u` and `v` are where it is in the drawing. */
@@ -439,7 +447,7 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL):
     }
   };
   /** Paints over what is there. `share` is how much of the pixel. */
-  const put = (at: number, paint: Rgb, share: number, light: number, ink: number, flat: number, shines: number) => {
+  const put = (at: number, paint: Rgb, share: number, light: number, ink: number, flat: number, shines: number, living = 0) => {
     const keep = 1 - share;
     red[at] = red[at]! * keep + paint[0] * share;
     green[at] = green[at]! * keep + paint[1] * share;
@@ -449,24 +457,34 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL):
     line[at] = line[at]! * keep + ink * share;
     plain[at] = plain[at]! * keep + flat * share;
     shine[at] = shine[at]! * keep + shines * share;
+    organic[at] = organic[at]! * keep + living * share;
+  };
+
+  // Sample the underpainting at a shoulder/hip/neck. A gradually merged wash makes connected anatomy read as one surface.
+  const joins = (at: number, colour: Rgb): number => {
+    const full = cover[at]!;
+    if (full < 0.75 || plain[at]! / full > 0.5 || organic[at]! / full < 0.6) return 0;
+    const difference = (Math.abs(red[at]! / full - colour[0]) + Math.abs(green[at]! / full - colour[1]) + Math.abs(blue[at]! / full - colour[2])) / 3;
+    return step(49, 18, difference) * step(0.75, 0.96, full);
   };
 
   const out = new Float64Array(4);
   for (const part of parts) {
     if ('glare' in part) {
-      paintEye(part.glare, each, detail, (at, colour, share, shines) => put(at, colour, share, 2, 0, 1, shines));
+      paintEye(part.glare, each, detail, (at, colour, share, shines) => put(at, colour, share, 2, 0, 1, shines), blink);
       continue;
     }
     const { form, tex, flat = false, glow = false, soft = false } = part;
     const field = sampled(form, detail);
-    const colour = rgb(part.colour);
+    const colour = glow || flat ? rgb(part.colour) : blend(rgb(part.colour), PAPER_TONE, 0.07);
+    const natural = !STRUCTURED.includes(tex) && !flat && !glow;
     const box = boundsOf(form);
     if (part.mark) {
       each(box, (at, u, v) => {
         field(u, v, out);
         const share = Math.max(0, Math.min(1, out[0]! * detail + 0.5)) * Math.min(1, cover[at]!);
         if (share <= 0) return;
-        put(at, colour, share, tone[at]! + (tex ? STROKES[tex](u, v) * 0.6 : 0), line[at]!, glow || flat ? 1 : 0, glow ? 1 : 0);
+        put(at, colour, share, tone[at]! + (tex ? STROKES[tex](u, v) * 0.6 : 0), line[at]!, glow || flat ? 1 : 0, glow ? 1 : 0, organic[at]! / Math.max(0.001, cover[at]!));
       });
       continue;
     }
@@ -476,10 +494,12 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL):
       each([box[0] - 1, box[1], box[2] + 1, box[3] + 2.4], (at, u, v) => {
         if (cover[at]! < 0.5) return;
         field(u - 0.9 * side, v - 1.7, out);
-        if (out[0]! > 0) tone[at] = tone[at]! - 0.95 * step(0, 1.3, out[0]!);
+        if (out[0]! > 0) tone[at] = tone[at]! - (0.53 - (natural ? joins(at, colour) * 0.48 : 0)) * step(0, 1.3, out[0]!);
       });
     }
-    const width = Math.min(0.62, thicknessOf(form) * 0.32);
+    const thickness = thicknessOf(form);
+    const width = Math.min(0.43, thickness * 0.28);
+    const joinWidth = Math.max(0.7, Math.min(3.4, thickness * 0.55));
     const bright = tex === 'metal' ? 0.56 : 0.6;
     const best = tex === 'metal' ? 0.86 : 0.93;
     each(box, (at, u, v) => {
@@ -491,11 +511,17 @@ export function render(sculpture: Sculpture, mirrored = false, detail = DETAIL):
       const nx = mirrored ? -out[1]! : out[1]!;
       // It gets a little darker towards the feet, so you always end up at the face. The slow noise is water in the paint.
       const light = nx * LIGHT[0] + out[2]! * LIGHT[1] + out[3]! * LIGHT[2] - 0.17 * (v / sheet - 0.35) + cloud(u * 0.13, v * 0.13, 21) * 0.2;
-      const strokes = tex ? STROKES[tex](u, v) * 0.62 : cloud(u * 0.5, v * 0.5, 22) * 0.3;
-      const lit = step(-0.16, 0.05, light) + step(0.16, 0.42, light) + step(bright, bright + 0.24, light) * 0.95 + step(best, best + 0.12, light) * 0.6;
+      const strokes = tex ? STROKES[tex](u, v) * 0.38 : cloud(u * 0.5, v * 0.5, 22) * 0.22;
+      const lit = 0.45 + step(-0.18, 0.12, light) * 0.9 + step(0.14, 0.48, light) * 0.8 + step(bright, bright + 0.24, light) * 0.42 + step(best, best + 0.12, light) * 0.18;
       // The line is a brush too: thicker here, thinner there.
       const ink = soft ? 0 : step(width, width * 0.35, inside + cloud(u * 0.45, v * 0.45, 23) * width * 0.9);
-      put(at, colour, share, lit + strokes, ink, 0, 0);
+      const joint = natural ? joins(at, colour) : 0;
+      const fusion = joint * step(joinWidth, 0, inside) * 0.9;
+      const shade = fusion ? (lit + strokes) * (1 - fusion) + tone[at]! / cover[at]! * fusion : lit + strokes;
+      const pigment = fusion ? blend(colour, [red[at]! / cover[at]!, green[at]! / cover[at]!, blue[at]! / cover[at]!], fusion * 0.55) : colour;
+      // Only a true exterior or a different material needs a full outline. Preserve the underpainting's contour at a meeting edge.
+      const seam = ink * (1 - joint * 0.96);
+      put(at, pigment, share, shade, seam, 0, 0, natural ? 1 : 0);
     });
   }
 
@@ -590,15 +616,15 @@ function mixPaint(paint: Paint): Pick<Picture, 'pixels' | 'body'> {
         r = cr * (from[0] + (to[0] - from[0]) * part) * (1 - sun) + SUN[0] * sun;
         g = cg * (from[1] + (to[1] - from[1]) * part) * (1 - sun) + SUN[1] * sun;
         b = cb * (from[2] + (to[2] - from[2]) * part) * (1 - sun) + SUN[2] * sun;
-        const rim = edge > reach ? 0 : 0.62 * step(reach, reach * 0.25, edge) * step(1.2, 3, detail);
+        const rim = edge > reach ? 0 : 0.12 * step(reach, reach * 0.25, edge) * step(1.2, 3, detail);
         r += (aura[0] - r) * rim;
         g += (aura[1] - g) * rim;
         b += (aura[2] - b) * rim;
         // The line is a dark version of whatever it goes around.
-        const ink = Math.min(1, line[at]! / full) * 0.88;
-        r += (cr * 0.3 - r) * ink;
-        g += (cg * 0.21 - g) * ink;
-        b += (cb * 0.3 + 14 - b) * ink;
+        const ink = Math.min(1, line[at]! / full) * 0.65;
+        r += (cr * 0.47 + 15 - r) * ink;
+        g += (cg * 0.40 + 10 - g) * ink;
+        b += (cb * 0.45 + 13 - b) * ink;
         const lit = glow > 0 ? glow ** 1.5 * 0.55 * (1 - Math.min(1, shine[at]! / full)) : 0;
         r += (near.red[at]! - r) * lit;
         g += (near.green[at]! - g) * lit;
@@ -612,14 +638,14 @@ function mixPaint(paint: Paint): Pick<Picture, 'pixels' | 'body'> {
       const from = contour.from[at]!;
       if (a < 1 && (from >= 0 || glow > 0)) {
         // Outside: a thin contour, and around lights a glow.
-        const under = from >= 0 ? contour.share[at]! * 0.95 : 0;
+        const under = from >= 0 ? contour.share[at]! * 0.78 : 0;
         const halo = glow ** 2 * 0.62 * (1 - under);
         const c = from >= 0 ? cover[from]! : 1;
         const rest = 1 - a;
         const whole = a + (under + halo) * rest;
-        r = (r * a + ((from >= 0 ? (red[from]! / c) * 0.26 * under : 0) + near.red[at]! * halo) * rest) / whole;
-        g = (g * a + ((from >= 0 ? (green[from]! / c) * 0.18 * under : 0) + near.green[at]! * halo) * rest) / whole;
-        b = (b * a + ((from >= 0 ? ((blue[from]! / c) * 0.26 + 14) * under : 0) + near.blue[at]! * halo) * rest) / whole;
+        r = (r * a + ((from >= 0 ? ((red[from]! / c) * 0.45 + 12) * under : 0) + near.red[at]! * halo) * rest) / whole;
+        g = (g * a + ((from >= 0 ? ((green[from]! / c) * 0.38 + 8) * under : 0) + near.green[at]! * halo) * rest) / whole;
+        b = (b * a + ((from >= 0 ? ((blue[from]! / c) * 0.42 + 12) * under : 0) + near.blue[at]! * halo) * rest) / whole;
         a = whole;
       }
       if (a <= 0) continue;
@@ -634,7 +660,7 @@ function mixPaint(paint: Paint): Pick<Picture, 'pixels' | 'body'> {
 
 /** The thin dark line just outside: how much of it runs through a pixel, and which pixel it takes its colour from. */
 function contourOf({ size, detail, cover, shine }: Paint) {
-  const thin = Math.max(1, Math.round(detail * 0.42));
+  const thin = Math.max(1, Math.round(detail * 0.30));
   const share = new Float32Array(size * size);
   const from = new Int32Array(size * size).fill(-1);
   for (let at = size * thin; at < size * (size - thin); at++) {
@@ -710,8 +736,10 @@ function paintEye(
   each: Each,
   detail: number,
   put: (at: number, colour: Rgb, share: number, shines: number) => void,
+  blink = false,
 ): void {
-  const iris = rgb(colour);
+  const luminous = pupil === 'none' || pupil === 'ring';
+  const iris = luminous ? rgb(colour) : blend(rgb(colour), PAPER_TONE, 0.19);
   const [cos, sin] = [Math.cos((tilt * Math.PI) / 180), Math.sin((tilt * Math.PI) / 180)];
   /** 0 in the middle, 1 at the edge. `grow` makes room for the lashes. */
   const depth = (a: number, b: number, grow: number) => {
@@ -720,6 +748,19 @@ function paintEye(
   };
   /** 1 inside, 0 outside, and in between on the pixel where the edge is. */
   const within = (far: number, radius: number) => Math.max(0, Math.min(1, (radius - far) * detail + 0.5));
+  // An organic closed lid is painted onto the face, rather than flattening the iris like a sticker.
+  if (blink && !luminous && !trail) {
+    each([x - w - h, y - w - h, x + w + h, y + w + h], (at, u, v) => {
+      const [dx, dy] = [u - x, v - y];
+      const [a, b] = [dx * cos + dy * sin, dy * cos - dx * sin];
+      const along = Math.abs(a) / w;
+      if (along > 1) return;
+      const curve = h * 0.30 * (1 - along * along);
+      const share = within(Math.abs(b - curve), Math.min(0.65, h * 0.25) * (0.4 + 0.6 * (1 - along)));
+      if (share > 0) put(at, LASH, share, 0);
+    });
+    return;
+  }
   if (trail) {
     const outer = tilt >= 0 ? -1 : 1;
     const [sx, sy] = [x + outer * w * 0.7 * cos, y + outer * w * 0.7 * sin];
@@ -730,7 +771,7 @@ function paintEye(
       const off = Math.abs(((u - sx) * trail[1] - (v - sy) * trail[0]) / Math.hypot(...trail) + bend);
       const thick = h * 0.5 * (1 - s) ** 1.2;
       const share = within(off, thick);
-      if (share > 0) put(at, blend(iris, PAPER, 0.7 * step(thick, 0, off)), share * (1 - s * 0.6), 1 - s);
+      if (share > 0) put(at, blend(iris, PAPER, 0.7 * step(thick, 0, off)), share * (1 - s * 0.6) * (luminous ? 1 : 0.35), luminous ? 1 - s : 0);
     });
   }
   each([x - w - 2, y - w - h - 1, x + w + 2, y + w + h + 1], (at, u, v) => {
@@ -747,7 +788,7 @@ function paintEye(
     const centre = h * lid * 0.6;
     // Dark at the top, where the lid throws its shadow, and bright at the bottom, where the light collects.
     const low = step(-h, h, b);
-    put(at, blend(blend(iris, LASH, 0.42 * (1 - low)), PAPER, 0.62 * low * (1 - d * 0.6)), open, 0.75);
+    put(at, blend(blend(iris, LASH, 0.33 * (1 - low)), PAPER, (luminous ? 0.48 : 0.18) * low * (1 - d * 0.6)), open, luminous ? 0.75 : 0);
     const hole =
       pupil === 'slit' ? within(Math.abs(look), Math.max(0.5, w * 0.17) * (1 - (b / h) ** 2 * 0.7))
       : pupil === 'bar' ? Math.min(within(Math.abs(look), w * 0.5), within(Math.abs(b - centre), Math.max(0.45, h * 0.22)))
@@ -757,10 +798,10 @@ function paintEye(
       : 0;
     if (hole > 0) put(at, LASH, hole * open, 0);
     // One glint, always on the side of the sun, and a small one across from it. That is the difference between a lamp and a look.
-    const spark = pupil === 'none' || pupil === 'ring' ? 0 : h * (pupil === 'wide' ? 0.26 : 0.2);
+    const spark = luminous ? 0 : h * 0.13;
     const [gx, gy] = [look + Math.min(w * 0.3, h * 0.34), b - centre + h * 0.32];
-    const glint = Math.max(within(Math.hypot(gx, gy), Math.max(0.42, spark)), pupil === 'wide' ? within(Math.hypot(look - h * 0.22, b - centre - h * 0.26), h * 0.13) : 0);
-    if (spark > 0 && glint > 0) put(at, PAPER, glint * open, 1);
+    const glint = within(Math.hypot(gx, gy), Math.max(0.24, spark));
+    if (spark > 0 && glint > 0) put(at, PAPER, glint * open * 0.85, 0);
   });
 }
 

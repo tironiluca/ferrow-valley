@@ -7,10 +7,11 @@ import { BUSHES } from '../art/figures.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
-import { building, creatureFace, feetOf, FLOW, flow, forestFloor, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
+import { prepareIllustrationActions, warmIllustrations } from '../art/illustrations.ts';
+import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
-import { rollEncounter, rollWild } from '../core/encounter.ts';
+import { favourRare, rollEncounter, rollWild } from '../core/encounter.ts';
 import { createCreature, statsOf } from '../core/formulas.ts';
 import { seasoned } from '../core/practice.ts';
 import { COMMON, rollGifts } from '../core/gifts.ts';
@@ -19,7 +20,7 @@ import type { Modifiers } from '../core/modifiers.ts';
 import { CAREFUL_MS, HOLD_MS, type Aim } from '../core/pad.ts';
 import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
-import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
+import { aweOf, glowOf, hasGap, partyReadiness, placesIn, teamOf } from '../core/team.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
 import { after, freshBoard, stepOf, type Board, type Field, type Step } from '../core/field.ts';
 import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
@@ -28,13 +29,13 @@ import { HOLIDAYS, holidayOn, onceA } from '../data/almanac.ts';
 import { befriended, BISCUIT_AT, DANCE, FOR_DANCING, FRIENDS, isDance, levelOfFriend } from '../data/secrets.ts';
 import { GLASSES } from '../data/caves.ts';
 import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
-import { DESK_VOWS, SPECIES } from '../data/creatures.ts';
+import { DESK_VOWS, SPECIES, stageOf } from '../data/creatures.ts';
 import { featOf } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
-  catCell, editionOf, exitAt, habitatAt, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
+  catCell, editionOf, exitAt, habitatAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
 import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
@@ -47,10 +48,10 @@ import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } 
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
-import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
+import { goTo, legendJoined, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
-import { Cat, Person } from './Actors.ts';
+import { breathe, Cat, LivingCreature, Person } from './Actors.ts';
 import { Ambience } from './Ambience.ts';
 import type { BattleData } from './BattleScene.ts';
 import { Darkness } from './Darkness.ts';
@@ -59,13 +60,15 @@ import type { EvolutionData } from './EvolutionScene.ts';
 import { NightOnTheDam, type DamStage } from './NightOnTheDam.ts';
 import { Double } from './Double.ts';
 import { Obstacles, trailOf } from './Obstacles.ts';
-import { calm, pageSize } from './screen.ts';
+import { calm } from './screen.ts';
+import { footfall, travelLift, type Stride } from './actorPresentation.ts';
+import { WorldCamera } from './WorldCamera.ts';
+import { GROUND_DEPTH, groundTint } from './worldPresentation.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
-/** How much longer than a step everything else takes, and how high you get. */
+/** How much longer than a walking step everything else takes. */
 const PACE = { walk: 1, push: 1.7, ride: 1.25, leap: 2.1, slide: 0.62 } as const;
-const HOP = { walk: 2, push: 0.6, ride: 1, leap: 15, slide: 0 } as const;
 /** Nobody pushes a boulder into the river by accident. If you walk into it, you have to mean it for a moment. If you press the key, you mean it. */
 const LEAN_MS = 140;
 /** Whoever presses the button once too often at the end of a conversation doesn't mean the cat. */
@@ -78,15 +81,12 @@ const SADDLE = 9;
 const SHOULDERS = 17;
 /** What there is to see of somebody who isn't really there any more. */
 const PALE = { tint: 0xc9c4f0, alpha: 0.66 };
-/** Plants that have only ever heard of the sun. */
-const SUNLESS = 0xa89fc8;
 /** Nobody has explained these to you yet, so walking into them does. */
 const NEWS: readonly string[] = ['crossed', 'bead', 'early', 'loose'];
 /** From one picture of the wheel to the next. A paddle goes by about every second. */
 const WHEEL_MS = 150;
 /** The first duel with somebody teaches more than any field. After that you both know how it ends. */
 const FIRST_DUEL = 1.5;
-const GROUND_DEPTH = -10_000;
 /** The "!" is a message to the player, so nothing covers it, not even the night. */
 const MARKER_DEPTH = 2_000_000;
 
@@ -105,15 +105,13 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private readonly pieces: SetPieces;
 
   private world: Phaser.GameObjects.GameObject[] = [];
-  /** What you see past the edge of the map, if your screen is that wide. */
-  private outside: Phaser.GameObjects.GameObject[] = [];
-  /** See margins(). */
-  private room: [number, number] = [0, 0];
+  private worldCamera!: WorldCamera;
   /** Blades of grass by cell, so they can move when you walk into them. */
   private tufts = new Map<string, Phaser.GameObjects.Image[]>();
   private people = new Map<NpcId, Phaser.GameObjects.Sprite>();
   /** Those of them who are people, and look up when you come close. */
   private folk = new Map<PersonNpc, Person>();
+  private living: LivingCreature[] = [];
   /** What is lying around here, and what you see of it. */
   private hoard: { treasure: Treasure; image: Phaser.GameObjects.Image | Phaser.GameObjects.Container }[] = [];
   private talkingTo: NpcId | undefined;
@@ -131,7 +129,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private route: Direction[] = [];
   private moving = false;
   /** Which foot is next: 1 or -1. */
-  private foot = 1;
+  private foot: -1 | 1 = 1;
   /** A key pressed halfway through a step. It runs when the step ends, so no press is ever lost. */
   private buffered: (() => void) | undefined;
   /** True while a dialogue or battle has control. */
@@ -203,7 +201,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     });
     this.ui.usePad(wantsPad());
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => this.onTap(pointer));
-    this.scale.on('resize', () => this.fitCamera());
+    this.worldCamera = new WorldCamera(this, () => this.ui.covers());
+    this.scale.on('resize', () => this.worldCamera.fit(this.session));
     this.events.on('wake', (_: unknown, result: BattleState) => void this.afterBattle(result));
 
     this.darkness = new Darkness(this);
@@ -221,6 +220,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.cat.actor.live(now, this.cat.moving);
     this.passenger.live(now, false);
     for (const [id, person] of this.folk) person.live(now, id === this.talkingTo && this.ui.speaking);
+    for (const creature of this.living) creature.live(now);
     // Nobody sees you. You see yourself a little, or you would walk into things.
     this.hero.sprite.setAlpha(this.session.unseen > 0 ? 0.5 : 1);
     // Once you are there, the arrow is only in the way of a face.
@@ -415,21 +415,37 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       this.saddle('ferry');
     }
     const { x, y } = this.projection.toScreen(to);
-    this.foot = -this.foot;
-    this.face(this.facing, kind === 'walk' || kind === 'push' ? this.foot : 0);
-    this.time.delayedCall(duration * 0.6, () => this.face(this.facing));
-    this.tweens.add({ targets: [this.hero.sprite, this.passenger.image, this.mount], y: `-=${HOP[kind]}`, duration: duration / 2, yoyo: true, ease: 'Sine.out' });
+    const walking = kind === 'walk' || kind === 'push';
+    if (walking) this.foot = this.foot === 1 ? -1 : 1;
+    let stride: Stride = walking ? footfall(this.foot, 0) : 0;
+    this.face(this.facing, stride);
+    const travellers = [this.hero.sprite, this.passenger.image, this.mount];
+    const heights = travellers.map((actor) => actor.y);
+    const reducedMotion = calm();
+    const land = () => travellers.forEach((actor, i) => actor.setY(heights[i]!));
     this.rustle(to);
     this.tweens.add({
       targets: this.player,
       x,
       y,
       duration,
-      onUpdate: () => {
+      onUpdate: (tween) => {
+        const pose = walking ? footfall(this.foot, tween.progress) : 0;
+        if (pose !== stride) {
+          stride = pose;
+          this.face(this.facing, stride);
+        }
+        // The feet translate with the ground; only a deliberate leap has a flight arc.
+        if (kind === 'leap') {
+          const lift = travelLift(kind, tween.progress, reducedMotion);
+          travellers.forEach((actor, i) => actor.setY(heights[i]! - lift));
+        }
         this.player.setDepth(this.player.y);
         if (spun) this.obstacles.spin(spun, this.player);
       },
       onComplete: () => {
+        land();
+        this.face(this.facing);
         this.moving = false;
         this.player.setDepth(y);
         if (thread) this.obstacles.spin(thread);
@@ -693,11 +709,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!habitat || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
 
     // She lives in tall grass. The things that jump out of the dark are somebody else.
-    const hunting = !habitat.saving && this.session.flags.millRunning && !this.session.met.includes(LEGENDARY.species);
+    const hunting = !habitat.saving && this.session.flags.millRunning && !legendJoined(this.session);
     const hunt = hunting ? { ...LEGENDARY, missed: this.session.missedLegendary } : undefined;
+    const rows = legendJoined(this.session) ? favourRare(habitat.rows, modifiers.legendaryRate) : habitat.rows;
     const { keepsUp } = MAPS[this.session.map];
-    const best = Math.max(...[...this.session.party, ...this.session.lodge].map((c) => c.level));
-    const { species, level } = rollWild(habitat.rows, hunt, modifiers, Math.random, keepsUp ? { best, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
+    const ready = partyReadiness(this.session.party);
+    const { species, level } = rollWild(rows, hunt, modifiers, Math.random, keepsUp ? { ready, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
     if (hunting) this.session.missedLegendary = species === LEGENDARY.species ? 0 : this.session.missedLegendary + 1;
     const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY_TALENT : COMMON + modifiers.talent);
     void this.startBattle(seasoned(createCreature(species, level, pick(WANTS, Math.random), gifts), Math.random), { foe: habitat.saving ? 'saving' : 'calm' });
@@ -804,7 +821,6 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const iso = this.session.view === 'iso';
     if (iso || direction === 'left' || direction === 'right') cat.actor.image.setFlipX(direction === 'left' || (iso && direction === 'down'));
     const { x, y } = this.projection.toScreen(cat.cell);
-    this.tweens.add({ targets: cat.actor.image, y: '-=1.4', duration: duration / 2, yoyo: true });
     return new Promise((done) => this.tweens.add({
       targets: cat.sprite,
       x,
@@ -1166,6 +1182,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   private async intro(): Promise<void> {
+    await this.ui.opening();
     await this.ui.say('', [...t().story.intro, t().story.controls[this.ui.hasPad ? 'pad' : 'keys']]);
     this.session.flags.introSeen = true;
   }
@@ -1189,7 +1206,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const { party, flags, view, map } = this.session;
     const goal = objective(this.session);
     this.ui.renderHud(party, goal.text, view, this.menus.toSpend(), hasGap(flags) ? t().later.leaving.slot : undefined);
-    if (this.margins().join() !== this.room.join()) this.fitCamera();
+    this.worldCamera.sync(this.session);
     const spot = this.markerSpot(goal);
     this.marker.setVisible(!!spot && !MAPS[map].silent);
     if (spot) this.marker.setPosition(spot.x, spot.y).setDepth(MARKER_DEPTH);
@@ -1262,6 +1279,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   async showEvolution(from: SpeciesId, into: SpeciesId): Promise<void> {
     this.ui.showHud(false);
+    await prepareIllustrationActions([from, into]);
     await new Promise<void>((done) => {
       this.scene.launch('evolution', { from, into, done } satisfies EvolutionData);
       this.scene.bringToTop('evolution');
@@ -1311,6 +1329,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.busy = true;
     this.route = [];
     this.marker.setVisible(true).setPosition(this.player.x, this.player.y - 21).setDepth(this.player.depth + 1);
+    // The battle waits for these two. Until the curtain is down, that costs nothing.
+    const first = this.session.party.find(({ hp }) => hp > 0);
+    void prepareIllustrationActions([wild.species, ...(first ? [first.species] : [])]);
+    warmIllustrations((how.reserve ?? []).map(({ species }) => species));
     await this.wait(420);
     this.cameras.main.fadeOut(240, 35, 38, 58);
     await this.wait(260);
@@ -1417,6 +1439,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.tufts.clear();
     this.people.clear();
     this.folk.clear();
+    this.living = [];
+    clearLivingWorld(this);
     this.wheel = undefined;
     this.falls = [];
     this.hoard = [];
@@ -1441,9 +1465,17 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     this.ambience.settle(MAPS[this.session.map].indoor ? undefined : sceneryAt(this.session.map, this.session.cell, this.session.flags));
     this.ui.showHud(!MAPS[this.session.map].silent, true);
-    this.cameras.main.startFollow(this.player, true, 0.16, 0.16);
-    this.fitCamera();
+    this.worldCamera.follow(this.session, this.player);
     this.refresh();
+    this.expect();
+  }
+
+  /** Whoever could fight here soon is fetched while you look around. Whoever stands here goes first: they would like to blink. */
+  private expect(): void {
+    this.time.delayedCall(1200, () => {
+      const { party, map, flags } = this.session;
+      warmIllustrations([...party.map(({ species }) => species), ...locals(map, flags)]);
+    });
   }
 
   private buildGround(): void {
@@ -1517,7 +1549,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const season = seasonOf(map, flags);
     const snowy = this.isSnowy;
     const { x, y } = this.projection.toScreen(cell);
-    const tint = this.sunless(cell);
+    const tint = groundTint(map, cell);
     // Anything standing on the ground is sorted by its screen y: lower on screen = closer to the camera.
     const stand = (key: string, dx = 0, dy = 0, foot = 5) =>
       this.track(this.add.image(x + dx, y + dy + foot, key).setOrigin(0.5, 1).setScale(FINE).setDepth(y + dy)).setTint(tint);
@@ -1551,12 +1583,6 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return stand(look.tuft(this, tuft, variant, snowy), Math.round(at.x - x), Math.round(at.y - y), 3).setFlipX(hash(cell.x, cell.y * 2 + i, 9) > 0.5);
     });
     this.tufts.set(`${cell.x},${cell.y}`, blades);
-  }
-
-  /** Somewhere between the last house and the river, everything stops being green. */
-  private sunless({ y }: Cell): number {
-    const { map } = this.session;
-    return map === 'asphodel' || (map === 'landing' && y > 3) ? SUNLESS : 0xffffff;
   }
 
   /** Puts a model so that its first tile lies on this one. */
@@ -1616,7 +1642,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!up) this.track(this.add.image(x, y + 3, texture.shadow).setScale(FINE).setDepth(y - 0.5));
     const sprite = this.track(creature ? this.buildCreature(creature, x, y + 4 - up) : this.buildPerson(id as PersonNpc, x, y + 4, looksAway)).setDepth(y + (up ? 1 : 0));
     if (shadeOf(id) || id === 'founder') this.pale(sprite);
-    this.tweens.add({ targets: sprite, scaleY: 0.965 * PAINTED.scale, duration: 700, yoyo: true, repeat: -1, delay: Math.abs(x) * 7, ease: 'Sine.inOut' });
+    // Different creatures and people breathe at different rates; neighbours need not move together.
+    breathe(this, sprite, creature ? 'creature' : 'person', hash(cell.x, cell.y, 13) * 900, creature ? stageOf(creature) : 0);
     return sprite;
   }
 
@@ -1629,7 +1656,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const { x, y } = this.projection.toScreen({ x: left + (wide - 1) / 2, y: top + deep - 1 });
     const sprite = this.track(this.add.sprite(x, y + 6, look.oxbough(this, asleep))).setOrigin(0.5, OXBOUGH_FEET).setScale(OXBOUGH_SCALE).setDepth(y);
     this.track(this.add.image(x, y + 1, texture.bigShadow).setDisplaySize(wide * TILE * 1.15, deep * TILE).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.45));
-    this.tweens.add({ targets: sprite, scaleY: 0.985 * OXBOUGH_SCALE, duration: 2800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    breathe(this, sprite, 'oxbough');
     return sprite;
   }
 
@@ -1644,7 +1671,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.track(this.add.image(x, y + 3, texture.bigShadow).setDisplaySize(wide * TILE * 1.5, TILE * 1.1).setDepth(y - 0.5).setTint(0x141a2e).setAlpha(0.5));
     const sprite = this.track(this.buildCreature(id, x, y + 5)).setScale(BEAST_SCALE).setDepth(y);
     if (calm()) return sprite;
-    this.tweens.add({ targets: sprite, scaleY: 0.975 * BEAST_SCALE, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    breathe(this, sprite, 'legend');
     this.tweens.add({ targets: glows, alpha: 0.28, duration: 1900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     // Sparks, each on its own way up. They start all over the place, so it never looks like a fountain.
     for (let i = 0; i < 9; i++) {
@@ -1675,7 +1702,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   private buildCreature(species: SpeciesId, x: number, y: number): Phaser.GameObjects.Sprite {
     const key = look.creature(this, species);
-    return this.add.sprite(x, y, key).setOrigin(0.5, feetOf(this, key)).setScale(PAINTED.scale);
+    const sprite = this.add.sprite(x, y, key).setOrigin(0.5, feetOf(this, key)).setScale(PAINTED.scale);
+    this.living.push(new LivingCreature(this, sprite, species, false, true, Math.round(x + y)));
+    return sprite;
   }
   private buildPerson(id: PersonNpc, x: number, y: number, looksAway = false): Phaser.GameObjects.Sprite {
     const person = new Person(this, looksLike(id), x, y, looksAway ? 'up' : 'down');
@@ -1684,7 +1713,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     return person.sprite;
   }
 
-  /** The container moves over the ground. The body hops inside it, so the shadow stays put. */
+  /** The container and planted feet move together; only a gap-crossing wonder lifts the body. */
   private buildPlayer(): void {
     const { x, y } = this.projection.toScreen(this.session.cell);
     this.hero = new Person(this, 'player', 0, FEET);
@@ -1736,77 +1765,4 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.darkness.draw(view, size, darkness, [...[...lightsOn(map, lamps), ...(this.night?.lights ?? [])].map(({ cell, radius }) => at(cell, radius)), you], unlit.map((cell) => at(cell, 0.45, 8)), this.isSnowy);
   }
 
-  /** Seventeen tiles across a phone. Closer looks prettier, and then you walk into things that you could have seen coming. */
-  private fitCamera(): void {
-    const { width, height, density } = pageSize(this);
-    const camera = this.cameras.main;
-    const { indoor } = MAPS[this.session.map];
-    camera.setBackgroundColor(indoor ? '#23263a' : MAPS[this.session.map].darkness ? '#0c0f22' : this.isSnowy ? '#8fa3c4' : '#2c5a45');
-    // In halves of a real pixel per pixel of art. Anything finer than that, and some of them would be a lot wider than others.
-    const near = Math.min(width / 270, height / 250) / ART;
-    camera.setZoom(Math.max(1, Math.round(near * density * 2) / 2) * ART);
-    this.edge();
-    if (MAPS[this.session.map].whole) this.fitRoom();
-  }
-
-  /** All of it at once, on a phone as well. Half of what you are doing happens on the other side, and nobody can solve what they can't see. */
-  private fitRoom(): void {
-    const camera = this.cameras.main;
-    const { density } = pageSize(this);
-    const tiles = tilesOf(this.session.map, this.session.flags);
-    const [right, bottom] = [tiles[0]!.length - 0.5, tiles.length - 0.5];
-    const corners = [[-0.5, -0.5], [right, -0.5], [-0.5, bottom], [right, bottom]].map(([x, y]) => this.projection.toScreen({ x: x!, y: y! }));
-    const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
-    // The rocks at the back are higher than the floor.
-    const [left, top, wide, high] = [Math.min(...xs), Math.min(...ys) - TILE, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys) + TILE];
-    const covers = this.ui.covers();
-    const [over, under] = [covers.top * density, covers.bottom * density];
-    // From the corner, the two ends are half a rock each. The room is better off without them.
-    const ends = this.session.view === 'iso' ? 2 * TILE : 0;
-    camera.setZoom(Math.min(camera.zoom, camera.width / (wide - ends), (camera.height - over - under) / high));
-    // Whatever is left over goes to the thumbs, and only what they don't need goes on top.
-    const spare = camera.height - over - under - high * camera.zoom;
-    const low = under + Math.min(spare, Math.max(0, covers.corners * density - under));
-    this.edge();
-    camera.stopFollow();
-    camera.centerOn(left + wide / 2, top + high / 2 + (low - over) / 2 / camera.zoom);
-  }
-
-  /** How many rows of forest have to go above and below the map, so that you can pull its first and last rows out from under the buttons. */
-  private margins(): [number, number] {
-    const { top, corners } = this.ui.covers();
-    const { density } = pageSize(this);
-    const rows = (covered: number) => Math.ceil((covered * density) / this.cameras.main.zoom / TILE);
-    return [rows(top), rows(corners)];
-  }
-
-  /** A rectangular map can stop at its edge. An isometric one is a diamond, so there is no edge to stop at. */
-  private edge(): void {
-    const camera = this.cameras.main;
-    const { map, flags } = this.session;
-    const { indoor } = MAPS[map];
-    const [tiles, season] = [tilesOf(map, flags), seasonOf(map, flags)];
-    for (const object of this.outside) object.destroy();
-    this.outside = [];
-    if (this.session.view !== 'topdown' || indoor) return void camera.removeBounds();
-    // Some screens show more than there is. The map goes in the middle, and the forest goes on around it.
-    const [columns, rows] = [tiles[0]!.length, tiles.length];
-    this.room = this.margins();
-    const [over, under] = this.room;
-    const [wide, high] = [Math.max(columns * TILE, camera.displayWidth), Math.max((over + rows + under) * TILE, camera.displayHeight)];
-    const [left, top] = [((columns - 1) * TILE - wide) / 2, ((rows + under - over - 1) * TILE - high) / 2];
-    camera.setBounds(left, top, wide, high);
-    const past = (gap: number) => (gap > 0 ? Math.ceil(gap / TILE) + 1 : 0);
-    const [beside, above, below] = [past(-TILE / 2 - left), past(-TILE / 2 - top), past(top + high - (rows - 0.5) * TILE)];
-    if (!beside && !above && !below) return;
-    this.outside.push(this.add.tileSprite(left, top, wide * ART, high * ART, forestFloor(this, season)).setOrigin(0).setScale(FINE).setDepth(GROUND_DEPTH - 1));
-    for (let y = -above; y < rows + below; y++) {
-      for (let x = -beside; x < columns + beside; x++) {
-        if (x >= 0 && y >= 0 && x < columns && y < rows) continue;
-        const at = this.projection.toScreen({ x, y });
-        const tree = this.add.image(at.x + hash(x, y, 1) * 4 - 2, at.y + 6 + hash(x, y, 2) * 3, look.tree(this, treeAt({ x, y }, season)));
-        this.outside.push(tree.setOrigin(0.5, 1).setScale(FINE).setDepth(at.y).setFlipX(hash(x, y, 5) > 0.5).setTint(this.sunless({ x, y })));
-      }
-    }
-  }
 }

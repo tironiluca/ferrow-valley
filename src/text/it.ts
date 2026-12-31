@@ -341,7 +341,7 @@ export const it: Messages = {
     silverTongue: { name: 'Voce di Orfeo', detail: byRank('Giuramenti più convincenti del 10%', 'Giuramenti più convincenti del 20%', 'Giuramenti più convincenti del 30%') },
     smallTalk: { name: 'Scuse di Loki', detail: byRank('Un giuramento sbagliato funziona il 40% meglio', 'Un giuramento sbagliato funziona l’80% meglio', 'Un giuramento sbagliato funziona più del doppio') },
     finePrint: { name: 'Filo di Arianna', detail: byRank('20% di probabilità di riavere un giuramento rifiutato', '35% di probabilità di riavere un giuramento rifiutato', '50% di probabilità di riavere un giuramento rifiutato') },
-    oldStories: { name: 'Vecchie Saghe', detail: byRank('Leggenda due volte più probabile', 'Leggenda tre volte più probabile', 'Leggenda quattro volte più probabile') },
+    oldStories: { name: 'Vecchie Saghe', detail: byRank('La leggenda nell’erba è due volte più probabile', 'La leggenda nell’erba è tre volte più probabile', 'La leggenda nell’erba è quattro volte più probabile'), told: byRank('Le creature più rare di un posto sono due volte più probabili', 'Le creature più rare di un posto sono tre volte più probabili', 'Le creature più rare di un posto sono quattro volte più probabili') },
     goldenEye: { name: 'Giudizio di Paride', detail: byRank('Una S nell’erba è due volte più probabile', 'Una S nell’erba è tre volte più probabile', 'Una S nell’erba è cinque volte più probabile') },
     longTable: { name: 'Compiti di Atena', detail: byRank('Una vittoria insegna due lezioni, non una', 'Una vittoria insegna tre lezioni, non una', 'Una vittoria insegna quattro lezioni, non una') },
     bottomless: { name: 'Calderone del Dagda', detail: byRank('20% di probabilità che ciò che usi in battaglia non finisca', '35% di probabilità che ciò che usi in battaglia non finisca', '50% di probabilità che ciò che usi in battaglia non finisca') },
@@ -692,6 +692,7 @@ export const it: Messages = {
     inUse: 'in uso',
     price: (cost) => points(cost),
     highest: 'Grado massimo',
+    told: 'La leggenda si è unita a te. Le altre saghe parlano di creature che non si vedono mai.',
     rank: (rank, max) => `Grado ${rank} di ${max}`,
     now: (detail) => `Adesso: ${detail}.`,
     next: (rank, detail) => (rank === 1 ? `${detail}.` : `Grado ${rank}: ${detail}.`),
@@ -757,7 +758,7 @@ export const it: Messages = {
     },
     growing: {
       title: 'Come si cresce',
-      about: 'Nessuno compila moduli. Una creatura diventa quello che le capita, e quello che le capita lo scegli tu.',
+      about: 'Nessuno compila moduli. Una creatura diventa quello che le capita, e quello che le capita lo scegli tu. Chi è ancora in piedi impara dallo scontro. Gli avversari più forti delle ultime prove insegnano di più, e i compagni rimasti indietro di vari livelli imparano di più dalla panchina.',
       grade: { name: 'Grado', text: 'Com’è alla nascita. Nessuna battaglia lo cambia. Scintille, candele e una certa lanterna sì.' },
       strength: { name: 'Forza', text: 'Com’è adesso: nascita, livello e balzi, tutto sommato. Sale a ogni livello, quindi dice chi può combattere oggi.' },
       promise: { name: 'Al livello 100', text: 'La stessa creatura in cima alla salita, cresciuta e con la fortuna di tutti da qui in poi. Il livello non conta più, quindi due creature si confrontano con questa.' },
@@ -793,6 +794,8 @@ export const it: Messages = {
   },
 
   info: {
+    showDetails: 'Mostra le statistiche dettagliate',
+    hideDetails: 'Nascondi le statistiche dettagliate',
     element: (element) => `${capital(elements[element])}.`,
     matchups: (beats, fears) =>
       beats.length === 0 ? 'Nessun elemento ci guadagna o ci perde.' : `Batte ${beats.map((id) => theElement[id]).join(' e ')}. Teme ${fears.map((id) => theElement[id]).join(' e ')}.`,
@@ -1012,6 +1015,7 @@ export const it: Messages = {
   },
 
   story: {
+    opening: { call: 'CERCASI EROE. DESTINO IMMEDIATO.', subtitle: 'Un piccolo GDR eroicomico', begin: 'Inizia la tua leggenda' },
     intro: [
       'Cantami, o Musa, del possente Eroe di Ferrow Valley!',
       '(La Musa oggi non c’è.)',

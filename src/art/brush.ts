@@ -47,8 +47,10 @@ export const oval = (x: number, y: number, rx: number, ry = rx, tilt = 0): Path2
 
 export class Brush {
   readonly ctx: CanvasRenderingContext2D;
-  constructor(ctx: CanvasRenderingContext2D) {
+  private readonly storybook: boolean;
+  constructor(ctx: CanvasRenderingContext2D, storybook = false) {
     this.ctx = ctx;
+    this.storybook = storybook;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
   }
@@ -56,7 +58,7 @@ export class Brush {
   /** One shape: its colour, its shade on the side away from the sun, and its line. */
   fill(path: Path2D, colour: string, { shade = [1.5, 0.8], line = 0.42 }: { shade?: readonly [number, number] | false; line?: number } = {}): void {
     const { ctx } = this;
-    ctx.fillStyle = shade ? shadeOf(colour) : colour;
+    ctx.fillStyle = shade ? this.shadow(colour) : colour;
     ctx.fill(path);
     if (shade) {
       ctx.save();
@@ -66,7 +68,13 @@ export class Brush {
       ctx.fill(path);
       ctx.restore();
     }
-    if (line > 0) this.trace(path, inkOf(colour), line);
+    if (line > 0) this.trace(path, this.outline(colour), line * (this.storybook ? 0.78 : 1));
+  }
+  private shadow(colour: string): string {
+    return this.storybook ? mix(colour, '#716573', 0.28) : shadeOf(colour);
+  }
+  private outline(colour: string): string {
+    return this.storybook ? mix(colour, '#493d37', 0.55) : inkOf(colour);
   }
   trace(path: Path2D, colour: string, width: number): void {
     this.ctx.strokeStyle = colour;
@@ -79,12 +87,25 @@ export class Brush {
   /** Something long and round: an arm, a leg, a handle. */
   tube(points: readonly P[], colour: string, width: number): void {
     const path = curve(points, false);
-    this.trace(path, inkOf(colour), width + 0.76);
-    this.trace(path, shadeOf(colour), width);
+    this.trace(path, this.outline(colour), width + (this.storybook ? 0.42 : 0.76));
+    this.trace(path, this.shadow(colour), width);
     this.ctx.save();
     this.ctx.translate(-width * 0.14, -width * 0.08);
-    this.trace(path, colour, width * 0.68);
+    this.trace(path, colour, width * (this.storybook ? 0.84 : 0.68));
     this.ctx.restore();
+  }
+  /** A continuous tailored or anatomical shape, not a string of round beads. Each joint has a half-width. */
+  taper(joints: readonly (readonly [number, number, number])[], colour: string): void {
+    if (joints.length < 2) return;
+    const edge = (side: number): P[] => joints.map(([x, y, width], i) => {
+      const a = joints[Math.max(0, i - 1)]!;
+      const z = joints[Math.min(joints.length - 1, i + 1)]!;
+      const dx = z[0] - a[0], dy = z[1] - a[1];
+      const length = Math.hypot(dx, dy) || 1;
+      const point: P = [x - side * dy * width / length, y + side * dx * width / length, i === 0 || i === joints.length - 1 ? 1 : undefined];
+      return point;
+    });
+    this.fill(curve([...edge(1), ...edge(-1).reverse()]), colour, { shade: [0.65, 0.6], line: 0.34 });
   }
   glow(x: number, y: number, r: number, colour: string, alpha: number): void {
     const light = this.ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -96,7 +117,7 @@ export class Brush {
 }
 
 /** Paints on a transparent sheet, and puts a dark edge around everything, so that nobody gets lost in the grass. */
-export function sheet(scale: number, area: { x: number; y: number; width: number; height: number }, work: (b: Brush) => void): HTMLCanvasElement {
+export function sheet(scale: number, area: { x: number; y: number; width: number; height: number }, work: (b: Brush) => void, storybook = false): HTMLCanvasElement {
   const make = () => {
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(area.width * scale);
@@ -107,12 +128,12 @@ export function sheet(scale: number, area: { x: number; y: number; width: number
   const ctx = painted.getContext('2d')!;
   ctx.scale(scale, scale);
   ctx.translate(-area.x, -area.y);
-  work(new Brush(ctx));
+  work(new Brush(ctx, storybook));
   const out = finished.getContext('2d')!;
-  const edge = 0.42 * scale;
+  const edge = (storybook ? 0.22 : 0.42) * scale;
   for (let i = 0; i < 12; i++) out.drawImage(painted, Math.cos((i / 12) * Math.PI * 2) * edge, Math.sin((i / 12) * Math.PI * 2) * edge);
   out.globalCompositeOperation = 'source-in';
-  out.fillStyle = INK;
+  out.fillStyle = storybook ? '#493d37' : INK;
   out.fillRect(0, 0, finished.width, finished.height);
   out.globalCompositeOperation = 'source-over';
   out.drawImage(painted, 0, 0);

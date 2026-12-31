@@ -12,10 +12,18 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:offline": "tsc && vite build --mode offline",
     "preview": "vite preview",
     "test": "vitest run --testTimeout=20000",
     "balance": "node scripts/balance.ts",
-    "bestiary": "node scripts/bestiary.ts"
+    "progression": "node scripts/progression.ts",
+    "bestiary": "node scripts/bestiary.ts",
+    "bestiary:art": "node scripts/bestiary-art.ts",
+    "bestiary:register": "node scripts/register-atlas.ts",
+    "bestiary:blink": "node scripts/steady-blink.ts",
+    "bestiary:preview": "node scripts/bestiary-preview.ts",
+    "bestiary:check": "node scripts/check-atlases.ts",
+    "bestiary:batch": "node scripts/bestiary-batch.ts"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BATTLERS } from '../src/art/battlers.ts';
-import { eyesOf, render } from '../src/art/sculpt.ts';
+import { ball, DETAIL, eyesOf, PAD, render } from '../src/art/sculpt.ts';
 import type { SpeciesId } from '../src/core/types.ts';
 import { SPECIES } from '../src/data/creatures.ts';
 import { BEAST_IDS } from '../src/data/legends.ts';
@@ -38,5 +38,27 @@ describe('portraits', () => {
       const { size } = pictures.get(id)!;
       expect(x > 0 && x < size && y > 0 && y < size, id).toBe(true);
     }
+  });
+});
+
+describe('matte storybook materials', () => {
+  it('joins overlapping organic parts without erasing the seams of made objects', () => {
+    const back = ball('#ad8c62', 24, 32, 17);
+    const front = ball('#ad8c62', 40, 32, 17);
+    const organic = render({ aura: '#ad8c62', parts: [back, front] });
+    const metal = render({ aura: '#ad8c62', parts: [back, { ...front, tex: 'metal' }] });
+    const at = ((32 + PAD) * DETAIL * organic.size + (23 + PAD) * DETAIL) * 4;
+    const brightness = (picture: typeof organic) => picture.pixels[at]! + picture.pixels[at + 1]! + picture.pixels[at + 2]!;
+    expect(brightness(organic)).toBeGreaterThan(brightness(metal) + 35);
+    expect(organic.body).toEqual(metal.body);
+  });
+
+  it('keeps true luminous eyes distinct from ordinary animal eyes', () => {
+    const glance = { x: 32, y: 29, w: 4, h: 3, tilt: 0, colour: '#88aa66', lid: 0.1, pupil: 'dot' as const, round: true, gaze: 0 };
+    const body = ball('#9da369', 32, 35, 18);
+    const normal = render({ aura: '#88aa66', parts: [body, { glare: glance }] });
+    const magical = render({ aura: '#88aa66', parts: [body, { glare: { ...glance, pupil: 'none' } }] });
+    expect(normal.body).toEqual(magical.body);
+    expect(normal.pixels).not.toEqual(magical.pixels);
   });
 });

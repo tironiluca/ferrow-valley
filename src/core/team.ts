@@ -30,6 +30,15 @@ export const canLeave = (creature: Creature): boolean => creature.species !== 'l
 export const isBelow = (creature: Creature, wanted: Grade): boolean => canLeave(creature) && GRADES.indexOf(gradeOf(creature)) < GRADES.indexOf(wanted);
 
 /**
+ * The strongest member still matters most, but two companions temper it. A party of one keeps its own level;
+ * a pair uses the mean. Only the travelling party is passed here, not the Guild's collection or current HP.
+ */
+export function partyReadiness(party: readonly Pick<Creature, 'level'>[]): number {
+  const [first = 0, second = first, third = second] = party.map(({ level }) => level).sort((a, b) => b - a);
+  return Math.round((2 * first + second + third) / 4);
+}
+
+/**
  * A challenger trains as well. Up to four levels above them is your reward for having trained more, and after that they make up most
  * of the difference. Most, and not all of it: if everybody were always exactly as strong as you, there would be no point in getting stronger.
  */
@@ -37,8 +46,8 @@ const LEAD = 4;
 const EFFORT = 0.7;
 const topOf = (rival: ChallengerId): number => Math.max(...challenger(rival).team.map(({ level }) => level));
 export const levelOf = (rival: ChallengerId, party: readonly Creature[]): number => {
-  const [top, best] = [topOf(rival), Math.max(0, ...party.map((c) => c.level))];
-  return Math.min(MAX_LEVEL, Math.round(top + Math.max(0, best - top - LEAD) * EFFORT));
+  const [top, ready] = [topOf(rival), partyReadiness(party)];
+  return Math.min(MAX_LEVEL, Math.round(top + Math.max(0, ready - top - LEAD) * EFFORT));
 };
 
 /** How many legends a keeper has to look at before the first move. The Ballotross counts from the day that all of her is there. */

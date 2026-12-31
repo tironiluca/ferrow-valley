@@ -1,7 +1,14 @@
 import type Phaser from 'phaser';
 import type { CatPose } from '../art/folk.ts';
 import type { Facing, PersonId } from '../art/cast.ts';
-import { look, PAINTED } from '../art/textures.ts';
+import { look, PAINTED, livingCreature, creatureAction, clearCreatureActions } from '../art/textures.ts';
+import { stepPose, type ActionPose, type CreaturePose } from '../art/creatureActions.ts';
+import { illustratedWalkPose, needsPassing } from '../art/illustrationFrames.ts';
+import { hasBlink, hasIllustration } from '../art/illustrations.ts';
+import { BATTLERS } from '../art/battlers.ts';
+import { canBlink, creatureFrame, motionKind, motionSeed, type MotionKind } from '../art/creatureMotion.ts';
+import type { SpeciesId } from '../core/types.ts';
+import { worldBreath, type ActorKind } from './actorPresentation.ts';
 import { calm } from './screen.ts';
 
 /*
@@ -9,8 +16,91 @@ import { calm } from './screen.ts';
  * and without it a village is a shelf of dolls.
  */
 
+/** Same lifecycle as the actor: the caller destroys its sprite and kills its tweens on a map redraw. */
+export function breathe(scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, kind: ActorKind, delay = 0, age = 0): void {
+  const pose = worldBreath(kind, calm(), age);
+  if (!pose) return;
+  scene.tweens.add({
+    targets: sprite, scaleY: sprite.scaleY * pose.stretch, duration: pose.duration, yoyo: true, repeat: -1, delay, ease: 'Sine.inOut',
+  });
+}
+
 const BLINK = 130;
 const between = (from: number, to: number): number => from + Math.random() * (to - from);
+
+/** The same planted pose frames are used by creatures on the map and in battle. */
+export class LivingCreature {
+  private readonly scene: Phaser.Scene;
+  readonly sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+  private readonly species: SpeciesId;
+  private readonly mirrored: boolean;
+  private readonly world: boolean;
+  private readonly restKey: string;
+  private readonly kind: MotionKind;
+  private readonly seed: number;
+  private readonly blink: boolean;
+  private atlas: string | undefined;
+
+  constructor(
+    scene: Phaser.Scene,
+    sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite,
+    species: SpeciesId,
+    mirrored: boolean,
+    world: boolean,
+    salt = 0,
+  ) {
+    this.scene = scene;
+    this.sprite = sprite;
+    this.species = species;
+    this.mirrored = mirrored;
+    this.world = world;
+    this.restKey = sprite.texture.key;
+    this.kind = motionKind(species);
+    this.seed = motionSeed(species, salt);
+    this.blink = hasIllustration(species) || canBlink(BATTLERS[species]);
+  }
+
+  live(now: number): void {
+    if (!this.sprite.active || !this.sprite.scene) return;
+    if (calm()) return this.rest();
+    if (!this.sprite.visible || this.sprite.alpha <= 0) return;
+    // Its closed eyes are still on their way. In a fight they came with everything else.
+    if (!this.atlas && this.world && hasIllustration(this.species) && !hasBlink(this.species)) return this.rest();
+    this.atlas ??= livingCreature(this.scene, this.species, this.mirrored, this.world);
+    const frame = creatureFrame(now, this.kind, this.seed, this.blink, false);
+    if (this.sprite.texture.key !== this.atlas || String(this.sprite.frame.name) !== String(frame)) this.sprite.setTexture(this.atlas, frame);
+  }
+
+  rest(): void {
+    if (this.sprite.texture.key !== this.restKey) this.sprite.setTexture(this.restKey);
+  }
+
+  /** Prepare the needed frames before starting a tween, never during its update loop. */
+  prepare(poses: readonly ActionPose[]): void {
+    if (calm()) return;
+    for (const pose of poses) creatureAction(this.scene, this.species, this.mirrored, this.world, pose);
+    if (hasIllustration(this.species) && needsPassing(poses)) creatureAction(this.scene, this.species, this.mirrored, this.world, 'passing');
+  }
+
+  walk(progress: number, reverse = false, cycles = 1): void {
+    this.pose(hasIllustration(this.species) ? illustratedWalkPose(progress, reverse, cycles) : stepPose(progress, reverse, cycles));
+  }
+
+  pose(pose: CreaturePose): void {
+    if (!this.sprite.active || !this.sprite.scene) return;
+    if (pose === 'rest' || calm()) return this.rest();
+    const key = creatureAction(this.scene, this.species, this.mirrored, this.world, pose);
+    if (this.sprite.texture.key !== key) this.sprite.setTexture(key);
+  }
+
+  /** Battle switches free the previous large atlas; world actors share atlases until the map is rebuilt. */
+  release(): void {
+    this.rest();
+    if (this.atlas && !this.world) this.scene.textures.remove(this.atlas);
+    if (!this.world) clearCreatureActions(this.scene, this.species, this.mirrored);
+    this.atlas = undefined;
+  }
+}
 /** Eyes open for a few seconds, shut for a moment. Now and then twice, like everybody. */
 class Eyes {
   private next = between(800, 4000);

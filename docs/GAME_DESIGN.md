@@ -22,6 +22,19 @@ The whole plot, with spoilers, is in [STORY.md](STORY.md). It follows the hero's
 2. **Watch, then decide.** The information you need is on screen, if you pay attention.
 3. **Luck you can manage.** Dice make things exciting. Glory, skills and good reading make them yours.
 
+## Presentation
+
+The interface should feel like a register kept at the Guild: dark ink-blue panels, warm brass edges, light lettering and
+icons beside words rather than instead of them. The world and the creatures remain the illustrations. The Roll of Honour is a parchment register, and creature profiles put identity, grade and strength above optional detailed statistics. The party HUD uses
+portraits on all screens, with numeric and bar details where space allows and compact rings on phones. Small houses are
+framed in full, without borrowing the camera rules of larger maps or puzzles. Battle portraits breathe only between actions,
+and the reaction to a hit reflects its direction and strength. People, creatures and giants have distinct idle rhythms on the map;
+reduced-motion preferences suppress decorative breathing and leave the information intact. Regional weather uses different light,
+wind and particles without changing visibility rules or combat. A new game opens like an illustrated book, with the original call
+for a hero and the squire on its cover; returning saves go directly to the world. Camera geometry and map-edge rendering
+are isolated from the movement and story controller in `WorldCamera`, which rebuilds bounds before following the player in a new projection. See
+[visual polish notes](VISUAL_POLISH.md) for implementation decisions.
+
 ## Core loop
 
 Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team, reach somewhere new.
@@ -36,7 +49,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Odds on the button | The chance of a yes if you are right, and if you are wrong. Never which one is right | You can compare a gold-edged vow with one more round |
 | The team above the menu | Six faces, with their HP as a ring. Swiping looks at the next one and costs nothing; only the button sends somebody in | You decide on a switch before you pay for it |
 | A light, once or twice | An S lights up once when you meet it, an S+ twice | A reason to get out the good paper, before you know why |
-| Levels and leaps | XP for the whole party, half on the bench. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
+| Levels and leaps | XP for the whole standing party, normally half on the bench; late opponents teach more and behind-level companions catch up. On the way up, stats take small leaps by themselves, mostly the ones a creature is good at. The last level is 100 | Two Thatchlings grow up differently, and nobody has to do sums |
 | Lessons and strength | Whoever stands in front learns from those it beats, and that decides where its next leap probably goes. Late arrivals make up for missed leaps the same way. Strength is everything added up, next to a chart of what is still possible. The number behind it leaves the level out: the same creature at level 100, grown up, with average luck from here on | The grade is who you were born as, strength is who you are. Who fights whom becomes a decision |
 | Four brakes | A level takes more fights the higher you are, from two at the start to eight. You learn little from somebody far below you. Wild creatures only get stronger when the story moves on. Challengers who are behind catch up most of the way | It should take an adventure to get to 100, not an evening next to a field |
 | Evolution | Families of three: somebody small, somebody grown, somebody to look up to. They ask you first, and you can say "not yet" | A reward you can see from a distance |
@@ -59,6 +72,7 @@ Walk, meet a creature, spar, read what it wants, make a vow, get a stronger team
 | Wonders | Six things that creatures can do on the road. Four of them you learn from old stones: cut thorns (ember, iron), push boulders (stone, moss), carry you over quiet water (tide, brew), leap over a gap (gale, plain). Two need no lesson: light, and knowing which stones aren't there (lore, dusk). They don't take up a move, and one helper in the party is enough | A key that is somebody you like |
 | Signature moves | Unlock by level, each handles luck its own way | Something to look forward to |
 | Legendary | 3% chance, plus 1% per miss, only after the mill turns | A long-term goal that uses every other system |
+| Old Sagas | Makes the legend in the grass two, three or four times as likely. Once she has joined you, it does the same for the rarest creature of every place, and its text says so | A skill about somebody you are looking for would otherwise stop working on the day you find her, without telling you |
 
 ## New in chapter two
 
@@ -136,4 +150,17 @@ whether asking creatures to join you is fun.
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. The wonders are half of that: creatures help with
   places now. What could they do for people?
 - **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
-  The bottom half has the best puzzles and the fewest reasons to be there. It would be nicer if somebody in the story needed something from down there.
+  Higher-level opponents now teach more, with an estimated 40% reduction in equivalent active same-level wins from 20 to 96;
+  late bench companions catch up faster. Adaptive encounters and rivals use travelling-party readiness (the three highest levels,
+  weighted 2:1:1), with the original story caps and native floors. XP thresholds and the opening curve stay intact. The bottom half still has the best puzzles
+  and the fewest reasons to be there. Further playtesting and milestone rewards remain open: see [progression](PROGRESSION.md).
+
+### Presentation: movement
+
+Ordinary movement uses grounded footfalls rather than hops; gap-crossing wonders retain their distinct leap animation. This is presentation only, not a change to the field rules.
+
+The people and companion retain their distinctive designs, with more natural proportions, quieter colours, softer drawing lines and matte shading in both field sprites and portraits.
+
+Creatures use quieter organic connections and matte pigment with preserved material distinctions, magical lighting and species silhouettes. Idle motion is subtle; battle and world balance are unchanged. Creature portraits flex tails, wings and foliage with five grounded poses and occasional natural blinks; animation atlases are temporary and do not affect turn playback. Sootkit, Weirling and Thatchling have individually refined organic silhouettes, without changing their identifying props. Healing and accepted vows use planted breaths and bows rather than celebratory jumps.
+
+<!-- bestiary-progress -->**107/107 species**<!-- /bestiary-progress --> are individually illustrated: nine complete, registered frames preserve their expressive faces, coherent anatomy and distinctive props through attacks, guards, recoil, grounded steps (swimming strokes for water-bound spirits and wing strokes for flying moths) and a blink. The [bestiary tracker](BESTIARY.md#illustration-progress-by-evolution-family) confirms every current evolution family and legendary creature is illustrated; the procedural fallback remains available for future additions. The approved art direction values distinctive designs rather than generic smoothing. These are presentation-only: the combat reducer and field rules are unchanged.

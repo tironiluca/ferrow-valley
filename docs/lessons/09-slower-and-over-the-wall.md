@@ -27,13 +27,13 @@ up with you, so the experience kept growing.
 
 One big brake feels like a wall. So there are four, and you hardly notice any of them:
 
-- **A curve that is a curve.** Two fair fights for a level at the start, four at 25, eight at the end. It is written in fights and not in points (`fightsFor`), because fights are what you can feel.
+- **A curve that is a curve.** At the time of this lesson: two fair fights for a level at the start, four at 25, eight at the end. It is written in fights and not in points (`fightsFor`), because fights are what you can feel. A later [progression pass](../PROGRESSION.md) kept the early curve and saved XP targets, but increased the reward for strong opponents so that the late cost stays near four.
 - **Attention.** You learn everything from somebody your own size, and hardly anything from somebody ten levels below you. An easy place stops being worth your time, and nobody had to
   put up a sign. It works the other way round as well: whoever is behind catches up.
 - **The story is the speed limit.** Wild creatures only get stronger when something has happened. There is nothing to gain from standing in the first field for an evening, and nothing to lose either.
 - **Points for new things.** Somebody you have never had in the Guild, a duel, a chapter. Six ordinary victories make one point.
 
-And challengers train as well. If you are more than four levels above them, they make up seven tenths of the rest. Not all of it: if everybody were always exactly as strong as you, why would you
+And challengers train as well. If you are more than four levels above them, they make up seven tenths of the rest. The later progression pass checks the travelling party’s readiness rather than its single strongest member; the strongest three count in a 2:1:1 ratio. Not all of it: if everybody were always exactly as strong as you, why would you
 ever get stronger?
 
 ## 3. A lock with a face

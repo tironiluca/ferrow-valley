@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isOver, MAX_SPEND, startBattle, step } from '../src/core/battle.ts';
-import { legendaryChance, rollWild } from '../src/core/encounter.ts';
-import { attention, createCreature, evolve, gainXp, MAX_LEVEL, nailsFor, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
+import { favourRare, legendaryChance, rollWild } from '../src/core/encounter.ts';
+import { attention, battleXp, createCreature, evolve, gainXp, MAX_LEVEL, nailsFor, xpToNext, recruitChance, statsOf, xpReward } from '../src/core/formulas.ts';
 import { leapsAt, MOST_TRAINING, practise, seasoned } from '../src/core/practice.ts';
 import { canForget, decline, MOVE_SLOTS, movesOf, remember, repertoire } from '../src/core/moves.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
@@ -25,7 +25,7 @@ import { FLAGS, objective, wildLimit, type Flag } from '../src/data/story.ts';
 import { talkTo } from '../src/data/talks.ts';
 import { NPCS, whereIs } from '../src/data/whereabouts.ts';
 import { asText, migrate, newSession } from '../src/state.ts';
-import { canLeave, glowOf, levelOf, PARTY_LIMIT, sorted, teamOf } from '../src/core/team.ts';
+import { canLeave, glowOf, levelOf, partyReadiness, PARTY_LIMIT, sorted, teamOf } from '../src/core/team.ts';
 import { ELEMENTS, TRAINED_STATS, type Gifts, type MoveId, type SpeciesId } from '../src/core/types.ts';
 import { EVERY_LOCK, flood, key, onFoot, teach } from './explore.ts';
 
@@ -262,7 +262,7 @@ describe('growth', () => {
 
   it('goes on to level 100, and gets longer without ever becoming a wall', () => {
     const fights = (level: number) => Math.ceil(xpToNext(level) / xpReward(createCreature('gableback', level)));
-    expect([5, 25, 50, 99].map(fights)).toEqual([2, 4, 6, 8]);
+    expect([5, 25, 50, 99].map(fights)).toEqual([2, 4, 4, 4]);
     for (let level = 2; level < MAX_LEVEL; level++) expect(fights(level), String(level)).toBeGreaterThanOrEqual(fights(level - 1));
     for (const species of ['mansaurd', 'beamoth', 'fenriver'] as const) {
       const { turns } = simulate({ species, level: MAX_LEVEL }, { species, level: MAX_LEVEL }, undefined, 200);
@@ -298,7 +298,7 @@ describe('growth', () => {
     const upTo = MAPS.further.keepsUp!;
     const levels = (best: number) => {
       const rng = seededRng(6);
-      return Array.from({ length: 200 }, () => rollWild(rows, undefined, NO_MODIFIERS, rng, { best, upTo }).level);
+      return Array.from({ length: 200 }, () => rollWild(rows, undefined, NO_MODIFIERS, rng, { ready: best, upTo }).level);
     };
     const mean = (best: number) => levels(best).reduce((a, b) => a + b, 0) / 200;
     expect(mean(40)).toBeGreaterThan(mean(10) + 15);
@@ -474,9 +474,9 @@ describe('the brakes', () => {
     const [rng, m] = [seededRng(7), using(ranks)];
     let party = (['lancelynx', 'wickit', 'weirling'] as const).map((species) => createCreature(species, 5));
     for (let i = 0; i < minutes * 1.5; i++) {
-      const best = Math.max(...party.map((c) => c.level));
-      const { species, level } = rollWild(rows, undefined, m, rng, { best, upTo });
-      party = party.map((c, k) => gainXp(c, xpReward(createCreature(species, level)) * m.xpRate * (k === i % 3 ? 1 : m.benchShare) * attention(c.level, level), rng).creature);
+      const ready = partyReadiness(party);
+      const { species, level } = rollWild(rows, undefined, m, rng, { ready, upTo });
+      party = party.map((c, k) => gainXp(c, battleXp(c.level, createCreature(species, level), k === i % 3, m), rng).creature);
     }
     return Math.max(...party.map((c) => c.level));
   };
@@ -557,6 +557,35 @@ describe('legendary', () => {
     expect(chance('company')).toBeLessThan(0.45);
     expect(chance('company', 3, using({ silverTongue: 3 }))).toBeGreaterThan(0.7);
     expect(chance('rest', 3, using({ silverTongue: 3 }))).toBeLessThan(0.4);
+  });
+
+  /** Every list of creatures there is, early and late, and each one once. */
+  const everywhere = [...new Set([FIRST_DAY, Object.fromEntries(Object.keys(FIRST_DAY).map((flag) => [flag, true])) as typeof FIRST_DAY].flatMap((flags) =>
+    (Object.keys(MAPS) as MapId[]).flatMap((map) => MAPS[map].tiles.flatMap((row, y) => [...row].flatMap((_, x) => {
+      const rows = habitatAt(map, { x, y }, [], flags)?.rows;
+      return rows ? [rows] : [];
+    }))),
+  ))];
+  const total = (rows: readonly { weight: number }[]) => rows.reduce((sum, { weight }) => sum + weight, 0);
+  const rarestOf = (rows: (typeof everywhere)[number]) => rows.filter(({ weight }) => weight === Math.min(...rows.map((row) => row.weight))).map(({ species }) => species);
+
+  it.each([1, 2, 3])('leaves the sagas something to do once she has joined, at rank %i', (rank) => {
+    expect(everywhere.length).toBeGreaterThan(10);
+    const rate = using({ oldStories: rank }).legendaryRate;
+    for (const rows of everywhere) {
+      const [rare, after] = [rarestOf(rows), favourRare(rows, rate)];
+      const share = (list: typeof rows) => total(list.filter(({ species }) => rare.includes(species))) / total(list);
+      // "Twice as likely" is twice, and the others are still about.
+      expect(share(after), rare.join()).toBeCloseTo(share(rows) * rate, 6);
+      expect(share(after), rare.join()).toBeLessThan(0.7);
+      expect(total(after)).toBeCloseTo(total(rows), 6);
+    }
+  });
+
+  it('changes nothing for anybody who has never heard a saga', () => {
+    for (const rows of everywhere) expect(favourRare(rows, NO_MODIFIERS.legendaryRate)).toBe(rows);
+    const alike = everywhere[0]!.map((row) => ({ ...row, weight: 5 }));
+    expect(favourRare(alike, 4)).toBe(alike);
   });
 });
 

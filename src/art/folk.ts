@@ -2,8 +2,8 @@ import { Brush, curve, INK, inkOf, mix, oval, sheet, type P } from './brush.ts';
 import type { Facing, PersonId } from './cast.ts';
 
 /*
- * People, painted the way animated films paint them: flat colours, one shadow with a hard edge, a thin line in a darker version of
- * whatever it goes around. The world behind them is full of texture. They aren't, and that is why you look at them first.
+ * People drawn as an illustrated woodland storybook: natural posture, a quiet warm palette, cloth and hair with weight,
+ * fine coloured ink, and broad matte shadows. Silhouettes remain readable against the textured world.
  *
  * What gives somebody a soul isn't the number of pixels. It is a shape you would recognise as a shadow, eyebrows with an opinion,
  * and something in their hands. So everybody here gets all three. One drawing unit is one pixel of the map's art.
@@ -48,7 +48,7 @@ type Thing =
 
 const LOOKS: Record<PersonId, Look> = {
   // The helmet is a size too big and the plume is taller than the career. The eyes have read every ballad there is.
-  player: { skin: '#f6cfa8', hair: '#6e4028', iris: '#3f6fa8', build: 'plain', eyes: 'bright', brows: 'raised', mouth: 'smile', style: 'mop', freckles: true, hat: ['helmet', '#b9c7d6'], top: '#3f78bd', legs: '#54597c', shoes: '#7a4e34', cape: '#d8453a' },
+  player: { skin: '#f6cfa8', hair: '#6e4028', iris: '#3f6fa8', build: 'plain', eyes: 'bright', brows: 'raised', mouth: 'smile', style: 'mop', freckles: true, hat: ['helmet', '#b9c1c6'], top: '#557d9d', legs: '#555b69', shoes: '#755440', cape: '#b95246' },
 
   odda: { skin: '#e2ae86', hair: '#efeae0', build: 'round', eyes: 'smiling', brows: 'soft', nose: 'round', mouth: 'grin', style: 'bun', old: true, hat: ['kerchief', '#cf6a4a'], top: '#c06f48', skirt: '#8a5a48', legs: '#7a5a4a', shoes: '#553828', apron: '#f8f2e4', arms: 'front', holds: 'basket' },
   pim: { skin: '#f6cfa8', hair: '#cf6428', iris: '#4f8a4a', build: 'small', eyes: 'bright', brows: 'raised', mouth: 'grin', style: 'wild', freckles: true, hat: ['cap', '#5fa55c'], top: '#f3c552', legs: '#5a7fa8', shoes: '#7a4e34', scarf: '#d8603a', arms: 'raised' },
@@ -96,29 +96,36 @@ export interface Pose {
 }
 
 /** The sheet of paper: this many units, with the feet in the middle of the bottom edge. */
-export const SHEET = { width: 48, height: 58, feet: 55 };
+export const SHEET = { width: 48, height: 66, feet: 63 };
 
 // ---------------------------------------------------------------- bodies
 
 const BUILDS = {
-  small: { legs: 6.5, body: 9, shoulder: 4.5, hip: 4.6, head: 1.02 },
-  slim: { legs: 10, body: 11, shoulder: 5, hip: 4.6, head: 0.95 },
-  plain: { legs: 9, body: 11, shoulder: 5.7, hip: 5.4, head: 1 },
-  broad: { legs: 8.5, body: 13, shoulder: 8, hip: 6.8, head: 0.98 },
-  round: { legs: 6, body: 13, shoulder: 6.6, hip: 9, head: 1 },
+  small: { legs: 9.2, body: 10.8, shoulder: 4.7, hip: 4.4, head: 0.85 },
+  slim: { legs: 12.8, body: 12.6, shoulder: 5.5, hip: 4.5, head: 0.77 },
+  plain: { legs: 12.4, body: 12.6, shoulder: 6, hip: 5, head: 0.81 },
+  broad: { legs: 11.6, body: 14.2, shoulder: 7.8, hip: 6.5, head: 0.83 },
+  round: { legs: 9, body: 13.4, shoulder: 6.8, hip: 8.2, head: 0.84 },
 };
+
+/** Shared by the full-length pose and dialogue crop, independent of stride. Feet are always at zero. */
+export function personGeometry(who: PersonId) {
+  const look = LOOKS[who];
+  const build = BUILDS[look.build];
+  const hip = -(build.legs + (look.tall ?? 0));
+  const neck = hip - build.body;
+  return { hip, neck, headY: neck - build.head * 8.3, headScale: build.head };
+}
 
 /** Paints somebody with their feet at 0, 0. */
 function paintPerson(b: Brush, who: PersonId, facing: Facing, { stride = 0, blink = false, talking = false }: Pose): void {
   const look = LOOKS[who];
   const build = BUILDS[look.build];
   const [side, back] = [facing === 'side', facing === 'up'];
-  const bob = stride === 0 ? 0 : -0.9;
-  const hip = -(build.legs + (look.tall ?? 0)) + bob;
-  const neck = hip - build.body;
+  const { hip, neck, headY } = personGeometry(who);
   const [sw, hw] = side ? [build.shoulder * 0.72, build.hip * 0.78] : [build.shoulder, build.hip];
   const lean = look.old && side ? 1.4 : 0;
-  const [hx, hy] = [(side ? 0.8 : 0) + lean, neck - 5.2];
+  const [hx, hy] = [(side ? 0.8 : 0) + lean, headY];
 
   const cape = () => {
     if (!look.cape) return;
@@ -129,11 +136,13 @@ function paintPerson(b: Brush, who: PersonId, facing: Facing, { stride = 0, blin
 
   if (!back) cape();
   if (!back && look.style === 'long') longHair(b, look, hx, hy, neck, side);
-  legs(b, look, hip, hw, stride, side, bob);
+  legs(b, look, hip, hw, stride, side);
   // From the side, one arm is behind everything and one is in front.
   const arms = (which: -1 | 1) => arm(b, look, which, { neck, hip, sw, stride, side, back });
   if (side) arms(1);
   torso(b, look, { neck, hip, sw, hw, side, back, stride });
+  // A real neck connects the head to the collar instead of balancing it on a round torso.
+  b.fill(curve([[hx - 1.8, neck - 4.2, 1], [hx + 1.8, neck - 4.2, 1], [hx + 2.1, neck + 0.65], [hx - 2.1, neck + 0.65]]), look.skin, { shade: [0.7, 0.6], line: 0.22 });
   if (back) {
     arms(-1);
     arms(1);
@@ -150,25 +159,32 @@ function paintPerson(b: Brush, who: PersonId, facing: Facing, { stride = 0, blin
 
   b.ctx.save();
   b.ctx.translate(hx, hy);
-  b.ctx.scale(build.head, build.head);
+  b.ctx.scale(build.head * 0.95, build.head);
   if (back) headFromBehind(b, look);
   else if (side) profile(b, look, blink, talking);
   else face(b, look, blink, talking);
   b.ctx.restore();
 }
 
-function legs(b: Brush, { legs: trousers, shoes, skirt }: Look, hip: number, hw: number, stride: number, side: boolean, bob: number): void {
-  const leg = (x: number, swing: number, lift: number) => {
-    b.tube([[x, hip - 1], [x + swing * 0.4, (hip - lift) / 2 + bob * 0.4], [x + swing, -2.4 - lift]], trousers, 3.6);
-    b.fill(side ? curve([[x + swing - 2, -2.8 - lift], [x + swing + 1, -3.2 - lift], [x + swing + 4, -1.4 - lift], [x + swing + 3.8, -0.1 - lift, 1], [x + swing - 2.2, -0.1 - lift, 1]]) : curve([[x - 2.2, -2.2 - lift], [x, -3.4 - lift], [x + 2.2, -2.2 - lift], [x + 2.3, -0.1 - lift], [x - 2.3, -0.1 - lift]]), shoes, { shade: [0.8, 0.5] });
+function legs(b: Brush, { legs: trousers, shoes, skirt }: Look, hip: number, hw: number, stride: number, side: boolean): void {
+  const leg = (x: number, swing: number, lift: number, far = false) => {
+    const cloth = far ? mix(trousers, '#6d6470', 0.18) : trousers;
+    const boot = far ? mix(shoes, '#52443c', 0.17) : shoes;
+    const ankle = x + swing;
+    // The leg tapers from hip through bent knee to ankle; at least one foot is planted.
+    b.taper([[x, hip - 0.8, 2.25], [x + swing * 0.55, hip * 0.5 - lift * 0.25, 1.72], [ankle, -2.05 - lift, 1.25]], cloth);
+    const sole = side
+      ? [[ankle - 1.4, -2.7 - lift], [ankle + 0.9, -2.8 - lift], [ankle + 3.2, -1.1 - lift], [ankle + 3.1, -0.15 - lift, 1], [ankle - 1.7, -0.15 - lift, 1]] as const
+      : [[ankle - 1.45, -2.5 - lift], [ankle + 1.45, -2.5 - lift], [ankle + 2.05, -0.8 - lift], [ankle + 1.8, -0.15 - lift, 1], [ankle - 1.8, -0.15 - lift, 1], [ankle - 2.05, -0.8 - lift]] as const;
+    b.fill(curve(sole), boot, { shade: [0.55, 0.3], line: 0.3 });
   };
-  const apart = skirt ? 2 : Math.max(2.4, hw * 0.48);
+  const apart = skirt ? 2 : Math.max(2.2, hw * 0.48);
   if (side) {
-    leg(0.6, stride * 3.6, stride < 0 ? 1 : 0);
-    leg(-0.4, stride * -3.6, stride > 0 ? 1 : 0);
+    leg(0.65, stride * 4.2, stride < 0 ? 1.65 : 0, true);
+    leg(-0.45, stride * -4.2, stride > 0 ? 1.65 : 0);
   } else {
-    leg(-apart, 0, stride < 0 ? 1.8 : 0);
-    leg(apart, 0, stride > 0 ? 1.8 : 0);
+    leg(-apart, stride * 0.42, stride < 0 ? 2.15 : 0, stride < 0);
+    leg(apart, stride * 0.42, stride > 0 ? 2.15 : 0, stride > 0);
   }
 }
 
@@ -231,7 +247,7 @@ function torso(b: Brush, look: Look, { neck, hip, sw, hw, side, back, stride }: 
 
 function arm(b: Brush, look: Look, which: -1 | 1, { neck, hip, sw, stride, side, back }: Omit<Trunk, 'hw'>): void {
   const sleeve = look.top;
-  const from: P = side ? [which * 0.4, neck + 2.4] : [which * (sw - 0.4), neck + 2.2];
+  const from: P = side ? [which * 0.4, neck + 2.4] : [which * (sw - 0.65), neck + 2.5];
   const holding = which === (side ? -1 : 1);
   const raised = look.arms === 'raised' && holding;
   let elbow: P;
@@ -244,12 +260,12 @@ function arm(b: Brush, look: Look, which: -1 | 1, { neck, hip, sw, stride, side,
   } else if (look.arms === 'front' && !back) [elbow, hand] = [[which * (sw + 1.8), neck + 7], [which * 2.4, neck + 8.8]];
   else if (raised) [elbow, hand] = [[which * (sw + 3.2), neck + 5], [which * (sw + 3.8), neck - 1.6]];
   else if (look.arms === 'hips' && !(holding && look.holds === 'hammer')) [elbow, hand] = [[which * (sw + 3.8), neck + 6.6], [which * (sw - 0.6), hip - 1.6]];
-  else [elbow, hand] = [[which * (sw + 1.3), neck + 6.4], [which * (sw + 1.4), hip - 0.4 - stride * which * 1.2]];
+  else [elbow, hand] = [[which * (sw + 0.75), (neck + hip) / 2 + 0.8], [which * (sw + 0.6), hip + 0.7 - stride * which * 1.25]];
   // Things on a back are behind it.
   if (holding && look.holds && back) thing(b, look.holds, hand, side, neck);
-  b.tube([from, elbow, hand], sleeve, 3.1);
+  b.taper([[from[0], from[1], 1.95], [elbow[0], elbow[1], 1.5], [hand[0], hand[1] - 0.55, 1.07]], sleeve);
   if (holding && look.holds && !back && !IN_FRONT.has(look.holds)) thing(b, look.holds, hand, side, neck);
-  b.fill(oval(hand[0], hand[1], 1.6, 1.5), look.skin, { shade: [0.5, 0.4], line: 0.42 });
+  b.fill(curve([[hand[0] - 0.95, hand[1] - 0.7], [hand[0] + 1.05, hand[1] - 0.7], [hand[0] + 1.15, hand[1] + 0.9], [hand[0] + 0.2, hand[1] + 1.7], [hand[0] - 1.1, hand[1] + 0.75]]), look.skin, { shade: [0.45, 0.3], line: 0.3 });
   if (holding && look.holds && !back && IN_FRONT.has(look.holds)) thing(b, look.holds, side ? hand : look.arms === 'front' ? [0, hand[1]] : hand, side, neck);
 }
 
@@ -392,22 +408,22 @@ function eyeAt(b: Brush, look: Look, x: number, y: number, s: -1 | 1, blink: boo
     b.line([[x - 1.6 * thin, y + 0.4], [x, y + 0.4 + up], [x + 1.6 * thin, y + 0.4]], lash, 0.62);
     return;
   }
-  const shapes = { bright: [1.65, 2.05, 0], calm: [1.65, 1.75, 0.3], keen: [1.75, 1.6, 0.1], tired: [1.65, 1.7, 0.46], smiling: [0, 0, 0] } as const;
+  const shapes = { bright: [1.55, 1.53, 0.05], calm: [1.62, 1.4, 0.22], keen: [1.7, 1.27, 0.16], tired: [1.6, 1.38, 0.38], smiling: [0, 0, 0] } as const;
   const [rx, ry, lid] = shapes[look.eyes];
   const [w, h] = [rx * thin, ry];
   const white = oval(x, y, w, h);
-  ctx.fillStyle = '#fffdf6';
+  ctx.fillStyle = '#f6eee0';
   ctx.fill(white);
   ctx.save();
   ctx.clip(white);
   const iris = look.iris ?? '#5a3a28';
   const gaze = x - (thin < 1 ? -0.25 : s * 0.12);
   ctx.fillStyle = mix(iris, INK, 0.45);
-  ctx.fill(oval(gaze, y + 0.05, 1.32 * thin, ry * 0.88));
-  ctx.fillStyle = mix(iris, '#ffe9c0', 0.12);
-  ctx.fill(oval(gaze, y + ry * 0.4, 0.98 * thin, ry * 0.46));
+  ctx.fill(oval(gaze, y + 0.02, 1.04 * thin, ry * 0.87));
+  ctx.fillStyle = mix(iris, '#c7aa83', 0.1);
+  ctx.fill(oval(gaze, y + ry * 0.2, 0.85 * thin, ry * 0.6));
   ctx.fillStyle = '#23141a';
-  ctx.fill(oval(gaze, y, 0.7 * thin, ry * 0.46));
+  ctx.fill(oval(gaze, y, 0.61 * thin, ry * 0.51));
   // The upper lid throws a shadow. Without it everybody looks surprised to be here.
   ctx.fillStyle = '#6a4a6a55';
   ctx.fillRect(x - 3, y - ry - 1, 6, 1.5);
@@ -415,12 +431,12 @@ function eyeAt(b: Brush, look: Look, x: number, y: number, s: -1 | 1, blink: boo
     ctx.fillStyle = look.skin;
     ctx.fillRect(x - 3, y - ry - 1, 6, 1 + ry * lid);
   }
-  ctx.fillStyle = '#ffffff';
-  ctx.fill(oval(gaze - 0.45 * thin, y - ry * (0.38 - lid * 0.5), 0.42 * thin, 0.46));
+  ctx.fillStyle = '#fff4dc';
+  ctx.fill(oval(gaze - 0.32 * thin, y - ry * (0.38 - lid * 0.5), 0.23 * thin, 0.27));
   ctx.restore();
   const top = y - ry + ry * lid;
   const tilt = look.eyes === 'keen' ? 0.5 : look.eyes === 'tired' ? -0.35 : 0;
-  b.line([[x - s * (w - 0.1), top + 0.85 + tilt], [x, top - 0.02], [x + s * (w + 0.2), top + 0.95 - tilt]], lash, 0.56);
+  b.line([[x - s * (w - 0.1), top + 0.85 + tilt], [x, top - 0.02], [x + s * (w + 0.2), top + 0.95 - tilt]], lash, 0.46);
   if (look.eyes === 'tired') b.line([[x - w * 0.7, y + ry + 0.5], [x + w * 0.7, y + ry + 0.5]], mix(look.skin, '#6a3a5a', 0.35), 0.35);
 }
 
@@ -472,11 +488,11 @@ function glassesAt(b: Brush, spots: readonly P[], side: boolean): void {
 
 function face(b: Brush, look: Look, blink: boolean, talking: boolean): void {
   const { skin, build } = look;
-  const jaw = build === 'broad' ? 0.9 : build === 'small' || build === 'round' ? 0.5 : -0.2;
+  const jaw = build === 'broad' ? 1.15 : build === 'round' ? 0.65 : build === 'small' ? -0.15 : -0.65;
   if (look.style !== 'long') backHair(b, look);
   for (const s of [-1, 1]) b.fill(oval(s * 7.1, 1.6, 1.5, 2), skin, { shade: [0.5, 0.5], line: 0.45 });
-  b.fill(curve([[0, -7.6], [5.4, -5.8], [7.3, -0.6], [7 + jaw * 0.4, 3.2], [4.7 + jaw, 6.2], [1.6, 7.5], [-1.6, 7.5], [-4.7 - jaw, 6.2], [-7 - jaw * 0.4, 3.2], [-7.3, -0.6], [-5.4, -5.8]]), skin, { shade: [0.9, 0.7], line: 0.36 });
-  for (const s of [-1, 1]) b.glow(s * 4.9, 4, 2.5, '#f0705a', look.old ? 0.42 : 0.5);
+  b.fill(curve([[0, -7.6], [5.4, -5.8], [7.3, -0.6], [7 + jaw * 0.4, 3.2], [4.7 + jaw, 6.2], [1.2, 7.65], [-1.3, 7.65], [-4.7 - jaw, 6.2], [-7 - jaw * 0.4, 3.2], [-7.3, -0.6], [-5.4, -5.8]]), skin, { shade: [0.9, 0.7], line: 0.36 });
+  for (const s of [-1, 1]) b.glow(s * 4.9, 4, 2.5, '#f0705a', look.old ? 0.26 : 0.33);
   if (look.freckles) for (const [x, y] of [[-5, 3.3], [-3.9, 3.9], [-4.6, 4.5], [5, 3.3], [3.9, 3.9], [4.6, 4.5]] as const) b.fill(oval(x, y, 0.24), '#c07a50', { shade: false, line: 0 });
   if (look.old) for (const s of [-1, 1]) b.line([[s * 2.2, 3.9], [s * 3.1, 4.8], [s * 3.1, 5.7]], mix(skin, '#7a3a3a', 0.4), 0.32);
   if (look.beard === 'stubble') b.glow(0, 6.4, 4.4, look.hair, 0.36);
@@ -502,7 +518,7 @@ function profile(b: Brush, look: Look, blink: boolean, talking: boolean): void {
   const long = look.nose === 'long' ? 1 : look.nose === 'round' ? 0.6 : 0;
   if (look.style !== 'long') backHair(b, look, true);
   b.fill(curve([[-0.6, -7.6], [4.4, -6], [6.3, -2], [6.5, 0.9], [7.9 + long, 3], [7.2 + long * 0.6, 3.9], [6.3, 4.4], [6.4, 5.6], [5, 7.4], [1.4, 7.5], [-3.6, 5.6], [-6.6, 1], [-5.8, -4.6]]), skin, { shade: [0.8, 0.9] });
-  b.glow(3.6, 4, 2.3, '#f0705a', 0.5);
+  b.glow(3.6, 4, 2.3, '#f0705a', 0.30);
   if (look.freckles) for (const [x, y] of [[3, 3.4], [4, 4], [4.8, 3.3]] as const) b.fill(oval(x, y, 0.24), '#c07a50', { shade: false, line: 0 });
   if (look.beard === 'stubble') b.glow(3.4, 6.4, 3.4, look.hair, 0.36);
   eyeAt(b, look, 4.3, 1.2, 1, blink, 0.66);
@@ -599,7 +615,7 @@ function hatOn(b: Brush, { hat }: Look, facing: Facing): void {
   if (!hat) return;
   const [kind, colour] = hat;
   const [side, back] = [facing === 'side', facing === 'up'];
-  const shine = mix(colour, '#ffffff', 0.55);
+  const shine = mix(colour, '#f7e6bf', 0.25);
   const plume = (x: number, y: number) => {
     b.fill(side ? curve([[x + 1, y + 1, 1], [x + 1.6, y - 3], [x - 1.6, y - 5.4], [x - 6, y - 4.4], [x - 9.4, y - 0.4], [x - 10, y + 4, 1], [x - 7, y + 1.4], [x - 5.4, y + 2.4, 1], [x - 3.6, y - 0.4]]) : curve([[x - 1.2, y + 1, 1], [x - 2.6, y - 3], [x - 0.8, y - 6.4], [x + 3, y - 7], [x + 5.8, y - 4.4], [x + 6, y - 0.6, 1], [x + 3.8, y - 2], [x + 3, y + 0.4, 1], [x + 1.4, y - 1]]), '#e04a3c', { shade: [1, 1] });
   };
@@ -726,16 +742,16 @@ export type CatPose = 'stand' | 'left' | 'right' | 'sit' | 'wash';
 
 /** Looks to the right. The scarf was a present. Nobody has asked for it back. `tail` goes from -1 to 1. */
 function paintCat(b: Brush, pose: CatPose, tail: number, blink: boolean): void {
-  const [fur, dark, cream] = ['#f0913f', '#c8602a', '#fdeacb'];
+  const [fur, dark, cream] = ['#d99655', '#a9663d', '#f4e3c2'];
   const sits = pose === 'sit' || pose === 'wash';
   const step = pose === 'left' ? 1 : pose === 'right' ? -1 : 0;
-  const lift = step ? -0.6 : 0;
-  const tube = (points: readonly P[], width: number, colour = fur) => b.tube(points, colour, width);
+  const lift = 0; // paws alternate without bouncing the body
+  const tube = (points: readonly P[], width: number, colour = fur) => b.taper(points.map(([x, y], i) => [x, y, width * (i === points.length - 1 ? 0.39 : 0.5)] as const), colour);
   // The tail does its own thing.
   if (sits) tube([[-5, -2.4], [-10, -1.6], [-12.4, -4 - tail], [-11, -7 - tail * 1.6]], 2.6);
   else tube([[-7.4, -8 + lift], [-11.4, -10], [-12.8 + tail * 1.2, -15], [-10 + tail * 2.6, -18.6]], 2.6);
   const tip: P = sits ? [-11, -7 - tail * 1.6] : [-10 + tail * 2.6, -18.6];
-  b.fill(oval(tip[0], tip[1], 1.5), dark, { shade: false, line: 0.35 });
+  b.line([[tip[0] - 0.15, tip[1] + 0.4], [tip[0], tip[1]]], dark, 0.85);
   if (sits) {
     b.fill(curve([[-1, -13], [3.4, -10], [4.4, -4], [3.6, -0.3, 1], [-6, -0.3, 1], [-8, -4], [-5.6, -9.4]]), fur, { shade: [1.4, 0.8] });
     b.fill(curve([[2.4, -10], [4, -7], [3.4, -2.6], [1, -4.6]]), cream, { shade: false, line: 0 });
@@ -747,19 +763,20 @@ function paintCat(b: Brush, pose: CatPose, tail: number, blink: boolean): void {
   } else {
     tube([[-5.4, -5], [-5.8 - step * 2, -1.2 + (step > 0 ? -0.8 : 0)]], 2.2, dark);
     tube([[4, -5], [4.2 + step * 2, -1.2 + (step < 0 ? -0.8 : 0)]], 2.2, dark);
-    b.fill(curve([[-7.6, -8.4 + lift], [-3, -10.6 + lift], [3, -10.4 + lift], [6.4, -8 + lift], [5.6, -4], [0, -3.2], [-6, -3.6], [-8.4, -6]]), fur, { shade: [0.8, 1.6] });
+    b.fill(curve([[-8.9, -7.9], [-4.6, -10.1], [1.2, -10.3], [4.1, -12.1], [7, -11.2], [7.6, -7.2], [5.3, -4.4], [0, -3.5], [-6.6, -3.6], [-8.8, -5.8]]), fur, { shade: [0.8, 1.6] });
     for (const x of [-4.8, -1.8, 1.2]) b.line([[x, -10.2 + lift], [x + 0.6, -7.4 + lift]], dark, 0.9);
     for (const [x, s] of [[-4, 1], [5.4, -1]] as const) {
       tube([[x, -5], [x + s * step * 2, -1.2]], 2.3);
       b.fill(oval(x + s * step * 2 + 0.4, -0.9, 1.6, 0.9), cream, { shade: false, line: 0.4 });
     }
   }
-  const [hx, hy] = sits ? [3.4, -16 + (pose === 'wash' ? 0.8 : 0)] : [7.4, -13 + lift];
+  const [hx, hy] = sits ? [3.4, -15.4 + (pose === 'wash' ? 0.8 : 0)] : [7.6, -12.7 + lift];
   // One end of the scarf is always somewhere else.
   b.fill(curve([[hx - 5, hy + 3.4], [hx - 7.4, hy + 5], [hx - 10 - tail, hy + 8.4, 1], [hx - 6.6, hy + 8], [hx - 3, hy + 5.6]]), '#c23a32', { shade: [0.6, 0.8] });
   b.fill(curve([[hx - 5.4, hy + 3], [hx, hy + 4.2], [hx + 4, hy + 3], [hx + 3.4, hy + 6], [hx - 1, hy + 7.2], [hx - 5, hy + 6]]), '#e04a3c', { shade: [0.8, 0.9] });
   b.ctx.save();
   b.ctx.translate(hx, hy);
+  b.ctx.scale(0.88, 0.88);
   for (const s of [-1, 1]) {
     b.fill(curve([[s * 5.4 + 0.4, -1.8, 1], [s * 5.6 + 0.4, -7.4], [s * 5 + 0.4, -8.4, 1], [s * 1.6 + 0.4, -4.6, 1]]), fur, { shade: [0.8, 0.4] });
     b.fill(curve([[s * 4.5 + 0.4, -3, 1], [s * 4.7 + 0.4, -6.6, 1], [s * 2.6 + 0.4, -4.2, 1]]), '#f7b0a0', { shade: false, line: 0 });
@@ -780,14 +797,12 @@ function paintCat(b: Brush, pose: CatPose, tail: number, blink: boolean): void {
 
 const FULL = { x: -SHEET.width / 2, y: -SHEET.feet, width: SHEET.width, height: SHEET.height };
 
-export const standing = (who: PersonId, facing: Facing, pose: Pose, scale: number): HTMLCanvasElement => sheet(scale, FULL, (b) => paintPerson(b, who, facing, pose));
-export const cat = (pose: CatPose, tail: number, blink: boolean, scale: number): HTMLCanvasElement => sheet(scale, FULL, (b) => paintCat(b, pose, tail, blink));
+export const standing = (who: PersonId, facing: Facing, pose: Pose, scale: number): HTMLCanvasElement => sheet(scale, FULL, (b) => paintPerson(b, who, facing, pose), true);
+export const cat = (pose: CatPose, tail: number, blink: boolean, scale: number): HTMLCanvasElement => sheet(scale, FULL, (b) => paintCat(b, pose, tail, blink), true);
 
 /** Head and shoulders, for when somebody is talking to you. */
 export function bust(who: PersonId, pose: Pose, scale: number): HTMLCanvasElement {
-  const { build, tall = 0 } = LOOKS[who];
-  const { legs, body } = BUILDS[build];
-  const middle = -(legs + tall + body) - 5.2;
-  return sheet(scale, { x: -13, y: middle - 15, width: 26, height: 26 }, (b) => paintPerson(b, who, 'down', pose));
+  const { headY: middle } = personGeometry(who);
+  return sheet(scale, { x: -12, y: middle - 14, width: 24, height: 24 }, (b) => paintPerson(b, who, 'down', pose), true);
 }
-export const catBust = (pose: Pose, scale: number): HTMLCanvasElement => sheet(scale, { x: -9, y: -28, width: 25, height: 25 }, (b) => paintCat(b, 'sit', 0, !!pose.blink));
+export const catBust = (pose: Pose, scale: number): HTMLCanvasElement => sheet(scale, { x: -9, y: -28, width: 25, height: 25 }, (b) => paintCat(b, 'sit', 0, !!pose.blink), true);

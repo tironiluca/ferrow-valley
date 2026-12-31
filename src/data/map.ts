@@ -1056,6 +1056,11 @@ export function hauntsOf(species: SpeciesId): Haunt[] {
   return rootOf(species) === species ? ['town'] : ['grown'];
 }
 
+/** Everybody who could jump out at you somewhere on this map. */
+export const locals = (map: MapId, flags: Flags): SpeciesId[] => [
+  ...new Set(Object.values(HABITATS[map] ?? {}).flatMap(({ since, rows }) => (since && !flags[since] ? [] : rows.map(({ species }) => species)))),
+];
+
 /** On a dark road the light decides, not the ground: a lit path is as safe as a street. */
 export function habitatAt(map: MapId, cell: Cell, burning: readonly string[], flags: Flags): Habitat | undefined {
   const habitat = HABITATS[map]?.[isPitchDark(map, cell, burning) ? 'dark' : tileAt(map, cell, flags)];

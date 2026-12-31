@@ -1,6 +1,6 @@
 import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleSetup, type BattleState } from './battle.ts';
 import { legendaryChance } from './encounter.ts';
-import { appeal, attention, createCreature, effectiveness, gainXp, hitChance, typicalDamage, xpReward } from './formulas.ts';
+import { appeal, battleXp, createCreature, effectiveness, gainXp, hitChance, typicalDamage } from './formulas.ts';
 import { movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
@@ -99,12 +99,12 @@ export function trainingWorth(species: SpeciesId, stat: TrainedStat, points: num
   return (rate({ [stat]: points }) - rate({})) * 100;
 }
 
-/** Won battles needed to get from one level to another. On the bench a creature earns half. */
+/** Won battles needed to get from one level to another, applying the real battle XP rules. */
 export function battlesToReach(from: number, to: number, wildLevel: number, bench = false): number {
   let creature = createCreature('thatchling', from);
-  const reward = xpReward(createCreature('thatchling', wildLevel)) * (bench ? NO_MODIFIERS.benchShare : 1);
+  const wild = createCreature('thatchling', wildLevel);
   let battles = 0;
-  for (; creature.level < to; battles++) creature = gainXp(creature, Math.round(reward * attention(creature.level, wildLevel)), () => 0.5).creature;
+  for (; creature.level < to; battles++) creature = gainXp(creature, battleXp(creature.level, wild, !bench), () => 0.5).creature;
   return battles;
 }
 

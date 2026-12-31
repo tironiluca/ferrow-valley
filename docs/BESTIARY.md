@@ -4,6 +4,56 @@
 
 All 107 creatures of Ferrow Valley with their base stats, in the order of the Roll of Honour. **This gives away who grows into what**, who is waiting at the end of chapter three, and where the legends are.
 
+**Illustration progress: 107/107 species with nine individually drawn frames.** Every species has its own action atlas. See [visual polish](VISUAL_POLISH.md) for before-and-after comparisons and animation previews.
+
+Portraits use the current game renderer or approved illustrated atlas. To refresh them after artwork changes, run `npm run bestiary:art` (ImageMagick with WebP support).
+
+### Illustration progress by evolution family
+
+| Family | Illustrated | Remaining |
+| :--- | :--- | :--- |
+| Lancelynx | Lancelynx | ✓ Complete |
+| Thatchling | Thatchling, Gableback, Mansaurd | ✓ Complete |
+| Wickit | Wickit, Lampyre, Beamoth | ✓ Complete |
+| Weirling | Weirling, Weirwolf, Fenriver | ✓ Complete |
+| Tickadee | Tickadee, Clockatoo, Grandfeather | ✓ Complete |
+| Turnibble | Turnibble, Harevest, Jackalantern | ✓ Complete |
+| Canoodle | Canoodle, Barkentine, Dreadnoodle | ✓ Complete |
+| Peatchick | Peatchick, Compostrich, Mulchiraptor | ✓ Complete |
+| Hedgelock | Hedgelock, Portcupine, Drawbristle | ✓ Complete |
+| Bobbinsect | Bobbinsect, Arachknit, Tarantuloom | ✓ Complete |
+| Doughmouse | Doughmouse, Bruinoche, Ursourdough | ✓ Complete |
+| Scaredycrow | Scaredycrow, Scarecrew, Scarecrowd | ✓ Complete |
+| Beeswhacks | Beeswhacks, Bumblaze, Waxcalibur | ✓ Complete |
+| Paprigka | Paprigka, Hamburner, Swinferno | ✓ Complete |
+| Sparrocket | Sparrocket, Crackaw, Peacrackatoa | ✓ Complete |
+| Stewt | Stewt, Axoladle, Gourmander | ✓ Complete |
+| Apothecarp | Apothecarp, Barracurer, Sturgeneral | ✓ Complete |
+| Shrimpoo | Shrimpoo, Lobstyler, Crabarossa | ✓ Complete |
+| Tadstool | Tadstool, Croakabinet, Toadthrone | ✓ Complete |
+| Drizzelly | Drizzelly, Umbrellyfish, Tempestacle | ✓ Complete |
+| Tinkerrier | Tinkerrier, Ironmongrel, Cerburnace | ✓ Complete |
+| Kindlekid | Kindlekid, Cabrazier, Ibexplosion | ✓ Complete |
+| Potmole | Potmole, Tarmole, Moletorway | ✓ Complete |
+| Dingbat | Dingbat, Belfright, Cathedracula | ✓ Complete |
+| Fawneral | Fawneral, Cariburial, Moosoleum | ✓ Complete |
+| Quetzel | Quetzel, Quetzalcoat, Quetzalcoatlas | ✓ Complete |
+| Ocelatte | Ocelatte, Jaguarnache, Balamocha | ✓ Complete |
+| Claygator | Claygator, Crockodile, Kilnosaur | ✓ Complete |
+| Acorntant | Acorntant, Squirrency, Treasurrel | ✓ Complete |
+| Owlphabet | Owlphabet, Owlmanac, Owlmighty | ✓ Complete |
+| Recordadder | Recordadder, Oboa, Symphython | ✓ Complete |
+| Squidoodle | Squidoodle, Calamarchive, Manuskraken | ✓ Complete |
+| Dripphin | Dripphin, Narwrench, Leviatap | ✓ Complete |
+| Sootkit | Sootkit, Smokestoat, Stoatosphere | ✓ Complete |
+| Ballotross | Ballotross | ✓ Complete |
+| Tollwether | Tollwether | ✓ Complete |
+| Fafnirvana | Fafnirvana | ✓ Complete |
+| Itzamnesia | Itzamnesia | ✓ Complete |
+| Krakendelabra | Krakendelabra | ✓ Complete |
+| Cerberest | Cerberest | ✓ Complete |
+| Ragnarook | Ragnarook | ✓ Complete |
+
 ## 👑 Legends
 
 There are 6, and they don’t grow into anything. Three of them are beasts, far above everybody else: the best total without a crown is **146.8**. They don’t hide. They wait in spring, for whoever has enough laurels, and they stay until one of your vows convinces them.
