@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { personGeometry, SHEET } from '../src/art/folk.ts';
 import { footfall, travelLift, worldBreath, type ActorKind, type TravelKind } from '../src/scenes/actorPresentation.ts';
 import { idleStretch } from '../src/scenes/battlePresentation.ts';
+import { treeRustle } from '../src/scenes/worldPresentation.ts';
 
 describe('battle idle pose', () => {
   it('keeps the feet fixed and only gently stretches the drawing', () => {
@@ -78,5 +79,17 @@ describe('storybook people', () => {
       expect(headY - 18 * headScale, who).toBeGreaterThan(-SHEET.feet);
     }
     expect(SHEET.height - SHEET.feet).toBe(3);
+  });
+});
+
+describe('rustling wildlife tree', () => {
+  it('shakes only briefly, stays close to upright, and is still in reduced motion', () => {
+    const sampled = Array.from({ length: 44 }, (_, i) => treeRustle(i * 100, 0));
+    expect(Math.max(...sampled)).toBeGreaterThan(1);
+    expect(Math.min(...sampled)).toBeLessThan(-1);
+    expect(sampled.every((angle) => Math.abs(angle) <= 2.5)).toBe(true);
+    expect(sampled.slice(7).every((angle) => angle === 0)).toBe(true);
+    expect(treeRustle(100, 0, true)).toBe(0);
+    expect(treeRustle(4500, 0)).toBeCloseTo(treeRustle(100, 0));
   });
 });

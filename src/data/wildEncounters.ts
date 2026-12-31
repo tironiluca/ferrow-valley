@@ -54,9 +54,21 @@ export const SIGN_SEARCH_STEPS = 10;
 /** Keep signs away from occupied or changed ground, even if a future map edit places something on their coordinates. */
 export function visibleWildlife(session: Pick<Session, 'map' | 'flags' | 'lamps' | 'found'>, field: Field): readonly WildlifeSite[] {
   const { map, flags, lamps } = session;
-  return wildlifeSites(map, flags, lamps).filter(({ cell }) =>
-    field.ground(cell) === 'land' && field.isFree(cell) && !field.thing(cell) && !treasureAt(map, cell, session));
+  const clear = (cell: Cell) => field.isFree(cell) && !field.thing(cell) && !treasureAt(map, cell, session);
+  return wildlifeSites(map, flags, lamps).filter(({ cell, mark, sign }) =>
+    field.ground(cell) === 'land' && clear(cell) &&
+    (sign !== 'ripples' || (field.ground(mark) === 'water' && clear(mark))) &&
+    (sign !== 'tree' || (field.ground(mark) === 'none' && clear(mark))));
 }
+
+/** Accept both the visible clue and the associated bank as input targets. */
+export const wildlifeAt = (sites: readonly WildlifeSite[], target: Cell): WildlifeSite | undefined =>
+  sites.find(({ mark, cell }) => same(mark, target) || same(cell, target));
+
+/** You must be standing on solid ground next to the clue (not out on the water). */
+export const canInspectWildlife = (field: Field, from: Cell, site: WildlifeSite): boolean =>
+  field.ground(from) === 'land' && (same(from, site.cell) || !!directionTo(from, site.mark));
+
 
 type SearchState = Pick<Session, 'map' | 'flags' | 'lamps' | 'found' | 'cell' | 'unseen' | 'stepsSinceBattle'>;
 export type WildlifeSearch = { kind: 'ready'; site: WildlifeSite } | { kind: 'quiet' | 'hidden' | 'unavailable' };
@@ -64,9 +76,8 @@ export type WildlifeSearch = { kind: 'ready'; site: WildlifeSite } | { kind: 'qu
 /** A sign is optional, requires solid adjacent ground, and respects the cap and the shared post-battle step counter. */
 export function wildlifeSearch(session: SearchState, field: Field, target: Cell): WildlifeSearch {
   const { cell, unseen, stepsSinceBattle } = session;
-  if (field.ground(cell) !== 'land' || (!same(cell, target) && !directionTo(cell, target))) return { kind: 'unavailable' };
-  const site = visibleWildlife(session, field).find(({ cell }) => same(cell, target));
-  if (!site) return { kind: 'unavailable' };
+  const site = wildlifeAt(visibleWildlife(session, field), target);
+  if (!site || !canInspectWildlife(field, cell, site)) return { kind: 'unavailable' };
   if (unseen > 0) return { kind: 'hidden' };
   if (stepsSinceBattle < SIGN_SEARCH_STEPS) return { kind: 'quiet' };
   return { kind: 'ready', site };

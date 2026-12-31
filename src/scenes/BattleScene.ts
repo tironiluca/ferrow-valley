@@ -13,6 +13,7 @@ import { VOWS, SPECIES, stageOf } from '../data/creatures.ts';
 import { inFight, isForOne, ITEM_EFFECTS } from '../data/items.ts';
 import { t } from '../text/index.ts';
 import type { Sky } from '../data/map.ts';
+import type { Status } from '../core/search.ts';
 import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
 import { isBeast, type LegendId } from '../data/legends.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
@@ -28,6 +29,7 @@ export interface BattleData {
   wild: Creature;
   setup: BattleSetup;
   sky: Sky;
+  history: Partial<Record<SpeciesId, Status>>;
   lessons: Record<Lesson, boolean>;
   onLesson: (lesson: Lesson) => void;
 }
@@ -69,6 +71,7 @@ export class BattleScene extends Phaser.Scene {
   private tell = '';
   private lessons!: Record<Lesson, boolean>;
   private onLesson!: BattleData['onLesson'];
+  private history!: BattleData['history'];
   /** Who is standing there right now. While a turn is played back, the state is already ahead of the picture. */
   private foe!: SpeciesId;
   private grades: Record<Side, Grade> = { wild: 'C', ally: 'C' };
@@ -99,6 +102,7 @@ export class BattleScene extends Phaser.Scene {
     this.living = {};
     this.lessons = { ...data.lessons };
     this.onLesson = data.onLesson;
+    this.history = data.history;
     this.state = startBattle(data.party, data.wild, data.setup);
     this.foe = data.wild.species;
     this.tell = this.newTell();
@@ -131,7 +135,7 @@ export class BattleScene extends Phaser.Scene {
     if (!calm()) this.time.addEvent({ delay: AURA_MS, loop: true, callback: () => this.burn() });
 
     this.cameras.main.fadeIn(FADE_IN, 35, 38, 58);
-    this.ui.showPlate('wild', this.state.wild);
+    this.ui.showPlate('wild', this.state.wild, this.history[this.state.wild.species]);
     if (this.state.foe !== 'calm') this.ui.showFoeGlory(this.state.foeGlory);
     this.showMine(activeOf(this.state), this.state.glory);
     this.sizeUp();
@@ -605,9 +609,10 @@ export class BattleScene extends Phaser.Scene {
         this.state = { ...this.state, wild: event.creature };
         this.tell = this.newTell();
         this.dress('wild', event.creature);
-        this.layout();
-        this.ui.showPlate('wild', event.creature);
+        this.ui.showPlate('wild', event.creature, this.history[event.creature.species]);
         this.ui.showFoeGlory(next.foeGlory);
+        this.sizeUp();
+        this.layout();
         await this.blink();
         await this.ui.announce(this.comesForward(this.foe));
         return this.tellBlinks();

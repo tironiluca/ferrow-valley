@@ -18,6 +18,7 @@ import type { Modifiers } from '../core/modifiers.ts';
 import { CAREFUL_MS, HOLD_MS, type Aim } from '../core/pad.ts';
 import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
+import { encounterHistory, statusOf, type Status } from '../core/search.ts';
 import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
 import { tapRoute } from '../core/tapRoute.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
@@ -48,7 +49,7 @@ import { concede, speaker, talkTo, type Outcome, type Talk } from '../data/talks
 import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } from '../data/treasures.ts';
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
 import { approach, beginPeaceful, offerPeaceful, PAPER, paperCost, peacefulOdds, peacefulPilot, type Pilot } from '../data/peaceful.ts';
-import { visibleWildlife, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt, type WildMeeting } from '../data/wildEncounters.ts';
+import { canInspectWildlife, visibleWildlife, wildlifeAt, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt, type WildMeeting } from '../data/wildEncounters.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
 import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
@@ -66,7 +67,7 @@ import { Obstacles, trailOf } from './Obstacles.ts';
 import { calm, shake } from './screen.ts';
 import { footfall, travelLift, type Stride } from './actorPresentation.ts';
 import { WorldCamera } from './WorldCamera.ts';
-import { GROUND_DEPTH, groundTint } from './worldPresentation.ts';
+import { GROUND_DEPTH, groundTint, treeRustle } from './worldPresentation.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
@@ -111,6 +112,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private worldCamera!: WorldCamera;
   /** Blades of grass by cell, so they can move when you walk into them. */
   private tufts = new Map<string, Phaser.GameObjects.Image[]>();
+  private trees = new Map<string, Phaser.GameObjects.Image>();
+  private rustling: { tree: Phaser.GameObjects.Image; phase: number }[] = [];
   private people = new Map<NpcId, Phaser.GameObjects.Sprite>();
   /** Those of them who are people, and look up when you come close. */
   private folk = new Map<PersonNpc, Person>();
@@ -218,6 +221,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.ambience.move(now);
     // Water never stops, unless somebody has asked for less movement. Then it stops the way it does in a painting.
     const flow = calm() ? 0 : now;
+    for (const { tree, phase } of this.rustling) tree.setAngle(treeRustle(now, phase, calm()));
     if (this.wheel && this.isTurning) this.wheel.setTexture(wheelAt(this, this.session.view, Math.floor(flow / WHEEL_MS) % WHEEL_FRAMES, this.isSnowy).key);
     for (const fall of this.falls) fall(flow);
     this.hero.live(now);
@@ -875,18 +879,19 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!meeting) return;
     const { map, flags } = this.session;
     const sky = ['wheat', 'maize'].includes(site.habitat.haunt) && seasonOf(map, flags) !== 'winter' ? 'gold' : sceneryAt(map, site.cell, flags);
+    const previous = statusOf(meeting.wild.species, this.session);
     const pilot = peacefulPilot(this.session, site, meeting);
     if (pilot) {
       let spar = false;
-      await this.pause(async () => { spar = await this.peacefulEncounter(site, meeting, pilot); });
+      await this.pause(async () => { spar = await this.peacefulEncounter(site, meeting, pilot, previous); });
       if (!spar) return;
     }
-    await this.startBattle(meeting.wild, { foe: meeting.foe }, sky);
+    await this.startBattle(meeting.wild, { foe: meeting.foe }, sky, previous);
   }
 
   /** A sign may lead to a conversation instead of a battle. The same creature may still spar
    * if invited at the start; after a refusal, nobody pursues it. */
-  private async peacefulEncounter(site: WildlifeSite, meeting: WildMeeting, pilot: Pilot): Promise<boolean> {
+  private async peacefulEncounter(site: WildlifeSite, meeting: WildMeeting, pilot: Pilot, previous: Status): Promise<boolean> {
     const words = t();
     const text = words.peaceful;
     const { wild } = meeting;
@@ -894,8 +899,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const face = creatureFace(wild.species);
     let trust = beginPeaceful(this.session, pilot);
     this.refresh();
-    await this.ui.say('', [text.invitation(name)], face);
-    const intent = await this.ui.choose(text.intent, [
+    const collection = words.battle.collection[previous];
+    await this.ui.say('', [`${text.invitation(name)} (${collection})`], face);
+    const intent = await this.ui.choose(`${name} · ${collection}\n${text.intent}`, [
       { label: text.observe, value: 'observe' },
       { label: text.spar, value: 'spar' },
       { label: text.leave, value: 'leave', back: true },
@@ -955,12 +961,20 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return Math.abs(point.x - sprite.x) < TILE * wide && point.y < sprite.y && point.y > sprite.y - TILE * high;
     });
     const goal = person ? nearestCell(this.spotOf(person[0]), this.session.cell) : this.projection.toGrid(point);
-    const sign = !person && this.wildlife.find(({ cell }) => same(cell, goal));
-    if (sign && (same(goal, this.session.cell) || directionTo(this.session.cell, goal)) && this.field.ground(this.session.cell) === 'land') {
+    const field = this.field;
+    const sites = this.wildlife;
+    const sign = !person && (wildlifeAt(sites, goal) ?? sites.find((site) => {
+      if (site.sign !== 'tree' || !canInspectWildlife(field, this.session.cell, site)) return false;
+      const tree = this.trees.get(`${site.mark.x},${site.mark.y}`);
+      return tree && Math.abs(point.x - tree.x) < tree.displayWidth / 2 &&
+        point.y < tree.y && point.y > tree.y - tree.displayHeight;
+    }));
+    if (sign && canInspectWildlife(field, this.session.cell, sign)) {
       return this.whenFree(() => void this.investigate(sign));
     }
     if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact(true));
-    this.route = tapRoute(this.session.cell, goal, this.field);
+    // Distant taps on natural clues target the approach cell instead of a blocked tile.
+    this.route = tapRoute(this.session.cell, sign ? sign.cell : goal, field);
   }
 
   // ---------------------------------------------------------------- talking
@@ -989,8 +1003,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       return this.pause(() => relay ? this.workLantern(relay) : this.ui.say('', this.useLamp(cell)));
     }
     const sites = visibleWildlife(this.session, field);
-    const sign = sites.find((site) => same(site.cell, cell)) ?? sites.find((site) => same(site.cell, this.session.cell));
-    if (sign && field.ground(this.session.cell) === 'land') return this.investigate(sign);
+    const sign = [wildlifeAt(sites, cell), wildlifeAt(sites, this.session.cell)]
+      .find((site): site is WildlifeSite => !!site && canInspectWildlife(field, this.session.cell, site));
+    if (sign) return this.investigate(sign);
     if (tile === '~') {
       if (step.kind !== 'blocked') return this.take(step);
       // Icarus could clear it, but nobody up to here has heard of Icarus, and the answer is lying behind you.
@@ -1431,7 +1446,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   // ---------------------------------------------------------------- battles
 
-  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve' | 'modifiers'>>, sky?: Sky): Promise<void> {
+  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve' | 'modifiers'>>, sky?: Sky, previous?: Status): Promise<void> {
     this.busy = true;
     this.route = [];
     this.marker.setVisible(true).setPosition(this.player.x, this.player.y - 21).setDepth(this.player.depth + 1);
@@ -1443,7 +1458,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.cameras.main.fadeOut(240, 35, 38, 58);
     await this.wait(260);
     this.ui.showHud(false);
-    for (const { species } of [wild, ...(how.reserve ?? [])]) see(this.session, species);
+    const foes = [wild, ...(how.reserve ?? [])];
+    const history = encounterHistory(foes, this.session);
+    // A peaceful invitation may already have recorded this very encounter.
+    if (previous !== undefined) history[wild.species] = previous;
+    for (const { species } of foes) see(this.session, species);
     const setup: BattleSetup = {
       reserve: [],
       modifiers: this.modifiers,
@@ -1456,6 +1475,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       party,
       wild,
       setup,
+      history,
       sky: sky ?? sceneryAt(map, this.session.cell, flags),
       lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained, stats: !flags.statsExplained, vows: !flags.vowsExplained },
       onLesson: (lesson) => (flags[`${lesson}Explained`] = true),
@@ -1548,6 +1568,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     this.world = [];
     this.tufts.clear();
+    this.trees.clear();
+    this.rustling = [];
     this.people.clear();
     this.folk.clear();
     this.living = [];
@@ -1591,23 +1613,43 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     });
   }
 
-  /** Small painted marks on the ground, with distinct silhouettes and a contrasting edge in either view. No animation needed. */
-  private buildWildlifeSign({ cell, sign }: WildlifeSite): void {
+  /** Little traces of wildlife, rather than a badge over the map. All are legible without animation. */
+  private buildWildlifeSign({ mark: clue, cell: bank, sign }: WildlifeSite): void {
+    // A little track at the trunk stays visible even when the tree cannot move.
+    if (sign === 'tree') {
+      const tree = this.trees.get(`${clue.x},${clue.y}`);
+      if (tree) this.rustling.push({ tree, phase: hash(clue.x, clue.y, 37) * 4400 });
+    }
+    const cell = sign === 'tree' ? bank : clue;
     const { x, y } = this.projection.toScreen(cell);
-    const mark = this.track(this.add.graphics()).setPosition(x, y).setDepth(y - 1);
-    mark.fillStyle(0x293d36, 0.88).fillEllipse(0, 0, 13, 9);
+    const mark = this.track(this.add.graphics()).setPosition(x, y).setDepth(GROUND_DEPTH + 4);
     if (sign === 'ripples') {
-      mark.lineStyle(1.2, 0xc9f0e0).strokeEllipse(0, 0, 10, 5);
-      mark.lineStyle(1, 0x85d4d8).strokeEllipse(0, 0, 5, 2.5);
-    } else if (sign === 'burrow') {
-      mark.fillStyle(0xe4c18b).fillEllipse(0, 0, 10, 6);
-      mark.fillStyle(0x43332d).fillEllipse(0, -0.5, 6, 4);
-      mark.fillStyle(0xe4c18b).fillCircle(-5, 2, 0.7).fillCircle(5, 2, 0.7);
+      // Broken, softly coloured wakes. The centre of the water tile keeps them away from the bank.
+      mark.lineStyle(0.65, 0x254f69, 0.45);
+      mark.beginPath().moveTo(-4.4, 0.2).lineTo(-2.8, 1.5).lineTo(-0.2, 1.9).lineTo(2.3, 1.4).strokePath();
+      mark.lineStyle(0.75, 0xafcdd2, 0.65);
+      mark.beginPath().moveTo(-4.5, -0.5).lineTo(-2.4, -1.7).lineTo(0.2, -2).lineTo(2.6, -1.4).strokePath();
+      mark.beginPath().moveTo(0.5, 2.4).lineTo(3.4, 1.7).lineTo(5, 0.4).strokePath();
+      mark.lineStyle(0.6, 0x91b6bf, 0.5).lineBetween(-1.6, 0.2, 1.4, -0.2);
+      return;
+    }
+    const { map, flags } = this.session;
+    const season = seasonOf(map, flags);
+    const cave = MAPS[map].cave;
+    const soil = this.isSnowy ? 0x8097aa : cave ? 0x666069 : season === 'autumn' ? 0x806344 : 0x4e6240;
+    const light = this.isSnowy ? 0xd8e2e8 : cave ? 0x9b8b79 : season === 'autumn' ? 0xc3ac77 : 0x9ca779;
+    if (sign === 'burrow') {
+      // A scuffed patch of earth with a small uneven opening and a little loose soil.
+      mark.fillStyle(soil, 0.48).fillEllipse(-0.4, 1.1, 8, 4.1);
+      mark.fillStyle(light, 0.52).fillEllipse(-1.2, 1.6, 6.5, 2.4);
+      mark.fillStyle(cave ? 0x302a34 : 0x3e382b, 0.8).fillEllipse(0.3, -0.2, 4.8, 2.7);
+      mark.fillStyle(soil, 0.55).fillCircle(-4.5, 1.5, 0.7).fillCircle(3.4, 2.4, 0.5).fillCircle(4.5, 1, 0.5);
     } else {
-      mark.fillStyle(0xf6e4b6);
-      for (const [dx, dy] of [[-3, 1], [3, -1]] as const) {
-        mark.fillEllipse(dx, dy + 1, 3.2, 2.2);
-        mark.fillCircle(dx - 1.4, dy - 0.8, 0.8).fillCircle(dx, dy - 1.5, 0.8).fillCircle(dx + 1.4, dy - 0.8, 0.8);
+      // Small, staggered impressions in the grass or snow, with no background disc.
+      for (const [dx, dy] of [[-2.7, 2], [1.1, -2.4]] as const) {
+        mark.fillStyle(soil, 0.7).fillEllipse(dx, dy + 0.7, 2.7, 1.8);
+        mark.fillCircle(dx - 1, dy - 0.6, 0.5).fillCircle(dx + 0.1, dy - 1.1, 0.55).fillCircle(dx + 1.1, dy - 0.5, 0.45);
+        mark.fillStyle(light, 0.42).fillEllipse(dx + 0.5, dy + 1.5, 2.1, 0.5);
       }
     }
   }
@@ -1707,7 +1749,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     if (tile === 'T') {
       const [dx, dy] = [Math.round(hash(cell.x, cell.y, 1) * 4 - 2), Math.round(hash(cell.x, cell.y, 2) * 3 - 1)];
-      stand(look.tree(this, treeAt(cell, season, map)), dx, dy, 6).setFlipX(hash(cell.x, cell.y, 5) > 0.5);
+      const tree = stand(look.tree(this, treeAt(cell, season, map)), dx, dy, 6).setFlipX(hash(cell.x, cell.y, 5) > 0.5);
+      this.trees.set(`${cell.x},${cell.y}`, tree);
       // Where the trees end there is room for something smaller.
       const kind = fringeBushAt(map, cell, flags);
       if (kind !== undefined) stand(look.bush(this, kind, snowy), hash(cell.x, cell.y, 7) > 0.5 ? 6 : -6, 3);

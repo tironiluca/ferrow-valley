@@ -7,6 +7,7 @@ import type { LooseEnd } from '../core/ends.ts';
 import type { Progress } from '../core/progress.ts';
 import { MAX_LEVEL, statsOf, xpToNext } from '../core/formulas.ts';
 import type { View } from '../core/projection.ts';
+import type { Status } from '../core/search.ts';
 import type { Creature, ElementId, VowKind, SpeciesId } from '../core/types.ts';
 import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
@@ -1357,7 +1358,7 @@ export class Ui {
     this.root.style.setProperty('--watch', `${this.watch.offsetHeight + 14}px`);
   }
 
-  showPlate(side: Side, creature: Creature): void {
+  showPlate(side: Side, creature: Creature, collection?: Status): void {
     const { name } = SPECIES[creature.species];
     const plate = this.plates[side];
     const head = el('div', 'head');
@@ -1366,6 +1367,7 @@ export class Ui {
     plate.classList.toggle('crowned', legend);
     plate.replaceChildren(head, hpBar(creature.hp, statsOf(creature).hp), el('small'), ...(legend ? [crest()] : []));
     if (side === 'ally') plate.append(xpBar(creature));
+    else if (collection) plate.append(el('span', `collection-status ${collection}`, t().battle.collection[collection]));
     // Whoever is still standing in the grass keeps it to themselves. How brightly they burn is all you get.
     plate.append(gradeBadge(side === 'ally' ? gradeOf(creature) : undefined));
     plate.dataset.max = String(statsOf(creature).hp);
@@ -1409,7 +1411,7 @@ export class Ui {
     const plate = this.plates.wild;
     const hint = plate.querySelector('.hint') ?? el('small', 'hint');
     hint.textContent = text;
-    plate.querySelector('small:not(.hint)')!.after(hint);
+    (plate.querySelector('.collection-status') ?? plate.querySelector('small:not(.hint)')!).after(hint);
   }
 
   hideBattle(): void {
