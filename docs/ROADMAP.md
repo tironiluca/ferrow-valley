@@ -19,7 +19,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | 3. Knowing where you were | #27 | `feature/heros-notebook` | Done |
 | | #29, the map | `feature/valley-atlas` | Done |
 | | #29, the way back | `feature/return-routes` | Planned |
-| 4. Looking at it properly | #21, #4 | | Planned |
+| 4. Looking at it properly | #21 | `feature/tall-grass` | Done |
+| | #4 | `feature/accessibility` | Next |
 | 5. Room to build | #5 | | Planned |
 | 6. More creatures in more places | #22, #30, then #24 | | Planned |
 | 7. One of each, to try out | #15, #26, #28 | | After a playtest |

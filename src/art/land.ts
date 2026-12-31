@@ -5,6 +5,7 @@ import { cliffRows, MAPS, seasonOf, tileAt, tilesOf, type Flags, type MapId, typ
 import { BUILDINGS, wheel, type Building, type Open } from './buildings.ts';
 import { hash } from './colour.ts';
 import type { Prop, Tuft } from './figures.ts';
+import { FRINGE, FULL } from './grass.ts';
 import type { Land, Material } from './terrain.ts';
 import { shadowOf, type Shade } from './voxels.ts';
 
@@ -65,6 +66,7 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
     // In spring, somebody has been scattering seeds in all the places where nothing used to grow.
     flowers: (cell) => at(cell) === ',' || (season === 'spring' && at(cell) === '.' && hash(cell.x, cell.y, 12) > 0.66),
     snowy: season === 'winter',
+    dry: season === 'autumn' || season === 'winter',
   };
 }
 
@@ -76,6 +78,34 @@ const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wal
 const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', y: 'pole', q: 'floodStone', B: 'barrel', L: 'lantern', '&': 'cart', $: 'shield', O: 'rolledRug' };
 export const propAt = (tile: Tile): Prop | undefined => PROP[tile];
 export const tuftAt = (tile: Tile): Tuft | undefined => (tile === 'o' ? 'tall' : tile === 'r' ? 'reeds' : tile === 'c' ? 'wheat' : undefined);
+
+export interface Clump {
+  /** From the middle of the tile, in tiles. */
+  dx: number;
+  dy: number;
+  frame: number;
+  flip: boolean;
+}
+/**
+ * Four clumps to a tile, always, so that you can see from anywhere where somebody could be. None of them is exactly where you would expect it.
+ * On the outside of a patch they are low, and a corner is always low: that is what makes a square meadow round.
+ */
+export function tuftsAt(map: MapId, cell: Cell, flags: Flags): Clump[] {
+  const tile = tileAt(map, cell, flags);
+  const isOut = (dx: number, dy: number) => tileAt(map, { x: cell.x + dx, y: cell.y + dy }, flags) !== tile;
+  return ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([sx, sy], i) => {
+    const luck = (n: number) => hash(cell.x * 2 + i, cell.y * 2 + n, 60 + n);
+    const [aside, along] = [isOut(sx, 0), isOut(0, sy)];
+    const low = (aside && along) || ((aside || along) && luck(1) > 0.45);
+    return {
+      dx: sx * (aside ? 0.2 : 0.25) + (luck(2) - 0.5) * 0.2,
+      // Left and right are never level, and which one is further back changes. Two of them in a line would be a row, and rows are for wheat.
+      dy: sy * (along ? 0.2 : 0.25) + (sx * ((cell.x + cell.y) % 2 ? 1 : -1)) * 0.12 + (luck(3) - 0.5) * 0.16,
+      frame: low ? FULL + Math.floor(luck(4) * FRINGE) : Math.floor(luck(4) * FULL),
+      flip: luck(5) > 0.5,
+    };
+  });
+}
 
 /** Walls seen from above lie flat, except the one at the back. Otherwise they would hide the room, and whoever is in it. */
 export const isFlatWall = (view: View, tile: Tile, { y }: Cell): boolean => view === 'topdown' && (tile === 'W' || tile === 'V') && y > 0;

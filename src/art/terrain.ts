@@ -29,6 +29,8 @@ export interface Land {
   trees: readonly Cell[];
   flowers: (cell: Cell) => boolean;
   snowy?: boolean;
+  /** Late in the year. Whatever is tall has turned as well. */
+  dry?: boolean;
   /** Rows that are the foot of a cliff, for the view in which cliffs stand up. See ledges.ts. */
   down?: readonly boolean[];
 }
@@ -52,6 +54,8 @@ const ASHEN = palette('#6d6884', '#77728f', '#827d9a', '#8e89a5', '#9c97b1');
 const STYX = palette('#221f3d', '#2a2849', '#343357', '#434468', '#5b5f83');
 const TALL = palette('#3f7a3f', '#4a8845', '#55944b', '#61a052');
 const REEDS = palette('#5f7343', '#6d824b', '#7b9054', '#899d5e');
+const TALL_DRY = palette('#5b5d2d', '#696933', '#777439', '#857f40');
+const REEDS_DRY = palette('#6e6638', '#7b723f', '#897e47', '#978b50');
 const WHEAT = palette('#a88140', '#b89049', '#c69f53', '#d2ad5f');
 const PATH = palette('#c9a772', '#d4b37e', '#dfc08b', '#e8cc99');
 const WATER = palette('#2b6f97', '#33809f', '#3f93b0', '#55aac0', '#74c2cc');
@@ -134,12 +138,12 @@ const water: Shader = (x, y, edge) => {
 };
 
 const wild: Record<'tall' | 'reeds', Shader> = {
-  tall: (x, y) => pickTone(TALL, hills(x, y, 18, 12) * 0.6 + grain(x, y) * 0.25 + blades(x, y, 0.8, 13) * 0.22 + 0.08),
-  reeds: (x, y) => {
+  tall: (x, y, _, { dry }) => pickTone(dry ? TALL_DRY : TALL, hills(x, y, 18, 12) * 0.6 + grain(x, y) * 0.25 + blades(x, y, 0.8, 13) * 0.22 + 0.08),
+  reeds: (x, y, _, { dry }) => {
     // Wet between the stalks.
     const puddle = hills(x, y * 1.6, 13, 14);
     if (puddle > 0.72) return pickTone(WATER, 0.5 + (puddle - 0.72));
-    return puddle > 0.68 ? int('#54653b') : pickTone(REEDS, puddle * 0.7 + grain(x, y) * 0.3 + blades(x, y, 0.6, 15) * 0.2);
+    return puddle > 0.68 ? int('#54653b') : pickTone(dry ? REEDS_DRY : REEDS, puddle * 0.7 + grain(x, y) * 0.3 + blades(x, y, 0.6, 15) * 0.2);
   },
 };
 
