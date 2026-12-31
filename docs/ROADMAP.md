@@ -17,7 +17,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | 1. Lines that explain too little | #9, #11, #14 | `story/continuity-lines` | Done |
 | 2. Finding somebody at the Guild | #25, first half | `feature/guild-favourites-and-filters` | Done |
 | 3. Knowing where you were | #27 | `feature/heros-notebook` | Done |
-| | #29, the map | `feature/valley-atlas` | Next |
+| | #29, the map | `feature/valley-atlas` | Done |
+| | #29, the way back | `feature/return-routes` | Planned |
 | 4. Looking at it properly | #21, #4 | | Planned |
 | 5. Room to build | #5 | | Planned |
 | 6. More creatures in more places | #22, #30, then #24 | | Planned |
@@ -31,6 +32,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 **#25 before #27 and #29.** All three add to the menu, and #25 is the one that protects players from losing somebody by accident. Its first half is favourites and searching. Comparing two of them, presets, and searching by role in battle are the second.
 
 **#27 before #29.** The notebook can be worked out from what a save already knows. The atlas has to remember where you have been, and the notebook then has somewhere to point.
+
+**The map of #29 before the way back.** Looking at a map can't break anything. Travelling on it can: most of the story happens when you walk through a door (`src/data/arrivals.ts`), and a shortcut that skips one of those doors skips a chapter. It gets a branch of its own, with a test that tries every shortcut after every flag.
 
 **#21 before #22 and #30.** Tall grass is how the game says "somebody lives here". If creatures are to live elsewhere as well, that sign has to be right first.
 

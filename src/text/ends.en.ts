@@ -1,6 +1,16 @@
 import type { EndId, Left } from '../core/ends.ts';
 import type { MapId } from '../data/map.ts';
 
+/** Every place in the game, in the middle of a sentence. */
+export const places: Record<MapId, string> = {
+  village: 'the village', guild: 'the Guild', cellar: 'the cellar', mill: 'under the mill', commons: 'the Commons', further: 'Slightly Further', road: 'the north road', tallow: 'Tallow',
+  jospers: 'Josper’s house', echoCave: 'the Echo Cave', firstGlass: 'the first mirror', secondGlass: 'the second mirror', pool: 'the pool in the mountain', highMeadow: 'the High Meadow',
+  waterfall: 'the Labours', gorge: 'the frozen gorge', icefall: 'the icefall', dam: 'the dam', lords: 'the pyramid, by the six lords', counting: 'the pyramid, on the counting floor',
+  landing: 'the landing', asphodel: 'the meadow downstairs', hill: 'Sid’s hill', hilltop: 'the top of Sid’s hill', loom: 'the loom', lethe: 'the river Lethe', farBank: 'the far bank of the Lethe',
+  stairs: 'the stairs', lastStairs: 'the last stairs',
+  darkHouse: 'the pyramid, in the dark', jaguars: 'the pyramid, among the jaguars', roof: 'the roof of the pyramid',
+};
+
 /** What is left, and where. It names places and never corners. */
 export const ends = {
   title: 'Loose ends',
@@ -11,13 +21,4 @@ export const ends = {
   left: ({ map, count, buried }: Left): string => `${places[map]}${count > 1 || buried ? ` (${count > 1 ? count : ''}${count > 1 && buried ? ', ' : ''}${buried ? (buried === count ? 'buried' : `${buried} buried`) : ''})` : ''}`,
   /** A nose finds what is buried, and you have one if you ask. */
   buried: 'For the buried ones you need a cat.',
-};
-
-const places: Record<MapId, string> = {
-  village: 'the village', guild: 'the Guild', cellar: 'the cellar', mill: 'under the mill', commons: 'the Commons', further: 'Slightly Further', road: 'the north road', tallow: 'Tallow',
-  jospers: 'Josper’s house', echoCave: 'the Echo Cave', firstGlass: 'the first mirror', secondGlass: 'the second mirror', pool: 'the pool in the mountain', highMeadow: 'the High Meadow',
-  waterfall: 'the Labours', gorge: 'the frozen gorge', icefall: 'the icefall', dam: 'the dam', lords: 'the pyramid, by the six lords', counting: 'the pyramid, on the counting floor',
-  landing: 'the landing', asphodel: 'the meadow downstairs', hill: 'Sid’s hill', hilltop: 'the top of Sid’s hill', loom: 'the loom', lethe: 'the river Lethe', farBank: 'the far bank of the Lethe',
-  stairs: 'the stairs', lastStairs: 'the last stairs',
-  darkHouse: 'the pyramid, in the dark', jaguars: 'the pyramid, among the jaguars', roof: 'the roof of the pyramid',
 };

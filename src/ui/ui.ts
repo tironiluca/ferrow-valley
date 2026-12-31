@@ -12,6 +12,7 @@ import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
 import { MENDED, WALL, type Night, type Trouble } from '../core/night.ts';
+import type { Atlas, Line, Site, SiteId } from '../data/atlas.ts';
 import type { Notebook } from '../data/notebook.ts';
 import type { Paper } from '../data/talks.ts';
 import { NPCS } from '../data/whereabouts.ts';
@@ -69,6 +70,7 @@ const ICONS = {
   wonders: 'M8 0l2 3-2 3-2-3zM2 6l12 8-1 2L1 8zM12 1l1 2-2 1-1-2zM15 5l1 2-2 1-1-2z',
   book: 'M1 1h5l2 2 2-2h5v12h-5l-2 2-2-2H1zm2 2v8h3l1 1V4L6 3zm6 1v8l1-1h3V3h-3z',
   progress: 'M1 13h3v3H1zM5 9h3v7H5zM9 5h3v11H9zM13 1h3v15h-3z',
+  atlas: 'M0 2l5-2v14l-5 2zM6 0l4 2v14l-4-2zM11 2l5-2v14l-5 2z',
   notebook: 'M3 0h11v16H3zM6 3v1h5V3zm0 3v1h5V6zm0 3v1h3V9zM0 3h4v1H0zm0 4h4v1H0zm0 4h4v1H0z',
   elements: 'M8 0l5 4-2 6-3 6-3-6-2-6zm0 2L5 5l3 2 3-2z',
   guide: 'M3 0h8l3 3v13H3zm2 2v12h7V4H9V2zm1 4h5v1H6zm0 3h5v1H6z',
@@ -306,6 +308,7 @@ function setBar(bar: Element, hp: number, max: number): void {
 
 /** This far is on purpose, and this steep is somebody who wanted to scroll. */
 const SWIPE = 45;
+const SVG = 'http://www.w3.org/2000/svg';
 /** How far one press of an arrow key moves a page that you read. */
 const TURN = 90;
 const STEEP = 1.4;
@@ -836,6 +839,79 @@ export class Ui {
     });
   }
 
+  /** Where you have been, on one sheet. Everything on it can be picked, with a finger or with the arrows. */
+  atlas({ sites, roads, river, frame }: Atlas, picture: (site: SiteId) => HTMLCanvasElement): Promise<void> {
+    return new Promise((resolve) => {
+      const text = t().atlas;
+      const panel = el('div', 'panel menu wide atlas');
+      const about = el('div', 'about');
+      about.setAttribute('aria-live', 'polite');
+      const close = el('button', 'back', t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+
+      const paper = el('div', 'vellum');
+      paper.style.setProperty('--shape', String(frame.width / frame.height));
+      const lines = document.createElementNS(SVG, 'svg');
+      lines.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
+      lines.setAttribute('aria-hidden', 'true');
+      const draw = (kind: string, { from, to }: Line) => {
+        const path = document.createElementNS(SVG, 'path');
+        // Nobody has ever built a straight road here. Up and down first, then across.
+        const [middle, sideways] = [(from.y + to.y) / 2, Math.abs(to.x - from.x) > Math.abs(to.y - from.y) * 2];
+        path.setAttribute('class', kind);
+        path.setAttribute('d', sideways ? `M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${Math.max(from.y, to.y) + 3} ${to.x} ${to.y}` : `M${from.x} ${from.y}C${from.x} ${middle} ${to.x} ${middle} ${to.x} ${to.y}`);
+        lines.append(path);
+      };
+      for (const line of river) draw('river', line);
+      for (const line of roads) draw('road', line);
+      paper.append(lines);
+
+      const buttons = new Map<SiteId, HTMLButtonElement>();
+      const pick = (site: Site) => {
+        for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === site.id));
+        const facts = [
+          site.here && text.here, site.wakes && text.wakes, site.rooms.length > 0 && text.rooms(site.rooms.map((map) => t().places[map])),
+          site.lamps && text.lamps(site.lamps.lit, site.lamps.of),
+        ].filter((line) => typeof line === 'string');
+        about.replaceChildren(el('h2', '', t().places[site.id]), ...(site.season ? [el('small', '', text.seasons[site.season])] : []), ...facts.map((line) => el('p', '', line)));
+        if (site.folk.length + site.unseen === 0) return;
+        const folk = el('ul');
+        for (const { species, met } of site.folk) {
+          const one = el('li', met ? 'met' : 'seen');
+          one.append(copyOf(stamp(species)), el('span', '', SPECIES[species].name));
+          if (!met) one.append(el('small', '', t().book.onlySeen));
+          folk.append(one);
+        }
+        about.append(el('h3', '', text.lives), folk);
+        if (site.unseen > 0) about.append(el('p', '', text.unseen(site.unseen)));
+      };
+      for (const site of sites) {
+        const button = el('button', site.here ? 'site here' : 'site');
+        const share = (part: number, whole: number) => `${(part / whole) * 100}%`;
+        Object.assign(button.style, {
+          left: share(site.x - frame.x, frame.width), top: share(site.y - frame.y, frame.height), width: share(site.width, frame.width), height: share(site.height, frame.height),
+        });
+        button.append(picture(site.id), el('span', '', t().places[site.id]));
+        button.addEventListener('focus', () => pick(site));
+        button.addEventListener('click', () => {
+          button.focus();
+          pick(site);
+          about.scrollIntoView({ block: 'nearest' });
+        });
+        buttons.set(site.id, button);
+        paper.append(button);
+      }
+      panel.append(el('p', 'title', text.title), paper, about, choices);
+      this.root.append(panel);
+      buttons.get(sites.find(({ here }) => here)!.id)!.focus({ preventScroll: true });
+    });
+  }
+
   /** Where you were. The newest is at the top, because that is what you have forgotten. */
   notebook({ now, open, chapters }: Notebook): Promise<void> {
     return new Promise((resolve) => {
@@ -1347,7 +1423,7 @@ export class Ui {
     event.preventDefault();
     event.stopImmediatePropagation();
     const [dx, dy] = way as [number, number];
-    const buttons = [...(menu.matches('.sheet') ? menu : (menu.querySelector('.choices') ?? menu)).querySelectorAll('button')]
+    const buttons = [...(menu.matches('.sheet, .atlas') ? menu : (menu.querySelector('.choices') ?? menu)).querySelectorAll('button')]
       .filter((b) => !b.disabled && b.getClientRects().length > 0);
     // A page to read has hardly any buttons on it. There the arrows turn the page, until it has been turned as far as it goes.
     const ahead = dy > 0 ? menu.scrollHeight - menu.clientHeight - menu.scrollTop : menu.scrollTop;
