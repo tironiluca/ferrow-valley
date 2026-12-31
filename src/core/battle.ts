@@ -4,6 +4,7 @@ import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { FINDS, inFight, isOncePerFoe, ITEM_EFFECTS, nothing } from '../data/items.ts';
 import { WANTS, type Creature, type ElementId, type ItemId, type Move, type Stats, type TrainedStat, type VowKind, type Want } from './types.ts';
+import { charges, comesLast, elementNow, feelsIt, getsThrough, maneuverOf, savesAnyway, trips, turnEnds, type Maneuver, type ManeuverEvent, type ManeuverId } from './maneuvers.ts';
 import { learnFrom } from './practice.ts';
 import { pick, pickWeighted, type Rng } from './rng.ts';
 
@@ -74,9 +75,11 @@ export interface BattleState {
   nails: number;
   /** Your skills, already folded into numbers. Fixed for the whole battle. */
   modifiers: Modifiers;
+  /** What the other side is up to, if this is one of the few fights that are about something. See maneuvers.ts. */
+  maneuver?: Maneuver;
 }
 
-export type BattleSetup = Pick<BattleState, 'vows' | 'modifiers' | 'foe' | 'reserve'> & { items: Partial<BattleState['items']> };
+export type BattleSetup = Pick<BattleState, 'vows' | 'modifiers' | 'foe' | 'reserve'> & { items: Partial<BattleState['items']>; maneuver?: ManeuverId };
 
 export type BattleAction =
   | { type: 'move'; index: number; glory?: number }
@@ -87,6 +90,7 @@ export type BattleAction =
   | { type: 'run' };
 
 export type BattleEvent =
+  | ManeuverEvent
   | { type: 'attack'; side: Side; move: Move; glory: number }
   | { type: 'miss'; side: Side }
   | { type: 'hit'; target: Side; hp: number; effectiveness: number; lucky: boolean }
@@ -135,7 +139,7 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     wild: structuredClone(wild),
     foe: setup.foe ?? 'calm',
     reserve: structuredClone(setup.reserve ?? []),
-    foeGlory: savesUp(setup.foe ?? 'calm') ? FOE_HEAD_START : 0,
+    foeGlory: savesUp(setup.foe ?? 'calm') && !setup.maneuver ? FOE_HEAD_START : 0,
     glory: Math.min(MAX_GLORY, modifiers.startingGlory),
     jinxed: { ally: false, wild: false },
     braced: { ally: false, wild: false },
@@ -149,6 +153,7 @@ export function startBattle(party: readonly Creature[], wild: Creature, setup: P
     items: { ...nothing(), ...setup.items },
     nails: 0,
     modifiers: { ...modifiers },
+    ...(setup.maneuver && { maneuver: maneuverOf(setup.maneuver, party[active]!) }),
   };
 }
 
@@ -204,7 +209,7 @@ const isHurt = (c: Creature): boolean => c.hp < statsOf(c).hp;
 /** What the button promises: an average roll, and how often it hits. Nobody should have to do this sum in their head. */
 export function forecast(state: BattleState, move: Move, glory: number): { damage: number; chance: number } {
   const me = activeOf(state);
-  const full = typicalDamage(me, state.wild, move, glory) * state.modifiers.dealt * state.strength * (state.marked.wild ? LUCKY : 1);
+  const full = typicalDamage(me, state.wild, move, glory) * getsThrough(state, move, glory) * state.modifiers.dealt * state.strength * (state.marked.wild ? LUCKY : 1);
   return { damage: Math.round(full), chance: hitChance(me, state.wild, move, glory) };
 }
 
@@ -236,6 +241,7 @@ export function step(
   const events: BattleEvent[] = [];
   const glory = (action.type === 'move' || action.type === 'offer' ? action.glory : 0) ?? 0;
   const costsTurn = !(action.type === 'switch' && state.phase === 'mustSwitch');
+  const { wild } = state;
   state.glory -= glory;
 
   switch (action.type) {
@@ -293,8 +299,7 @@ export function step(
       const move = movesOf(activeOf(state))[action.index]!;
       const mine = statsOf(activeOf(state)).speed;
       const theirs = statsOf(state.wild).speed;
-      const allyFirst = goesFirst(move) || (mine === theirs ? rng() < 0.5 : mine > theirs);
-      const { wild } = state;
+      const allyFirst = goesFirst(move) || comesLast(state) || (mine === theirs ? rng() < 0.5 : mine > theirs);
       if (allyFirst) {
         act(state, 'ally', move, glory, events, rng);
         // Whoever steps forward next needs a moment, so it doesn't get this turn.
@@ -306,6 +311,8 @@ export function step(
       break;
     }
   }
+  // Somebody who has only just stepped forward hasn't had a turn yet.
+  if (costsTurn && !isOver(state) && state.wild === wild) turnEnds(state, events, rng);
   if (costsTurn && glory === 0 && !isOver(state)) state.glory = Math.min(MAX_GLORY, state.glory + 1);
   return { state, events };
 }
@@ -371,6 +378,8 @@ function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
   if (state.held > 0) {
     state.held -= 1;
     events.push({ type: 'held' });
+    // Nobody takes a run-up in a net.
+    trips(state, events);
     return;
   }
   // Wild creatures only attack. A wild healer would make fights longer without making them more interesting.
@@ -380,12 +389,12 @@ function wildTurn(state: BattleState, events: BattleEvent[], rng: Rng): void {
   if (!savesUp(state.foe)) return act(state, 'wild', move, 0, events, rng);
 
   const spend = state.foeGlory >= MAX_SPEND ? MAX_SPEND : 0;
-  state.foeGlory += spend > 0 ? -spend : 1;
-  act(state, 'wild', move, spend, events, rng);
+  state.foeGlory += spend > 0 ? -spend : savesAnyway(state) ? 1 : 0;
+  act(state, 'wild', move, spend, events, rng, charges(state, events));
   events.push({ type: 'foeGlory', held: state.foeGlory });
 }
 
-function act(state: BattleState, side: Side, move: Move, glory: number, events: BattleEvent[], rng: Rng): void {
+function act(state: BattleState, side: Side, move: Move, glory: number, events: BattleEvent[], rng: Rng, weight = 1): void {
   const ally = activeOf(state);
   const [attacker, defender] = side === 'ally' ? [ally, state.wild] : [state.wild, ally];
   const target: Side = side === 'ally' ? 'wild' : 'ally';
@@ -424,7 +433,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     return;
   }
   const { dealt, taken, luckyBonus, foeLuck } = state.modifiers;
-  const full = damage(attacker, defender, move, rollLuck(edge, rng), glory) * (side === 'ally' ? dealt * state.strength : taken);
+  const full = damage(attacker, defender, move, rollLuck(edge, rng), glory) * (side === 'ally' ? dealt * state.strength * getsThrough(state, move, glory) : taken * weight);
   const chance = luckyChance(attacker, defender);
   const lucky = state.marked[target] || rng() < (side === 'ally' ? chance + luckyBonus : chance * foeLuck);
   state.marked[target] = false;
@@ -440,7 +449,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
     type: 'hit',
     target,
     hp: defender.hp,
-    effectiveness: effectiveness(move.element, SPECIES[defender.species].element),
+    effectiveness: effectiveness(move.element, side === 'ally' ? elementNow(state) : SPECIES[defender.species].element),
     lucky,
   });
   if (holdsOn) events.push({ type: 'grit' });
@@ -457,6 +466,7 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
       state.marked[target] = true;
       events.push({ type: 'mark', target });
     }
+    if (target === 'wild') feelsIt(state, move, glory, events);
     return;
   }
 
@@ -471,6 +481,10 @@ function act(state: BattleState, side: Side, move: Move, glory: number, events: 
       state.marked.wild = false;
       state.held = 0;
       state.wise = [];
+      if (state.maneuver) {
+        state.maneuver = maneuverOf(state.maneuver.kind, activeOf(state));
+        state.foeGlory = 0;
+      }
       events.push({ type: 'nextFoe', creature: { ...next } });
       return;
     }

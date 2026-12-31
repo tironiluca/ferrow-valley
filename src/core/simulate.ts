@@ -1,5 +1,6 @@
-import { activeOf, isOver, MAX_SPEND, startBattle, step, type BattleSetup, type BattleState } from './battle.ts';
+import { activeOf, canDo, forecast, isOver, MAX_SPEND, startBattle, step, type BattleAction, type BattleSetup, type BattleState } from './battle.ts';
 import { legendaryChance } from './encounter.ts';
+import { answers, GUARD_TURNS } from './maneuvers.ts';
 import { appeal, battleXp, createCreature, effectiveness, gainXp, hitChance, typicalDamage } from './formulas.ts';
 import { movesOf } from './moves.ts';
 import { NO_MODIFIERS, type Modifiers } from './modifiers.ts';
@@ -46,8 +47,53 @@ type Fighter = { species: SpeciesId; level: number; training?: Partial<Training>
 /**
  * careful: the best attack, saved-up glory, and whoever suits the opponent goes in next.
  * careless: any attack, no glory, next in line. Real players are somewhere in between, so look at both.
+ * attentive: careful, and reads what it says on the other card. Only makes a difference where there is something to read: see maneuvers.ts.
  */
-export type Player = 'careful' | 'careless';
+export type Player = 'careful' | 'careless' | 'attentive';
+
+/** What the buttons say, multiplied out. It knows about everything that the other side is up to. */
+const worth = (state: BattleState, index: number, glory: number): number => {
+  const move = movesOf(activeOf(state))[index]!;
+  if (move.power === 0 || !canDo(state, { type: 'move', index, glory })) return 0;
+  const { damage, chance } = forecast(state, move, glory);
+  return damage * chance;
+};
+const inFrontOf = (state: BattleState, active: number): BattleState => ({ ...state, active });
+
+/**
+ * Three rules of thumb, one for each maneuver, and none of them looks at anything that isn't on the screen:
+ * spoil the plan with as little glory as it takes; if you can't, take cover or send in somebody who can; and keep the big hits for when it is open.
+ */
+function attentively(state: BattleState): BattleAction {
+  const { maneuver, glory: held } = state;
+  const moves = movesOf(activeOf(state));
+  const most = Math.min(MAX_SPEND, held);
+  const best = (glory: number) => moves.reduce((top, _, i) => (worth(state, i, glory) > worth(state, top, glory) ? i : top), bestMove(state, 0));
+  const attack = (glory: number): BattleAction => ({ type: 'move', index: best(glory), glory });
+  const spoils = (who: BattleState, glory: number) => movesOf(activeOf(who)).flatMap((move, i) => (answers(who, move, glory) ? [i] : []));
+  const relief = state.party.findIndex((c, i) => i !== state.active && c.hp > 0 && spoils(inFrontOf(state, i), 0).length > 0);
+  const finds = (c: Creature) => maneuver?.kind === 'guard' && movesOf(c).some((move) => move.power > 0 && (move.by !== maneuver.closed || move.effect?.kind === 'pierce'));
+  const shut = maneuver?.kind === 'guard' && !finds(activeOf(state));
+  const planning = maneuver?.kind === 'charge' ? maneuver.ready : maneuver?.kind === 'guard' ? shut : !!(maneuver?.kind === 'riddle' && maneuver.shows);
+
+  if (planning) {
+    for (let glory = 0; glory <= most; glory++) {
+      const [first, ...others] = spoils(state, glory);
+      if (first !== undefined) return { type: 'move', glory, index: others.reduce((top, i) => (worth(state, i, glory) > worth(state, top, glory) ? i : top), first) };
+    }
+    const cover = moves.findIndex((move) => move.effect?.kind === 'brace');
+    if (maneuver?.kind === 'charge' && cover >= 0) return { type: 'move', index: cover };
+    if (maneuver?.kind === 'guard') {
+      const open = state.party.findIndex((c, i) => i !== state.active && c.hp > 0 && finds(c));
+      if (open >= 0 && maneuver.turns === GUARD_TURNS) return { type: 'switch', index: open };
+    }
+    if (maneuver?.kind === 'riddle' && maneuver.turns > 1 && relief >= 0) return { type: 'switch', index: relief };
+    return attack(0);
+  }
+  // A run-up is coming, and it takes something to stop it.
+  const spare = maneuver?.kind === 'charge' ? held - maneuver.footing : held;
+  return attack(spare >= MAX_SPEND ? MAX_SPEND : 0);
+}
 
 /** The same with whole teams. */
 export function simulateTeams(
@@ -69,13 +115,13 @@ export function simulateTeams(
     let state = startBattle(party.map(create), first!, { ...setup, reserve });
     while (!isOver(state)) {
       if (state.phase === 'mustSwitch') {
-        const index = player === 'careful' ? bestSwitch(state) : state.party.findIndex((c) => c.hp > 0);
+        const index = player === 'careless' ? state.party.findIndex((c) => c.hp > 0) : bestSwitch(state);
         state = step(state, { type: 'switch', index }, rng).state;
         continue;
       }
       const glory = player === 'careful' && state.glory >= MAX_SPEND ? MAX_SPEND : 0;
-      const index = player === 'careful' ? bestMove(state, glory) : anyAttack(state, rng);
-      state = step(state, { type: 'move', index, glory }, rng).state;
+      const action: BattleAction = player === 'attentive' ? attentively(state) : { type: 'move', index: player === 'careful' ? bestMove(state, glory) : anyAttack(state, rng), glory };
+      state = step(state, action, rng).state;
       turns++;
     }
     if (state.phase === 'won') wins++;
