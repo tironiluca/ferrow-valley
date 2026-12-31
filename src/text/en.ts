@@ -5,6 +5,7 @@ import { SPECIES } from '../data/creatures.ts';
 import { BEASTS } from '../data/legends.ts';
 import type { Grade } from '../core/gifts.ts';
 import type { StepId } from '../core/progress.ts';
+import type { Role } from '../core/roles.ts';
 import type { Search } from '../core/search.ts';
 import type { Sort } from '../core/team.ts';
 import type { SkillId } from '../data/skills.ts';
@@ -23,6 +24,7 @@ import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
 import { peaceful } from './peaceful.en.ts';
 import { lantern } from './lantern.en.ts';
+import { guild } from './guild.en.ts';
 
 /*
  * Every word the player can read, in English. This file also decides which texts exist: the other languages have the type
@@ -669,8 +671,8 @@ export const en = {
   search: {
     look: 'Look for somebody',
     lookDetail: (looking: boolean): string => (looking ? 'Press to look for somebody else' : 'By name, by element, and so on'),
-    looking: ({ name: called, favourites, status, element, wonder }: Search): string =>
-      `Looking for: ${[called && `“${called}”`, favourites && 'favourites', status && { met: 'met', seen: 'only seen', unknown: 'not found yet' }[status], element && elements[element], wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
+    looking: ({ name: called, favourites, status, element, role, wonder }: Search): string =>
+      `Looking for: ${[called && `“${called}”`, favourites && 'favourites', status && { met: 'met', seen: 'only seen', unknown: 'not found yet' }[status], element && elements[element], role && `good at ${guild.roles[role]}`, wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
     title: { guild: 'Who are you looking for at the Guild?', book: 'Who are you looking for in the Roll of Honour?' },
     name: 'Name',
     called: (called: string) => `“${called}”`,
@@ -682,6 +684,8 @@ export const en = {
     status: { met: 'Met', seen: 'Only seen', unknown: 'Not found yet' },
     byElement: 'Element',
     element: (element: ElementId) => `${elements[element][0]!.toUpperCase()}${elements[element].slice(1)}`,
+    byRole: 'Good at',
+    role: (role: Role) => `${guild.roles[role][0]!.toUpperCase()}${guild.roles[role].slice(1)}`,
     byWonder: 'Can help you with',
     everybody: 'Everybody again',
     show: (n: number): string => (n === 0 ? 'Nobody fits' : `Show ${n}`),
@@ -1094,6 +1098,7 @@ export const en = {
   },
 
   peaceful,
+  guild,
   lantern,
   wildlife: {
     signs: {

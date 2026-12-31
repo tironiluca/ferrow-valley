@@ -1,3 +1,4 @@
+import type { Band } from './core/bands.ts';
 import { createCreature } from './core/formulas.ts';
 import { practise, untrained } from './core/practice.ts';
 import { freshBoard, type Board } from './core/field.ts';
@@ -17,12 +18,14 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 22;
+  version: 23;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
   /** Lancelynx, while it is somewhere else. It keeps everything it has learned. */
   away: Creature | null;
+  /** Parties you have written down, see core/bands.ts. */
+  bands: Band[];
   /** The lowest grade you want. Below it, the game asks whether somebody should stay. */
   wanted: Grade;
   vows: Record<VowKind, number>;
@@ -82,10 +85,11 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 22,
+    version: 23,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
+    bands: [],
     wanted: 'F',
     vows: { plain: 5, solemn: 0, gold: 0 },
     items: { ...nothing(), tea: 2, biscuit: 1 },
@@ -323,6 +327,8 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
     const visited = ['guild', ...Object.keys(proof).filter((flag) => save.flags?.[flag]).flatMap((flag) => proof[flag]!), ...things, save.map, save.rest.map];
     return { ...save, version: 22, visited: [...new Set(visited)] };
   },
+  // Until version 22 you had to remember who goes well together.
+  22: (save) => ({ ...save, version: 23, bands: [] }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

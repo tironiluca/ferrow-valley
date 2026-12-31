@@ -12,9 +12,11 @@ import { chapterOf, progressOf } from '../core/progress.ts';
 import { helps, treat } from '../core/satchel.ts';
 import { fitting, isLooking, pagesFor, STATUSES, statusOf, toggled, type Search } from '../core/search.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
+import { callBand, isTogether, keepBand, LONGEST_NAME, MOST_BANDS, planFor, type Absence, type Band } from '../core/bands.ts';
+import { ROLES, rolesOf } from '../core/roles.ts';
 import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { same } from '../core/world.ts';
-import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/creatures.ts';
+import { BEATS, DESK_VOWS, mortalBest, rootOf, SPECIES, totalOf, VOWS } from '../data/creatures.ts';
 import { betters, isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
 import { AWE, BEAST_IDS, type LegendId } from '../data/legends.ts';
 import { hauntsOf, MAPS, type Exit } from '../data/map.ts';
@@ -32,6 +34,7 @@ import { canKeep, fromText, isSaved, keep, slotAt, SLOT_IDS, type Slot, type Slo
 import { calm, saveMotion } from '../motion.ts';
 import { asText, legendJoined, meet, saveLanguage, savePad, saveSession, type Session } from '../state.ts';
 import { language, LANGUAGES, t, type Language } from '../text/index.ts';
+import type { Comparison } from '../ui/compare.ts';
 import type { Option, Ui } from '../ui/ui.ts';
 import { copyText } from '../ui/clipboard.ts';
 
@@ -477,8 +480,9 @@ export class Menus {
       };
       const only = where === 'guild' ? [pick('favourites', true, text.favourites)] : STATUSES.map((status) => pick('status', status, text.status[status]));
       const elements = ELEMENTS.map((id) => ({ ...pick('element', id, text.element(id)), element: id }));
+      const roles = where === 'guild' ? ROLES.map((id) => pick('role', id, text.role(id))) : [];
       const wonders = where === 'guild' ? WONDER_IDS.filter((id) => knows(id, this.session)).map((id) => pick('wonder', id, t().wonders.names[id])) : [];
-      const picks = [...only, ...elements.map((o, i) => (i === 0 ? { ...o, section: text.byElement } : o)), ...wonders.map((o, i) => (i === 0 ? { ...o, section: text.byWonder } : o))];
+      const picks = [...only, ...elements.map((o, i) => (i === 0 ? { ...o, section: text.byElement } : o)), ...roles.map((o, i) => (i === 0 ? { ...o, section: text.byRole } : o)), ...wonders.map((o, i) => (i === 0 ? { ...o, section: text.byWonder } : o))];
       const options: Option<string | undefined>[] = [
         { label: search.name ? text.called(search.name) : text.name, detail: text.nameDetail, active: !!search.name, value: 'name' },
         ...picks,
@@ -501,25 +505,17 @@ export class Menus {
     let focus = 0;
     this.search = {};
     for (;;) {
-      const { party, lodge, wanted } = this.session;
+      const { party, lodge, wanted, bands } = this.session;
       const text = t().team;
-      const card = (creature: Creature): Option<Creature> => ({
-        label: t().common.creature(creature.species, creature.level),
-        detail: t().info.both(strengthOf(creature), promiseOf(creature)),
-        element: SPECIES[creature.species].element,
-        grade: gradeOf(creature),
-        crowned: SPECIES[creature.species].legendary,
-        ribbon: creature.favourite ? text.favourite : undefined,
-        picture: () => stamp(creature.species),
-        hp: { now: creature.hp, max: statsOf(creature).hp },
-        value: creature,
-      });
+      const card = (creature: Creature) => this.card(creature);
       const looking = isLooking(this.search);
       const shown = this.shown();
       // Whoever leaves has to be somebody you can see. So nobody does while you are only looking at some of them.
       const below = looking ? 0 : lodge.filter((c) => isBelow(c, wanted)).length;
-      const options: Option<Creature | 'sort' | 'wanted' | 'clear' | 'search' | undefined>[] = [
+      const options: Option<Creature | 'bands' | 'sort' | 'wanted' | 'clear' | 'search' | undefined>[] = [
         ...party.map((c, i) => (i === 0 ? { ...card(c), section: text.party(party.length, placesIn(this.session.flags)) } : card(c))),
+        // As long as everybody you have is with you anyway, there is nothing to write down.
+        ...(lodge.length > 0 || bands.length > 0 ? [{ label: t().guild.bands.button, detail: t().guild.bands.detail(bands.length), slim: true, value: 'bands' as const }] : []),
         { label: text.wanted(wanted), detail: text.wantedDetail(wanted), section: looking ? text.lodgeFound(shown.length, lodge.length) : text.lodge(lodge.length), slim: true, value: 'wanted' },
         ...(below > 0 ? [{ label: text.clear(below), detail: text.clearDetail(wanted, lodge.some((c) => c.favourite)), slim: true, value: 'clear' as const }] : []),
         ...(lodge.length > 1 ? [{ label: text.sort(this.sort), detail: text.sortDetail, slim: true, value: 'sort' as const }] : []),
@@ -530,13 +526,165 @@ export class Menus {
       const chosen = await this.ui.choose(text.title, options, { focus, roster: true });
       if (!chosen) return;
       focus = options.findIndex((option) => option.value === chosen);
-      if (chosen === 'sort') this.sort = SORTS[(SORTS.indexOf(this.sort) + 1) % SORTS.length]!;
+      if (chosen === 'bands') await this.openBands();
+      else if (chosen === 'sort') this.sort = SORTS[(SORTS.indexOf(this.sort) + 1) % SORTS.length]!;
       else if (chosen === 'wanted') await this.openWanted();
       else if (chosen === 'clear') await this.clearGuild();
       else if (chosen === 'search') this.search = await this.openSearch(this.search, 'guild', (wanted) => fitting(lodge, wanted).length);
       else await this.openMember(chosen);
       this.host.refresh();
     }
+  }
+
+  /** Somebody on a page full of them. */
+  private card(creature: Creature): Option<Creature> {
+    return {
+      label: t().common.creature(creature.species, creature.level),
+      detail: t().info.both(strengthOf(creature), promiseOf(creature)),
+      element: SPECIES[creature.species].element,
+      grade: gradeOf(creature),
+      crowned: SPECIES[creature.species].legendary,
+      ribbon: creature.favourite ? t().team.favourite : undefined,
+      picture: () => stamp(creature.species),
+      hp: { now: creature.hp, max: statsOf(creature).hp },
+      value: creature,
+    };
+  }
+
+  /** The parties you have written down. */
+  private async openBands(): Promise<void> {
+    for (;;) {
+      const { bands, party } = this.session;
+      const text = t().guild.bands;
+      const full = bands.length >= MOST_BANDS;
+      const chosen = await this.ui.choose<number | 'keep' | undefined>(
+        bands.length > 0 ? text.title : text.none,
+        [
+          ...bands.map((band, i) => {
+            const { party: coming, problem } = planFor(band, this.session);
+            const [together, gone] = [isTogether(band, this.session), problem === 'gone'];
+            return {
+              label: band.name,
+              detail: gone ? text.gone : coming.map(({ species }) => SPECIES[species].name).join(', '),
+              aside: together ? text.together : undefined,
+              active: together,
+              picture: () => stamp((gone ? band.members : coming)[0]!.species),
+              value: i,
+            };
+          }),
+          { label: text.keep, detail: full ? text.full(MOST_BANDS) : text.keepDetail, disabled: full, value: 'keep' as const },
+          { label: t().common.back, back: true, value: undefined },
+        ],
+        { list: true },
+      );
+      if (chosen === undefined) return;
+      if (chosen === 'keep') {
+        const name = await this.nameBand(text.suggestion(SPECIES[party[0]!.species].name));
+        if (name) keepBand(this.session, name);
+      } else if (await this.openBand(chosen)) return;
+      this.host.refresh();
+    }
+  }
+
+  /** Whoever leaves the box empty gets the name that was in it. */
+  private async nameBand(known: string): Promise<string | undefined> {
+    const text = t().guild.bands;
+    const name = await this.ui.ask(text.name, text.nameAbout, known.slice(0, LONGEST_NAME), text.write, t().common.back, 'done');
+    return name === undefined ? undefined : name || known;
+  }
+
+  /** Says what would happen before it does. True if they are on their way. */
+  private async openBand(at: number): Promise<boolean> {
+    for (;;) {
+      const { bands } = this.session;
+      const band = bands[at]!;
+      const text = t().guild.bands;
+      const { party, skills, missing, insisting, toDrawer, problem } = planFor(band, this.session);
+      const nameOf = ({ species }: { species: SpeciesId }): string => SPECIES[species].name;
+      const absent = (why: Absence): string => {
+        const names = missing.filter((each) => each.why === why).map(nameOf);
+        return names.length > 0 ? text.missing(why, names) : '';
+      };
+      const about = [
+        text.coming(band.name, (problem === 'gone' ? [] : party).map(({ species, level }) => t().common.creature(species, level))),
+        skills.length > 0 && text.skills(skills.map((id) => t().skills[id].name)),
+        absent('left'), absent('away'), absent('noPlace'),
+        ...(problem === 'gone' ? [] : insisting.map((creature) => text.insists(nameOf(creature)))),
+        toDrawer && text.toDrawer,
+      ];
+      const together = isTogether(band, this.session);
+      const edit = (change: (band: Band) => Band): void => void (this.session.bands = bands.map((old, i) => (i === at ? change(old) : old)));
+      const chosen = await this.ui.choose<'call' | 'rewrite' | 'rename' | 'forget' | undefined>(about.filter(Boolean).join('\n'), [
+        { label: text.call, detail: problem ? text[problem] : together ? text.together : text.callDetail, disabled: !!problem || together, value: 'call' },
+        { label: text.rewrite, detail: text.rewriteDetail, disabled: together, value: 'rewrite' },
+        { label: text.rename, value: 'rename' },
+        { label: text.forget, detail: text.forgetDetail, value: 'forget' },
+        { label: t().common.back, back: true, value: undefined },
+      ], { columns: 2 });
+      if (!chosen) return false;
+      if (chosen === 'call') return callBand(this.session, band);
+      if (chosen === 'rewrite') keepBand(this.session, band.name, at);
+      else if (chosen === 'rename') {
+        const name = await this.nameBand(band.name);
+        if (name) edit((old) => ({ ...old, name }));
+      } else {
+        this.session.bands = bands.filter((_, i) => i !== at);
+        return false;
+      }
+      this.host.refresh();
+    }
+  }
+
+  /** Next to somebody else, and then next to somebody else again, until you know. */
+  private async compareWith(creature: Creature): Promise<void> {
+    const text = t().guild.compare;
+    const { party, lodge } = this.session;
+    const kin = (c: Creature): boolean => rootOf(c.species) === rootOf(creature.species);
+    const others = [...party, ...sorted(lodge, this.sort)].filter((c) => c !== creature);
+    // The same kind twice is why most people are asking.
+    const groups = [
+      { section: text.kin, of: others.filter(kin) },
+      { section: text.party, of: others.filter((c) => !kin(c) && party.includes(c)) },
+      { section: text.lodge, of: others.filter((c) => !kin(c) && !party.includes(c)) },
+    ];
+    const cards = groups.flatMap(({ section, of }) => of.map((c, i) => (i === 0 ? { ...this.card(c), section } : this.card(c))));
+    let focus = 0;
+    for (;;) {
+      const other = await this.ui.choose<Creature | undefined>(text.who(SPECIES[creature.species].name), [...cards, { label: t().common.back, back: true, value: undefined }], { focus, roster: true });
+      if (!other) return;
+      focus = cards.findIndex(({ value }) => value === other);
+      if (!(await this.ui.compare(this.comparison(creature, other)))) return;
+    }
+  }
+
+  private comparison(left: Creature, right: Creature): Comparison {
+    const text = t().guild.compare;
+    const twins = left.species === right.species;
+    const pair = [left, right] as const;
+    const both = <T>(of: (creature: Creature) => T): [T, T] => [of(left), of(right)];
+    const more = ([a, b]: readonly [number, number]): 0 | 1 | undefined => (a === b ? undefined : a > b ? 0 : 1);
+    const who = (i: 0 | 1 | undefined): string | undefined => (i === undefined ? undefined : twins ? text.sides[i] : SPECIES[pair[i].species].name);
+    const [levels, health, today, later] = [both(({ level }) => level), both((c) => statsOf(c).hp), both(strengthOf), both(promiseOf)];
+    const numbers = (name: string, values: [number, number]) => ({ name, values: [String(values[0]), String(values[1])] as [string, string], more: more(values) });
+    return {
+      verdict: text.verdict(who(more(today)), who(more(later))),
+      sides: both((c) => ({
+        name: SPECIES[c.species].name,
+        grade: gradeOf(c),
+        crowned: !!SPECIES[c.species].legendary,
+        picture: pagePortrait(c.species),
+        element: { id: SPECIES[c.species].element, name: t().search.element(SPECIES[c.species].element) },
+        moves: c.moves.map((id) => ({ name: t().moves[id], element: moveOf(id, c.species).element, about: this.describe(id, c.species) })),
+      })),
+      rows: [
+        numbers(text.rows.level, levels),
+        { ...numbers(text.rows.health, health), values: both((c) => `${c.hp}/${statsOf(c).hp}`) },
+        numbers(text.rows.strength, today),
+        numbers(text.rows.promise, later),
+        { name: text.rows.roles, values: both((c) => rolesOf(c.species).map((role) => t().guild.roles[role]).join(', ')) },
+      ],
+      text: { element: text.rows.element, moves: text.rows.moves, more: text.more, again: text.again, back: t().common.back },
+    };
   }
 
   /** Whoever is at the Guild and fits, in the order you asked for. */
@@ -569,7 +717,7 @@ export class Menus {
       const change = changeOf(creature);
       const full = party.length >= placesIn(this.session.flags);
       const others = this.besides(creature);
-      type Choice = 'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'favourite' | 'goodbye' | Creature | undefined;
+      type Choice = 'info' | 'moves' | 'compare' | 'lead' | 'move' | 'evolve' | 'favourite' | 'goodbye' | Creature | undefined;
       const options: Option<Choice>[] = [
         { label: text.info, detail: text.infoDetail(strengthOf(creature)), grade: gradeOf(creature), value: 'info' },
         { label: text.moves, detail: text.movesDetail(creature.moves.length, repertoire(creature).length), value: 'moves' },
@@ -580,7 +728,8 @@ export class Menus {
           ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
           : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
         { label: text.favourite, detail: creature.favourite ? text.favouriteOn : text.favouriteOff, active: creature.favourite, value: 'favourite' },
-        { label: text.goodbye, detail: !canLeave(creature) ? text.cannotLeave : creature.favourite ? text.favouriteStays : !home && !canSendHome(creature, party) ? text.nobodyElse : text.goodbyeDetail, disabled: !canLeave(creature) || creature.favourite || (!home && !canSendHome(creature, party)), value: 'goodbye' },
+        { label: t().guild.compare.button, detail: party.length + lodge.length > 1 ? t().guild.compare.detail : t().guild.compare.alone, disabled: party.length + lodge.length < 2, value: 'compare' },
+        { label: text.goodbye, detail: !canLeave(creature) ? text.cannotLeave : creature.favourite ? text.favouriteStays : !home && !canSendHome(creature, party) ? text.nobodyElse : text.goodbyeDetail, disabled: !canLeave(creature) || creature.favourite || (!home && !canSendHome(creature, party)), slim: true, value: 'goodbye' },
         { label: t().common.back, back: true, value: undefined },
       ];
       // Marking somebody is not a trip somewhere else, so you are still on the same button afterwards.
@@ -595,6 +744,7 @@ export class Menus {
       if (typeof choice === 'object') creature = choice;
       else if (choice === 'info') creature = await this.openInfos(creature);
       else if (choice === 'moves') creature = await this.openMoves(creature);
+      else if (choice === 'compare') await this.compareWith(creature);
       else if (choice === 'favourite') creature = this.replace(creature, { ...creature, favourite: !creature.favourite });
       else if (choice === 'lead') this.session.party = [creature, ...party.filter((c) => c !== creature)];
       else if (choice === 'move') return home ? this.bring(creature) : this.sendHome(creature);

@@ -176,7 +176,7 @@ describe('restoration in the existing road and save', () => {
     expect(habitatAt('road', { x: 4, y: 3 }, s.lamps, s.flags)?.haunt).toBe('dark');
   });
 
-  it('persists completed beacons in v22 and migrated v21 saves, pays once and keeps the ordinary progress count', () => {
+  it('persists completed beacons in current and migrated v21 saves, pays once and keeps the ordinary progress count', () => {
     const s = road();
     s.lamps = [...ordinary];
     const old = migrate({ ...s, version: 21 })!;
