@@ -5,6 +5,7 @@ import { KEEPERS, won, type ChallengerId } from './challengers.ts';
 import { onTheWayDown } from './descent.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
+import { RELAYS, relayCount } from './lanterns.ts';
 import { befriended, type FriendId } from './secrets.ts';
 import type { ShadeNpc } from './shades.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
@@ -182,9 +183,10 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   // Not needed for the quest. She is how you learn that lighting a lamp matters to somebody.
   nell: (s) => {
     const says = t().story.nell;
-    if (s.flags.lampsThanked) return { lines: says.later };
-    if (townIsLit(s)) return { lines: says.thanks, sets: 'lampsThanked' };
-    return { lines: says.hello };
+    const notice = relayCount(s.lamps) === RELAYS.length ? [t().lantern.notice] : [];
+    if (s.flags.lampsThanked) return { lines: [...says.later, ...notice] };
+    if (townIsLit(s)) return { lines: [...says.thanks, ...notice], sets: 'lampsThanked' };
+    return { lines: [...says.hello, ...notice] };
   },
   josper: (s) => {
     const says = t().story.josper;

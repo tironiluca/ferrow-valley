@@ -12,6 +12,7 @@ import { HOUSES } from './houses.ts';
 import { GORGES } from './gorge.ts';
 import { MILL_FLOOR } from './mill.ts';
 import { groundOf, TRIALS } from './trials.ts';
+import { relayLights } from './lanterns.ts';
 
 /*
  * One character per tile. Edit a map and the game changes.
@@ -939,6 +940,7 @@ export function lightsOn(map: MapId, burning: readonly string[]): Light[] {
   const kettles = MAPS[map].tiles.flatMap((row, y) => [...row].flatMap((tile, x) => (tile === 'k' ? [{ x, y }] : [])));
   return [
     ...(MAPS[map].lights ?? []),
+    ...(map === 'road' ? relayLights(burning) : []),
     ...kettles.map((cell) => ({ cell, radius: KETTLE_LIGHT })),
     ...lampsOf(map).filter((cell) => burning.includes(lampId(map, cell))).map((cell) => ({ cell, radius: LAMP_LIGHT })),
   ];

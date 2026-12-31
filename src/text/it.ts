@@ -16,6 +16,7 @@ import { secrets } from './secrets.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
 import { peaceful } from './peaceful.it.ts';
+import { lantern } from './lantern.it.ts';
 
 /*
  * Italiano. I nomi delle creature sono nomi propri e non si traducono; tutto il resto è adattato, non tradotto parola per parola.
@@ -1055,6 +1056,7 @@ export const it: Messages = {
   },
 
   peaceful,
+  lantern,
   wildlife: {
     signs: {
       tracks: 'Impronte fresche. Seguirle per incontrare chi le ha lasciate?',

@@ -20,6 +20,9 @@ import { calm } from '../motion.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
 import { drawPaper } from './papers.ts';
+import { lanternPanel } from './lantern.ts';
+import type { Relay } from '../data/lanterns.ts';
+import type { Mirrors } from '../core/lantern.ts';
 
 /*
  * Menus and text are plain DOM on top of the canvas: sharp text, CSS layout and focus handling for free.
@@ -721,6 +724,16 @@ export class Ui {
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       const enabled = grid.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
       (enabled[focus] ?? enabled[0])?.focus();
+    });
+  }
+
+  /** Turn the physical mirrors; the board reports and shows the beam after each turn. */
+  lanternBoard(relay: Relay): Promise<Mirrors | undefined> {
+    return new Promise((resolve) => {
+      const { panel, focus } = lanternPanel(relay, resolve);
+      this.open(panel);
+      this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
+      focus.focus({ preventScroll: true });
     });
   }
 

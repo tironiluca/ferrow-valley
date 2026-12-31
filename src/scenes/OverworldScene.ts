@@ -32,6 +32,7 @@ import { DESK_VOWS, SPECIES, stageOf } from '../data/creatures.ts';
 import { featOf } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
+import { RELAYS, relayAt, relayCount, relayLit, relayReady, restoreRelay, type Relay } from '../data/lanterns.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
   catCell, editionOf, exitAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
@@ -983,7 +984,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const tile = this.tile(cell);
     const found = examine(map, cell, this.session) ?? examine(map, this.session.cell, this.session);
     if (found) return this.pause(() => this.play(found));
-    if (tile === '*') return this.pause(() => this.ui.say('', this.useLamp(cell)));
+    if (tile === '*') {
+      const relay = relayAt(map, cell);
+      return this.pause(() => relay ? this.workLantern(relay) : this.ui.say('', this.useLamp(cell)));
+    }
     const sites = visibleWildlife(this.session, field);
     const sign = sites.find((site) => same(site.cell, cell)) ?? sites.find((site) => same(site.cell, this.session.cell));
     if (sign && field.ground(this.session.cell) === 'land') return this.investigate(sign);
@@ -1026,6 +1030,36 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (helpersFor(id, party).length > 0) return [];
     const [atHome] = helpersFor(id, lodge);
     return [atHome ? t().wonders.atHome(atHome.species) : t().wonders.nobody(id)];
+  }
+
+  /** An ordinary glowing companion lights the source as before. Anyone can then turn the
+   * reflectors, even after the companion has gone to the Guild. */
+  private async workLantern(relay: Relay): Promise<void> {
+    const text = t().lantern;
+    if (!relayReady(relay, this.session.lamps)) {
+      const lines = this.useLamp(relay.source);
+      this.refresh();
+      await this.ui.say('', lines);
+      if (!relayReady(relay, this.session.lamps)) return;
+    }
+    const progress = () => text.progress(relayCount(this.session.lamps), RELAYS.length);
+    if (relayLit(relay, this.session.lamps)) {
+      await this.ui.say('', [text.restored, progress()]);
+      return;
+    }
+    const align = await this.ui.choose(`${text.invitation}\n${progress()}`, [
+      { label: text.align, value: true },
+      { label: text.leave, value: false, back: true },
+    ], { columns: 2 });
+    if (!align) return;
+    const mirrors = await this.ui.lanternBoard(relay);
+    if (!mirrors) return;
+    const result = restoreRelay(this.session, relay.id, mirrors);
+    if (result === 'unavailable') return;
+    this.buildWorld(this.cat.cell);
+    // Persist the light and its one-time completion reward before the narration.
+    this.refresh();
+    await this.ui.say('', [text.fixed, progress(), ...(result === 'complete' ? [text.complete] : [])]);
   }
 
   /** Lights the lamp if somebody can, and says what happened. */
@@ -1531,6 +1565,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.obstacles.build(this.session, this.isSnowy);
     for (const treasure of treasuresOn(this.session.map, this.session)) this.hoard.push({ treasure, image: this.buildTreasure(treasure) });
     for (const site of this.wildlife) this.buildWildlifeSign(site);
+    if (this.session.map === 'road') for (const relay of RELAYS) this.buildRelay(relay);
     this.buildPlayer();
     this.buildCat(cat);
     this.buildDouble();
@@ -1575,6 +1610,17 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
         mark.fillCircle(dx - 1.4, dy - 0.8, 0.8).fillCircle(dx, dy - 1.5, 0.8).fillCircle(dx + 1.4, dy - 0.8, 0.8);
       }
     }
+  }
+
+  /** Brass lenses are sunk into the existing walking surface. They never obstruct movement. */
+  private buildRelay(relay: Relay): void {
+    const { x, y } = this.projection.toScreen(relay.beacon);
+    const lit = relayLit(relay, this.session.lamps);
+    const lens = this.track(this.add.graphics()).setPosition(x, y).setDepth(y - 1);
+    lens.fillStyle(0x302a25).fillEllipse(0, 0, 16, 10);
+    lens.lineStyle(1.3, 0xc3a267).strokeEllipse(0, 0, 14, 8);
+    lens.fillStyle(lit ? 0xffe6a3 : 0x70858a).fillEllipse(0, 0, 9, 5);
+    lens.lineStyle(1, lit ? 0xfff6d2 : 0xa2b4b1).lineBetween(-3, 1, 3, -1);
   }
 
   private buildGround(): void {

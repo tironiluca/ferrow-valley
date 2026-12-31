@@ -1,6 +1,6 @@
 import { CHALLENGER_IDS, KEEPERS, won, type KeeperId } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
-import { lampsOf, MAPS, type MapId } from '../data/map.ts';
+import { lampId, lampsOf, MAPS, type MapId } from '../data/map.ts';
 import { maxRank, rankOf, SKILL_IDS, SLOTS } from '../data/skills.ts';
 import { GEAR_IDS, improvements } from '../data/smithy.ts';
 import type { Flag } from '../data/story.ts';
@@ -73,6 +73,8 @@ export function progressOf({ flags, party, lodge, away, met, lamps, gear, skills
   // Beating the end of a chapter counts as having been there, even in a save from before we wrote down the rest.
   const moments = CHAPTERS.map((chapter) => (flags[chapter[chapter.length - 1]!] ? chapter.length : chapter.filter((flag) => flags[flag]).length));
 
+  // Relays also live in the saved lamps list, but the original progress bar counts lamp posts.
+  const posts = (Object.keys(MAPS) as MapId[]).flatMap((map) => lampsOf(map).map((cell) => lampId(map, cell)));
   const count: Record<StepId, readonly [done: number, of: number, share?: number]> = {
     story: [CHAPTERS.filter((chapter, i) => moments[i] === chapter.length).length, CHAPTERS.length, sum(moments) / sum(CHAPTERS.map((c) => c.length))],
     labours: [laurels, KEEPERS.length],
@@ -82,7 +84,7 @@ export function progressOf({ flags, party, lodge, away, met, lamps, gear, skills
     // Nobody can afford every skill. Five at their best is as good as it gets, because five is how many you can use.
     skills: [Math.min(SLOTS, SKILL_IDS.filter((id) => rankOf(skills, id) === maxRank(id)).length), SLOTS],
     smith: [sum(GEAR_IDS.map((id) => gear[id] ?? 0)), sum(GEAR_IDS.map(improvements))],
-    lamps: [lamps.length, sum((Object.keys(MAPS) as MapId[]).map((map) => lampsOf(map).length))],
+    lamps: [posts.filter((id) => lamps.includes(id)).length, posts.length],
   };
 
   let from = 0;
