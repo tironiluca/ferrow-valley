@@ -292,10 +292,10 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .ribbon { float: right; width: 15px; height: 25px; margin: -7px 0 2px 8px; background: linear-gradient(#ff8a6e, #c23a33); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
 
 /* Menus that can get longer than the screen keep the way out in sight. */
-.list .back, .roster .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: var(--solid); }
+.list .back, .roster .back, .navigation .back, .book .choices, .chart + .choices, .guide + .choices, .sheet .choices, .progress .choices { position: sticky; bottom: -10px; z-index: 2; }
+:is(.list, .roster, .navigation, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back { background: var(--solid); }
 /* Lit up, but still nothing to look through. */
-:is(.list, .roster, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), var(--solid); }
+:is(.list, .roster, .navigation, .book, .chart + .choices, .guide + .choices, .sheet, .progress) .back:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#ffe9a84d, #ffcf5a26), var(--solid); }
 
 /* Glory comes in stars. */
 .glory i, .saved i { background: linear-gradient(135deg, #fffbe0, var(--gold) 45%, #f39a2d); clip-path: var(--star); }
@@ -366,6 +366,18 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .book .page:not(.crowned):is(.unknown, .seen) { background: linear-gradient(145deg, #e4d4b0, #c8b791); }
 .book .page:not(.crowned):is(.unknown, .seen) canvas { filter: brightness(0) drop-shadow(0 1px 2px #6c584466); }
 .book .page:not(.crowned).unknown canvas { opacity: 0.38; }
+
+/* The notebook: ruled paper, and ink. */
+.menu.notebook { width: min(720px, calc(100% - 16px)); background: linear-gradient(145deg, #fff5dc, #e6d5aa); color: #2e2933; text-shadow: none; }
+.notebook > p:first-child { padding-bottom: 8px; border-bottom: 2px solid #b19a6f; color: #594733; }
+.notebook h2 { margin: 14px 0 4px; color: #8a2f1c; font-size: calc(var(--text) * 1.05); }
+.notebook .now { margin: 0; font-weight: 700; }
+.notebook .nothing { margin: 14px 0 0; color: #594733; }
+.notebook ul { margin: 0; padding: 0; list-style: none; }
+.notebook li { padding: 5px 2px 6px; border-bottom: 1px solid #b19a6f80; }
+.notebook .choices { position: sticky; bottom: -10px; margin-top: 14px; }
+.notebook .choices .back { grid-column: 1 / -1; background: #2c3a4c; color: #fff5dc; }
+.notebook .choices .back:is(:hover, :focus-visible) { background: #3d5068; }
 
 /* You may know that they exist. That is what makes them legends. */
 .page.crowned { background: linear-gradient(168deg, #a8762f80, #3a2350cc); box-shadow: inset 0 0 0 2px #ffe08a, inset 0 0 26px #ffcf5a40; }

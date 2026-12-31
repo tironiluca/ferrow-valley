@@ -10,6 +10,7 @@ import { caves } from './caves.it.ts';
 import { gorge } from './gorge.it.ts';
 import { below } from './below.it.ts';
 import { ends } from './ends.it.ts';
+import { notebook } from './notebook.it.ts';
 import { secrets } from './secrets.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
@@ -512,6 +513,8 @@ export const it: Messages = {
     bookDetail: (met, all) => `${met} su ${all} nell’albo`,
     progress: 'Progressi',
     progressDetail: (percent, laurels) => `${percent}%${laurels === undefined ? '' : `, ${laurels} allori su 10`}`,
+    notebook: 'Taccuino',
+    notebookDetail: 'A che punto eri',
     chart: 'Elementi',
     chartDetail: 'Chi batte chi, e perché',
     language: 'Lingua',
@@ -1708,6 +1711,7 @@ export const it: Messages = {
   mill,
   gorge,
   ends,
+  notebook,
   below,
   secrets,
   pyramid,

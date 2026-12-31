@@ -12,6 +12,7 @@ import { VOWS, SPECIES } from '../data/creatures.ts';
 import { t } from '../text/index.ts';
 import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
 import { MENDED, WALL, type Night, type Trouble } from '../core/night.ts';
+import type { Notebook } from '../data/notebook.ts';
 import type { Paper } from '../data/talks.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
@@ -68,6 +69,7 @@ const ICONS = {
   wonders: 'M8 0l2 3-2 3-2-3zM2 6l12 8-1 2L1 8zM12 1l1 2-2 1-1-2zM15 5l1 2-2 1-1-2z',
   book: 'M1 1h5l2 2 2-2h5v12h-5l-2 2-2-2H1zm2 2v8h3l1 1V4L6 3zm6 1v8l1-1h3V3h-3z',
   progress: 'M1 13h3v3H1zM5 9h3v7H5zM9 5h3v11H9zM13 1h3v15h-3z',
+  notebook: 'M3 0h11v16H3zM6 3v1h5V3zm0 3v1h5V6zm0 3v1h3V9zM0 3h4v1H0zm0 4h4v1H0zm0 4h4v1H0z',
   elements: 'M8 0l5 4-2 6-3 6-3-6-2-6zm0 2L5 5l3 2 3-2z',
   guide: 'M3 0h8l3 3v13H3zm2 2v12h7V4H9V2zm1 4h5v1H6zm0 3h5v1H6z',
   save: 'M1 1h12l2 2v12H1zm3 1v5h8V2h-2v4H8V2zm0 8v4h8v-4z',
@@ -304,6 +306,8 @@ function setBar(bar: Element, hp: number, max: number): void {
 
 /** This far is on purpose, and this steep is somebody who wanted to scroll. */
 const SWIPE = 45;
+/** How far one press of an arrow key moves a page that you read. */
+const TURN = 90;
 const STEEP = 1.4;
 
 /**
@@ -832,6 +836,34 @@ export class Ui {
     });
   }
 
+  /** Where you were. The newest is at the top, because that is what you have forgotten. */
+  notebook({ now, open, chapters }: Notebook): Promise<void> {
+    return new Promise((resolve) => {
+      const text = t().notebook;
+      const panel = el('div', 'panel menu notebook');
+      const lines = (all: readonly string[]) => {
+        const list = el('ul');
+        list.append(...all.map((line) => el('li', '', line)));
+        return list;
+      };
+      const close = el('button', 'back', t().common.back);
+      const choices = el('div', 'choices');
+      choices.append(close);
+      close.addEventListener('click', () => {
+        panel.remove();
+        resolve();
+      });
+      panel.append(
+        el('p', '', text.title), el('h2', '', text.now), el('p', 'now', now),
+        ...(open.length ? [el('h2', '', text.stillOpen), lines(open)] : [el('p', 'nothing', text.nothing)]),
+        ...chapters.flatMap((chapter) => [el('h2', '', chapter.title), lines(chapter.lines)]),
+        choices,
+      );
+      this.root.append(panel);
+      close.focus({ preventScroll: true });
+    });
+  }
+
   /** How it works, on one page. Nobody has to read it, so it is in the menu and not in the way. */
   guide(title: string, sections: readonly GuideSection[]): Promise<void> {
     return new Promise((resolve) => {
@@ -1317,6 +1349,9 @@ export class Ui {
     const [dx, dy] = way as [number, number];
     const buttons = [...(menu.matches('.sheet') ? menu : (menu.querySelector('.choices') ?? menu)).querySelectorAll('button')]
       .filter((b) => !b.disabled && b.getClientRects().length > 0);
+    // A page to read has hardly any buttons on it. There the arrows turn the page, until it has been turned as far as it goes.
+    const ahead = dy > 0 ? menu.scrollHeight - menu.clientHeight - menu.scrollTop : menu.scrollTop;
+    if (dy && buttons.length < 3 && ahead > 1) return menu.scrollBy({ top: dy * TURN });
     const now = document.activeElement as HTMLButtonElement;
     if (!buttons.includes(now)) return buttons[0]?.focus();
     // Rows are not all equally long, so this goes by what you see and not by counting. Off the end of a row, on to the next.
