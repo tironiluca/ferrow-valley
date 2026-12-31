@@ -101,7 +101,7 @@ export class WorldCamera {
       for (let x = -beside; x < columns + beside; x++) {
         if (x >= 0 && y >= 0 && x < columns && y < rows) continue;
         const at = projection.toScreen({ x, y });
-        const tree = scene.add.image(at.x + hash(x, y, 1) * 4 - 2, at.y + 6 + hash(x, y, 2) * 3, look.tree(scene, treeAt({ x, y }, season)));
+        const tree = scene.add.image(at.x + hash(x, y, 1) * 4 - 2, at.y + 6 + hash(x, y, 2) * 3, look.tree(scene, treeAt({ x, y }, season, map)));
         this.outside.push(tree.setOrigin(0.5, 1).setScale(FINE).setDepth(at.y).setFlipX(hash(x, y, 5) > 0.5).setTint(groundTint(map, { x, y })));
       }
     }

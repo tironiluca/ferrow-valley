@@ -4,9 +4,10 @@ import { AWAKE } from '../data/houses.ts';
 import { cliffRows, MAPS, seasonOf, tileAt, tilesOf, type Flags, type MapId, type Season, type Tile } from '../data/map.ts';
 import { BUILDINGS, wheel, type Building, type Open } from './buildings.ts';
 import { hash } from './colour.ts';
-import type { Prop, Tuft } from './figures.ts';
+import { BUSHES, type Prop, type Tuft } from './figures.ts';
 import { FRINGE, FULL } from './grass.ts';
 import type { Land, Material } from './terrain.ts';
+import { BIOME_GROUND, groundDetails } from './habitatGround.ts';
 import { shadowOf, type Shade } from './voxels.ts';
 
 /*
@@ -41,6 +42,8 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
   const down = view === 'iso' ? cliffRows(map) : [];
   return {
     down,
+    biome: BIOME_GROUND[map],
+    details: groundDetails(BIOME_GROUND[map], tiles, season),
     size: { x: tiles[0]!.length, y: tiles.length },
     material: (cell) => {
       const tile = at(cell);
@@ -146,9 +149,29 @@ export function openSides(map: MapId, cell: Cell, view: View, flags: Flags): Ope
 }
 
 /** Always the same tree, whatever it is wearing. */
-export const treeAt = ({ x, y }: Cell, season: Season): number => {
+export const treeAt = ({ x, y }: Cell, season: Season, map?: MapId): number => {
   const luck = hash(x, y, 3);
-  const kind = luck > 0.72 ? 3 : luck > 0.6 ? 2 : luck > 0.3 ? 1 : 0;
+  const biome = map && BIOME_GROUND[map];
+  // The same tree keeps its kind throughout the story. Exposed slopes carry more firs;
+  // the cultivated lowland has birches, and broadleaf trees dominate the far woodland.
+  const [fir, birch] = biome === 'alpine' || biome === 'upland' ? [0.52, 0.39]
+    : biome === 'fields' ? [0.85, 0.48] : biome === 'woodland' ? [0.86, 0.74] : [0.72, 0.6];
+  const kind = luck > fir ? 3 : luck > birch ? 2 : luck > 0.3 ? 1 : 0;
   const dressed = season === 'winter' || (season === 'autumn' && hash(x, y, 4) > 0.3) || season === 'spring';
   return dressed ? { summer: 0, autumn: 4, winter: 8, spring: 12 }[season] + kind : kind;
 };
+
+/** Reuse the same four small figures and original density, but pick locally recognisable details.
+ * Only the tree's own blocked tile may anchor one; the number of scenery sprites is unchanged. */
+export function fringeBushAt(map: MapId, cell: Cell, flags: Flags): number | undefined {
+  if (tileAt(map, cell, flags) !== 'T' || tileAt(map, neighbour(cell, 'down'), flags) === 'T') return undefined;
+  const kind = Math.floor(hash(cell.x, cell.y, 6) * BUSHES.length * 3.4);
+  if (kind >= BUSHES.length) return undefined;
+  const biome = BIOME_GROUND[map];
+  const luck = hash(cell.x, cell.y, 195);
+  if (biome && SIDES.some(side => '~r'.includes(tileAt(map, neighbour(cell, side), flags)))) return luck < 0.7 ? 1 : kind;
+  if (biome === 'woodland') return luck < 0.38 ? 2 : luck < 0.76 ? 3 : kind;
+  if (biome === 'fields') return luck < 0.66 ? 0 : kind;
+  if (biome === 'alpine' || biome === 'upland') return luck < 0.58 ? 1 : luck < 0.82 ? 2 : kind;
+  return kind;
+}
