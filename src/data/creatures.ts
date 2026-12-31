@@ -397,6 +397,8 @@ export const BEATS: Record<ElementId, readonly ElementId[]> = {
 
 const YOUNGER = new Map((Object.keys(SPECIES) as SpeciesId[]).flatMap((id) => (SPECIES[id].evolution?.into ? [[SPECIES[id].evolution.into, id] as const] : [])));
 
+export const youngerOf = (species: SpeciesId): SpeciesId | undefined => YOUNGER.get(species);
+
 /** Where a creature started out: a Weirwolf is still a mill hand, so the story treats it as a Weirling. */
 export function rootOf(species: SpeciesId): SpeciesId {
   const younger = YOUNGER.get(species);

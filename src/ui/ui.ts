@@ -37,6 +37,8 @@ export interface Option<T> {
   grade?: Grade;
   /** It's a legend, and everybody can see that. */
   crowned?: boolean;
+  /** Has a ribbon on it, like a page you want to find again. Says what for. */
+  ribbon?: string;
   /** At the end of the line. For lists. */
   aside?: string;
   /** Filled and empty dots: how far you have come with something. */
@@ -245,6 +247,14 @@ function gallery(root: HTMLElement) {
 /** A crown, and what it means. It goes on every card that a legend has, so nobody ever has to wonder. */
 const crest = (): HTMLElement => el('span', 'crest', t().legends.tag);
 const isLegend = (species: SpeciesId): boolean => SPECIES[species].legendary ?? false;
+
+/** A bookmark. The shape says it, and so does the label. */
+function ribbon(label: string): HTMLElement {
+  const mark = el('span', 'ribbon');
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', label);
+  return mark;
+}
 
 function gradeBadge(grade?: Grade): HTMLElement {
   const badge = el('span', 'grade', grade ?? '?');
@@ -659,6 +669,7 @@ export class Ui {
         if (option.element) tint(button, option.element);
         if (option.picture) button.append(pictures.frame(option.picture));
         if (option.grade) button.append(gradeBadge(option.grade));
+        if (option.ribbon) button.append(ribbon(option.ribbon));
         if (option.aside) button.append(el('span', 'aside', option.aside));
         button.append(roster ? el('b', '', option.label) : option.label);
         if (option.crowned) button.append(crest());
@@ -787,8 +798,11 @@ export class Ui {
     return button;
   }
 
-  /** The Roll of Honour: everybody there is to meet. A shape without a name is an invitation. */
-  book(title: string, entries: readonly BookEntry[]): Promise<void> {
+  /**
+   * The Roll of Honour: everybody there is to meet. A shape without a name is an invitation. `tool` is a button next to the way out, and
+   * resolves to true. `again`: you come from there, so that is where you still are.
+   */
+  book(title: string, entries: readonly BookEntry[], tool: { label: string; detail: string; active: boolean; again: boolean }): Promise<boolean> {
     return new Promise((resolve) => {
       const panel = el('div', 'panel menu book');
       const pages = el('div', 'pages');
@@ -799,17 +813,22 @@ export class Ui {
         page.append(pictures.frame(picture), ...(legend ? [crest()] : []), el('b', '', status === 'unknown' ? text.unknown : name), ...(legend ? [el('i', '', legend)] : []), el('small', '', note), ...(lesson ? [el('small', 'lesson', lesson)] : []));
         pages.append(page);
       }
+      if (entries.length === 0) pages.append(el('p', 'nobody', text.nobody));
       const close = el('button', 'back', t().common.close);
+      const find = el('button', tool.active ? 'active' : '', tool.label);
+      find.append(el('small', '', tool.detail));
       const row = el('div', 'choices');
-      row.append(close);
-      close.addEventListener('click', () => {
+      row.append(find, close);
+      const answer = (looking: boolean) => {
         pictures.close();
         panel.remove();
-        resolve();
-      });
+        resolve(looking);
+      };
+      find.addEventListener('click', () => answer(true));
+      close.addEventListener('click', () => answer(false));
       panel.append(el('p', '', title), pages, row);
       this.root.append(panel);
-      close.focus({ preventScroll: true });
+      (tool.again ? find : close).focus({ preventScroll: true });
     });
   }
 
@@ -1096,6 +1115,33 @@ export class Ui {
     });
   }
 
+  /** One word, typed. Undefined if you would rather not. */
+  ask(title: string, line: string, value: string, action: string, back: string): Promise<string | undefined> {
+    return new Promise((resolve) => {
+      const panel = el('form', 'panel card');
+      const field = el('input', 'copy word');
+      Object.assign(field, { type: 'text', value, autocomplete: 'off', spellcheck: false, maxLength: 24, enterKeyHint: 'search' });
+      field.setAttribute('aria-label', title);
+      const [yes, no] = [el('button', '', action), el('button', 'back', back)];
+      no.type = 'button';
+      const close = (answer: string | undefined) => {
+        panel.remove();
+        resolve(answer);
+      };
+      panel.addEventListener('submit', (event) => {
+        event.preventDefault();
+        close(field.value.trim());
+      });
+      no.addEventListener('click', () => close(undefined));
+      const foot = el('div', 'foot');
+      foot.append(no, yes);
+      panel.append(el('h1', '', title), el('p', '', line), field, foot);
+      this.root.append(panel);
+      field.focus({ preventScroll: true });
+      field.select();
+    });
+  }
+
   /** Something to hold, and to look at for as long as you like. */
   paper(paper: Paper): Promise<void> {
     return this.sheetOf(`panel card paper ${paper.mark}`, drawPaper(paper), paper.button);
@@ -1247,7 +1293,7 @@ export class Ui {
     const menu = this.root.querySelector('.menu, .card');
     if (!menu && !this.advance) return;
     // Whoever is writing gets every key, including the ones that walk.
-    if (event.target instanceof HTMLTextAreaElement && !event.target.readOnly) {
+    if ((event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement) && !event.target.readOnly) {
       event.stopImmediatePropagation();
       if (event.key === 'Escape') menu?.querySelector<HTMLButtonElement>('.back')?.click();
       return;

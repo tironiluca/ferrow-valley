@@ -9,6 +9,7 @@ import { canForget, decline, MOVE_SLOTS, moveOf, remember, repertoire } from '..
 import { looseEnds } from '../core/ends.ts';
 import { chapterOf, progressOf } from '../core/progress.ts';
 import { helps, treat } from '../core/satchel.ts';
+import { fitting, isLooking, pagesFor, STATUSES, statusOf, toggled, type Search } from '../core/search.ts';
 import { canLeave, canSendHome, isBelow, placesIn, sorted, SORTS, type Sort } from '../core/team.ts';
 import { ELEMENTS, ITEMS, WANTS, type Creature, type ElementId, type ItemId, type MoveId, type SpeciesId, type Stats } from '../core/types.ts';
 import { same } from '../core/world.ts';
@@ -75,6 +76,8 @@ export class Menus {
   private readonly host: MenuHost;
   private readonly ui: Ui;
   private sort: Sort = 'level';
+  /** Whom you are looking for at the Guild. It starts empty every time, so that nobody ever seems to be gone. */
+  private search: Search = {};
 
   constructor(host: MenuHost, ui: Ui) {
     this.host = host;
@@ -399,7 +402,15 @@ export class Menus {
     return this.ui.chart(text.title, ELEMENTS.map((id) => ({ id, beats: BEATS[id], fears: fearsOf(id), why: text.why[id] })));
   }
 
-  private openBook(): Promise<void> {
+  private async openBook(): Promise<void> {
+    let search: Search = {};
+    for (let again = false; await this.openPages(search, again); again = true) {
+      search = await this.openSearch(search, 'book', (wanted) => pagesFor(wanted, this.session).length);
+    }
+  }
+
+  /** True if you would like to look for somebody. */
+  private openPages(search: Search, again: boolean): Promise<boolean> {
     const { seen, met } = this.session;
     const ids = Object.keys(SPECIES) as SpeciesId[];
     const legends = ids.filter((id) => SPECIES[id].legendary);
@@ -407,8 +418,8 @@ export class Menus {
     const lead = (id: SpeciesId) => hauntsOf(id).map((haunt) => where[haunt]).join('. ') + '.';
     return this.ui.book(
       t().book.title(met.length, ids.length, seen.length, legends.filter((id) => met.includes(id)).length, legends.length),
-      ids.map((id) => {
-        const status = met.includes(id) ? 'met' : seen.includes(id) ? 'seen' : 'unknown';
+      pagesFor(search, this.session).map((id) => {
+        const status = statusOf(id, this.session);
         return {
           name: SPECIES[id].name,
           note: status === 'met' ? t().jobs[id] : status === 'seen' ? `${onlySeen} ${lead(id)}` : lead(id),
@@ -420,12 +431,51 @@ export class Menus {
           ...(SPECIES[id].legendary && { legend: t().legends.titles[id as LegendId] }),
         };
       }),
+      { ...this.searchButton(search), again },
     );
+  }
+
+  private searchButton(search: Search): { label: string; detail: string; active: boolean } {
+    const { look, lookDetail, looking } = t().search;
+    const active = isLooking(search);
+    return { label: active ? looking(search) : look, detail: lookDetail(active), active };
+  }
+
+  /** Says what you are looking for, and how many that would be, before you go and look. */
+  private async openSearch(search: Search, where: 'guild' | 'book', count: (search: Search) => number): Promise<Search> {
+    const text = t().search;
+    let last: string | undefined;
+    for (;;) {
+      const pick = <K extends keyof Search>(key: K, value: NonNullable<Search[K]>, label: string): Option<string> & { next: Search } => {
+        const active = search[key] === value;
+        const fits = count({ ...search, [key]: value });
+        return { label, detail: text.fits(fits), active, disabled: fits === 0 && !active, value: `${key}:${value}`, next: toggled(search, key, value) };
+      };
+      const only = where === 'guild' ? [pick('favourites', true, text.favourites)] : STATUSES.map((status) => pick('status', status, text.status[status]));
+      const elements = ELEMENTS.map((id) => ({ ...pick('element', id, text.element(id)), element: id }));
+      const wonders = where === 'guild' ? WONDER_IDS.filter((id) => knows(id, this.session)).map((id) => pick('wonder', id, t().wonders.names[id])) : [];
+      const picks = [...only, ...elements.map((o, i) => (i === 0 ? { ...o, section: text.byElement } : o)), ...wonders.map((o, i) => (i === 0 ? { ...o, section: text.byWonder } : o))];
+      const options: Option<string | undefined>[] = [
+        { label: search.name ? text.called(search.name) : text.name, detail: text.nameDetail, active: !!search.name, value: 'name' },
+        ...picks,
+        ...(isLooking(search) ? [{ label: text.everybody, slim: true, value: 'everybody' }] : []),
+        { label: text.show(count(search)), back: true, value: undefined },
+      ];
+      const focus = options.filter((o) => !o.disabled).findIndex((o) => o.value === last);
+      last = await this.ui.choose(text.title[where], options, { columns: 4, focus: Math.max(0, focus) });
+      if (!last) return search;
+      if (last === 'everybody') search = {};
+      else if (last === 'name') {
+        const name = await this.ui.ask(text.name, text.nameAbout[where], search.name ?? '', text.find, t().common.back);
+        if (name !== undefined) search = { ...search, name: name || undefined };
+      } else search = picks.find((o) => o.value === last)!.next;
+    }
   }
 
   /** Everybody you work with, on one page: who comes along, who waits at the Guild, and in what order. */
   async openTeam(): Promise<void> {
     let focus = 0;
+    this.search = {};
     for (;;) {
       const { party, lodge, wanted } = this.session;
       const text = t().team;
@@ -435,17 +485,22 @@ export class Menus {
         element: SPECIES[creature.species].element,
         grade: gradeOf(creature),
         crowned: SPECIES[creature.species].legendary,
+        ribbon: creature.favourite ? text.favourite : undefined,
         picture: () => stamp(creature.species),
         hp: { now: creature.hp, max: statsOf(creature).hp },
         value: creature,
       });
-      const below = lodge.filter((c) => isBelow(c, wanted)).length;
-      const options: Option<Creature | 'sort' | 'wanted' | 'clear' | undefined>[] = [
+      const looking = isLooking(this.search);
+      const shown = this.shown();
+      // Whoever leaves has to be somebody you can see. So nobody does while you are only looking at some of them.
+      const below = looking ? 0 : lodge.filter((c) => isBelow(c, wanted)).length;
+      const options: Option<Creature | 'sort' | 'wanted' | 'clear' | 'search' | undefined>[] = [
         ...party.map((c, i) => (i === 0 ? { ...card(c), section: text.party(party.length, placesIn(this.session.flags)) } : card(c))),
-        { label: text.wanted(wanted), detail: text.wantedDetail(wanted), section: text.lodge(lodge.length), slim: true, value: 'wanted' },
-        ...(below > 0 ? [{ label: text.clear(below), detail: text.clearDetail(wanted), slim: true, value: 'clear' as const }] : []),
+        { label: text.wanted(wanted), detail: text.wantedDetail(wanted), section: looking ? text.lodgeFound(shown.length, lodge.length) : text.lodge(lodge.length), slim: true, value: 'wanted' },
+        ...(below > 0 ? [{ label: text.clear(below), detail: text.clearDetail(wanted, lodge.some((c) => c.favourite)), slim: true, value: 'clear' as const }] : []),
         ...(lodge.length > 1 ? [{ label: text.sort(this.sort), detail: text.sortDetail, slim: true, value: 'sort' as const }] : []),
-        ...sorted(lodge, this.sort).map(card),
+        ...(lodge.length > 1 || looking ? [{ ...this.searchButton(this.search), slim: true, value: 'search' as const }] : []),
+        ...shown.map(card),
         { label: t().common.done, back: true, value: undefined },
       ];
       const chosen = await this.ui.choose(text.title, options, { focus, roster: true });
@@ -454,19 +509,29 @@ export class Menus {
       if (chosen === 'sort') this.sort = SORTS[(SORTS.indexOf(this.sort) + 1) % SORTS.length]!;
       else if (chosen === 'wanted') await this.openWanted();
       else if (chosen === 'clear') await this.clearGuild();
+      else if (chosen === 'search') this.search = await this.openSearch(this.search, 'guild', (wanted) => fitting(lodge, wanted).length);
       else await this.openMember(chosen);
       this.host.refresh();
     }
   }
 
+  /** Whoever is at the Guild and fits, in the order you asked for. */
+  private shown(): readonly Creature[] {
+    return sorted(fitting(this.session.lodge, this.search), this.sort);
+  }
+
   /** Who is in the same place, in the same order as on the team's page. */
   private besides(creature: Creature): readonly Creature[] {
     const { party, lodge } = this.session;
-    return lodge.includes(creature) ? sorted(lodge, this.sort) : party;
+    if (!lodge.includes(creature)) return party;
+    const shown = this.shown();
+    // It can stop fitting while you are looking at it: you have just taken its ribbon off.
+    return shown.includes(creature) ? shown : sorted(lodge, this.sort);
   }
 
   /** Follows one creature around, whatever it turns into on the way. Or the next one, if you go on to that. */
   private async openMember(creature: Creature): Promise<void> {
+    let marking = false;
     for (;;) {
       const { party, lodge, flags } = this.session;
       const { species, level } = creature;
@@ -480,26 +545,33 @@ export class Menus {
       const change = changeOf(creature);
       const full = party.length >= placesIn(this.session.flags);
       const others = this.besides(creature);
-      const choice = await this.ui.choose<'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'goodbye' | Creature | undefined>(
+      type Choice = 'info' | 'moves' | 'lead' | 'move' | 'evolve' | 'favourite' | 'goodbye' | Creature | undefined;
+      const options: Option<Choice>[] = [
+        { label: text.info, detail: text.infoDetail(strengthOf(creature)), grade: gradeOf(creature), value: 'info' },
+        { label: text.moves, detail: text.movesDetail(creature.moves.length, repertoire(creature).length), value: 'moves' },
+        home
+          ? { label: full ? text.swap : text.bring, detail: full ? text.swapDetail : text.bringDetail, value: 'move' }
+          : { label: text.sendHome, detail: species !== 'lancelynx' ? (canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse) : flags.catAsked ? t().later.ending.toDrawer : text.squireStays, disabled: !canSendHome(creature, party, flags), value: 'move' },
+        change?.kind === 'evolve' && !home
+          ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
+          : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
+        { label: text.favourite, detail: creature.favourite ? text.favouriteOn : text.favouriteOff, active: creature.favourite, value: 'favourite' },
+        { label: text.goodbye, detail: !canLeave(creature) ? text.cannotLeave : creature.favourite ? text.favouriteStays : !home && !canSendHome(creature, party) ? text.nobodyElse : text.goodbyeDetail, disabled: !canLeave(creature) || creature.favourite || (!home && !canSendHome(creature, party)), value: 'goodbye' },
+        { label: t().common.back, back: true, value: undefined },
+      ];
+      // Marking somebody is not a trip somewhere else, so you are still on the same button afterwards.
+      const focus: number = marking ? options.filter((o) => !o.disabled).findIndex((o) => o.value === 'favourite') : 0;
+      const choice: Choice = await this.ui.choose<Choice>(
         about.filter(Boolean).join(' '),
-        [
-          { label: text.info, detail: text.infoDetail(strengthOf(creature)), grade: gradeOf(creature), value: 'info' },
-          { label: text.moves, detail: text.movesDetail(creature.moves.length, repertoire(creature).length), value: 'moves' },
-          home
-            ? { label: full ? text.swap : text.bring, detail: full ? text.swapDetail : text.bringDetail, value: 'move' }
-            : { label: text.sendHome, detail: species !== 'lancelynx' ? (canSendHome(creature, party) ? text.sendHomeDetail : text.nobodyElse) : flags.catAsked ? t().later.ending.toDrawer : text.squireStays, disabled: !canSendHome(creature, party, flags), value: 'move' },
-          change?.kind === 'evolve' && !home
-            ? { label: text.change, detail: text.changeDetail, active: true, value: 'evolve' }
-            : { label: text.lead, detail: text.leadDetail, disabled: home || party[0] === creature, value: 'lead' },
-          { label: text.goodbye, detail: !canLeave(creature) ? text.cannotLeave : !home && !canSendHome(creature, party) ? text.nobodyElse : text.goodbyeDetail, disabled: !canLeave(creature) || (!home && !canSendHome(creature, party)), value: 'goodbye' },
-          { label: t().common.back, back: true, value: undefined },
-        ],
-        { columns: 2, vitals: creature, crew: { creatures: others, at: others.indexOf(creature), value: (index) => others[index]! } },
+        options,
+        { columns: 2, focus, vitals: creature, crew: { creatures: others, at: others.indexOf(creature), value: (index) => others[index]! } },
       );
       if (!choice) return;
+      marking = choice === 'favourite';
       if (typeof choice === 'object') creature = choice;
       else if (choice === 'info') creature = await this.openInfos(creature);
       else if (choice === 'moves') creature = await this.openMoves(creature);
+      else if (choice === 'favourite') creature = this.replace(creature, { ...creature, favourite: !creature.favourite });
       else if (choice === 'lead') this.session.party = [creature, ...party.filter((c) => c !== creature)];
       else if (choice === 'move') return home ? this.bring(creature) : this.sendHome(creature);
       else if (choice === 'evolve' && change?.kind === 'evolve') return void (await this.grow(creature, change.into));

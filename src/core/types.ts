@@ -204,4 +204,6 @@ export interface Creature {
   lessons: Training;
   /** The level at which you last said "not yet" to evolving. It asks again after the next level. */
   waitedAt?: number;
+  /** You have marked it. Nobody says goodbye to one of these before you take that back. Older saves simply have none. */
+  favourite?: boolean;
 }

@@ -26,8 +26,8 @@ export function canSendHome(creature: Creature, party: readonly Creature[], flag
 /** Two of them you can't say goodbye to: one wouldn't go, and of the other there is only one. */
 export const canLeave = (creature: Creature): boolean => creature.species !== 'lancelynx' && !SPECIES[creature.species].legendary;
 
-/** You may have standards. Whoever doesn't meet them gets asked about, and never disappears without a yes from you. */
-export const isBelow = (creature: Creature, wanted: Grade): boolean => canLeave(creature) && GRADES.indexOf(gradeOf(creature)) < GRADES.indexOf(wanted);
+/** You may have standards. Whoever doesn't meet them gets asked about, and never disappears without a yes from you. A favourite doesn't have to meet any. */
+export const isBelow = (creature: Creature, wanted: Grade): boolean => canLeave(creature) && !creature.favourite && GRADES.indexOf(gradeOf(creature)) < GRADES.indexOf(wanted);
 
 /**
  * The strongest member still matters most, but two companions temper it. A party of one keeps its own level;
