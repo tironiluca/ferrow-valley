@@ -11,19 +11,19 @@ import { prepareIllustrationActions, warmIllustrations } from '../art/illustrati
 import { building, clearLivingWorld, creatureFace, feetOf, FLOW, flow, ground, itemPicture, GROWN, look, PAINTED, personFace, registerTextures, rock, texture, wheelAt, type Face } from '../art/textures.ts';
 import { ART, T } from '../art/voxels.ts';
 import type { BattleSetup, BattleState } from '../core/battle.ts';
-import { favourRare, rollEncounter, rollWild } from '../core/encounter.ts';
 import { createCreature, statsOf } from '../core/formulas.ts';
 import { seasoned } from '../core/practice.ts';
-import { COMMON, rollGifts } from '../core/gifts.ts';
+import { rollGifts } from '../core/gifts.ts';
 import type { Light } from '../core/light.ts';
 import type { Modifiers } from '../core/modifiers.ts';
 import { CAREFUL_MS, HOLD_MS, type Aim } from '../core/pad.ts';
 import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
-import { aweOf, glowOf, hasGap, partyReadiness, placesIn, teamOf } from '../core/team.ts';
+import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
+import { tapRoute } from '../core/tapRoute.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
 import { after, freshBoard, stepOf, type Board, type Field, type Step } from '../core/field.ts';
-import { directionTo, findRoute, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
+import { directionTo, followStep, neighbour, same, DIRECTIONS, type Cell, type Direction } from '../core/world.ts';
 import { arrivalsAt } from '../data/arrivals.ts';
 import { HOLIDAYS, holidayOn, onceA } from '../data/almanac.ts';
 import { befriended, BISCUIT_AT, DANCE, FOR_DANCING, FRIENDS, isDance, levelOfFriend } from '../data/secrets.ts';
@@ -35,7 +35,7 @@ import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
-  catCell, editionOf, exitAt, habitatAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
+  catCell, editionOf, exitAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
 import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
@@ -43,13 +43,14 @@ import { asOneDoor } from '../data/routes.ts';
 import { shadeOf } from '../data/shades.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
-import { objective, THANKS, wildLimit, type Flag, type Objective } from '../data/story.ts';
+import { objective, THANKS, type Flag, type Objective } from '../data/story.ts';
 import { concede, speaker, talkTo, type Outcome, type Talk } from '../data/talks.ts';
 import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } from '../data/treasures.ts';
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
+import { wildMeetingAt } from '../data/wildEncounters.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
-import { goTo, legendJoined, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
+import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
 import { breathe, Cat, LivingCreature, Person } from './Actors.ts';
@@ -706,21 +707,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (hidden && session.unseen === 0) return void this.pause(() => this.ui.say('', [t().satchel.capOff]));
     if (this.sniff()) return void this.pause(() => this.ui.say('', [t().satchel.nose]));
     // Nobody jumps out at you in the middle of a river. They have seen you count the stones.
-    if (hidden || under !== 'land') return;
-    const habitat = habitatAt(this.session.map, cell, this.session.lamps, this.session.flags);
-    const { modifiers } = this;
-    if (!habitat || !rollEncounter(this.session.stepsSinceBattle, modifiers, Math.random)) return;
-
-    // She lives in tall grass. The things that jump out of the dark are somebody else.
-    const hunting = !habitat.saving && this.session.flags.millRunning && !legendJoined(this.session);
-    const hunt = hunting ? { ...LEGENDARY, missed: this.session.missedLegendary } : undefined;
-    const rows = legendJoined(this.session) ? favourRare(habitat.rows, modifiers.legendaryRate) : habitat.rows;
-    const { keepsUp } = MAPS[this.session.map];
-    const ready = partyReadiness(this.session.party);
-    const { species, level } = rollWild(rows, hunt, modifiers, Math.random, keepsUp ? { ready, upTo: Math.min(keepsUp, wildLimit(this.session)) } : undefined);
-    if (hunting) this.session.missedLegendary = species === LEGENDARY.species ? 0 : this.session.missedLegendary + 1;
-    const gifts = rollGifts(Math.random, species === LEGENDARY.species ? LEGENDARY_TALENT : COMMON + modifiers.talent);
-    void this.startBattle(seasoned(createCreature(species, level, pick(WANTS, Math.random), gifts), Math.random), { foe: habitat.saving ? 'saving' : 'calm' });
+    const meeting = wildMeetingAt(session, { cell, ground: under, hidden }, this.modifiers, Math.random);
+    if (!meeting) return;
+    session.missedLegendary = meeting.missedLegendary;
+    void this.startBattle(meeting.wild, { foe: meeting.foe });
   }
 
   /** Shows what glitters around you. Returns true if it was Lancelynx who found it, and has never mentioned that it can. */
@@ -872,32 +862,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     });
     const goal = person ? nearestCell(this.spotOf(person[0]), this.session.cell) : this.projection.toGrid(point);
     if (same(goal, this.session.cell)) return this.whenFree(() => void this.interact(true));
-    const { field } = this;
-    this.route = this.routeTo(goal, field);
-    // From far away, you only walk up to it. A boulder wants to be told from close by.
-    if (this.route.length > 1 && field.thing(goal) === 'boulder') this.route.pop();
-  }
-
-  /**
-   * On foot, if there is a way. Then with a jump, and only then through the water. Stones you have to find yourself, one tap at a time:
-   * a map that solves its own puzzles doesn't need you.
-   */
-  private routeTo(goal: Cell, field: Field): Direction[] {
-    const { cell: from } = this.session;
-    const by = (...kinds: Step['kind'][]) => (cell: Cell, direction: Direction) => {
-      const step = stepOf(field, cell, direction);
-      if (!('to' in step) || !kinds.includes(step.kind)) return undefined;
-      const under = field.ground(step.to);
-      return same(step.to, goal) || under === 'land' || under === 'water' ? step.to : undefined;
-    };
-    const next = by('walk', 'leap', 'ride', 'push');
-    const only = DIRECTIONS.find((direction) => same(next(from, direction) ?? from, goal));
-    if (only) return [only];
-    // On ice nobody can say where they want to end up, only which way they want to go.
-    const [dx, dy] = [goal.x - from.x, goal.y - from.y];
-    const ahead: Direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-    if (['slide', 'shove'].includes(stepOf(field, from, ahead).kind) || field.ground(from) === 'ice') return [ahead];
-    return findRoute(from, goal, by('walk')) ?? findRoute(from, goal, by('walk', 'leap')) ?? findRoute(from, goal, by('walk', 'leap', 'ride')) ?? [];
+    this.route = tapRoute(this.session.cell, goal, this.field);
   }
 
   // ---------------------------------------------------------------- talking
