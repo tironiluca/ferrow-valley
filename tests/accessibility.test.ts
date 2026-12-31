@@ -149,3 +149,16 @@ describe('the switch for it', () => {
     expect([calm(), classes.has('calm')]).toEqual([true, true]);
   });
 });
+
+describe('one key', () => {
+  // A menu that opens while the browser is still busy with a key gets the focus, and then the same key presses its first answer.
+  // That is how you could begin the last night by walking up to somebody and saying hello.
+  it('says hello, and does not answer as well', () => {
+    const world = sources.find(({ file }) => file === 'scenes/OverworldScene.ts')!.code;
+    const handler = /for \(const key of \['SPACE', 'ENTER', 'E'\]\)[\s\S]*?\n {4}\}\);/.exec(world)?.[0] ?? '';
+    expect(handler).toContain('event.preventDefault()');
+    expect(handler.indexOf('event.preventDefault()')).toBeLessThan(handler.indexOf('this.interact('));
+    // The buttons in the corner are pressed with the same keys, and they have to go on working.
+    expect(handler).toContain('event.target instanceof HTMLButtonElement');
+  });
+});

@@ -198,7 +198,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const keyboard = this.input.keyboard!;
     // Held keys are polled every frame. Single presses use events: a quick tap can begin and end between two frames.
     this.keys = keyboard.addKeys({ up: UP, down: DOWN, left: LEFT, right: RIGHT, w: W, a: A, s: S, d: D }) as OverworldScene['keys'];
-    for (const key of ['SPACE', 'ENTER', 'E']) keyboard.on(`keydown-${key}`, () => this.whenFree(() => void this.interact(true)));
+    for (const key of ['SPACE', 'ENTER', 'E']) keyboard.on(`keydown-${key}`, (event: KeyboardEvent) => {
+      // Whoever has nothing to say first asks straight away. Then the first answer has the focus before the browser is done with this
+      // key, and the browser would press it. One key is one thing, and nobody starts the longest night of the year by saying hello.
+      if (!(event.target instanceof HTMLButtonElement)) event.preventDefault();
+      this.whenFree(() => void this.interact(true));
+    });
     keyboard.on('keydown-V', () => this.whenFree(() => this.toggleView()));
     keyboard.on('keydown-K', () => this.whenFree(() => void this.pause(() => this.menus.openSkills())));
     keyboard.on('keydown-T', () => this.whenFree(() => void this.pause(() => this.menus.openTeam())));
