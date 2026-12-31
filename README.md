@@ -13,7 +13,7 @@ Desktop and mobile browsers · Keyboard and touch · No installation or account
 
 [![Test and deploy](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml)
 
-[Features](#features) · [Screenshots](#screenshots) · [Controls](#controls) · [Run locally](#run-it-yourself) · [Design lessons](#learn-from-it)
+[Features](#features) · [Screenshots](#screenshots) · [Controls](#controls) · [Run locally](#run-it-yourself) · [Design lessons](#learn-from-it) · [Concept artwork](#concept-artwork)
 
 ![The village: the Heroes' Guild, a mill, a river, and long grass](public/preview.png)
 
@@ -92,6 +92,11 @@ Creature portraits use warm, matte paint, coloured ink and subdued ordinary eye 
 The scenery has its own light and weather, from meadow petals to waterfall mist and drifting winter flakes.
 A new game opens with an illustrated title cover; an existing save takes you directly back to the valley.
 Creature profiles show the essentials first, with detailed training charts available on demand; the Roll of Honour is an illustrated register.
+
+### Concept artwork
+
+The dedicated [`docs/issue-concept-art` branch](https://github.com/tironiluca/ferrow-valley/tree/docs/issue-concept-art) keeps concept illustrations for proposed enhancements separate from the playable game on `main`. Browse the [artwork gallery](https://github.com/tironiluca/ferrow-valley/tree/docs/issue-concept-art/docs/images/concepts) or the [GitHub issues](https://github.com/tironiluca/ferrow-valley/issues), where each relevant proposal includes its illustration. These AI-generated, gouache-and-watercolor-style studies are visual development references, not final game assets or gameplay screenshots.
+
 ## Saves and party selection
 
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.

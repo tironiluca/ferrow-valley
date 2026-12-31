@@ -13,7 +13,7 @@ Browser su computer e telefono · Tastiera e comandi touch · Nessuna installazi
 
 [![Test e pubblicazione](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml)
 
-[Caratteristiche](#caratteristiche) · [Immagini](#immagini-dal-gioco) · [Comandi](#comandi) · [Provalo sul tuo computer](#provalo-sul-tuo-computer)
+[Caratteristiche](#caratteristiche) · [Immagini](#immagini-dal-gioco) · [Comandi](#comandi) · [Provalo sul tuo computer](#provalo-sul-tuo-computer) · [Concept art](#concept-art)
 
 ![Il villaggio: la Gilda degli Eroi, un mulino, un fiume e l'erba alta](public/preview.png)
 
@@ -89,6 +89,11 @@ Le creature in attesa, in battaglia e sulla mappa, battono le palpebre e muovono
 Ogni paesaggio ha luce e atmosfera proprie, dai petali dei prati alla nebbia della cascata e ai fiocchi d’inverno.
 Una nuova partita si apre con una copertina illustrata; con un salvataggio già avviato si torna direttamente nella valle.
 Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.
+
+### Concept art
+
+Il [branch `docs/issue-concept-art`](https://github.com/tironiluca/ferrow-valley/tree/docs/issue-concept-art) raccoglie le illustrazioni di concept per i miglioramenti proposti, separandole dal gioco pubblicato su `main`. Consulta la [galleria delle illustrazioni](https://github.com/tironiluca/ferrow-valley/tree/docs/issue-concept-art/docs/images/concepts) o le [issue su GitHub](https://github.com/tironiluca/ferrow-valley/issues), dove ogni proposta pertinente include la propria illustrazione. Questi studi, generati con l'IA nello stile della gouache e dell'acquerello, sono riferimenti per lo sviluppo visivo, non asset definitivi né schermate del gioco.
+
 ## Salvataggi e squadra
 
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
