@@ -69,7 +69,6 @@ export const wildlifeAt = (sites: readonly WildlifeSite[], target: Cell): Wildli
 export const canInspectWildlife = (field: Field, from: Cell, site: WildlifeSite): boolean =>
   field.ground(from) === 'land' && (same(from, site.cell) || !!directionTo(from, site.mark));
 
-
 type SearchState = Pick<Session, 'map' | 'flags' | 'lamps' | 'found' | 'cell' | 'unseen' | 'stepsSinceBattle'>;
 export type WildlifeSearch = { kind: 'ready'; site: WildlifeSite } | { kind: 'quiet' | 'hidden' | 'unavailable' };
 
@@ -81,6 +80,21 @@ export function wildlifeSearch(session: SearchState, field: Field, target: Cell)
   if (unseen > 0) return { kind: 'hidden' };
   if (stepsSinceBattle < SIGN_SEARCH_STEPS) return { kind: 'quiet' };
   return { kind: 'ready', site };
+}
+
+/**
+ * The sign that the action button is for, if it is for one. `useful` says that whatever you face has a use of its own: a kettle, or water that
+ * somebody can take you across. Then only fresh tracks right there come first. An old one, or the one under your feet, must not take the ferry away.
+ */
+export function signInReach(session: SearchState, field: Field, faced: Cell, useful: boolean): WildlifeSite | undefined {
+  const sites = visibleWildlife(session, field);
+  const near = (target: Cell) => {
+    const site = wildlifeAt(sites, target);
+    return site && canInspectWildlife(field, session.cell, site) ? site : undefined;
+  };
+  const ahead = near(faced);
+  if (useful) return ahead && wildlifeSearch(session, field, faced).kind === 'ready' ? ahead : undefined;
+  return ahead ?? near(session.cell);
 }
 
 /** No RNG or pity changes until the player has explicitly chosen to search an eligible sign. */

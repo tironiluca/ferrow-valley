@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BIOME_GROUND, groundDetails, featherField, featherColour, paintGroundDetails, type GroundDetail } from '../src/art/habitatGround.ts';
+import { BIOME_GROUND, groundDetails, featherField, featherColour, paintGroundDetails, type BiomeGround, type GroundDetail } from '../src/art/habitatGround.ts';
 import { fringeBushAt, landOf, treeAt } from '../src/art/land.ts';
 import { paintLand, type Land, type Material } from '../src/art/terrain.ts';
 import { hash, int } from '../src/art/colour.ts';
@@ -133,6 +133,40 @@ describe('painted terrain joins', () => {
     const after = paintLand({ ...land, biome:'alpine', snowy:true, dry:true }, 'topdown');
     for (let y=3*T+10; y<4*T-10; y++) for (let x=10; x<T-10; x++) {
       expect(after.pixels[y*after.width+x]).toBe(before.pixels[y*before.width+x]);
+    }
+  });
+});
+
+describe('how strong the colours of a region are', () => {
+  /** Lightness and colourfulness, as an eye sees them (OKLab). */
+  const seen = (pixel: number) => {
+    const [r, g, b] = [pixel & 255, (pixel >> 8) & 255, (pixel >> 16) & 255].map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return { light: 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, chroma: Math.hypot(1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s) };
+  };
+  const painted = (material: Material, biome?: BiomeGround) => {
+    const shore = (x: number, y: number): Material => (material === 'water' && (x === 0 || y === 0) ? 'grass' : material);
+    const { pixels, width } = paintLand({ size: { x: 4, y: 4 }, material: ({ x, y }) => shore(x, y), shades: [], things: [], trees: [], flowers: () => false, biome }, 'topdown');
+    // Away from the lawn that the water needs to have a shore.
+    return [...pixels].filter((_, i) => material !== 'water' || (i % width > T && i > width * T)).map(seen);
+  };
+  const mean = (colours: { chroma: number }[]) => colours.reduce((sum, { chroma }) => sum + chroma, 0) / colours.length;
+  const biomes = [...new Set(Object.values(BIOME_GROUND))];
+
+  it('may lean to one side, but never fades to grey', () => {
+    for (const material of ['grass', 'dry', 'path', 'woods', 'water'] as const) {
+      const before = mean(painted(material));
+      for (const biome of biomes) expect(mean(painted(material, biome)) / before, `${material} of ${biome}`).toBeGreaterThan(0.82);
+    }
+  });
+
+  it('leaves the water its depth: dark in the middle, and bright where it meets the bank', () => {
+    for (const biome of biomes) {
+      const lights = painted('water', biome).map(({ light }) => light).sort((a, b) => a - b);
+      expect(lights.at(-1)! - lights[Math.floor(lights.length * 0.05)]!, biome).toBeGreaterThan(0.38);
+      expect(lights.at(-1), biome).toBeGreaterThan(0.93);
     }
   });
 });

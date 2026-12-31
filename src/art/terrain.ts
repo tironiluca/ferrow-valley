@@ -139,8 +139,8 @@ const water: Shader = (x, y, edge, land) => {
   const tones = land.biome ? WATER_PIGMENTS[land.biome] : WATER;
   if (edge < 2.4 + hills(x, y, 7, 8) * 1.6) {
     if (!land.biome || land.snowy) return int('#cdeee8');
-    // Broken pale reflections, with clear turquoise shallows in between rather than a hard white outline.
-    return blend(tones[4]!, int('#d8e8d8'), 0.18 + hills(x, y * 1.8, 8, 185) * 0.68);
+    // Broken foam, with clear shallows in between. Bright, or a lake has no edge and looks as flat as the lawn.
+    return blend(tones[4]!, int('#e6f8f3'), 0.4 + hills(x, y * 1.8, 8, 185) * 0.6);
   }
   const depth = Math.min(1, edge / 26);
   // Long flat streaks: that is how you see that it is lying down.
@@ -499,7 +499,7 @@ export function paintLand(land: Land, view: View): Plane {
           while (down < north && !dry(0, down) && !dry(Math.min(west, down), 0)) down++;
           colour = down === 1 ? (land.snowy ? snow(x, y, 0.2) : int('#3d6b3a')) : times(int('#7a5f45'), 1.05 - (down / north) * 0.45 - (hash(x >> 1, 3, 27) > 0.8 ? 0.12 : 0));
         } else if (dry(0, north + 3) || dry(west + 3, 0)) colour = land.biome && !land.snowy
-          ? blend(WATER_PIGMENTS[land.biome][4]!, int('#d8f3ec'), hills(x, y, 7, 8) * 0.7)
+          ? blend(WATER_PIGMENTS[land.biome][4]!, int('#e6f8f3'), 0.25 + hills(x, y, 7, 8) * 0.75)
           : int(hills(x, y, 7, 8) > 0.35 ? '#d8f3ec' : '#8fd2d6');
       }
       if (land.snowy) colour ??= winter(material as Paintable, x, y, material === 'water' ? wet[at]! : trodden[at]!, land);

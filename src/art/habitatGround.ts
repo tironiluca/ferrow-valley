@@ -13,52 +13,52 @@ export const BIOME_GROUND: Partial<Record<MapId, BiomeGround>> = {
 };
 
 export const GRASS_PIGMENTS: Partial<Record<BiomeGround, readonly number[]>> = {
-  valley: palette('#609a48', '#6ca64f', '#7ab457', '#87be62', '#94c970'),
-  fields: palette('#708b41', '#7e9b46', '#8baa50', '#9cba5c', '#a8c467'),
-  woodland: palette('#448449', '#51954d', '#60a657', '#6eb360', '#81bf6b'),
-  upland: palette('#72894b', '#819653', '#90a65d', '#9db269', '#aebb77'),
-  alpine: palette('#63865d', '#729764', '#83a76e', '#93b579', '#a1c186'),
-  cascade: palette('#5b8757', '#69955e', '#7aa66b', '#8cb477', '#9bc181'),
+  valley: palette('#5e9b43', '#69a74b', '#76b553', '#83bf5f', '#90ca6d'),
+  fields: palette('#678e37', '#739f3a', '#80ae43', '#90be50', '#9cc85c'),
+  woodland: palette('#43853f', '#4e9642', '#5da74c', '#6ab455', '#7cc162'),
+  upland: palette('#678d3a', '#769a41', '#84ab49', '#91b756', '#a2c067'),
+  alpine: palette('#588a4c', '#659c4f', '#75ac57', '#85bb61', '#94c770'),
+  cascade: palette('#4f8b44', '#5d9949', '#6dab56', '#7fb962', '#8ec66c'),
 };
 /** Late-year ground still belongs to its landscape rather than turning uniformly ochre. */
 export const DRY_PIGMENTS: Partial<Record<BiomeGround, readonly number[]>> = {
   fields: palette('#8d7e3e', '#9d8e46', '#ad9d50', '#bdad60', '#cbb96e'),
-  upland: palette('#7b7850', '#89874f', '#9b9659', '#aaa66a', '#b9b378'),
-  alpine: palette('#757b50', '#858958', '#979963', '#a6a86f', '#b8b77c'),
-  cascade: palette('#707e4f', '#818e58', '#8e9b64', '#9fa96f', '#b1b97e'),
+  upland: palette('#7d7843', '#8b883a', '#9e9642', '#aca655', '#bcb364'),
+  alpine: palette('#757c3e', '#868a43', '#989a4c', '#a7a957', '#bab863'),
+  cascade: palette('#6e7f44', '#808f4b', '#8d9c57', '#9eaa61', '#b1ba70'),
 };
 export const PATH_PIGMENTS: Partial<Record<BiomeGround, readonly number[]>> = {
   fields: palette('#c5a06b', '#d2ad75', '#dfbe85', '#e7cc98'),
-  woodland: palette('#baa575', '#c9b282', '#d9c18e', '#e3cc99'),
-  upland: palette('#b3a184', '#c0ae8e', '#cdbc9c', '#d9c8ac'),
-  alpine: palette('#b8ab88', '#c5b794', '#d1c4a0', '#dfd0af'),
-  cascade: palette('#b6a48a', '#c3b397', '#d1c0a3', '#dcccb1'),
+  woodland: palette('#bca56f', '#cbb27c', '#dbc188', '#e5cc93'),
+  upland: palette('#bd9f6c', '#cbac73', '#d7ba82', '#e3c695'),
+  alpine: palette('#bfaa71', '#ccb67d', '#d8c389', '#e7cf9a'),
+  cascade: palette('#c0a274', '#cdb180', '#dbbe8b', '#e6ca9b'),
 };
 export const WOOD_PIGMENTS: Partial<Record<BiomeGround, readonly number[]>> = {
-  fields: palette('#46553b', '#56633e', '#656f42', '#74804b'),
-  woodland: palette('#274f3b', '#315c41', '#3b6849', '#497750'),
-  upland: palette('#414f3e', '#505e46', '#5b6b4c', '#687b55'),
-  alpine: palette('#3d5548', '#4b6552', '#57735a', '#64815f'),
+  fields: palette('#445636', '#556436', '#647038', '#73813f'),
+  woodland: palette('#23503a', '#2d5d3f', '#376947', '#45784d'),
+  upland: palette('#3d5138', '#4c603d', '#576d40', '#637e45'),
+  alpine: palette('#345745', '#42684d', '#4e7653', '#5b8454'),
 };
 export const WATER_PIGMENTS: Record<BiomeGround, readonly number[]> = {
-  valley: palette('#316c89', '#397e94', '#4895a6', '#63aeb8', '#85c5c6'),
-  fields: palette('#376e76', '#427f82', '#559597', '#73adac', '#8dc5b9'),
-  woodland: palette('#255c6a', '#346e76', '#47868a', '#64a2a0', '#81bcb4'),
-  upland: palette('#356680', '#417991', '#508fa4', '#70aab7', '#8bc2c6'),
-  cavern: palette('#344c65', '#3f6075', '#4d7888', '#68969e', '#8ab4b8'),
-  alpine: palette('#355c84', '#427393', '#538aa8', '#70a6be', '#90c0cd'),
-  cascade: palette('#336a8d', '#41839e', '#52a0b3', '#77b9c9', '#9dd2d7'),
+  valley: palette('#136f8a', '#287f9a', '#3b95b0', '#5aadc7', '#7ec4d9'),
+  fields: palette('#147082', '#1c8191', '#3398a8', '#59b0bd', '#70c8cf'),
+  woodland: palette('#015e72', '#0d7082', '#258899', '#47a5b2', '#66bfc8'),
+  upland: palette('#126987', '#227c9a', '#3492ae', '#5dacc2', '#7bc4d3'),
+  cavern: palette('#174f6d', '#25637e', '#347b92', '#5399aa', '#78b7c4'),
+  alpine: palette('#02608a', '#267699', '#3b8dae', '#5fa9c5', '#85c2d5'),
+  cascade: palette('#116d91', '#2c85a3', '#40a1bc', '#6bbad1', '#95d3e1'),
 };
 
 /** Very small, broken joins between pigments. Not a new tile, and never an overlay across ice, stairs or a bridge. */
 const EDGES: Partial<Record<Material, Partial<Record<Material, number>>>> = {
-  grass: { woods: int('#50734a'), tall: int('#5e9248'), reeds: int('#7e884e'), wheat: int('#aa9857'), path: int('#b3a06a'), water: int('#8a9261'), rock: int('#85836d') },
-  dry: { woods: int('#626844'), tall: int('#7b8249'), reeds: int('#827c49'), wheat: int('#b0a15e'), path: int('#bca46f'), water: int('#8b8058'), rock: int('#908673') },
-  woods: { grass: int('#668752'), dry: int('#87804c'), path: int('#86764b'), water: int('#666f49') },
-  tall: { grass: int('#78aa53'), dry: int('#a39b57'), path: int('#9c9457') },
-  reeds: { grass: int('#89a361'), dry: int('#a19b62'), water: int('#668f87') },
-  wheat: { grass: int('#9daa5e'), dry: int('#9b9654'), path: int('#ae9b69') },
-  path: { grass: int('#9aa264'), dry: int('#a6a061'), woods: int('#8b925c'), cave: int('#847b79'), rock: int('#9a8974') },
+  grass: { woods: int('#45763d'), tall: int('#5c9345'), reeds: int('#7d8a39'), wheat: int('#b09739'), path: int('#ba9f50'), water: int('#899441'), rock: int('#85836d') },
+  dry: { woods: int('#616a31'), tall: int('#7b8336'), reeds: int('#847c3d'), wheat: int('#b1a15a'), path: int('#bea46a'), water: int('#917f40'), rock: int('#908673') },
+  woods: { grass: int('#618948'), dry: int('#888045'), path: int('#887643'), water: int('#65703b') },
+  tall: { grass: int('#78aa53'), dry: int('#a59b4c'), path: int('#9e944c') },
+  reeds: { grass: int('#87a459'), dry: int('#a29b5c'), water: int('#469588') },
+  wheat: { grass: int('#9dab52'), dry: int('#9c964f'), path: int('#b29a5d') },
+  path: { grass: int('#9aa354'), dry: int('#a6a061'), woods: int('#8b925c'), cave: int('#847b79'), rock: int('#9a8974') },
   cave: { water: int('#526b75'), rock: int('#69657a'), reeds: int('#6a7763') },
 };
 
