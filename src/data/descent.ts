@@ -67,7 +67,8 @@ export function onTheWayDown(npc: NpcId, s: StoryState): Talk | undefined {
     case 'clotilde':
     case 'laura':
     case 'attie': return { lines: flags.loomWoven ? loom[npc].later : loom[npc].hello };
-    case 'adela': return flags.upAgain && !flags.adelaKnows ? { lines: adela, sets: 'adelaKnows' } : undefined;
+    // You can walk past him, and once the gate is open he is gone. Then there is nothing to pass on.
+    case 'adela': return flags.upAgain && flags.wallPutDown && !flags.adelaKnows ? { lines: adela, sets: 'adelaKnows' } : undefined;
     case 'oxbough': return flags.wayDownDone ? { lines: oxboughLater } : flags.yourMove ? { lines: oxbough, card: end, sets: 'wayDownDone' } : undefined;
     default: return undefined;
   }

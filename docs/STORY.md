@@ -612,7 +612,7 @@ measures, and looks at you, and says not to worry: it is longer than the ballad.
 
 **The other half of the yoke.** An oxbow is half of something. There were always two of them, and nobody upstairs ever asked where the other one was. It has been leaning against a wall for a hundred years, because nobody down here had heard that there
 isn't one any more. At the other end of that wall stands the first Ferrow, who told the first one "only until we mend it", went to fetch a hammer, and caught a cold. They can both put it down now. "Is there still one of us up there? Tell her it was
-never her turn." You can tell Adela. She knew. She just hadn't heard it from anybody.
+never her turn." If you stopped to hear him, you can tell Adela. She knew. She just hadn't heard it from anybody. If you walked past him, she never brings it up, and neither do you.
 
 **The gate.** It has a dog with three heads in front of it, and it doesn't open for one or two. When all five are there, you make three vows: dinner, a night off, and that you will be back. They go in one after the other. Right at the end, somebody
 in an old coat turns round, waves, and runs to catch up.
