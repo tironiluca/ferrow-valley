@@ -17,6 +17,7 @@ import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/cr
 import { betters, isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
 import { AWE, BEAST_IDS, type LegendId } from '../data/legends.ts';
 import { hauntsOf, MAPS } from '../data/map.ts';
+import { notebook } from '../data/notebook.ts';
 import type { Prize } from '../data/challengers.ts';
 import { canImprove, canOffer, canToggle, improve, maxRank, OFFERINGS, priceOf, rankOf, type SkillId, skillsIn, SLOTS, toggle, WINS_PER_POINT } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
@@ -114,6 +115,7 @@ export class Menus {
         { label: text.wonders, detail: text.wondersDetail(WONDER_IDS.filter((id) => knows(id, this.session)).length, WONDER_IDS.length), icon: 'wonders', value: 'wonders' as const },
         { label: text.book, detail: text.bookDetail(met.length, Object.keys(SPECIES).length), icon: 'book', value: 'book' as const },
         { label: text.progress, detail: text.progressDetail(percent, flags.laboursSeen ? laurels(this.session) : undefined), icon: 'progress', value: 'progress' as const },
+        { label: text.notebook, detail: text.notebookDetail, icon: 'notebook', value: 'notebook' as const },
         { label: text.chart, detail: text.chartDetail, icon: 'elements', value: 'chart' as const },
         { label: text.guide, detail: text.guideDetail, icon: 'guide', value: 'guide' as const },
         { label: text.save, detail: text.saveDetail, icon: 'save', value: 'save' as const },
@@ -132,6 +134,7 @@ export class Menus {
       }
       else if (choice === 'book') await this.openBook();
       else if (choice === 'progress') await this.ui.progress(progressOf(this.session), looseEnds(this.session), this.session.flags.laboursSeen, wildLimit(this.session));
+      else if (choice === 'notebook') await this.ui.notebook(notebook(this.session));
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'guide') await this.openGuide();
       else if (choice === 'language') await this.openLanguages();

@@ -154,6 +154,7 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [Lesson 14: the way down](docs/lessons/14-the-way-down.md): how to make a story longer without making it slower, punishments as level design, and a button that takes things back (gives away chapter seven)
 - [Bestiary](docs/BESTIARY.md): every creature with its base stats and total, and who it grows into (**spoilers**)
 - [Visual polish notes](docs/VISUAL_POLISH.md): interface, artwork and presentation decisions as they are implemented
+- [Roadmap](docs/ROADMAP.md): what comes next, in which order, and what is waiting for a decision
 - [Progression rebalance](docs/PROGRESSION.md): XP curve, measurements and remaining balance questions
 - [Game design on one page](docs/GAME_DESIGN.md) (gives away one secret, and the ending further down)
 - [The full story](docs/STORY.md) (**spoilers**, ending included)

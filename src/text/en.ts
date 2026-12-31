@@ -16,6 +16,7 @@ import { caves } from './caves.en.ts';
 import { gorge } from './gorge.en.ts';
 import { below } from './below.en.ts';
 import { ends } from './ends.en.ts';
+import { notebook } from './notebook.en.ts';
 import { secrets } from './secrets.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
@@ -513,6 +514,8 @@ export const en = {
     bookDetail: (met: number, all: number) => `${met} of ${all} met`,
     progress: 'Progress',
     progressDetail: (percent: number, laurels: number | undefined) => `${percent}%${laurels === undefined ? '' : `, ${laurels} of 10 laurels`}`,
+    notebook: 'Notebook',
+    notebookDetail: 'Where you left off',
     chart: 'Elements',
     chartDetail: 'Who beats whom, and why',
     guide: 'How it works',
@@ -1778,6 +1781,7 @@ export const en = {
   mill,
   gorge,
   ends,
+  notebook,
   below,
   secrets,
   pyramid,
