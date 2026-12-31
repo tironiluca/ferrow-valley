@@ -29,7 +29,7 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | 7. One of each, to try out | #15 | `feature/last-lantern` | Optional pilot ready for review, see [The Last Lantern](LAST_LANTERN.md) |
 | | #26 | `feature/guild-commission` | Optional pilot ready for review, see [the first commission](GUILD_COMMISSION.md) |
 | | #28 | `feature/tactical-challenges` | Optional pilot ready for review, see [duels with a rule](TACTICAL_CHALLENGES.md). Built before the playtest that rule 3 asks for: it is three fights that nobody has to find, and it can be taken out again |
-| 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
+| 8. The long expansion | #13, #16 to #20, #8 | `feature/story-expansion` | Ready to be played, see [the odd jobs](STORY_EXPANSION.md). In the smaller versions from [the table below](#what-was-decided). How long it takes is for players to say |
 | A living valley | no issue, asked for directly | `feature/weather-and-daylight` | Done, see [the notes](VISUAL_POLISH.md#day-night-sun-clouds-rain-and-fog) |
 | Alongside | #2, #3, #6 | | Needs players |
 | Not scheduled | #1 | | Needs a decision |
@@ -52,20 +52,22 @@ Each phase is a branch of its own, on top of the one before, because several of 
 
 ## What needs a decision
 
-**The long expansion (#8, #13, #16 to #20).** These would add about two and a half hours. As they are written, several of them work against scenes that are already in the game:
+**Sound (#1).** `docs/GAME_DESIGN.md` lists it under "left out on purpose". Either that changes, or the issue can be closed.
 
-| Issue | What it runs into | A smaller version that wouldn't |
+## What was decided
+
+**The long expansion (#8, #13, #16 to #20)** is built, and not quite as the issues describe it. As they were written, several of them worked against scenes that were already in the game:
+
+| Issue | What it ran into | What it is now |
 | --- | --- | --- |
-| #13, the wheel | The plea says "*I* can fix it, if you say when". If the Hero fixes it, nobody has listened | Hold the water still on Thursday, while the Weirling does the repair |
-| #16, the plans | The Ten Labours *are* the plan to mend the dam. Another set of plans would make them pointless | Find the first page of that plan on the High Meadow, above the first ledge |
-| #17, the repair | Fifty minutes between the Oxbough's "no" and the night would come right in the middle of the climax | Let the pleas you have answered decide how the night starts: `nightfall()` in `src/core/night.ts` takes no such thing yet |
-| #18, the pact | At the dam Tobin asks the Gableback what it can do, for the first time. A training match before that takes the moment away | Leave the scene alone, and put the match into spring |
-| #19, the verse | The third verse begins as the credits start | Collect what the singers hum, and let Pim write it down. It gets sung at the end, as now |
+| #13, the wheel | The plea says "*I* can fix it, if you say when". If the Hero fixes it, nobody has listened | You hold the water still on Thursday, and the Weirling does the repair |
+| #16, the plans | The Ten Labours *are* the plan to mend the dam. Another set of plans would make them pointless | You find the first page of that plan, west of the High Meadow |
+| #17, the repair | Fifty minutes between the Oxbough's "no" and the night would come right in the middle of the climax | Two of the eleven pages, which are the climax. The other nine are the night. What you did before decides how it starts |
+| #18, the pact | At the dam Tobin asks the Gableback what it can do, for the first time. A training match before that takes the moment away | He learns to say nothing. He still hasn't asked anybody anything |
+| #19, the verse | The third verse begins as the credits start | Six lines and an empty one. It gets sung at the end, as before |
 | #20, the gate | In spring the Portcupine lifts the gate because Bram says good morning. A counterweight would put it out of work | A prop for the nights, so that it can go home |
 
-There is also the question of size. `docs/STORY.md` calls the pleas "the smallest quests in the history of heroism", and the point of the chapter is how little was needed. An hour of puzzles says the opposite.
-
-**Sound (#1).** `docs/GAME_DESIGN.md` lists it under "left out on purpose". Either that changes, or the issue can be closed.
+`docs/STORY.md` calls the pleas "the smallest quests in the history of heroism", and an hour of puzzles would say the opposite. So these are short, and #8's two to three hours are probably not reached. Whether that is too little is a question for whoever plays it.
 
 ## What needs players
 
