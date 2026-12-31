@@ -105,7 +105,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Thatchling, Gableback, Mansaurd
 
-*Moss.* Village, tall grass. Village, reeds. North road, by the kettle.
+*Moss.* Village, tall grass. Village, reeds. North road, by the kettle. Village, tracks at the northern meadow edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -119,7 +119,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Wickit, Lampyre, Beamoth
 
-*Ember.* Village, tall grass. North road, by the kettle. North road, in the dark.
+*Ember.* Village, tall grass. North road, by the kettle. North road, in the dark. Village, tracks at the northern meadow edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -133,7 +133,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Weirling, Weirwolf, Fenriver
 
-*Tide.* Village, reeds. North road, in the dark.
+*Tide.* Village, reeds. North road, in the dark. Village, ripples on the upstream bank (after the mill runs). North road, ripples by the river in lamplight.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -147,7 +147,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Tickadee, Clockatoo, Grandfeather
 
-*Plain.* Village, tall grass. Commons, tall grass.
+*Plain.* Village, tall grass. Commons, tall grass. Village, tracks at the northern meadow edge. Commons, tracks by the trees.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -161,7 +161,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Turnibble, Harevest, Jackalantern
 
-*Moss.* Village, tall grass. Commons, tall grass.
+*Moss.* Village, tall grass. Commons, tall grass. Village, tracks at the northern meadow edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -175,7 +175,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Canoodle, Barkentine, Dreadnoodle
 
-*Tide.* Village, reeds. Commons, pond.
+*Tide.* Village, reeds. Commons, pond or ripples near the reeds. Village, ripples on the upstream bank (after the mill runs). North road, ripples by the river in lamplight.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -189,7 +189,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Peatchick, Compostrich, Mulchiraptor
 
-*Moss.* Commons, tall grass.
+*Moss.* Commons, tall grass. Commons, tracks by the trees.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -203,7 +203,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Hedgelock, Portcupine, Drawbristle
 
-*Iron.* Commons, tall grass.
+*Iron.* Commons, tall grass. Commons, tracks by the trees. High Meadow, tracks on the far slope. The dam, tracks on the slopes in spring.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -217,7 +217,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Bobbinsect, Arachknit, Tarantuloom
 
-*Lore.* Commons, tall grass.
+*Lore.* Commons, tall grass. Commons, tracks by the trees.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -231,7 +231,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Doughmouse, Bruinoche, Ursourdough
 
-*Ember.* Commons, wheat.
+*Ember.* Commons, wheat or burrows at the field edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -245,7 +245,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Scaredycrow, Scarecrew, Scarecrowd
 
-*Dusk.* Commons, wheat.
+*Dusk.* Commons, wheat or burrows at the field edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -259,7 +259,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Beeswhacks, Bumblaze, Waxcalibur
 
-*Ember.* Commons, wheat.
+*Ember.* Commons, wheat or burrows at the field edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -273,7 +273,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Paprigka, Hamburner, Swinferno
 
-*Ember.* Commons, wheat.
+*Ember.* Commons, wheat or burrows at the field edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -287,7 +287,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Sparrocket, Crackaw, Peacrackatoa
 
-*Ember.* Commons, wheat.
+*Ember.* Commons, wheat or burrows at the field edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -301,7 +301,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Stewt, Axoladle, Gourmander
 
-*Brew.* Commons, pond. The Echo Cave, by the lake.
+*Brew.* Commons, pond or ripples near the reeds. The Echo Cave, by the lake. High Meadow, ripples beyond the bridge. The mirror pool, ripples after reaching High Meadow.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -315,7 +315,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Apothecarp, Barracurer, Sturgeneral
 
-*Brew.* Commons, pond.
+*Brew.* Commons, pond or ripples near the reeds. High Meadow, ripples beyond the bridge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -329,7 +329,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Shrimpoo, Lobstyler, Crabarossa
 
-*Tide.* Commons, pond.
+*Tide.* Commons, pond or ripples near the reeds. Village, ripples on the upstream bank (after the mill runs). North road, ripples by the river in lamplight.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -343,7 +343,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Tadstool, Croakabinet, Toadthrone
 
-*Moss.* Commons, pond.
+*Moss.* Commons, pond or ripples near the reeds.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -357,7 +357,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Drizzelly, Umbrellyfish, Tempestacle
 
-*Gale.* Commons, pond. Slightly Further, lagoon.
+*Gale.* Commons, pond or ripples near the reeds. Slightly Further, lagoon. North road, ripples by the river in lamplight. The mirror pool, ripples after reaching High Meadow.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -371,7 +371,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Tinkerrier, Ironmongrel, Cerburnace
 
-*Iron.* North road, by the kettle. North road, in the dark.
+*Iron.* North road, by the kettle. North road, in the dark. North road, burrows among the rocks in lamplight.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -385,7 +385,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Kindlekid, Cabrazier, Ibexplosion
 
-*Ember.* North road, by the kettle. North road, in the dark.
+*Ember.* North road, by the kettle. North road, in the dark. North road, burrows among the rocks in lamplight.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -399,7 +399,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Potmole, Tarmole, Moletorway
 
-*Stone.* North road, in the dark. The Echo Cave, by the lake. The pyramid, in the dark.
+*Stone.* North road, in the dark. The Echo Cave, by the lake. The pyramid, in the dark. North road, burrows among the rocks in lamplight. Gorge and icefall, tracks on solid snow after the dam is mended. The Echo Cave, burrows on dry rock after reaching High Meadow.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -413,7 +413,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Dingbat, Belfright, Cathedracula
 
-*Dusk.* North road, in the dark. The Echo Cave, by the lake. The pyramid, in the dark.
+*Dusk.* North road, in the dark. The Echo Cave, by the lake. The pyramid, in the dark. Gorge and icefall, tracks on solid snow after the dam is mended. The Echo Cave, burrows on dry rock after reaching High Meadow.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -427,7 +427,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Fawneral, Cariburial, Moosoleum
 
-*Dusk.* North road, in the dark. Slightly Further, tall grass. The pyramid, in the dark.
+*Dusk.* North road, in the dark. Slightly Further, tall grass. The pyramid, in the dark. Slightly Further, tracks at the woodland edge. North road, burrows among the rocks in lamplight. High Meadow, tracks on the far slope. The dam, tracks on the slopes in spring. Gorge and icefall, tracks on solid snow after the dam is mended.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -441,7 +441,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Quetzel, Quetzalcoat, Quetzalcoatlas
 
-*Gale.* Slightly Further, tall grass. Slightly Further, maize. The pyramid, among the jaguars.
+*Gale.* Slightly Further, tall grass. Slightly Further, maize or burrows at the field edge. The pyramid, among the jaguars. Slightly Further, tracks at the woodland edge. High Meadow, tracks on the far slope.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -455,7 +455,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Ocelatte, Jaguarnache, Balamocha
 
-*Brew.* Slightly Further, maize. The pyramid, among the jaguars.
+*Brew.* Slightly Further, maize or burrows at the field edge. The pyramid, among the jaguars.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -469,7 +469,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Claygator, Crockodile, Kilnosaur
 
-*Stone.* Slightly Further, maize. Slightly Further, lagoon. The pyramid, in the dark.
+*Stone.* Slightly Further, maize or burrows at the field edge. Slightly Further, lagoon. The pyramid, in the dark. Slightly Further, ripples near the lagoon.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -483,7 +483,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Acorntant, Squirrency, Treasurrel
 
-*Plain.* Slightly Further, tall grass. The pyramid, among the jaguars.
+*Plain.* Slightly Further, tall grass. The pyramid, among the jaguars. Slightly Further, tracks at the woodland edge.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -497,7 +497,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Owlphabet, Owlmanac, Owlmighty
 
-*Lore.* Slightly Further, maize. The pyramid, in the dark. The pyramid, among the jaguars.
+*Lore.* Slightly Further, maize or burrows at the field edge. The pyramid, in the dark. The pyramid, among the jaguars.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -511,7 +511,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Recordadder, Oboa, Symphython
 
-*Gale.* Slightly Further, tall grass. The Echo Cave, by the lake. The pyramid, among the jaguars.
+*Gale.* Slightly Further, tall grass. The Echo Cave, by the lake. The pyramid, among the jaguars. The Echo Cave, burrows on dry rock after reaching High Meadow.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -525,7 +525,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Squidoodle, Calamarchive, Manuskraken
 
-*Lore.* Slightly Further, lagoon. The Echo Cave, by the lake.
+*Lore.* Slightly Further, lagoon. The Echo Cave, by the lake. Slightly Further, ripples near the lagoon. Waterfall, ripples on a cleared ledge. The mirror pool, ripples after reaching High Meadow.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
@@ -539,7 +539,7 @@ The Ballotross joins at level 8 and is part of the story, so she starts with 74%
 
 ### Dripphin, Narwrench, Leviatap
 
-*Tide.* Slightly Further, lagoon.
+*Tide.* Slightly Further, lagoon. Slightly Further, ripples near the lagoon. High Meadow, ripples beyond the bridge. Waterfall, ripples on a cleared ledge. The dam, riverbank ripples in spring.
 
 |  | Name | HP | Atk | Def | Spi | Res | Spe | Lck | Cha | **Total** | Teaches | Grows into |
 | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |

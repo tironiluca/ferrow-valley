@@ -364,11 +364,12 @@ export class Menus {
   /** Every number on this page comes from the rules, and what an item does comes from the item. */
   openGuide(): Promise<void> {
     const { guide, battle, offers, vows, stats, items, info } = t();
-    const { what, how, helps, rest, fight, growing, shine } = guide;
+    const { wildlife, what, how, helps, rest, fight, growing, shine } = guide;
     const { guide: legend } = t().legends;
     const beasts = BEAST_IDS.map(totalOf);
     const thing = (id: ItemId) => ({ name: items[id].name, text: `${items[id].detail}.`, picture: () => itemPicture(id) });
     return this.ui.guide(guide.title, [
+      { title: wildlife.title, about: wildlife.about, rows: [wildlife.tracks, wildlife.ripples, wildlife.burrow, wildlife.quiet] },
       {
         title: what.title,
         about: what.about(Math.round(FITS / NO_MODIFIERS.wrongOffer)),

@@ -626,12 +626,12 @@ export const en = {
       meadow: 'Village, tall grass',
       reeds: 'Village, reeds',
       grass: 'Commons, tall grass',
-      wheat: 'Commons, wheat',
-      pond: 'Commons, pond',
+      wheat: 'Commons, wheat or burrows at the field edge',
+      pond: 'Commons, pond or ripples near the reeds',
       camp: 'North road, by the kettle',
       dark: 'North road, in the dark',
       thicket: 'Slightly Further, tall grass',
-      maize: 'Slightly Further, maize',
+      maize: 'Slightly Further, maize or burrows at the field edge',
       lagoon: 'Slightly Further, lagoon',
       town: 'Somewhere in Tallow',
       legend: 'Tall grass, for the patient',
@@ -641,6 +641,21 @@ export const en = {
       fafnirvana: `High Meadow, between the houses. In spring, with ${BEASTS.fafnirvana.laurels} laurels`,
       river: 'The pyramid, in the dark',
       courtyard: 'The pyramid, among the jaguars',
+      villageEdge: 'Village, tracks at the northern meadow edge',
+      villageBank: 'Village, ripples on the upstream bank (after the mill runs)',
+      commonsEdge: 'Commons, tracks by the trees',
+      furtherEdge: 'Slightly Further, tracks at the woodland edge',
+      furtherBank: 'Slightly Further, ripples near the lagoon',
+      roadSlope: 'North road, burrows among the rocks in lamplight',
+      roadBank: 'North road, ripples by the river in lamplight',
+      highBank: 'High Meadow, ripples beyond the bridge',
+      highSlope: 'High Meadow, tracks on the far slope',
+      fallsBank: 'Waterfall, ripples on a cleared ledge',
+      damBank: 'The dam, riverbank ripples in spring',
+      damSlope: 'The dam, tracks on the slopes in spring',
+      snowfield: 'Gorge and icefall, tracks on solid snow after the dam is mended',
+      caveDry: 'The Echo Cave, burrows on dry rock after reaching High Meadow',
+      poolBank: 'The mirror pool, ripples after reaching High Meadow',
       itzamnesia: 'Slightly Further, on the roof of the pyramid. In spring, for whoever comes up on the inside',
       krakendelabra: `Slightly Further, by the island. In spring, with ${BEASTS.krakendelabra.laurels} laurels`,
       cerberest: 'South of the village, by the river. In spring, for whoever has come back up',
@@ -772,6 +787,14 @@ export const en = {
   /** Everything in one place, for whoever wants to know. The numbers come from the rules, so this page can't be out of date. */
   guide: {
     title: 'How it works. The last hero’s bookmark is still on page one.',
+    wildlife: {
+      title: 'Who lives out there',
+      about: 'Watch for little signs of wildlife away from the roads. Walk beside one and press Space (or A), or tap the sign from nearby. You can always leave it in peace.',
+      tracks: { name: 'Tracks', text: 'Meadow edges, woods, mountain slopes and the snow. Different creatures have different footprints.' },
+      ripples: { name: 'Ripples', text: 'Reeds, riverbanks, ponds and waterfalls. Look from solid ground, not from somebody’s back.' },
+      burrow: { name: 'Burrows', text: 'Fields, rocks and dry cave floors. Look for an entrance that somebody else has dug.' },
+      quiet: { name: 'After a meeting', text: 'Take ten steps after a battle before looking for another sign encounter. Tall grass, crops, reeds and darkness still work as before. Town streets are safe.' },
+    },
     what: {
       title: 'What you vow',
       about: (times: number) =>
@@ -786,7 +809,7 @@ export const en = {
       title: 'How solemnly you vow it',
       about: 'The same promise, on better paper. Every try uses one up, whatever the answer is. While you’re making a vow, press the button with its name on it to change it.',
       plain: (desk: number) => `The usual one. Your desk always fills you up to ${desk}.`,
-      solemn: (rate: number) => `${rate} times as convincing as a plain one. Some are left in the grass after a fight, and some are prizes.`,
+      solemn: (rate: number) => `${rate} times as convincing as a plain one. Some are left behind after a fight, and some are prizes.`,
       gold: (rate: number) => `${rate} times as convincing as a plain one. There are only a few. Keep them for somebody you may not meet again.`,
     },
     helps: {
@@ -1058,15 +1081,26 @@ export const en = {
     accepts: (who: string) => `${who} rolls it up and puts it away. It’s part of the team!`,
     notYet: 'It hands the vow back. Tempting, but you haven’t earned it yet.',
     wrongOffer: 'It hands the vow back. That isn’t what it’s after.',
-    finds: (kind: VowKind) => `It leaves something in the grass: one ${vows[kind].toLowerCase()}.`,
+    finds: (kind: VowKind) => `It leaves something behind: one ${vows[kind].toLowerCase()}.`,
     levelUp: (id: SpeciesId, level: number) => `${name(id)} is now level ${level}!`,
     leaps: (id: SpeciesId, stat: TrainedStat) => `${name(id)} makes up for a leap: ${stats[stat].name}!`,
     learns: (id: SpeciesId, move: MoveId) => `${name(id)} learned ${moves[move]}!`,
-    findsNails: (n: number) => `You pick up ${n} nail${n === 1 ? '' : 's'} from the grass.`,
-    fled: 'You leave with a swirl of your cape. It catches on a bush.',
+    findsNails: (n: number) => `You pick up ${n} nail${n === 1 ? '' : 's'} from the ground.`,
+    fled: 'You leave with a swirl of your cape. The cape is the last to leave.',
     lost: 'Nobody left standing. The ballad will skip this part.',
   },
 
+  wildlife: {
+    signs: {
+      tracks: 'Fresh tracks. Follow them and meet whoever left them?',
+      ripples: 'Ripples nearby. See who is making them?',
+      burrow: 'Something is moving in the hollow. Look a little closer?',
+    },
+    leave: 'Leave in peace',
+    search: 'Investigate',
+    quiet: 'The wildlife has gone quiet. Take a few more steps and come back.',
+    hidden: 'Nobody can see you while the cap is on. Come back when it wears off.',
+  },
   world: {
     flask: (cups: number) => `And you fill your flask. ${cups} cups of tea.`,
     /** The first time you walk off the map. A fair warning, from somebody who can read levels. */
@@ -1107,8 +1141,8 @@ export const en = {
       'There is a letter in your bag that isn’t for the valley. It’s for you. You know the handwriting. You’ll open it later.',
     ],
     controls: {
-      keys: '(Arrow keys or WASD to walk, Space to look or talk. Or just tap where you want to go.)',
-      pad: '(Tap an arrow for one step, hold it to walk. A looks and talks. Or just tap where you want to go.)',
+      keys: '(Arrow keys or WASD to walk, Space to look or talk. Or tap where you want to go. Fresh tracks, ripples and burrows are worth a closer look.)',
+      pad: '(Tap an arrow for one step, hold it to walk. A looks and talks. Or tap where you want to go. Tap a nearby wildlife sign to investigate it.)',
     },
 
     /** What you find when you look at something. The ending is hidden in here, in plain sight. */

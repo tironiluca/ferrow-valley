@@ -44,6 +44,7 @@ Gameplay captures from the illustrated edition, using staged example save states
 - **Face a legend.** A dragon that has let go of its hoard, a kraken that has laid the table, the end of the world, which was on time, an iguana that has forgotten why it invented writing, and a dog with a day off. Five beasts far above everybody else, and a bird
   with a ballot box. They wear a crown, so you can't say that nobody warned you.
 - **No two alike.** Everybody is born with gifts of their own, graded from F to S+. You only find out once they have joined you, and they grow in their own way.
+- **Explore a living valley.** Follow tracks, investigate burrows and search ripples in meadows, woods, field edges, caves, slopes and riversides. These encounters are optional; streets and story puzzles remain safe.
 - **Bring a light.** The mountain road is pitch dark. Travel with somebody who glows, and light the lamps on the way.
 - **Look behind things.** Eighteen kinds of items, from a flask of tea to a second-hand thunderbolt, and eighty-four places in the valley where somebody has left one. Your cat
   can smell the buried ones.

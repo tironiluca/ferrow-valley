@@ -18,7 +18,7 @@ import { groundOf, TRIALS } from './trials.ts';
  *
  * Outdoors
  *   T tree      . grass     , flowers    : path      = bridge    ~ water
- *   o tall grass   r reeds   c wheat                <- wild creatures live in these three
+ *   o tall grass   r reeds   c wheat                <- ambient wild encounters (other habitats have optional signs)
  *   y the pole where the scarecrow used to be
  *   h hut       d its door  m mill       M its door  w mill wheel
  *   k kettle    G gate      * lamp post  ^ rock          i signpost  q flood stone
@@ -951,7 +951,8 @@ export const isPitchDark = (map: MapId, cell: Cell, burning: readonly string[]):
 // ---------------------------------------------------------------- who lives where
 
 /** Names for the places where somebody lives, and for the other ways to meet somebody. The Roll of Honour uses them as hints. */
-export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | 'echo' | 'river' | 'courtyard' | BeastId;
+export type Haunt = 'meadow' | 'reeds' | 'grass' | 'wheat' | 'pond' | 'camp' | 'dark' | 'thicket' | 'maize' | 'lagoon' | 'town' | 'legend' | 'grown' | 'heights' | 'echo' | 'river' | 'courtyard'
+  | 'villageEdge' | 'villageBank' | 'commonsEdge' | 'furtherEdge' | 'furtherBank' | 'roadSlope' | 'roadBank' | 'highBank' | 'highSlope' | 'fallsBank' | 'damBank' | 'damSlope' | 'snowfield' | 'caveDry' | 'poolBank' | BeastId;
 
 /** Weights are relative: 65 and 35 mean about two in three and one in three. */
 export interface Habitat {
@@ -1045,20 +1046,97 @@ const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> 
   },
 };
 
+/** Signs are an invitation, not an ambush. Each is on an ordinary bit of ground off the route. */
+export type WildlifeSign = 'tracks' | 'ripples' | 'burrow';
+export interface WildlifeSite {
+  cell: Cell;
+  sign: WildlifeSign;
+  habitat: Habitat;
+}
+
+const site = (x: number, y: number, sign: WildlifeSign, haunt: Haunt, rows: readonly EncounterRow[], since?: Flag, saving = false): WildlifeSite =>
+  ({ cell: { x, y }, sign, habitat: { haunt, rows, since, saving } });
+
+const SNOW_WILDLIFE = [row('fawneral', 17, 19, 34), row('potmole', 17, 19, 30), row('dingbat', 17, 20, 20), row('portcupine', 19, 21, 12), row('belfright', 20, 22, 4)];
+const FALLS_WILDLIFE = [row('dripphin', 14, 16, 34), row('squidoodle', 14, 16, 26), row('weirwolf', 15, 17, 18), row('umbrellyfish', 15, 17, 15), row('lobstyler', 16, 18, 7)];
+const CAVE_WILDLIFE = [row('potmole', 11, 13, 34), row('dingbat', 11, 13, 28), row('recordadder', 11, 13, 22), row('clockatoo', 12, 14, 10), row('belfright', 13, 14, 6)];
+
+const WILDLIFE: Partial<Record<MapId, readonly WildlifeSite[]>> = {
+  village: [
+    site(3, 4, 'tracks', 'villageEdge', [row('thatchling', 3, 4, 38), row('turnibble', 3, 4, 32), row('tickadee', 2, 3, 23), row('wickit', 3, 4, 7)]),
+    site(17, 3, 'ripples', 'villageBank', [row('canoodle', 4, 5, 48), row('shrimpoo', 4, 5, 32), row('weirling', 6, 7, 20)], 'millRunning'),
+  ],
+  commons: [
+    site(15, 2, 'tracks', 'commonsEdge', [row('peatchick', 4, 5, 34), row('bobbinsect', 4, 5, 30), row('hedgelock', 4, 5, 25), row('tickadee', 5, 6, 11)]),
+    site(12, 6, 'ripples', 'pond', HABITATS.commons!.r!.rows),
+    site(12, 10, 'burrow', 'wheat', HABITATS.commons!.c!.rows),
+  ],
+  further: [
+    site(15, 2, 'tracks', 'furtherEdge', [row('acorntant', 8, 10, 32), row('fawneral', 8, 10, 24), row('quetzel', 9, 11, 22), row('portcupine', 10, 12, 14), row('arachknit', 11, 12, 8)]),
+    site(12, 7, 'ripples', 'furtherBank', [row('dripphin', 9, 11, 34), row('squidoodle', 9, 11, 28), row('claygator', 9, 11, 20), row('lobstyler', 11, 12, 12), row('croakabinet', 11, 12, 6)], undefined, true),
+    site(12, 11, 'burrow', 'maize', HABITATS.further!.c!.rows, undefined, true),
+  ],
+  // Only illuminated *off-road* ground shows these signs; the ordinary dark/camp encounters and safe lit road remain as before.
+  road: [
+    site(10, 2, 'burrow', 'roadSlope', [row('potmole', 7, 8, 42), row('kindlekid', 7, 8, 32), row('tinkerrier', 7, 8, 20), row('fawneral', 7, 8, 6)], undefined, true),
+    site(11, 11, 'ripples', 'roadBank', [row('weirling', 7, 8, 38), row('canoodle', 6, 8, 32), row('drizzelly', 6, 8, 20), row('shrimpoo', 7, 8, 10)]),
+  ],
+  // The settlement and the volunteers are still safe. The far bank is wilderness once the bridge is open.
+  highMeadow: [
+    site(22, 15, 'ripples', 'highBank', [row('dripphin', 12, 14, 34), row('stewt', 12, 14, 24), row('weirwolf', 13, 15, 20), row('apothecarp', 13, 15, 16), row('umbrellyfish', 14, 15, 6)], 'laboursSeen', true),
+    site(25, 12, 'tracks', 'highSlope', [row('fawneral', 12, 14, 36), row('quetzel', 12, 14, 25), row('hedgelock', 12, 14, 19), row('portcupine', 13, 15, 14), row('clockatoo', 14, 15, 6)], 'laboursSeen'),
+  ],
+  // Only after that ledge's trial. The actual puzzle, its stairs, and the river itself stay free of wildlife.
+  waterfall: [
+    site(6, 1, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('oracle'), true),
+    site(6, 13, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('norn'), true),
+    site(6, 23, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('loki'), true),
+    site(6, 38, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('heel'), true),
+    site(6, 47, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('atlas'), true),
+  ],
+  dam: [
+    site(19, 10, 'ripples', 'damBank', [row('weirwolf', 19, 22, 32), row('dripphin', 19, 22, 24), row('lobstyler', 20, 23, 22), row('croakabinet', 20, 23, 16), row('umbrellyfish', 22, 24, 6)], 'damMended', true),
+    site(4, 7, 'tracks', 'damSlope', [row('fawneral', 19, 22, 34), row('portcupine', 19, 22, 28), row('hedgelock', 19, 22, 22), row('clockatoo', 20, 23, 11), row('belfright', 22, 24, 5)], 'damMended', true),
+  ],
+  // Snow, never the sliding ice, and only after the dam story is complete.
+  gorge: [site(4, 9, 'tracks', 'snowfield', SNOW_WILDLIFE, 'damMended', true)],
+  icefall: [site(3, 10, 'tracks', 'snowfield', SNOW_WILDLIFE, 'damMended', true)],
+  echoCave: [
+    site(4, 3, 'burrow', 'caveDry', CAVE_WILDLIFE, 'highSeen', true),
+    site(13, 9, 'burrow', 'caveDry', CAVE_WILDLIFE, 'highSeen', true),
+  ],
+  pool: [site(3, 3, 'ripples', 'poolBank', [row('squidoodle', 12, 14, 32), row('stewt', 12, 14, 26), row('drizzelly', 12, 14, 20), row('umbrellyfish', 13, 15, 15), row('clockatoo', 13, 15, 7)], 'highSeen', true)],
+};
+
+/**
+ * A changed map can swallow a landmark. Never put a sign on a path, door, puzzle, ice or water.
+ * With lamps supplied, only sites free from ambient encounters are visible. Leave lamps unspecified for atlas and preloading,
+ * which include wildlife that could be discovered here after lighting a lamp.
+ */
+export function wildlifeSites(map: MapId, flags: Flags, burning?: readonly string[]): readonly WildlifeSite[] {
+  return (WILDLIFE[map] ?? []).filter(({ cell, habitat }) =>
+    (!habitat.since || flags[habitat.since]) && '.,_'.includes(tileAt(map, cell, flags)) &&
+    !MAPS[map].exits.some(({ at }) => at.x === cell.x && at.y === cell.y) &&
+    (burning === undefined || !habitatAt(map, cell, burning, flags)));
+}
+
 /** Where to look for somebody: all the places they live, or the other way you get to know them. */
 export function hauntsOf(species: SpeciesId): Haunt[] {
   if (species === LEGENDARY.species) return ['legend'];
   if (isBeast(species)) return [species];
   if (species === 'tollwether') return ['heights'];
-  const habitats = Object.values(HABITATS).flatMap((map) => Object.values(map));
+  const habitats = [...Object.values(HABITATS).flatMap((map) => Object.values(map)), ...Object.values(WILDLIFE).flatMap((sites) => sites.map(({ habitat }) => habitat))];
   const found = habitats.filter(({ rows }) => rows.some((r) => r.species === species)).map(({ haunt }) => haunt);
-  if (found.length > 0) return found;
+  if (found.length > 0) return [...new Set(found)];
   return rootOf(species) === species ? ['town'] : ['grown'];
 }
 
-/** Everybody who could jump out at you somewhere on this map. */
+/** Everybody you could meet somewhere on this map, including optional sign encounters. */
 export const locals = (map: MapId, flags: Flags): SpeciesId[] => [
-  ...new Set(Object.values(HABITATS[map] ?? {}).flatMap(({ since, rows }) => (since && !flags[since] ? [] : rows.map(({ species }) => species)))),
+  ...new Set([
+    ...Object.values(HABITATS[map] ?? {}).flatMap(({ since, rows }) => (since && !flags[since] ? [] : rows.map(({ species }) => species))),
+    ...wildlifeSites(map, flags).flatMap(({ habitat }) => habitat.rows.map(({ species }) => species)),
+  ]),
 ];
 
 /** On a dark road the light decides, not the ground: a lit path is as safe as a street. */
