@@ -1111,7 +1111,7 @@ export const en = {
         'TALLOW, 2 HOURS. Under it, in chalk: BRING A LIGHT. Under that, in paw prints, something much longer.',
         '(Lancelynx reads it, and snorts. It doesn’t pass it on.)',
       ],
-      floodStone: ['A flood stone. Every line has a year next to it. The highest one is as old as the dam.', 'The water is over all of them.'],
+      floodStone: ['A flood stone. Every line has a year next to it. The highest one is as old as the dam.', 'The water is over all of them.', '(Next to every year but this one it says SLUICES OPEN, with a paw print.)'],
       townDoor: ['Nobody answers. A curtain moves.'],
       hall: ['The town hall. A notice on the door says: PROPHECIES MUST BE APPROVED BEFORE THEY COME TRUE.', 'Nobody has approved it.'],
       oil: ['Lamp oil. Eleven bottles.', 'There is one lamp in the room.'],
@@ -1120,7 +1120,7 @@ export const en = {
       lantern: ['A paper lantern. Somebody has painted a different one on every side, in case this one goes out.'],
       smallDoor: ['A round door, exactly as high as a Thatchling. You knock on it with your knees.', '(Somebody inside turns the music down, and waits until you’ve gone.)'],
       longTable: ['A table, laid for everybody. At the end there is one more place, with nobody in it.', '(The cup is clean. Somebody washes it every day.)'],
-      looseWheel: ['A mill wheel. It isn’t attached to anything.', '(Lancelynx says they like the sound.)'],
+      looseWheel: ['A mill wheel. It isn’t attached to anything.', '(Lancelynx says they like the sound.)', '(There’s a label on the hub: SLUICE SIX. It’s very worn. Somebody must have turned it every day.)'],
       meadowSign: ['It’s all in paw prints, with a drawing next to each line. A sun. A bed. A loaf. A bed.', '(Lancelynx says these are the commandments.)'],
       labours: {
         sign: ['THE TEN LABOURS. BEGUN A HUNDRED YEARS AGO, TO MEND IT. HERCULES WAS QUICKER.', '(Under that, an arrow pointing down. The stairs go up as well, but none of the myths mention that.)'],

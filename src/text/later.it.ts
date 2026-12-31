@@ -48,7 +48,7 @@ export const later: Messages['later'] = {
   },
   spring: {
     title: 'Il secondo cassetto',
-    lines: ['Primavera. La stanza da cui è partito tutto.', 'Qualcuno ha arrotolato il tappeto.'],
+    lines: ['L’Oxbough ha dormito sei settimane. Quando si è girato dall’altra parte, era primavera.', 'La stanza da cui è partito tutto. Qualcuno ha arrotolato il tappeto.'],
     button: 'Entra',
   },
 
@@ -135,7 +135,7 @@ export const later: Messages['later'] = {
       shows: 'Gira un foglio, in modo che tu possa vederlo. È una parola sola, ripetuta all’infinito.',
       learning: { label: 'Stai imparando a leggerle', detail: 'Ecco dov’è finito l’olio', lines: ['Alla mia età. Sì. Sono arrivato a una parola.', 'Sta in fondo a tutte quante. Te la lascio scoprire. Tu hai gli occhi migliori.'] },
       quiet: { label: 'Non dire niente', detail: 'Non ha finito', lines: ['Vengo di notte. A un vecchio nessuno chiede dove va con una lampada.', 'Sono arrivato a una parola. Sta in fondo a tutte quante.'] },
-      after: ['Il gatto sapeva leggerle, sai. Le ha portate tutte lui.', '(Ti giri a guardare la scala. Lassù c’è un gran silenzio.)', 'Vacci piano con lui. Le ha portate a un eroe. Con una supplica si fa così.'],
+      after: ['Il gatto sapeva leggerle, sai. Le ha portate tutte lui.', 'E ogni volta restava accanto alla scrivania finché non ci avevo messo il sigillo. Credevo che volesse la cena.', 'Non gliel’ho mai chiesto. Un eroe non si fa leggere le lettere dal suo scudiero.', '(Ti giri a guardare la scala. Lassù c’è un gran silenzio.)', 'Vacci piano con lui. Le ha portate a un eroe. Con una supplica si fa così.'],
       again: ['Vai su. Ti starà aspettando.', 'Ero venuto a vederle un’ultima volta. E adesso non riesco ad andarmene.'],
     },
   },
@@ -287,6 +287,8 @@ export const later: Messages['later'] = {
         'Nel fiume c’era un Oxbough, il più grande che si sia mai visto. Vide il muro che si muoveva. E ci si appoggiò contro.',
         'Lui giurò che sarebbe stato solo finché non l’avessimo riparata. Poi venne la primavera, e c’erano i campi da seminare. Sono passati cento anni.',
         'È ancora lì. Il mulino, il villaggio, Tallow, tu. Sta tutto dietro una spalla sola.',
+        'Finché qualcuno badava alle paratoie, doveva reggere solo mezzo fiume. Poi se ne sono andati tutti, in una notte sola.',
+        'Allora gli ho ordinato di tornare prima della neve. A un ordine nessuno dice di no. Credevo che fosse questo, il bello.',
         'Ogni mattina misuro il fiume. Ho dato ordini. Ho scritto profezie. Non sono mai salita lassù, nemmeno una volta, a dire che cos’è.',
       ],
       question: 'Se glielo chiedo, può dire di no. Se dice di no, la valle non c’è più. Allora dimmi, eroe. Come si fa a chiedere?',
