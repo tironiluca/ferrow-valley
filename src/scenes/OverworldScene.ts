@@ -39,6 +39,7 @@ import {
   type Exit, type MapId, type Sky, type Tile, projectionOf,
 } from '../data/map.ts';
 import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
+import { asOneDoor } from '../data/routes.ts';
 import { shadeOf } from '../data/shades.ts';
 import { afterFight, modifiersOf } from '../data/skills.ts';
 import { wearing } from '../data/smithy.ts';
@@ -768,6 +769,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   flyHome(): Promise<void> {
     const { map, cell } = this.session.rest;
     return this.go({ to: map, arrive: cell, facing: 'down' });
+  }
+  /** All the way there, without the part where you walk. */
+  walkBack(doors: readonly Exit[]): Promise<void> {
+    return this.go(asOneDoor(doors));
   }
   private async go(exit: Pick<Exit, 'to' | 'arrive' | 'facing' | 'rest'>): Promise<void> {
     const { session } = this;

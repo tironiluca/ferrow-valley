@@ -17,9 +17,10 @@ import { same } from '../core/world.ts';
 import { BEATS, DESK_VOWS, mortalBest, SPECIES, totalOf, VOWS } from '../data/creatures.ts';
 import { betters, isForOne, ITEM_EFFECTS, KETTLE_TEA, onTheRoad } from '../data/items.ts';
 import { AWE, BEAST_IDS, type LegendId } from '../data/legends.ts';
-import { hauntsOf, MAPS } from '../data/map.ts';
+import { hauntsOf, MAPS, type Exit } from '../data/map.ts';
 import { atlas } from '../data/atlas.ts';
 import { notebook } from '../data/notebook.ts';
+import { waysBack } from '../data/routes.ts';
 import type { Prize } from '../data/challengers.ts';
 import { canImprove, canOffer, canToggle, improve, maxRank, OFFERINGS, priceOf, rankOf, type SkillId, skillsIn, SLOTS, toggle, WINS_PER_POINT } from '../data/skills.ts';
 import { buy, canForge, forge, GEAR_IDS, improvements, priceOfGear, priceOfItem, refusal, stockOf, type GearId } from '../data/smithy.ts';
@@ -49,6 +50,8 @@ export interface MenuHost {
   startOver(): Promise<void>;
   /** Back to the last kettle, through the air. */
   flyHome(): Promise<void>;
+  /** And back to somewhere else, on foot. */
+  walkBack(doors: readonly Exit[]): Promise<void>;
   collect(prize: Partial<Prize>): void;
   /** The same prize, in words. */
   partsOf(prize: Partial<Prize>): string[];
@@ -140,7 +143,12 @@ export class Menus {
       }
       else if (choice === 'book') await this.openBook();
       else if (choice === 'progress') await this.ui.progress(progressOf(this.session), looseEnds(this.session), this.session.flags.laboursSeen, wildLimit(this.session));
-      else if (choice === 'atlas') await this.ui.atlas(atlas(this.session), (site) => miniature(site, flags, this.session.lamps));
+      else if (choice === 'atlas') {
+        const ways = waysBack(this.session);
+        const to = await this.ui.atlas(atlas(this.session), (site) => miniature(site, flags, this.session.lamps), ways);
+        const way = to && ways.get(to);
+        if (way?.open) return this.host.walkBack(way.doors);
+      }
       else if (choice === 'notebook') await this.ui.notebook(notebook(this.session));
       else if (choice === 'chart') await this.openChart();
       else if (choice === 'guide') await this.openGuide();
