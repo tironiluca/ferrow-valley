@@ -935,6 +935,7 @@ export const it: Messages = {
   },
 
   battle: {
+    collection: { unknown: 'Nuova specie', seen: 'Già avvistata', met: 'Già reclutata' },
     who: (id, wild) => (wild ? capital(the(id)) : name(id)),
     appears: (id) => `${capital(a(id))} ${isShe(id) ? 'selvatica' : 'selvatico'} viene a vedere di che pasta sei.`,
     blinks: (times) => (times === 1 ? 'Ha brillato, una volta. Non capita tutti i giorni.' : 'Ha brillato, due volte. Potrebbe non capitarti mai più.'),
@@ -1057,6 +1058,7 @@ export const it: Messages = {
   peaceful,
   wildlife: {
     signs: {
+      tree: 'Qualcosa fruscia tra i rami. Dare un’occhiata più da vicino?',
       tracks: 'Impronte fresche. Seguirle per incontrare chi le ha lasciate?',
       ripples: 'Increspature qui vicino. Scoprire chi le provoca?',
       burrow: 'Qualcosa si muove nella tana. Dare un’occhiata più da vicino?',

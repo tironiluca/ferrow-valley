@@ -1046,16 +1046,25 @@ const HABITATS: Partial<Record<MapId, Partial<Record<Tile | 'dark', Habitat>>>> 
   },
 };
 
-/** Signs are an invitation, not an ambush. Each is on an ordinary bit of ground off the route. */
-export type WildlifeSign = 'tracks' | 'ripples' | 'burrow';
+/** Signs are an invitation, not an ambush. The clue may be in the water, but the player investigates from land. */
+export type WildlifeSign = 'tracks' | 'ripples' | 'burrow' | 'tree';
 export interface WildlifeSite {
+  /** Safe standing/approach cell. */
   cell: Cell;
+  /** Where the clue is actually painted. */
+  mark: Cell;
   sign: WildlifeSign;
   habitat: Habitat;
 }
 
 const site = (x: number, y: number, sign: WildlifeSign, haunt: Haunt, rows: readonly EncounterRow[], since?: Flag, saving = false): WildlifeSite =>
-  ({ cell: { x, y }, sign, habitat: { haunt, rows, since, saving } });
+  ({ cell: { x, y }, mark: { x, y }, sign, habitat: { haunt, rows, since, saving } });
+
+const ripple = (x: number, y: number, waterX: number, waterY: number, haunt: Haunt, rows: readonly EncounterRow[], since?: Flag, saving = false): WildlifeSite =>
+  ({ ...site(x, y, 'ripples', haunt, rows, since, saving), mark: { x: waterX, y: waterY } });
+
+const rustle = (x: number, y: number, treeX: number, treeY: number, haunt: Haunt, rows: readonly EncounterRow[], since?: Flag): WildlifeSite =>
+  ({ ...site(x, y, 'tree', haunt, rows, since), mark: { x: treeX, y: treeY } });
 
 const SNOW_WILDLIFE = [row('fawneral', 17, 19, 34), row('potmole', 17, 19, 30), row('dingbat', 17, 20, 20), row('portcupine', 19, 21, 12), row('belfright', 20, 22, 4)];
 const FALLS_WILDLIFE = [row('dripphin', 14, 16, 34), row('squidoodle', 14, 16, 26), row('weirwolf', 15, 17, 18), row('umbrellyfish', 15, 17, 15), row('lobstyler', 16, 18, 7)];
@@ -1063,39 +1072,39 @@ const CAVE_WILDLIFE = [row('potmole', 11, 13, 34), row('dingbat', 11, 13, 28), r
 
 const WILDLIFE: Partial<Record<MapId, readonly WildlifeSite[]>> = {
   village: [
-    site(3, 4, 'tracks', 'villageEdge', [row('thatchling', 3, 4, 38), row('turnibble', 3, 4, 32), row('tickadee', 2, 3, 23), row('wickit', 3, 4, 7)]),
-    site(17, 3, 'ripples', 'villageBank', [row('canoodle', 4, 5, 48), row('shrimpoo', 4, 5, 32), row('weirling', 6, 7, 20)], 'millRunning'),
+    rustle(3, 3, 3, 2, 'villageEdge', [row('thatchling', 3, 4, 38), row('turnibble', 3, 4, 32), row('tickadee', 2, 3, 23), row('wickit', 3, 4, 7)]),
+    ripple(17, 3, 18, 3, 'villageBank', [row('canoodle', 4, 5, 48), row('shrimpoo', 4, 5, 32), row('weirling', 6, 7, 20)], 'millRunning'),
   ],
   commons: [
-    site(15, 2, 'tracks', 'commonsEdge', [row('peatchick', 4, 5, 34), row('bobbinsect', 4, 5, 30), row('hedgelock', 4, 5, 25), row('tickadee', 5, 6, 11)]),
-    site(12, 6, 'ripples', 'pond', HABITATS.commons!.r!.rows),
+    rustle(13, 2, 13, 1, 'commonsEdge', [row('peatchick', 4, 5, 34), row('bobbinsect', 4, 5, 30), row('hedgelock', 4, 5, 25), row('tickadee', 5, 6, 11)]),
+    ripple(9, 5, 9, 4, 'pond', HABITATS.commons!.r!.rows),
     site(12, 10, 'burrow', 'wheat', HABITATS.commons!.c!.rows),
   ],
   further: [
-    site(15, 2, 'tracks', 'furtherEdge', [row('acorntant', 8, 10, 32), row('fawneral', 8, 10, 24), row('quetzel', 9, 11, 22), row('portcupine', 10, 12, 14), row('arachknit', 11, 12, 8)]),
-    site(12, 7, 'ripples', 'furtherBank', [row('dripphin', 9, 11, 34), row('squidoodle', 9, 11, 28), row('claygator', 9, 11, 20), row('lobstyler', 11, 12, 12), row('croakabinet', 11, 12, 6)], undefined, true),
+    rustle(15, 2, 14, 2, 'furtherEdge', [row('acorntant', 8, 10, 32), row('fawneral', 8, 10, 24), row('quetzel', 9, 11, 22), row('portcupine', 10, 12, 14), row('arachknit', 11, 12, 8)]),
+    ripple(10, 5, 10, 4, 'furtherBank', [row('dripphin', 9, 11, 34), row('squidoodle', 9, 11, 28), row('claygator', 9, 11, 20), row('lobstyler', 11, 12, 12), row('croakabinet', 11, 12, 6)], undefined, true),
     site(12, 11, 'burrow', 'maize', HABITATS.further!.c!.rows, undefined, true),
   ],
   // Only illuminated *off-road* ground shows these signs; the ordinary dark/camp encounters and safe lit road remain as before.
   road: [
     site(10, 2, 'burrow', 'roadSlope', [row('potmole', 7, 8, 42), row('kindlekid', 7, 8, 32), row('tinkerrier', 7, 8, 20), row('fawneral', 7, 8, 6)], undefined, true),
-    site(11, 11, 'ripples', 'roadBank', [row('weirling', 7, 8, 38), row('canoodle', 6, 8, 32), row('drizzelly', 6, 8, 20), row('shrimpoo', 7, 8, 10)]),
+    ripple(11, 11, 12, 11, 'roadBank', [row('weirling', 7, 8, 38), row('canoodle', 6, 8, 32), row('drizzelly', 6, 8, 20), row('shrimpoo', 7, 8, 10)]),
   ],
   // The settlement and the volunteers are still safe. The far bank is wilderness once the bridge is open.
   highMeadow: [
-    site(22, 15, 'ripples', 'highBank', [row('dripphin', 12, 14, 34), row('stewt', 12, 14, 24), row('weirwolf', 13, 15, 20), row('apothecarp', 13, 15, 16), row('umbrellyfish', 14, 15, 6)], 'laboursSeen', true),
-    site(25, 12, 'tracks', 'highSlope', [row('fawneral', 12, 14, 36), row('quetzel', 12, 14, 25), row('hedgelock', 12, 14, 19), row('portcupine', 13, 15, 14), row('clockatoo', 14, 15, 6)], 'laboursSeen'),
+    ripple(20, 16, 19, 16, 'highBank', [row('dripphin', 12, 14, 34), row('stewt', 12, 14, 24), row('weirwolf', 13, 15, 20), row('apothecarp', 13, 15, 16), row('umbrellyfish', 14, 15, 6)], 'laboursSeen', true),
+    rustle(25, 12, 25, 11, 'highSlope', [row('fawneral', 12, 14, 36), row('quetzel', 12, 14, 25), row('hedgelock', 12, 14, 19), row('portcupine', 13, 15, 14), row('clockatoo', 14, 15, 6)], 'laboursSeen'),
   ],
-  // Only after that ledge's trial. The actual puzzle, its stairs, and the river itself stay free of wildlife.
+  // Only after that ledge's trial. Ripples are on the river's quiet surface, never on a bridge or the falls.
   waterfall: [
-    site(6, 1, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('oracle'), true),
-    site(6, 13, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('norn'), true),
-    site(6, 23, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('loki'), true),
-    site(6, 38, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('heel'), true),
-    site(6, 47, 'ripples', 'fallsBank', FALLS_WILDLIFE, won('atlas'), true),
+    ripple(6, 1, 7, 1, 'fallsBank', FALLS_WILDLIFE, won('oracle'), true),
+    ripple(6, 13, 7, 13, 'fallsBank', FALLS_WILDLIFE, won('norn'), true),
+    ripple(6, 23, 7, 23, 'fallsBank', FALLS_WILDLIFE, won('loki'), true),
+    ripple(6, 38, 7, 38, 'fallsBank', FALLS_WILDLIFE, won('heel'), true),
+    ripple(6, 47, 7, 47, 'fallsBank', FALLS_WILDLIFE, won('atlas'), true),
   ],
   dam: [
-    site(19, 10, 'ripples', 'damBank', [row('weirwolf', 19, 22, 32), row('dripphin', 19, 22, 24), row('lobstyler', 20, 23, 22), row('croakabinet', 20, 23, 16), row('umbrellyfish', 22, 24, 6)], 'damMended', true),
+    ripple(19, 10, 20, 10, 'damBank', [row('weirwolf', 19, 22, 32), row('dripphin', 19, 22, 24), row('lobstyler', 20, 23, 22), row('croakabinet', 20, 23, 16), row('umbrellyfish', 22, 24, 6)], 'damMended', true),
     site(4, 7, 'tracks', 'damSlope', [row('fawneral', 19, 22, 34), row('portcupine', 19, 22, 28), row('hedgelock', 19, 22, 22), row('clockatoo', 20, 23, 11), row('belfright', 22, 24, 5)], 'damMended', true),
   ],
   // Snow, never the sliding ice, and only after the dam story is complete.
@@ -1105,19 +1114,26 @@ const WILDLIFE: Partial<Record<MapId, readonly WildlifeSite[]>> = {
     site(4, 3, 'burrow', 'caveDry', CAVE_WILDLIFE, 'highSeen', true),
     site(13, 9, 'burrow', 'caveDry', CAVE_WILDLIFE, 'highSeen', true),
   ],
-  pool: [site(3, 3, 'ripples', 'poolBank', [row('squidoodle', 12, 14, 32), row('stewt', 12, 14, 26), row('drizzelly', 12, 14, 20), row('umbrellyfish', 13, 15, 15), row('clockatoo', 13, 15, 7)], 'highSeen', true)],
+  pool: [ripple(3, 3, 4, 3, 'poolBank', [row('squidoodle', 12, 14, 32), row('stewt', 12, 14, 26), row('drizzelly', 12, 14, 20), row('umbrellyfish', 13, 15, 15), row('clockatoo', 13, 15, 7)], 'highSeen', true)],
 };
 
 /**
- * A changed map can swallow a landmark. Never put a sign on a path, door, puzzle, ice or water.
- * With lamps supplied, only sites free from ambient encounters are visible. Leave lamps unspecified for atlas and preloading,
+ * A changed map can swallow a landmark. A ripple needs open water and a bank; a rustle needs a tree. Land clues stay off routes.
+ * With lamps supplied, exclude dark ambient habitats. The two ponds have reeds right up to the water,
+ * so their approach cells can still have the existing ambient encounters. Leave lamps unspecified for atlas and preloading,
  * which include wildlife that could be discovered here after lighting a lamp.
  */
 export function wildlifeSites(map: MapId, flags: Flags, burning?: readonly string[]): readonly WildlifeSite[] {
-  return (WILDLIFE[map] ?? []).filter(({ cell, habitat }) =>
-    (!habitat.since || flags[habitat.since]) && '.,_'.includes(tileAt(map, cell, flags)) &&
-    !MAPS[map].exits.some(({ at }) => at.x === cell.x && at.y === cell.y) &&
-    (burning === undefined || !habitatAt(map, cell, burning, flags)));
+  return (WILDLIFE[map] ?? []).filter(({ cell, mark, sign, habitat }) => {
+    const tile = tileAt(map, cell, flags);
+    const reedyBank = sign === 'ripples' && tile === 'r';
+    return (!habitat.since || flags[habitat.since]) && ('.,_'.includes(tile) || reedyBank) &&
+      (sign !== 'ripples' || tileAt(map, mark, flags) === '~') &&
+      (sign !== 'tree' || tileAt(map, mark, flags) === 'T') &&
+      !MAPS[map].exits.some(({ at }) => at.x === cell.x && at.y === cell.y) &&
+      (burning === undefined || !habitatAt(map, cell, burning, flags) ||
+        (reedyBank && !isPitchDark(map, cell, burning)));
+  });
 }
 
 /** Where to look for somebody: all the places they live, or the other way you get to know them. */

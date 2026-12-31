@@ -44,6 +44,11 @@ export const fitting = (creatures: readonly Creature[], { name, element, favouri
 export const statusOf = (species: SpeciesId, { seen, met }: { seen: readonly SpeciesId[]; met: readonly SpeciesId[] }): Status =>
   met.includes(species) ? 'met' : seen.includes(species) ? 'seen' : 'unknown';
 
+/** Snapshot before recording the current encounter, including any opponents that come forward later. */
+export function encounterHistory(foes: readonly Creature[], known: { seen: readonly SpeciesId[]; met: readonly SpeciesId[] }): Partial<Record<SpeciesId, Status>> {
+  return Object.fromEntries(foes.map(({ species }) => [species, statusOf(species, known)]));
+}
+
 /**
  * Which pages of the Roll of Honour to show. A name brings its whole family, because that is how the book is laid out. But an empty page
  * never answers to a name or an element: then you could find out who is on it by asking.

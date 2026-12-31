@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createCreature } from '../src/core/formulas.ts';
 import { NO_MODIFIERS } from '../src/core/modifiers.ts';
 import { seededRng } from '../src/core/rng.ts';
-import { DIRECTIONS, neighbour, type Cell } from '../src/core/world.ts';
+import { DIRECTIONS, directionTo, neighbour, type Cell } from '../src/core/world.ts';
 import { KEEPERS, won } from '../src/data/challengers.ts';
 import { rootOf, SPECIES } from '../src/data/creatures.ts';
 import { examine } from '../src/data/finds.ts';
@@ -10,7 +10,7 @@ import { exitAt, habitatAt, hauntsOf, lampId, lampsOf, landingOf, ledgeAt, LEGEN
 import { doneAt } from '../src/data/obstacles.ts';
 import { FLAGS, wildLimit, type Flag } from '../src/data/story.ts';
 import { treasureAt } from '../src/data/treasures.ts';
-import { SIGN_SEARCH_STEPS, visibleWildlife, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt } from '../src/data/wildEncounters.ts';
+import { canInspectWildlife, SIGN_SEARCH_STEPS, visibleWildlife, wildlifeAt, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt } from '../src/data/wildEncounters.ts';
 import { asText, migrate, newSession, type Session } from '../src/state.ts';
 import { en } from '../src/text/en.ts';
 import { it as italian } from '../src/text/it.ts';
@@ -79,17 +79,33 @@ describe('wildlife habitat audit', () => {
         const field = crowded(s, map);
         expect(visibleWildlife(s, field), `${map} at ${flag}`).toEqual(sites);
         const cells = new Set<string>();
-        for (const { cell } of sites) {
+        const marks = new Set<string>();
+        for (const { cell, mark, sign } of sites) {
           const label = `${map} at ${flag}, ${key(cell)}`;
           expect(cells.has(key(cell)), label).toBe(false);
           cells.add(key(cell));
-          expect('.,_'.includes(tileAt(map, cell, s.flags)), label).toBe(true);
+          expect(marks.has(key(mark)), label).toBe(false);
+          marks.add(key(mark));
+          const tile = tileAt(map, cell, s.flags);
+          const reedyBank = sign === 'ripples' && tile === 'r';
+          expect('.,_'.includes(tile) || reedyBank, label).toBe(true);
+          if (sign === 'ripples') {
+            expect(tileAt(map, mark, s.flags), label).toBe('~');
+            expect(field.ground(mark), label).toBe('water');
+            expect(directionTo(cell, mark), label).toBeTruthy();
+            expect(field.thing(mark), label).toBeUndefined();
+          } else if (sign === 'tree') {
+            expect(tileAt(map, mark, s.flags), label).toBe('T');
+            expect(field.ground(mark), label).toBe('none');
+            expect(directionTo(cell, mark), label).toBeTruthy();
+          } else expect(mark, label).toEqual(cell);
           expect(field.ground(cell), label).toBe('land');
           expect(exitAt(map, cell, s.flags), label).toBeUndefined();
           expect(treasureAt(map, cell, s), label).toBeUndefined();
           expect(examine(map, cell, s), label).toBeUndefined();
           expect(doneAt(s, cell), label).toBeUndefined();
-          expect(habitatAt(map, cell, s.lamps, s.flags), label).toBeUndefined();
+          if (!reedyBank) expect(habitatAt(map, cell, s.lamps, s.flags), label).toBeUndefined();
+          else expect(['commons', 'further'], label).toContain(map);
         }
       }
     }
@@ -169,10 +185,10 @@ describe('wildlife habitat audit', () => {
 describe('deliberately searching wildlife', () => {
   const setup = () => {
     const s = atMap('village', 'millRunning');
-    s.cell = { x: 2, y: 4 };
     s.stepsSinceBattle = SIGN_SEARCH_STEPS;
     s.missedLegendary = 8;
     const site = wildlifeSites(s.map, s.flags)[0]!;
+    s.cell = site.cell;
     return { s, site, field: crowded(s, s.map) };
   };
 
@@ -196,9 +212,29 @@ describe('deliberately searching wildlife', () => {
   it('requires solid ground and an unoccupied site', () => {
     const { s, site, field } = setup();
     expect(wildlifeSearch(s, field, site.cell).kind).toBe('ready');
+    expect(wildlifeSearch(s, field, site.mark).kind).toBe('ready');
     expect(wildlifeSearch(s, { ...field, ground: (cell) => key(cell) === key(s.cell) ? 'water' : field.ground(cell) }, site.cell).kind).toBe('unavailable');
     expect(wildlifeSearch(s, { ...field, isFree: (cell) => key(cell) !== key(site.cell) }, site.cell).kind).toBe('unavailable');
     expect(wildlifeSearch(s, { ...field, thing: (cell) => key(cell) === key(site.cell) ? 'boulder' : undefined }, site.cell).kind).toBe('unavailable');
+  });
+
+  it('investigates aquatic signs from the adjacent bank by either target, never from water or distant land', () => {
+    const s = atMap('village', 'millRunning');
+    s.stepsSinceBattle = SIGN_SEARCH_STEPS;
+    const site = wildlifeSites(s.map, s.flags).find(({ sign }) => sign === 'ripples')!;
+    const field = crowded(s, s.map);
+    s.cell = site.cell;
+    expect(wildlifeAt(visibleWildlife(s, field), site.mark)).toEqual(site);
+    expect(canInspectWildlife(field, s.cell, site)).toBe(true);
+    expect(wildlifeSearch(s, field, site.cell)).toEqual({ kind: 'ready', site });
+    expect(wildlifeSearch(s, field, site.mark)).toEqual({ kind: 'ready', site });
+    expect(wildlifeMeetingAt(s, field, site.mark, NO_MODIFIERS, () => 0)?.wild.species).toBe('canoodle');
+    const changed = { ...field, ground: (cell: Cell) => key(cell) === key(site.mark) ? 'land' as const : field.ground(cell) };
+    expect(visibleWildlife(s, changed)).not.toContainEqual(site);
+    s.cell = site.mark;
+    expect(wildlifeSearch(s, field, site.mark).kind).toBe('unavailable');
+    s.cell = neighbour(site.cell, 'left');
+    expect(wildlifeSearch(s, field, site.mark).kind).toBe('unavailable');
   });
 
   it('keeps Ballotross odds and miss counter on the original encounter system; native signs are deterministic and save-compatible', () => {

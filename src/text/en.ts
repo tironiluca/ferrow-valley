@@ -960,6 +960,7 @@ export const en = {
   },
 
   battle: {
+    collection: { unknown: 'New species', seen: 'Seen before', met: 'Already recruited' },
     /** Always starts a sentence. */
     who: (id: SpeciesId, wild: boolean) => (wild ? `The ${name(id)}` : name(id)),
     appears: (id: SpeciesId) => `A wild ${name(id)} steps out to see what you’re made of.`,
@@ -1094,6 +1095,7 @@ export const en = {
   peaceful,
   wildlife: {
     signs: {
+      tree: 'Something rustles in the branches. Look a little closer?',
       tracks: 'Fresh tracks. Follow them and meet whoever left them?',
       ripples: 'Ripples nearby. See who is making them?',
       burrow: 'Something is moving in the hollow. Look a little closer?',

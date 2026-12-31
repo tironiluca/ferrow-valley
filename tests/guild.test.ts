@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCreature, evolve } from '../src/core/formulas.ts';
 import { GRADES, evenGifts, type Grade } from '../src/core/gifts.ts';
-import { fitting, isLooking, pagesFor, STATUSES, statusOf, toggled } from '../src/core/search.ts';
+import { encounterHistory, fitting, isLooking, pagesFor, STATUSES, statusOf, toggled } from '../src/core/search.ts';
 import { canLeave, isBelow } from '../src/core/team.ts';
 import { ELEMENTS, type Creature, type Gifts, type SpeciesId } from '../src/core/types.ts';
 import { rootOf, SPECIES } from '../src/data/creatures.ts';
@@ -139,4 +139,19 @@ it('says what you are looking for, in every language', () => {
     expect(new Set(ELEMENTS.map(element)).size).toBe(ELEMENTS.length);
     expect(show(0)).not.toContain('0');
   }
+});
+
+describe('encounter collection indicator', () => {
+  it('snapshots new, seen and recruited species before marking the current encounter seen', () => {
+    const known = newSession();
+    known.seen.push('canoodle');
+    known.met.push('tickadee'); // Recruited in the past, regardless of the current roster.
+    const foes = (['thatchling', 'canoodle', 'tickadee'] as const).map((species) => createCreature(species, 4));
+    const history = encounterHistory(foes, known);
+    expect(history).toEqual({ thatchling: 'unknown', canoodle: 'seen', tickadee: 'met' });
+    known.seen.push('thatchling', 'tickadee');
+    known.met.push('canoodle');
+    expect(history).toEqual({ thatchling: 'unknown', canoodle: 'seen', tickadee: 'met' });
+    expect(encounterHistory(foes, known)).toEqual({ thatchling: 'seen', canoodle: 'met', tickadee: 'met' });
+  });
 });

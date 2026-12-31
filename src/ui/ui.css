@@ -324,6 +324,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .plate small { color: var(--faint); font-size: var(--note); }
 .plate .bar { height: 11px; }
 .plate .bar.xp { height: 6px; }
+.plate .collection-status { display: block; margin-top: 3px; font-size: var(--note); font-weight: bold; color: var(--faint); }
+.plate .collection-status.met { color: #a9e3b2; }
+.plate .collection-status.unknown { color: #ffdfa0; }
 .plate .hint { display: block; margin-top: 3px; white-space: pre-line; }
 .plate.wild { left: 4%; top: 6%; }
 .plate .saved { display: flex; gap: 4px; margin-top: 5px; }
