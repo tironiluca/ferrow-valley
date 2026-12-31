@@ -506,6 +506,27 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .ledges .next::before { content: '▶'; color: var(--gold); }
 .ledges .later b { font-weight: 500; }
 
+/* Two next to each other. The names stay in sight while you read on. */
+.panel.versus { width: min(760px, calc(100% - 16px)); padding-bottom: 0; }
+.versus table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 12px; }
+.versus :is(th, td) { padding: 6px 10px; vertical-align: top; text-align: left; font-weight: 500; overflow-wrap: anywhere; }
+.versus tbody tr { border-top: 1px solid #c9ab7040; }
+.versus tr > :first-child { width: 27%; padding-left: 4px; color: var(--faint); font-size: var(--note); }
+.versus tbody td { font-variant-numeric: tabular-nums; }
+.versus .frame { position: relative; display: block; width: 108px; height: 96px; }
+.versus .frame canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.versus .frame .grade { position: absolute; left: 0; top: 0; }
+.versus .crowned .frame { background: radial-gradient(closest-side, #ffd35c80, transparent); }
+.versus thead b { display: block; margin-top: 2px; }
+.versus .more { color: var(--good); font-weight: 700; }
+.versus .more::before { content: '▲'; margin-right: 6px; font-size: 0.72em; vertical-align: 2px; }
+.versus .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.versus ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.versus li small { display: block; color: var(--faint); font-size: var(--note); }
+.versus .choices { position: sticky; bottom: 0; z-index: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 0 14px; background: var(--solid); box-shadow: 0 -8px 10px var(--solid); }
+.versus .choices button { min-height: 48px; background: var(--solid); }
+.versus .choices .back { grid-column: auto; }
+
 .sheet { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px 18px; width: min(860px, calc(100% - 16px)); }
 .sheet .frame { position: relative; grid-row: 1 / 3; display: grid; place-items: center; padding: 8px; border-radius: 10px; background: radial-gradient(closest-side, #7f9cf066, #0a113080); box-shadow: inset 0 0 0 1px #ffffff59; }
 .sheet .frame[data-grade^='S'] { background: radial-gradient(closest-side, #ffd35c99, #0a113080); }
@@ -733,6 +754,14 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .ledges li b { min-width: 0; white-space: normal; line-height: 1.2; }
   /* The sign in front already says how it is going. */
   .ledges small span { display: none; }
+  /* Two columns of moves need all the room there is, so what they are goes above them. */
+  .versus :is(table, thead, tbody) { display: block; }
+  .versus tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 4px 0 6px; }
+  .versus :is(th, td) { padding: 0; }
+  .versus tbody tr > th { grid-column: 1 / -1; width: auto; padding: 0; }
+  .versus .faces > :first-child { display: none; }
+  .versus .frame { width: 84px; height: 76px; }
+  .versus .choices .back { grid-column: auto; }
   .sheet { grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; }
   .sheet .frame { grid-row: 1; padding: 4px; align-self: start; }
   .sheet .verdict { grid-column: 1 / -1; }
@@ -766,6 +795,13 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .choices.list, .choices.roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choices.roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .choices:is(.list, .roster, .sheet > *, .guide + *, .chart + *) .back { grid-column: 1 / -1; }
+  /* Seven things to do and a way back are two rows of four. */
+  .vitals + .choices .slim { grid-column: auto; }
+  .versus .choices { padding-bottom: 10px; }
+  .versus :is(th, td) { padding-block: 3px; }
+  .versus .frame { float: left; width: 60px; height: 52px; margin-right: 10px; }
+  .versus .frame .grade { width: 24px; height: 24px; font-size: 14px; }
+  .versus thead b { margin-top: 14px; }
   .choices .big { padding-left: 44px; }
   .choices .big::before { margin-left: 0; }
   .choices button { padding: 5px 8px; }

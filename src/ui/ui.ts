@@ -2,6 +2,7 @@ import type { Pad } from '../core/pad.ts';
 import { PadView } from './pad.ts';
 import { radar } from './radar.ts';
 import { catFace, pagePortrait, stamp, type Face } from '../art/textures.ts';
+import { LONGEST_NAME } from '../core/bands.ts';
 import { gradeOf, type Grade } from '../core/gifts.ts';
 import type { LooseEnd } from '../core/ends.ts';
 import type { Progress } from '../core/progress.ts';
@@ -22,6 +23,7 @@ import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
 import { drawPaper } from './papers.ts';
 import { lanternPanel } from './lantern.ts';
+import { comparePanel, type Comparison } from './compare.ts';
 import type { Relay } from '../data/lanterns.ts';
 import type { Mirrors } from '../core/lantern.ts';
 
@@ -738,6 +740,16 @@ export class Ui {
     });
   }
 
+  /** Two creatures next to each other. True if you want to see it next to somebody else. */
+  compare(comparison: Comparison): Promise<boolean> {
+    return new Promise((resolve) => {
+      const { panel, focus } = comparePanel(comparison, gradeBadge, resolve);
+      this.open(panel);
+      this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
+      focus.focus({ preventScroll: true });
+    });
+  }
+
   /** Everybody in a row above `panel`. Returns what has to happen when the menu closes. */
   private lineUp<T>({ creatures, at, value }: Crew<T>, panel: HTMLElement, answer: (value: T) => void): () => void {
     if (this.slides) {
@@ -1263,11 +1275,11 @@ export class Ui {
   }
 
   /** One word, typed. Undefined if you would rather not. */
-  ask(title: string, line: string, value: string, action: string, back: string): Promise<string | undefined> {
+  ask(title: string, line: string, value: string, action: string, back: string, enterKeyHint: 'search' | 'done' = 'search'): Promise<string | undefined> {
     return new Promise((resolve) => {
       const panel = el('form', 'panel card');
       const field = el('input', 'copy word');
-      Object.assign(field, { type: 'text', value, autocomplete: 'off', spellcheck: false, maxLength: 24, enterKeyHint: 'search' });
+      Object.assign(field, { type: 'text', value, autocomplete: 'off', spellcheck: false, maxLength: LONGEST_NAME, enterKeyHint });
       field.setAttribute('aria-label', title);
       const [yes, no] = [el('button', '', action), el('button', 'back', back)];
       no.type = 'button';

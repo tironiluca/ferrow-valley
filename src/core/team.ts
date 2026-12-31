@@ -18,10 +18,10 @@ export function glowOf(party: readonly Creature[]): number {
   return Math.max(0, ...party.map((c) => SPECIES[c.species].glow ?? 0));
 }
 
-/** Lancelynx never stays behind, unless it has a drawer to go to. And somebody in the party has to be on their feet. */
-export function canSendHome(creature: Creature, party: readonly Creature[], flags?: Flags): boolean {
-  return (creature.species !== 'lancelynx' || !!flags?.catAsked) && party.some((other) => other !== creature && other.hp > 0);
-}
+/** Lancelynx never stays behind, unless it has a drawer to go to. */
+export const insists = (creature: Creature, flags?: Flags): boolean => creature.species === 'lancelynx' && !flags?.catAsked;
+/** And somebody in the party has to be on their feet. */
+export const canSendHome = (creature: Creature, party: readonly Creature[], flags?: Flags): boolean => !insists(creature, flags) && party.some((other) => other !== creature && other.hp > 0);
 
 /** Two of them you can't say goodbye to: one wouldn't go, and of the other there is only one. */
 export const canLeave = (creature: Creature): boolean => creature.species !== 'lancelynx' && !SPECIES[creature.species].legendary;

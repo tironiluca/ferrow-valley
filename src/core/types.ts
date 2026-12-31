@@ -206,4 +206,6 @@ export interface Creature {
   waitedAt?: number;
   /** You have marked it. Nobody says goodbye to one of these before you take that back. Older saves simply have none. */
   favourite?: boolean;
+  /** Its number in the bands you have written down: see core/bands.ts. Whoever isn't in one has none. */
+  badge?: number;
 }

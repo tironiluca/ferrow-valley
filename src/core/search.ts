@@ -1,5 +1,6 @@
 import { rootOf, SPECIES, youngerOf } from '../data/creatures.ts';
 import { helpersFor, type WonderId } from '../data/wonders.ts';
+import { rolesOf, type Role } from './roles.ts';
 import type { Creature, ElementId, SpeciesId } from './types.ts';
 
 /*
@@ -13,8 +14,9 @@ export type Status = (typeof STATUSES)[number];
 export interface Search {
   name?: string;
   element?: ElementId;
-  /** Only at the Guild: the ones you have marked, and the ones who can do this for you. */
+  /** Only at the Guild: the ones you have marked, the ones who are good at this in a fight, and the ones who can do that for you. */
   favourites?: boolean;
+  role?: Role;
   wonder?: WonderId;
   /** Only in the Roll of Honour. */
   status?: Status;
@@ -36,9 +38,9 @@ function wasCalled(species: SpeciesId, name: string): boolean {
 }
 
 /** Whoever at the Guild fits, in the order they came in. */
-export const fitting = (creatures: readonly Creature[], { name, element, favourites, wonder }: Search): Creature[] => {
+export const fitting = (creatures: readonly Creature[], { name, element, favourites, role, wonder }: Search): Creature[] => {
   const able = wonder ? helpersFor(wonder, creatures) : creatures;
-  return able.filter((c) => (!name || wasCalled(c.species, name)) && (!element || SPECIES[c.species].element === element) && (!favourites || !!c.favourite));
+  return able.filter((c) => (!name || wasCalled(c.species, name)) && (!element || SPECIES[c.species].element === element) && (!favourites || !!c.favourite) && (!role || rolesOf(c.species).includes(role)));
 };
 
 export const statusOf = (species: SpeciesId, { seen, met }: { seen: readonly SpeciesId[]; met: readonly SpeciesId[] }): Status =>

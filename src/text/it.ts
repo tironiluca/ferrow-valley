@@ -17,6 +17,7 @@ import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
 import { peaceful } from './peaceful.it.ts';
 import { lantern } from './lantern.it.ts';
+import { guild } from './guild.it.ts';
 
 /*
  * Italiano. I nomi delle creature sono nomi propri e non si traducono; tutto il resto è adattato, non tradotto parola per parola.
@@ -661,8 +662,8 @@ export const it: Messages = {
   search: {
     look: 'Cerca qualcuno',
     lookDetail: (looking) => (looking ? 'Premi per cercare qualcun altro' : 'Per nome, per elemento, e così via'),
-    looking: ({ name: called, favourites, status, element, wonder }) =>
-      `Cerchi: ${[called && `«${called}»`, favourites && 'preferiti', status && { met: 'conosciuti', seen: 'solo di vista', unknown: 'ancora da trovare' }[status], element && elements[element], wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
+    looking: ({ name: called, favourites, status, element, role, wonder }) =>
+      `Cerchi: ${[called && `«${called}»`, favourites && 'preferiti', status && { met: 'conosciuti', seen: 'solo di vista', unknown: 'ancora da trovare' }[status], element && elements[element], role && `chi sa ${guild.roles[role]}`, wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
     title: { guild: 'Chi cerchi, alla Gilda?', book: 'Chi cerchi, nell’Albo d’onore?' },
     name: 'Nome',
     called: (called) => `«${called}»`,
@@ -674,6 +675,8 @@ export const it: Messages = {
     status: { met: 'Conosciuti', seen: 'Solo di vista', unknown: 'Ancora da trovare' },
     byElement: 'Elemento',
     element: (element) => capital(elements[element]),
+    byRole: 'Sa',
+    role: (role) => capital(guild.roles[role]),
     byWonder: 'Ti può aiutare con',
     everybody: 'Di nuovo tutti',
     show: (n) => (n === 0 ? 'Nessuno corrisponde' : `Mostra: ${n}`),
@@ -1057,6 +1060,7 @@ export const it: Messages = {
   },
 
   peaceful,
+  guild,
   lantern,
   wildlife: {
     signs: {
