@@ -1,4 +1,4 @@
-import { teamOf } from '../core/team.ts';
+import { rematchTeam, teamOf } from '../core/team.ts';
 import type { ItemId, SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
 import { KEEPERS, won, type ChallengerId } from './challengers.ts';
@@ -7,6 +7,7 @@ import { onTheWayDown } from './descent.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
 import { RELAYS, relayCount } from './lanterns.ts';
+import { bested, hasRematch } from './rematches.ts';
 import { befriended, type FriendId } from './secrets.ts';
 import type { ShadeNpc } from './shades.ts';
 import { has, hasWeirling, isAddressee, PLEAS, THANKS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
@@ -19,7 +20,7 @@ import { cameUpAlone, friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunt
 
 /** What happens after the talking. `more`: there is more to say, so the same talk starts again with whatever has changed. */
 export type Outcome =
-  | 'duel' | 'beast' | 'riddle' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
+  | 'duel' | 'rematch' | 'beast' | 'riddle' | 'sootkitJoins' | 'shop' | 'more' | 'vows'
   /** Somebody in your party reads a plea to you, in the only way it can. */
   | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins'
   /** One dog, three vows. */
@@ -142,7 +143,12 @@ function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Tal
   // Nobody introduces themselves in spring, after a whole night on the same wall.
   if (!s.flags[won(id)]) return { lines: today ?? hello, choice: { prompt: today && !isKeeper(id) ? late : dare, options: [fight, no] }, onlyOnce: true };
   // "No" comes first here, so nobody ends up in a fight by pressing Space once too often.
-  return { lines: today ?? later, choice: { prompt: again.prompt, options: [no, { ...fight, label: again.label }] } };
+  const options: Choice[] = [no, { ...fight, label: again.label }];
+  if (!hasRematch(id)) return { lines: today ?? later, choice: { prompt: again.prompt, options } };
+  // Somebody has been thinking about it. They tell you the rule every time, because it may have been a month.
+  const { offer, label, rule } = t().challenges.keepers[id];
+  const other: Choice = { label, detail: t().challenges.detail(Math.max(...rematchTeam(id, s.party).map(({ level }) => level))), lines: rule, then: 'rematch' };
+  return { lines: today ?? later, choice: { prompt: s.flags[bested(id)] ? again.prompt : offer, options: [...options, other] } };
 }
 
 // ---------------------------------------------------------------- the boat

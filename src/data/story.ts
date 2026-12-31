@@ -5,6 +5,7 @@ import type { Cell } from '../core/world.ts';
 import { t } from '../text/index.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type Prize } from './challengers.ts';
 import { rootOf } from './creatures.ts';
+import { bested, REMATCH_IDS } from './rematches.ts';
 import { befriended, FRIEND_IDS, type Visits } from './secrets.ts';
 import { SHADES, told } from './shades.ts';
 import { beast, BEAST_IDS, heard, joined, solved, type BeastId } from './legends.ts';
@@ -49,6 +50,8 @@ export const FLAGS = [
   'knockHeard', 'metNoa', 'boatSeen', 'nailsSeen', 'boltSeen', 'boltOut', 'frontUp', 'noaReady', 'boatOut', 'shedBuilds', 'shedOpens', 'hildAsked',
   // Everybody you have beaten in a duel
   ...CHALLENGER_IDS.map(won),
+  // And once more, by their own rules
+  ...REMATCH_IDS.map(bested),
   // The beasts, and what they wanted to know first
   ...BEAST_IDS.map(heard), ...BEAST_IDS.map(solved), ...BEAST_IDS.map(joined),
 ] as const;

@@ -17,6 +17,7 @@
     "test": "vitest run --testTimeout=20000",
     "balance": "node scripts/balance.ts",
     "progression": "node scripts/progression.ts",
+    "challenges": "node scripts/challenges.ts",
     "bestiary": "node scripts/bestiary.ts",
     "bestiary:art": "node scripts/bestiary-art.ts",
     "bestiary:register": "node scripts/register-atlas.ts",

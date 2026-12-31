@@ -19,7 +19,7 @@ import { CAREFUL_MS, HOLD_MS, type Aim } from '../core/pad.ts';
 import { TILE, type Projection } from '../core/projection.ts';
 import { pick } from '../core/rng.ts';
 import { encounterHistory, statusOf, type Status } from '../core/search.ts';
-import { aweOf, glowOf, hasGap, placesIn, teamOf } from '../core/team.ts';
+import { aweOf, backTogether, glowOf, hasGap, placesIn, rematchTeam, teamOf } from '../core/team.ts';
 import { tapRoute } from '../core/tapRoute.ts';
 import { WANTS, type Creature, type ItemId, type SpeciesId, type VowKind } from '../core/types.ts';
 import { after, freshBoard, stepOf, type Board, type Field, type Step } from '../core/field.ts';
@@ -29,6 +29,7 @@ import { HOLIDAYS, holidayOn, onceA } from '../data/almanac.ts';
 import { befriended, BISCUIT_AT, DANCE, FOR_DANCING, FRIENDS, isDance, levelOfFriend } from '../data/secrets.ts';
 import { GLASSES } from '../data/caves.ts';
 import { challenger, isChallenger, KEEPERS, SOOTKIT, won, type ChallengerId, type Prize } from '../data/challengers.ts';
+import { bested, hasRematch, rematch, type RematchId } from '../data/rematches.ts';
 import { DESK_VOWS, SPECIES, stageOf } from '../data/creatures.ts';
 import { featOf } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
@@ -56,6 +57,7 @@ import { canKeep, keep } from '../saves.ts';
 import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
 import { t } from '../text/index.ts';
 import type { Ui } from '../ui/ui.ts';
+import { chooseThree } from './chooseThree.ts';
 import { breathe, Cat, LivingCreature, Person } from './Actors.ts';
 import { Ambience } from './Ambience.ts';
 import type { BattleData } from './BattleScene.ts';
@@ -143,6 +145,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private buffered: (() => void) | undefined;
   /** True while a dialogue or battle has control. */
   private busy = false;
+  /** Which duel with a rule this is, and who of your party went in. The others are watching. */
+  private trial: { keeper: RematchId; chosen: readonly number[] } | undefined;
   /** Whom you are fighting a duel with. */
   private rival: ChallengerId | undefined;
   /** The legend you are facing. */
@@ -1130,6 +1134,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.talkingTo = undefined;
     if (then === 'more') await this.talk(npc);
     if (then === 'duel' && isChallenger(npc)) await this.duel(npc);
+    if (then === 'rematch' && hasRematch(npc)) await this.rematch(npc);
     if (then === 'beast' && isBeast(npc)) await this.faceBeast(npc);
   }
 
@@ -1168,6 +1173,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     switch (then) {
       case 'more':
       case 'beast':
+      case 'rematch':
       case 'duel': return then;
       case 'sootkitJoins': await this.join(createCreature(SOOTKIT.species, SOOTKIT.level, 'company', SOOTKIT.gifts)); break;
       case 'shop': await this.menus.openShop(); break;
@@ -1214,6 +1220,24 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     return this.startBattle(first!, { foe: challenger(rival).foe, reserve, modifiers: { ...modifiers, xpRate: modifiers.xpRate * lesson } });
   }
 
+  /** Three against three, and by their rules. You choose who goes in, and then they bring somebody of the same size. */
+  private async rematch(keeper: RematchId): Promise<void> {
+    let chosen: number[] | undefined;
+    await this.pause(async () => {
+      chosen = await chooseThree(this.ui, this.session.party);
+    });
+    if (!chosen) return;
+    const { party, flags } = this.session;
+    const three = chosen.map((index) => party[index]!);
+    const awe = aweOf(keeper, three);
+    if (awe) await this.ui.say('', [t().legends.awe(awe * AWE)]);
+    this.trial = { keeper, chosen };
+    const [first, ...reserve] = rematchTeam(keeper, three);
+    const { modifiers } = this;
+    const lesson = flags[bested(keeper)] ? 1 : FIRST_DUEL;
+    return this.startBattle(first!, { foe: 'rival', maneuver: rematch(keeper).maneuver, reserve, modifiers: { ...modifiers, xpRate: modifiers.xpRate * lesson } }, undefined, undefined, three);
+  }
+
   /** It comes alone, and under its own sky. Whoever wins, it will be there again, until it is with you. */
   private faceBeast(id: BeastId): Promise<void> {
     this.beast = id;
@@ -1239,6 +1263,19 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.buildWorld(this.cat.cell);
     await this.ui.say('', [this.describe(prize), ...(isKeeper ? [t().wonders.bridge] : [])]);
     if (rival === 'tollwether') await this.showCard(t().story.chapterThreeEnd);
+  }
+
+  /** Same here: paid once. Nothing in the world changes, because nobody was in anybody's way. */
+  private async winRematch(keeper: RematchId): Promise<void> {
+    const flag = bested(keeper);
+    if (this.session.flags[flag]) return;
+    const { prize } = rematch(keeper);
+    this.talkingTo = keeper;
+    await this.ui.say(speaker(keeper), t().challenges.keepers[keeper].beaten, this.faceOf(keeper));
+    this.talkingTo = undefined;
+    this.session.flags[flag] = true;
+    this.collect(prize);
+    await this.ui.say('', [this.describe(prize)]);
   }
 
   collect({ points = 0, nails = 0, vows = {}, items = {} }: Partial<Prize>): void {
@@ -1456,12 +1493,12 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
 
   // ---------------------------------------------------------------- battles
 
-  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve' | 'modifiers'>>, sky?: Sky, previous?: Status): Promise<void> {
+  private async startBattle(wild: Creature, how: Pick<BattleSetup, 'foe'> & Partial<Pick<BattleSetup, 'reserve' | 'modifiers' | 'maneuver'>>, sky?: Sky, previous?: Status, team: readonly Creature[] = this.session.party): Promise<void> {
     this.busy = true;
     this.route = [];
     this.marker.setVisible(true).setPosition(this.player.x, this.player.y - 21).setDepth(this.player.depth + 1);
     // The battle waits for these two. Until the curtain is down, that costs nothing.
-    const first = this.session.party.find(({ hp }) => hp > 0);
+    const first = team.find(({ hp }) => hp > 0);
     void prepareIllustrationActions([wild.species, ...(first ? [first.species] : [])]);
     warmIllustrations((how.reserve ?? []).map(({ species }) => species));
     await this.wait(420);
@@ -1480,9 +1517,9 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       vows: this.session.vows,
       items: this.session.items,
     };
-    const { party, flags, map } = this.session;
+    const { flags, map } = this.session;
     const data: BattleData = {
-      party,
+      party: [...team],
       wild,
       setup,
       history,
@@ -1499,16 +1536,19 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     // Keys released during the battle never told this scene, so forget them all.
     this.input.keyboard?.resetKeys();
     const places = placesIn(this.session.flags);
-    this.session.party = result.party.slice(0, places);
+    const { trial } = this;
+    this.trial = undefined;
+    const everybody = trial ? backTogether(this.session.party, trial.chosen, result.party) : result.party;
+    this.session.party = everybody.slice(0, places);
     this.session.vows = result.vows;
     this.session.items = result.items;
     this.session.nails += result.nails;
-    const sentHome = result.party.slice(places);
+    const sentHome = everybody.slice(places);
     this.session.lodge.push(...sentHome);
     const { rival, beast: legend } = this;
     this.rival = this.beast = undefined;
     // A duel has its own prize. Practice pays in experience, or the quickest way to learn anything would be to beat Wilmot forty times.
-    if (!rival && (result.phase === 'won' || result.phase === 'recruited')) {
+    if (!rival && !trial && (result.phase === 'won' || result.phase === 'recruited')) {
       const isNew = result.phase === 'recruited' && !this.session.met.includes(result.wild.species);
       this.session.skills = afterFight(this.session.skills, isNew);
     }
@@ -1529,6 +1569,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     const joinedUs = result.phase === 'recruited' ? result.party.at(-1) : undefined;
     return this.pause(async () => {
       if (rival && result.phase === 'won') await this.winDuel(rival);
+      if (trial && result.phase === 'won') await this.winRematch(trial.keeper);
       if (legend && result.phase === 'won') await this.ui.say('', t().legends.beasts[legend].stays);
       if (legend && joinedUs) await this.ui.say('', t().legends.beasts[legend].joined);
       if (joinedUs?.species === LEGENDARY.species) await this.ui.say('', t().story.legendaryJoined);

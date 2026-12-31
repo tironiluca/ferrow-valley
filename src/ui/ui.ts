@@ -1396,6 +1396,7 @@ export class Ui {
     plate.append(gradeBadge(side === 'ally' ? gradeOf(creature) : undefined));
     plate.dataset.max = String(statsOf(creature).hp);
     plate.dataset.species = creature.species;
+    delete plate.dataset.says;
     plate.hidden = false;
     this.setHp(side, creature.hp);
   }
@@ -1405,7 +1406,7 @@ export class Ui {
     const max = Number(plate.dataset.max);
     setBar(plate.querySelector('.bar')!, hp, max);
     // Only your own side gets a number. How the other one is doing, you have to see: that is what sizing somebody up means.
-    const element = t().elements[SPECIES[plate.dataset.species as SpeciesId].element];
+    const element = plate.dataset.says ?? t().elements[SPECIES[plate.dataset.species as SpeciesId].element];
     plate.querySelector('small')!.textContent = side === 'wild' ? element : `${element}, ${t().common.hp(hp, max)}`;
   }
 
@@ -1436,6 +1437,20 @@ export class Ui {
     const hint = plate.querySelector('.hint') ?? el('small', 'hint');
     hint.textContent = text;
     (plate.querySelector('.collection-status') ?? plate.querySelector('small:not(.hint)')!).after(hint);
+  }
+
+  /** What the other side is up to, in the few fights that are about that. `says`: what it wants you to think it is. */
+  showThreat(text: string | undefined, sign = '', says?: string): void {
+    const plate = this.plates.wild;
+    plate.querySelector('.threat')?.remove();
+    if (says) plate.dataset.says = says;
+    else delete plate.dataset.says;
+    plate.querySelector('small:not(.hint)')!.textContent = says ?? t().elements[SPECIES[plate.dataset.species as SpeciesId].element];
+    if (!text) return;
+    const row = el('p', 'threat', text);
+    row.style.setProperty('--sign', `path('${sign}')`);
+    // Right under the health bar. On a small screen the menu covers the rest of the card, and this is what you'd miss.
+    plate.querySelector('small')!.after(row);
   }
 
   hideBattle(): void {

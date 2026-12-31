@@ -19,7 +19,7 @@ import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 24;
+  version: 25;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -88,7 +88,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 24,
+    version: 25,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -338,6 +338,8 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
     const noa = ['knockHeard', 'metNoa', 'boatSeen', 'nailsSeen', 'boltSeen', 'boltOut', 'frontUp', 'noaReady', 'boatOut', 'shedBuilds', 'shedOpens', 'hildAsked'];
     return { ...save, version: 24, shed: { no: [], yes: null }, flags: { ...save.flags, ...Object.fromEntries(noa.map((flag) => [flag, false])) } };
   },
+  // Until version 24 a keeper only had one duel in them.
+  24: (save) => ({ ...save, version: 25, flags: { ...save.flags, bestedSphinx: false, bestedLabyrinth: false, bestedCyclops: false } }),
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

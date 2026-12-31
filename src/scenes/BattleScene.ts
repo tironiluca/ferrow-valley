@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import { BATTLERS } from '../art/battlers.ts';
 import { hasIllustration, prepareIllustrationActions } from '../art/illustrations.ts';
 import { AURA_SCALE, DETAIL, PAD } from '../art/sculpt.ts';
+import { omenOf } from '../art/omens.ts';
 import { aura, battler, clearStage, cutIn, feetOf, itemPicture, look, texture } from '../art/textures.ts';
 import { activeOf, canDo, forecast, isDuel, isOver, isQuicker, MAX_SPEND, savesUp, startBattle, step, vowOdds, type BattleAction, type BattleEvent, type BattleSetup, type BattleState, type Side } from '../core/battle.ts';
 import { appeal, effectiveness, respect, softSpot, statsOf } from '../core/formulas.ts';
 import { evenGifts, gradeOf, type Grade } from '../core/gifts.ts';
+import { elementNow, GUARD_FOOTING, GUARD_TURNS, RIDDLE_TURNS, verdict, type Maneuver, type ManeuverEvent } from '../core/maneuvers.ts';
 import { movesOf } from '../core/moves.ts';
 import { pick } from '../core/rng.ts';
 import { ITEMS, type Creature, type Move, type ItemId, type SpeciesId, type Stats, type VowKind, type Want } from '../core/types.ts';
@@ -72,6 +74,13 @@ export class BattleScene extends Phaser.Scene {
   private readonly ui: Ui;
   private state!: BattleState;
   private tell = '';
+  /** The last thing the other side did, in a few words. Only where it matters. */
+  private was = '';
+  /** The board next to somebody who is up to something, and whether they have backed up. */
+  private omen: Phaser.GameObjects.Image | undefined;
+  private backedUp = false;
+  /** Where the other one stands when it isn't up to anything. */
+  private stand = { x: 0, y: 0 };
   private lessons!: Record<Lesson, boolean>;
   private onLesson!: BattleData['onLesson'];
   private history!: BattleData['history'];
@@ -103,6 +112,9 @@ export class BattleScene extends Phaser.Scene {
     this.ready = false;
     this.idleBase = undefined;
     this.living = {};
+    this.omen = undefined;
+    this.backedUp = false;
+    this.was = '';
     this.lessons = { ...data.lessons };
     this.onLesson = data.onLesson;
     this.history = data.history;
@@ -276,6 +288,7 @@ export class BattleScene extends Phaser.Scene {
       const { state, events } = step(this.state, await this.breatheWhileChoosing(), Math.random);
       for (const event of events) await this.play(event, state);
       this.state = state;
+      this.was = this.lastDeed(events);
       this.sizeUp();
       this.ui.showGlory(state.glory);
       // Teach a mechanic when it first becomes useful, not in a wall of text at the start.
@@ -299,7 +312,70 @@ export class BattleScene extends Phaser.Scene {
   private sizeUp(): void {
     if (isOver(this.state)) return;
     const text = t().battle;
-    this.ui.showHint(`${text.softSpot(softSpot(this.state.wild))}\n${text.quicker(isQuicker(this.state))}`);
+    const { maneuver } = this.state;
+    // Behind a guard there is one open side, and it is the only one worth mentioning.
+    const soft = maneuver?.kind === 'guard' ? [] : [text.softSpot(softSpot(this.state.wild))];
+    this.ui.showHint([...soft, text.quicker(isQuicker(this.state))].join('\n'));
+    this.warn(maneuver);
+  }
+
+  /** On the card in words, and next to the creature as a picture. The one doesn't say anything that the other keeps quiet about. */
+  private warn(maneuver: Maneuver | undefined): void {
+    if (!maneuver) return;
+    const { card, maybe } = t().challenges;
+    const shows = maneuver.kind === 'riddle' ? maneuver.shows : undefined;
+    const text = maneuver.kind === 'charge' ? card.charge(maneuver.ready, maneuver.footing) : maneuver.kind === 'guard' ? card.guard(maneuver.closed, maneuver.turns) : card.riddle(shows && t().elements[shows], maneuver.turns);
+    const omen = omenOf(maneuver);
+    this.ui.showThreat(text, omen?.sign ?? WAITING, shows && maybe(t().elements[shows]));
+    this.hold(omen && look.omen(this, omen));
+    this.backedUp = maneuver.kind === 'charge' && maneuver.ready;
+    this.place();
+  }
+
+  private hold(board: string | undefined): void {
+    if (this.omen?.texture.key === board) return;
+    this.omen?.destroy();
+    this.omen = board ? this.add.image(0, 0, board) : undefined;
+    this.place();
+    if (!this.omen || calm()) return;
+    const { scale } = this.omen;
+    this.tweens.add({ targets: this.omen.setScale(0), scale, duration: 260, ease: 'Back.out' });
+  }
+
+  /** The board goes where there is room for it: in front of them, at the height of their head. */
+  private place(): void {
+    if (!this.state.maneuver) return;
+    const { wild } = this.sprites;
+    const { x, y } = this.stand;
+    // A few steps back, and the head goes down. This is news, so it is there without any movement as well.
+    wild.setPosition(x + (this.backedUp ? wild.displayWidth * 0.07 : 0), y).setAngle(this.backedUp ? -8 : 0);
+    this.shadows.wild.setX(wild.x);
+    if (!this.omen) return;
+    const { width } = pageSize(this);
+    const size = Math.max(40, Math.min(68, width * 0.075));
+    const { width: broad, height: tall } = this.spot('wild');
+    const top = width <= 560 ? this.ui.cardsEnd + 4 : 8;
+    this.omen.setDisplaySize(size, size).setPosition(Math.max(size / 2 + 4, x - broad / 2 - size * 0.3), Math.max(top + size / 2, y - tall * 0.86));
+  }
+
+  /** The last thing that happened over there. What it has started since is in the other half of the sentence. */
+  private lastDeed(events: readonly BattleEvent[]): string {
+    if (!this.state.maneuver) return '';
+    const { was, used } = t().challenges;
+    // Its new element is what comes next, so that one is in the other sentence.
+    const deed = events.findLast((event) => event.type in was && event.type !== 'asks');
+    if (deed) return was[deed.type as ManeuverEvent['type']];
+    const hit = events.findLast((event) => event.type === 'attack' && event.side === 'wild');
+    return hit?.type === 'attack' ? used(t().moves[hit.move.id]) : '';
+  }
+
+  /** Two lines above the menu: what it has just done, and what it is about to do. */
+  private situation(): string {
+    const { maneuver } = this.state;
+    if (!maneuver) return this.tell;
+    const { just, next, now, comes } = t().challenges;
+    const coming = maneuver.kind === 'charge' ? comes.charge(maneuver.ready, maneuver.footing) : maneuver.kind === 'guard' ? comes.guard(maneuver.closed, maneuver.turns, GUARD_FOOTING) : comes.riddle(maneuver.shows && t().elements[maneuver.shows], maneuver.turns);
+    return [...(this.was ? [just(this.was)] : []), (omenOf(maneuver) && maneuver.kind !== 'charge' ? now : next)(coming)].join('\n');
   }
 
   /** How it behaves gives away what it wants. Creatures bound by a pact give nothing away. */
@@ -345,7 +421,7 @@ export class BattleScene extends Phaser.Scene {
     const menu = this.mainMenu();
     let focus = 0;
     for (;;) {
-      const topic = await this.ui.choose<Topic | number>([this.tell, ...this.stillOn()].join(' '), menu, { columns: menu.length, focus, crew: this.crew(this.state.active) });
+      const topic = await this.ui.choose<Topic | number>([this.situation(), ...this.stillOn()].join(' '), menu, { columns: menu.length, focus, crew: this.crew(this.state.active) });
       const action = typeof topic === 'number' ? await this.lookAt(topic) : await this.askAbout(topic);
       if (action) return action;
       // Changed your mind: back to the button you came from.
@@ -421,7 +497,8 @@ export class BattleScene extends Phaser.Scene {
   private async askMove(): Promise<BattleAction | undefined> {
     const { state } = this;
     const text = t().battle;
-    const target = SPECIES[state.wild.species].element;
+    const target = elementNow(state);
+    const { tags } = t().challenges;
     const purse: Purse = { held: state.glory, spend: 0 };
     const moves = movesOf(activeOf(state));
     const index = await this.ui.choose<number | undefined>(text.whichMove, [
@@ -432,7 +509,9 @@ export class BattleScene extends Phaser.Scene {
           detail: (glory: number) => {
             const { damage, chance } = forecast(state, move, glory);
             const expected = move.power > 0 ? text.expect(move.by, damage, chance) : '';
-            return [expected, factor > 1 ? text.strongHere : factor < 1 ? text.weakHere : '', move.effect && t().effect(move.effect)].filter(Boolean).join(', ');
+            const said = verdict(state, move, glory);
+            const tag = said === 'answers' ? tags[state.maneuver!.kind] : said ? tags[said] : '';
+            return [expected, tag, factor > 1 ? text.strongHere : factor < 1 ? text.weakHere : '', move.effect && t().effect(move.effect)].filter(Boolean).join(', ');
           },
           element: move.element,
           noGlory: !canDo({ ...state, glory: MAX_SPEND }, { type: 'move', index: value, glory: 1 }),
@@ -517,6 +596,7 @@ export class BattleScene extends Phaser.Scene {
   /** `next` is the state after the whole turn. HP on the way there comes from the events. */
   private async play(event: BattleEvent, next: BattleState): Promise<void> {
     const text = t().battle;
+    const { says } = t().challenges;
     const who = (side: Side) => (side === 'wild' ? text.who(this.foe, true) : text.who(activeOf(next).species, false));
 
     switch (event.type) {
@@ -590,7 +670,8 @@ export class BattleScene extends Phaser.Scene {
         return this.ui.announce(text.digsIn(who(event.side)));
       case 'foeGlory':
         this.ui.showFoeGlory(event.held);
-        if (event.held === MAX_SPEND && !isOver(next)) await this.ui.announce(text.savedUp);
+        // Where a plan is behind it, the plan has been announced already.
+        if (event.held === MAX_SPEND && !isOver(next) && (!next.maneuver || next.maneuver.kind === 'guard')) await this.ui.announce(text.savedUp);
         return;
       case 'mark':
         void this.magic((s) => s.aim(this.spot(event.target), 'ember'));
@@ -603,6 +684,11 @@ export class BattleScene extends Phaser.Scene {
         void this.magic((s) => s.daze(this.spot(event.target), 'dusk'));
         return this.ui.announce(text.jinxed(who(event.target)));
       case 'faint':
+        // Whoever is out of it isn't up to anything any more.
+        if (event.side === 'wild' && next.maneuver) {
+          this.hold(undefined);
+          this.ui.showThreat(undefined);
+        }
         await this.tween({ targets: [this.sprites[event.side], this.shadows[event.side]], alpha: 0, scaleY: 0, duration: 320 });
         if (event.side === 'ally') return this.ui.announce(text.allyFaints(who('ally')));
         return this.ui.announce(next.foe === 'pact' ? text.backInLine(who('wild')) : next.foe === 'rival' ? text.concedes(who('wild')) : text.wildFaints(who('wild')));
@@ -614,6 +700,7 @@ export class BattleScene extends Phaser.Scene {
         this.dress('wild', event.creature);
         this.ui.showPlate('wild', event.creature, this.history[event.creature.species]);
         this.ui.showFoeGlory(next.foeGlory);
+        this.state = { ...this.state, ...(next.maneuver && { maneuver: next.maneuver }) };
         this.sizeUp();
         this.layout();
         await this.blink();
@@ -650,6 +737,38 @@ export class BattleScene extends Phaser.Scene {
         return;
       case 'fled':
         return this.ui.announce(text.fled);
+
+      // What the other side is up to. The board and the card change first, and then somebody says it.
+      case 'backsUp':
+        this.warn({ kind: 'charge', ready: true, footing: event.needs });
+        void this.magic((s) => s.charge(this.spot('wild'), 'stone', 3));
+        return this.ui.announce(says.backsUp(who('wild')));
+      case 'charges':
+        this.warn({ kind: 'charge', ready: false, footing: 0 });
+        return this.ui.announce(says.charges(who('wild')));
+      case 'stumbles':
+        this.warn({ kind: 'charge', ready: false, footing: 0 });
+        void this.magic((s) => s.daze(this.spot('wild'), 'stone'));
+        await this.tween({ targets: this.sprites.wild, angle: 9, scaleY: '*=0.9', duration: calm() ? 1 : 140, yoyo: true });
+        return this.ui.announce(says.stumbles(who('wild')));
+      case 'bounces':
+        void this.magic((s) => s.shield(this.spot('wild'), 'iron'));
+        return this.ui.announce(says.bounces(who('wild')));
+      case 'turns':
+        this.warn({ kind: 'guard', closed: event.closed, turns: GUARD_TURNS });
+        void this.magic((s) => s.shield(this.spot('wild'), 'iron'));
+        return this.ui.announce(says.turns(who('wild'), event.closed, !!event.pushed));
+      case 'asks':
+        this.warn({ kind: 'riddle', shows: event.element, turns: RIDDLE_TURNS });
+        void this.magic((s) => s.charge(this.spot('wild'), event.element, 3));
+        return this.ui.announce(says.asks(who('wild'), t().elements[event.element]));
+      case 'solved':
+        this.warn({ kind: 'riddle', turns: 1 });
+        void this.magic((s) => s.aim(this.spot('wild'), event.element));
+        return this.ui.announce(says.solved(who('wild')));
+      case 'unsolved':
+        this.warn({ kind: 'riddle', turns: 1 });
+        return this.ui.announce(says.unsolved(who('wild')));
     }
   }
 
@@ -859,6 +978,7 @@ export class BattleScene extends Phaser.Scene {
       spots.wild.x = Math.min(width - wildHalf - 4, spots.wild.x + over - aside);
     }
     this.backdrop.layout();
+    this.stand = spots.wild;
     for (const side of SIDES) {
       const { x, y } = spots[side];
       const own = units(side);
@@ -867,9 +987,13 @@ export class BattleScene extends Phaser.Scene {
       this.shadows[side].setPosition(x, y).setDisplaySize(across * 0.92, own * 15).setAlpha(0.55);
       this.backdrop.patches[side].setPosition(x, y).setDisplaySize(across * 1.7, own * 34);
     }
+    this.place();
     if (this.idleBase) this.rememberIdle();
   }
 }
+
+/** Three dots, for when there is nothing to do yet but wait and see. */
+const WAITING = 'M0 6h4v4H0zM6 6h4v4H6zM12 6h4v4h-4z';
 
 /** From the feet to the highest ear, in units of the drawing. Up to `USUAL`, nobody has ever needed a layout of their own. */
 const heightOf = ({ displayOriginY }: Phaser.GameObjects.Image): number => displayOriginY / DETAIL - PAD;

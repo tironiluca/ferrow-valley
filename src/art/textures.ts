@@ -11,6 +11,7 @@ import { BLINK_FRAME, canBlink, livingFrame, MOTION_POSES, motionKind } from './
 import { actionPicture, type ActionPose } from './creatureActions.ts';
 import { BUSHES, draw, PROPS, SCROLLS, snowed, TREES, type Drawing, type Prop, type Tuft } from './figures.ts';
 import { good } from './goods.ts';
+import { paintOmen, type Omen } from './omens.ts';
 import { hasIllustration, illustrationCanvas, illustrationEyes, illustrationPicture, isSharp, loadIllustration } from './illustrations.ts';
 import { bust, cat, catBust, SHEET, standing, type CatPose, type Pose } from './folk.ts';
 import { landOf } from './land.ts';
@@ -69,6 +70,7 @@ export const look = {
   creature: (scene: Phaser.Scene, species: SpeciesId) => hang(scene, `creature/${species}`, () => stamp(species)),
   prop: (scene: Phaser.Scene, name: Prop, snowy = false) => once(scene, `prop/${name}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(PROPS[name]) : PROPS[name])),
   item: (scene: Phaser.Scene, item: ItemId) => hang(scene, `item/${item}`, () => itemPicture(item)),
+  omen: (scene: Phaser.Scene, omen: Omen) => hang(scene, `omen/${omen.shape}/${omen.sign}`, () => paintOmen(omen)),
   scroll: (scene: Phaser.Scene, name: keyof typeof SCROLLS) => once(scene, `scroll/${name}`, () => draw(SCROLLS[name])),
   tree: (scene: Phaser.Scene, variant: number) => once(scene, `tree/${variant}`, () => draw(TREES[variant]!)),
   bush: (scene: Phaser.Scene, variant: number, snowy = false) => once(scene, `bush/${variant}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(BUSHES[variant]!) : BUSHES[variant]!)),

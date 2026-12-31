@@ -329,6 +329,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .plate .collection-status.unknown { color: #ffdfa0; }
 .plate .hint { display: block; margin-top: 3px; white-space: pre-line; }
 .plate.wild { left: 4%; top: 6%; }
+/* What is coming. Light on dark like a road sign, with a shape in front, so nobody needs the colour. */
+.plate .threat { position: relative; margin: 7px -6px 0; padding: 4px 8px 5px 33px; border-radius: 7px; background: #140f2ae6; box-shadow: inset 0 0 0 2px #ffe08a; color: #fff3d0; font-size: var(--note); font-weight: 700; line-height: 1.2; white-space: pre-line; }
+.plate .threat::before { content: ''; position: absolute; left: 9px; top: calc(50% - 8px); width: 16px; height: 16px; background: #ffe08a; clip-path: var(--sign); }
 .plate .saved { display: flex; gap: 4px; margin-top: 5px; }
 .plate .saved i { width: 21px; height: 21px; }
 /* Always just above the menu, however many lines its text needs. */
@@ -826,6 +829,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 /* The smallest phones there are. The crown makes room for the grade. */
 @media (max-width: 340px) {
   .plate .crest { right: 6px; padding: 2px 8px 2px 6px; font-size: 12px; letter-spacing: 0.02em; }
+  .choices .element { padding-right: 5px; }
 }
 
 /* Saves. One line each, or you'd have to read them twice to know which is which. */

@@ -1,6 +1,7 @@
 import { miniature } from '../art/atlas.ts';
 import { itemPicture, personFace, pagePortrait, scrollPicture, stamp } from '../art/textures.ts';
 import { MAX_SPEND } from '../core/battle.ts';
+import { CLOSED, FOOTING, GUARD_FOOTING, GUARD_TURNS, RIDDLE_TURNS } from '../core/maneuvers.ts';
 import { awake, bestOf, changeOf, createCreature, evolve, FITS, GLORY_PERSUASION, MAX_LEVEL, peakOf, promiseOf, statsOf, strengthOf, usualStrength } from '../core/formulas.ts';
 import { leapChances, leapsAt, leapsOf, LESSONS_FOR_A_LEAP, MOST_TRAINING, teaches, TRAINING, untrained } from '../core/practice.ts';
 import { MOST, evenGifts, gradeOf, GRADES, powerOf, type Grade } from '../core/gifts.ts';
@@ -369,6 +370,7 @@ export class Menus {
     const { guide, battle, offers, vows, stats, items, info } = t();
     const { wildlife, what, how, helps, rest, fight, growing, shine } = guide;
     const { guide: legend } = t().legends;
+    const { guide: rules } = t().challenges;
     const beasts = BEAST_IDS.map(totalOf);
     const thing = (id: ItemId) => ({ name: items[id].name, text: `${items[id].detail}.`, picture: () => itemPicture(id) });
     return this.ui.guide(guide.title, [
@@ -397,6 +399,16 @@ export class Menus {
         rows: [{ name: rest.kettle.name, text: rest.kettle.text(KETTLE_TEA) }, ...FOOD.map(thing)],
       },
       { title: fight.title, rows: (['attack', 'talk', 'items', 'switch', 'run'] as const).map((id) => ({ name: battle[id], text: fight[id] })) },
+      {
+        title: rules.title,
+        about: rules.about,
+        rows: [
+          { name: rules.push.name, text: rules.push.text(MAX_SPEND) },
+          { name: rules.charge.name, text: rules.charge.text(FOOTING, MAX_SPEND) },
+          { name: rules.guard.name, text: rules.guard.text(CLOSED * 100, GUARD_FOOTING, GUARD_TURNS) },
+          { name: rules.riddle.name, text: rules.riddle.text(RIDDLE_TURNS) },
+        ],
+      },
       {
         title: growing.title,
         about: growing.about,
