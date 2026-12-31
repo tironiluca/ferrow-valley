@@ -28,7 +28,7 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | | #24 | `feature/peaceful-encounters` | Done (PR #43), see [peaceful encounters](PEACEFUL_ENCOUNTERS.md) |
 | 7. One of each, to try out | #15 | `feature/last-lantern` | Optional pilot ready for review, see [The Last Lantern](LAST_LANTERN.md) |
 | | #26 | `feature/guild-commission` | Optional pilot ready for review, see [the first commission](GUILD_COMMISSION.md) |
-| | #28 | | After a playtest |
+| | #28 | `feature/tactical-challenges` | Optional pilot ready for review, see [duels with a rule](TACTICAL_CHALLENGES.md). Built before the playtest that rule 3 asks for: it is three fights that nobody has to find, and it can be taken out again |
 | 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
 | A living valley | no issue, asked for directly | `feature/weather-and-daylight` | Done, see [the notes](VISUAL_POLISH.md#day-night-sun-clouds-rain-and-fog) |
 | Alongside | #2, #3, #6 | | Needs players |

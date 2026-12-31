@@ -56,7 +56,7 @@ Gameplay captures from the illustrated edition, using staged example save states
 - **Fall over with dignity.** The last way up is over the ice. You don't choose where you go, only in which direction, and what stops you is up to you.
 - **Go down, and come back up.** Every epic has a trip to the underworld. This one has a ferrywoman, a man with a boulder who is nearly there, and four kinds of puzzles that are longer than everything upstairs. There is a button that takes back a step.
 - **Twenty-three challengers.** Other chosen ones, creatures with something to prove, and the keepers of the Ten Labours, from the Oracle to the
-  Burden of Atlas. They think before they move.
+  Burden of Atlas. They think before they move. Three of them have a second duel, with a rule of its own.
 - **Secrets.** There are some. That is all this file has to say about it.
 - **See how far you are.** A waterfall chart of your whole legend, and ten ledges to tick off.
 - **A story with an ending.** Seven chapters, four seasons, and a last battle without an enemy.
@@ -115,6 +115,7 @@ npm run dev       # play at http://localhost:5173
 npm test          # rules, map, story and balance
 npm run progression # compare the late XP curve and uneven-party catch-up
 npm run balance   # simulate thousands of battles; try: npm run balance 5 6 steadyHand,earlyBird
+npm run challenges # the three duels with a rule: who wins if they read the card, and who if they don't
 npm run bestiary  # write docs/BESTIARY.md again, after you have changed a creature
 npm run bestiary:art # regenerate all creature portraits and stamps (ImageMagick with WebP support)
 npm run build     # for a server: dist/index.html, and dist/creatures with a drawing for everybody who can fight

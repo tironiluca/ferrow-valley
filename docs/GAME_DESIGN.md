@@ -97,6 +97,7 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 | System | How it works | Why it is there |
 | --- | --- | --- |
 | Challengers | Twenty-three people and creatures who want a duel. Each brings a team, says how big it is before you agree, and pays once. After that it is practice | Something to be good at |
+| Duels with a rule | Three keepers have a second duel, once you have their laurel. Three against three, as strong as you are. One backs up and charges, one is always shut on one side, one pretends to be another element. What comes next is on the card, and there is an answer to it. See [the notes](TACTICAL_CHALLENGES.md) | A fight you win by looking at it |
 | Rivals | They look for the best move, save up glory and spend it. Tobin's four never do | A better opponent isn't only a bigger number |
 | The one that stands alone | The Tollwether has nearly three times the usual HP, and fights all six of you | The numbers say who is in the wrong |
 | No tall grass ambushes | Up on the meadow, volunteers still come to you. Beyond the repaired bridge there are optional wildlife signs. | The rule you know, turned round |
@@ -157,7 +158,8 @@ whether asking creatures to join you is fun.
 - **View.** Both work. Recommendation: top-down. In isometric, buildings hide things, every building needs two
   painted walls, ready-made art is harder to find, and arrow keys point diagonally. Heights are another one: from above, a cliff
   can be a picture of a cliff, but from the corner the ledges of the waterfall have to be at different heights (`src/art/ledges.ts`).
-- **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn.
+- **Break.** The other half of Octopath's battle system: hit a weakness often enough and the enemy loses a turn. The run-up is a small piece
+  of it, in three optional duels: a hard enough hit spoils the plan, but never the turn. Would the rest of the valley be better for it?
 - **Path actions.** Octopath also gives every character a way to deal with townspeople. The wonders are half of that: creatures help with
   places now. What could they do for people?
 - **The gap below the fifth ledge.** The story ends around level 20 and has hardly any battles after chapter three, but the stairs go on to 96.
