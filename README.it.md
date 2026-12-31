@@ -41,6 +41,7 @@ Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che 
 - **Affronta una leggenda.** Un drago che ha lasciato andare il suo tesoro, un kraken che ha apparecchiato la tavola, la fine del mondo, che era puntuale, un’iguana che non ricorda perché ha inventato la scrittura e un cane con un giorno libero. Cinque bestie molto al di
   sopra di tutti gli altri, e un uccello con un'urna elettorale. Portano la corona, così nessuno potrà dire che non era stato avvisato.
 - **Nessuno è uguale a un altro.** Ognuno nasce con doti sue, con un grado da F a S+. Lo scopri solo quando si unisce a te, e poi cresce a modo suo.
+- **Esplora una valle viva.** Segui impronte, esplora tane e osserva increspature tra prati, boschi, campi, grotte, pendii e rive. Gli incontri sono facoltativi; le strade dei paesi e gli enigmi della storia restano sicuri.
 - **Porta una luce.** La strada di montagna è buia pesta. Viaggia con qualcuno che fa luce, e accendi i lampioni lungo la via.
 - **Guarda dietro le cose.** Diciotto tipi di oggetti, dal thermos di tè al fulmine di seconda mano, e ottantaquattro posti nella valle in cui qualcuno ne ha
   lasciato uno. Quelli sepolti li fiuta il tuo gatto.

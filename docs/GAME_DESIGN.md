@@ -99,7 +99,7 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 | Challengers | Twenty-three people and creatures who want a duel. Each brings a team, says how big it is before you agree, and pays once. After that it is practice | Something to be good at |
 | Rivals | They look for the best move, save up glory and spend it. Tobin's four never do | A better opponent isn't only a bigger number |
 | The one that stands alone | The Tollwether has nearly three times the usual HP, and fights all six of you | The numbers say who is in the wrong |
-| No tall grass | Up on the meadow, nobody is there to be found. They come to you | The rule you know, turned round |
+| No tall grass ambushes | Up on the meadow, volunteers still come to you. Beyond the repaired bridge there are optional wildlife signs. | The rule you know, turned round |
 | The Ten Labours | Ten ledges down a waterfall, level 15 to 96. Each keeper wants to see the laurel of the one before, and there is a puzzle between you and them: stones that hold once, boulders, stones that aren't there. You can start over whenever you like, and after the duel the bridge is back | A long road that you can see to the end of |
 | Progress | A waterfall chart: every bar starts where the one above it stopped. Pick a bar to see what is in it | "How far am I?" always has an answer |
 
@@ -167,3 +167,7 @@ The people and companion retain their distinctive designs, with more natural pro
 Creatures use quieter organic connections and matte pigment with preserved material distinctions, magical lighting and species silhouettes. Idle motion is subtle; battle and world balance are unchanged. Creature portraits flex tails, wings and foliage with five grounded poses and occasional natural blinks; animation atlases are temporary and do not affect turn playback. Sootkit, Weirling and Thatchling have individually refined organic silhouettes, without changing their identifying props. Healing and accepted vows use planted breaths and bows rather than celebratory jumps.
 
 <!-- bestiary-progress -->**107/107 species**<!-- /bestiary-progress --> are individually illustrated: nine complete, registered frames preserve their expressive faces, coherent anatomy and distinctive props through attacks, guards, recoil, grounded steps (swimming strokes for water-bound spirits and wing strokes for flying moths) and a blink. The [bestiary tracker](BESTIARY.md#illustration-progress-by-evolution-family) confirms every current evolution family and legendary creature is illustrated; the procedural fallback remains available for future additions. The approved art direction values distinctive designs rather than generic smoothing. These are presentation-only: the combat reducer and field rules are unchanged.
+
+### Wildlife beyond the grass
+
+Optional tracks, burrows and ripples let the player deliberately seek a creature on ordinary natural ground. See the [habitat and safety audit](WILDLIFE.md) for all maps, their encounter rules and their story gates.

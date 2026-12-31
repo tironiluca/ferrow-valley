@@ -21,8 +21,9 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | | #29, the way back | `feature/return-routes` | Done |
 | 4. Looking at it properly | #21 | `feature/tall-grass` | Done |
 | | #4 | `feature/accessibility` | Done, see [the findings](ACCESSIBILITY.md) |
-| 5. Room to build | #5 | `refactor/overworld-encounters-and-routing` | Ready for review (encounters and tap routing) |
-| 6. More creatures in more places | #22, #30, then #24 | | Planned |
+| 5. Room to build | #5 | `refactor/overworld-encounters-and-routing` | Done (PR #40) |
+| 6. More creatures in more places | #22 | `enhance/biome-wildlife` | Ready for review |
+| | #30, then #24 | | Planned |
 | 7. One of each, to try out | #15, #26, #28 | | After a playtest |
 | 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
 | Alongside | #2, #3, #6 | | Needs players |
