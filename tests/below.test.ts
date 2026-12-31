@@ -285,8 +285,9 @@ describe('what the first Ferrow said', () => {
 });
 
 it('a save from version 20 has everything down there still ahead of it, and loses nothing', () => {
-  const session = spring();
+  const { visited: _, ...session } = spring();
   const flags = Object.fromEntries(Object.entries(session.flags).filter(([flag]) => !/below|landing|mayBoard|hillC|topR|Weave|loom|lethe|river|^told|wallPut|threeH|firstFl|upAgain|lookedB|yourMove|adelaKnows|wayDown|Cerberest|replies/.test(flag)));
-  const now = migrate({ ...session, version: 20, flags });
-  expect(now).toEqual({ ...session, version: 21 });
+  const { visited, ...now } = migrate({ ...session, version: 20, flags })!;
+  expect(now).toEqual({ ...session, version: 22 });
+  expect(visited.filter((map) => MAPS[map].below || map === 'landing')).toEqual([]);
 });
