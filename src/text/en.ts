@@ -1119,8 +1119,9 @@ export const en = {
     lampBurning: ['It’s burning nicely. The moths are back already.'],
     lampLit: (id: SpeciesId) => `(${name(id)} climbs the post, sneezes, and the lamp is lit.)`,
     lampSafe: '(In the light, nobody jumps out at you. They like to see who is coming.)',
-    /** Four posts in a village that never gets dark. They were lit every evening all the same, because of the look of it. */
+    /** Four posts in a village where nobody has ever been lost in the dark. They were lit every evening all the same, because of the look of it. */
     lampByDay: '(It’s broad daylight, so it makes no difference at all. It looks a lot better.)',
+    lampAtNight: '(The whole street looks up. It had got used to the dark.)',
     lampLast: (kind: VowKind) => `(That was the last one. Somebody has been keeping something for whoever did this: one ${vows[kind].toLowerCase()}.)`,
     lampFound: (kind: VowKind) => `(Somebody dropped something here in the dark: one ${vows[kind].toLowerCase()}.)`,
     tooDark: ['(You can’t see your own boots. Your squire isn’t moving either.)', '(You need somebody who glows.)'],

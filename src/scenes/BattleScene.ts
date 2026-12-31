@@ -15,6 +15,7 @@ import { t } from '../text/index.ts';
 import type { Sky } from '../data/map.ts';
 import type { Status } from '../core/search.ts';
 import type { Gain, Icon, Option, VowTray, Purse, Ui } from '../ui/ui.ts';
+import type { Air } from '../core/air.ts';
 import { isBeast, type LegendId } from '../data/legends.ts';
 import { gestureOf, UP_CLOSE } from '../data/strikes.ts';
 import { Backdrop } from './Backdrop.ts';
@@ -29,6 +30,8 @@ export interface BattleData {
   wild: Creature;
   setup: BattleSetup;
   sky: Sky;
+  /** What the weather was like out there. A legend brings its own. */
+  air?: Air;
   history: Partial<Record<SpeciesId, Status>>;
   lessons: Record<Lesson, boolean>;
   onLesson: (lesson: Lesson) => void;
@@ -120,7 +123,7 @@ export class BattleScene extends Phaser.Scene {
     await prepareIllustrationActions([this.state.wild.species, activeOf(this.state).species]);
     if (epoch !== this.stageEpoch) return;
     usePageSize(this);
-    this.backdrop = new Backdrop(this, data.sky);
+    this.backdrop = new Backdrop(this, data.sky, data.air);
     this.strikes = new Strikes(this);
     const shadow = () => this.add.image(0, 0, texture.bigShadow).setTint(0x142038);
     this.shadows = { wild: shadow(), ally: shadow() };

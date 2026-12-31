@@ -70,6 +70,35 @@ region and season as the map is built; indoor rooms remain clear and night never
 Implementation: `src/scenes/atmosphere.ts`, `src/scenes/Ambience.ts`, `src/scenes/Backdrop.ts`, with tests in
 `tests/atmosphere.test.ts`.
 
+### Day, night, sun, clouds, rain and fog
+
+On top of the region there is a sky that changes. A day in the valley lasts 24 minutes, one minute an hour, with about
+nine hours of night. The weather changes every five hours, and takes half an hour to do it: mostly sun, sometimes
+clouds, rain or fog, never the same grey thing twice in a row, and fog mainly in the morning. Where it is winter, rain
+falls as snow. All of it is worked out from the clock on the wall, so there is nothing to save.
+
+**It is only something to look at.** Encounters, light radius and paths don't know that it exists. These places are left out:
+
+| Where | What it looks like | Why |
+| --- | --- | --- |
+| Indoors, caves, below, the Unlit Road | as before | On the road the darkness is a rule, and nothing else may look like it |
+| Before the mill runs | a fair morning | It is the first page of the book |
+| The rest of chapter one | weather, but no night | It all happens on one morning |
+| Tallow | weather, but no night | It is gloomy there all day long |
+| The dam, until it is mended | a fair day | The council meets by day, and the night after that has a light of its own |
+| Wherever a legend is waiting | a fair day | It wants to be seen, and its lines mention the sun |
+
+**Night multiplies, it doesn't cover.** `Daylight` is a small picture of the light, stretched over the view and multiplied
+with it: one colour for the sky, brighter around lamps, lanterns, kettles, the forge, front doors and whoever carries a light. A lamp takes
+the night away, so the grass under it is as green as at noon. A dark sheet with glows on top would turn everything
+grey first and yellow afterwards. Even the darkest night lets nearly half of the light through.
+
+A fight keeps the weather it started in, behind the creatures. Legends bring their own sky. With reduced motion there are no
+drops, flakes, rings or fireflies, and fog stands still; the light stays, because it says what time it is.
+
+Implementation: `src/core/air.ts` (clock and weather), `src/data/climate.ts` (which place has which sky),
+`src/scenes/Daylight.ts`, `src/scenes/Ambience.ts`, `src/scenes/Backdrop.ts`, with tests in `tests/air.test.ts`.
+
 ## 7. Opening the book
 
 A new game begins with a title cover in the Guild's ink and brass, a portrait of Lancelynx and the original call for
