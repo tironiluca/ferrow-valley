@@ -14,6 +14,7 @@ import { MAX_SPEND, MAX_GLORY, type Side } from '../core/battle.ts';
 import { MENDED, WALL, type Night, type Trouble } from '../core/night.ts';
 import type { Atlas, Line, Site, SiteId } from '../data/atlas.ts';
 import type { Notebook } from '../data/notebook.ts';
+import type { Way } from '../data/routes.ts';
 import type { Paper } from '../data/talks.ts';
 import { calm } from '../motion.ts';
 import { NPCS } from '../data/whereabouts.ts';
@@ -852,20 +853,26 @@ export class Ui {
     this.root.append(panel);
   }
 
-  /** Where you have been, on one sheet. Everything on it can be picked, with a finger or with the arrows. */
-  atlas({ sites, roads, river, frame }: Atlas, picture: (site: SiteId) => HTMLCanvasElement): Promise<void> {
+  /** Where you have been, on one sheet. Everything on it can be picked, with a finger or with the arrows. Says where you want to go, if you do. */
+  atlas({ sites, roads, river, frame }: Atlas, picture: (site: SiteId) => HTMLCanvasElement, ways: ReadonlyMap<SiteId, Way>): Promise<SiteId | undefined> {
     return new Promise((resolve) => {
       const text = t().atlas;
       const panel = el('div', 'panel menu wide atlas');
       const about = el('div', 'about');
       about.setAttribute('aria-live', 'polite');
       const close = el('button', 'back', t().common.back);
+      // Always in the same place, or you would have to go past other places to get to it.
+      const walk = el('button', 'walk', text.walk);
+      walk.hidden = true;
       const choices = el('div', 'choices');
-      choices.append(close);
-      close.addEventListener('click', () => {
+      choices.append(walk, close);
+      let picked: SiteId | undefined;
+      const leave = (to?: SiteId) => {
         panel.remove();
-        resolve();
-      });
+        resolve(to);
+      };
+      close.addEventListener('click', () => leave());
+      walk.addEventListener('click', () => leave(picked));
 
       const paper = el('div', 'vellum');
       paper.style.setProperty('--shape', String(frame.width / frame.height));
@@ -887,9 +894,12 @@ export class Ui {
       const buttons = new Map<SiteId, HTMLButtonElement>();
       const pick = (site: Site) => {
         for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === site.id));
+        picked = site.id;
+        const way = ways.get(site.id);
+        walk.hidden = !way?.open;
         const facts = [
           site.here && text.here, site.wakes && text.wakes, site.rooms.length > 0 && text.rooms(site.rooms.map((map) => t().places[map])),
-          site.lamps && text.lamps(site.lamps.lit, site.lamps.of),
+          site.lamps && text.lamps(site.lamps.lit, site.lamps.of), way?.open === false && text.refusals[way.why],
         ].filter((line) => typeof line === 'string');
         about.replaceChildren(el('h2', '', t().places[site.id]), ...(site.season ? [el('small', '', text.seasons[site.season])] : []), ...facts.map((line) => el('p', '', line)));
         if (site.folk.length + site.unseen === 0) return;
@@ -915,6 +925,8 @@ export class Ui {
           button.focus();
           pick(site);
           about.scrollIntoView({ block: 'nearest' });
+          // Pressing the same key again sets off.
+          if (!walk.hidden) walk.focus({ preventScroll: true });
         });
         buttons.set(site.id, button);
         paper.append(button);
