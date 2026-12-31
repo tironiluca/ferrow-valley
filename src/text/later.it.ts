@@ -1,6 +1,7 @@
 import type { SpeciesId } from '../core/types.ts';
 import { SPECIES } from '../data/creatures.ts';
 import type { Messages } from './en.ts';
+import { boat } from './boat.it.ts';
 
 /*
  * I capitoli dal quattro al sei, e il finale. Vale quello che c'è scritto in later.en.ts: la voce epica è per l'Eroe, e tace
@@ -307,6 +308,7 @@ export const later: Messages['later'] = {
   dam: {
     arrive: ['(La diga te l’eri immaginata più grande. Chi ci sta appoggiato contro te l’eri immaginato più piccolo.)'],
     crowd: {
+      noa: boat.dam,
       odda: ['Ho portato il pane. Non sapevo in quanti saremmo stati, e allora l’ho portato tutto.'],
       oldWeirling: ['(Il vecchio Weirling ha portato la cassetta degli attrezzi. Da giovedì non l’ha più posata.)'],
       pim: ['Per l’urna ho fatto un disegno. Ci siamo tutti. A un certo punto è finito il verde.'],

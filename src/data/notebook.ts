@@ -23,7 +23,7 @@ const holds = (when: When, s: StoryState): boolean => (typeof when === 'function
 
 /** What happened. It stays true, so it stays on the page. In the order in which it happens. */
 const HAPPENED = [
-  { call: 'introSeen', cart: 'tookCart', handbook: 'metOdda', mill: 'millRunning', gate: 'gateOpen' },
+  { call: 'introSeen', cart: 'tookCart', handbook: 'metOdda', mill: 'millRunning', gate: 'gateOpen', cake: 'hildAsked' },
   { josper: 'metJosper', tobin: 'beatTobin', half: 'sootkitAsked', torn: 'sootkitLeft', lamps: 'lampsThanked', prophecy: 'orderRead' },
   { mountain: ({ flags }) => flags.echoSeen && flags.highSeen, everybody: 'highSeen', bell: 'beatTollwether', labours: 'laboursSeen', window: 'beatAtlas' },
   { home: 'homeAgain', drain: 'millDrained', cellar: 'josperTold', shield: 'catLeft' },
@@ -46,6 +46,8 @@ const OPEN = {
   groove: { since: 'gorgeSeen', until: 'gorgeCrossed' },
   answers: { since: 'repliesTaken', until: (s) => shadesTold(s) === SHADES.length },
   back: { since: 'repliesTaken', until: 'upAgain' },
+  knocking: { since: (s) => s.flags.knockHeard || s.flags.metNoa, until: 'boltOut' },
+  asking: { since: 'boatOut', until: 'hildAsked' },
 } as const satisfies Record<string, { since: When; until: When }>;
 export type OpenId = keyof typeof OPEN;
 

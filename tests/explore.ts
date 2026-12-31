@@ -34,8 +34,11 @@ export const SEVENTH: readonly Flag[] = FLAGS.slice(FLAGS.indexOf('repliesTaken'
 export const NEW_PLACES: readonly Flag[] = [...SEVENTH, 'echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'beatNarcissus', 'millAsked', 'hiccupsGone', 'millDrained', 'beatCharybdis', 'gorgeSeen', 'gorgeCrossed', 'stepsFound',
   'befriendedStrawman', 'befriendedBarrel', 'befriendedEcho', 'befriendedSootkit', 'befriendedTollwether'];
 
+/** Noa's boat, from the damp plea to the cake. */
+export const NOAS: readonly Flag[] = ['knockHeard', 'metNoa', 'boatSeen', 'nailsSeen', 'boltSeen', 'boltOut', 'frontUp', 'noaReady', 'boatOut', 'shedBuilds', 'shedOpens', 'hildAsked'];
+
 /** Things that happen if you go looking for them. The story doesn't wait for any of these. */
-export const isAside = (flag: Flag): boolean => /^(heard|solved|joined|befriended)[A-Z]/.test(flag) || ['wallPutDown', 'adelaKnows', 'lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag);
+export const isAside = (flag: Flag): boolean => /^(heard|solved|joined|befriended)[A-Z]/.test(flag) || ['wallPutDown', 'adelaKnows', 'lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen', 'pebbleThrown', 'hiccupsGone', 'stepsFound'].includes(flag) || NOAS.includes(flag);
 
 /** Locks that have to be open by now, because you are already behind them. */
 export const openedBy = (flags: Flags): string[] => [...(flags.furtherSeen ? ['commons:2,8'] : []), ...(flags.inTallow ? ['road:13,12', 'road:15,13'] : [])];

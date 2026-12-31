@@ -124,6 +124,14 @@ six. It takes seven to ten hours, whoever is there, and the tests make sure that
 Boost and equippable skills are inspired by *Octopath Traveler*. Mechanics like these are free to learn from.
 Names, art, music and text are not, so everything of that kind here has to be our own.
 
+## New alongside: the first commission
+
+| System | How it works | Why it is there |
+| --- | --- | --- |
+| Asking around | Something has to be done, and you ask somebody in your team. The first one always says no. The next one says yes, unless it's made of fire and the job is in a river. Which way it does the job depends on its element. The cat says no before you've finished, and doesn't count | Everywhere else, "no" is a die that didn't roll high enough. Here it's an answer |
+| Cogwheels | A board full of holes, and a few wheels of two sizes. Wheels that touch turn each other in opposite directions, and every labelled one has to turn the way its arrow says. One answer per board. A program looked for boards where the obvious way turns something the wrong way round | Mirrors, water, ice and thread are taken. This one is about parity, and you can see at once what is wrong |
+| Something that stays | At the end you say what happens to an empty shed. It looks different from then on, in all seasons, and so does what people say about it | A choice should be something you can walk past later |
+
 ## New after the credits
 
 | System | How it works | Why it is there |

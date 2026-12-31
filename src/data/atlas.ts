@@ -11,6 +11,7 @@ import { lampId, lampsOf, locals, MAPS, seasonOf, wayTo, type Exit, type MapId, 
 /** Where the top left corner of each place is, in tiles. Doors are across from each other, and a test makes sure that they stay there. */
 const SITES = {
   village: { x: 0, y: 0, rooms: ['guild', 'mill', 'cellar'] },
+  slipway: { x: 29, y: 6, rooms: ['boatshed'] },
   commons: { x: -31, y: 4, rooms: [] },
   further: { x: -64, y: 2, rooms: ['lords', 'counting', 'darkHouse', 'jaguars', 'roof'] },
   road: { x: 0, y: -31, rooms: [] },

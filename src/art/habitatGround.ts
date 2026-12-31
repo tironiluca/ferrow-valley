@@ -7,7 +7,7 @@ import { T } from './voxels.ts';
 /** These are pigments, not a second classification of the world. The same tile rules and projections still apply. */
 export type BiomeGround = 'valley' | 'fields' | 'woodland' | 'upland' | 'cavern' | 'alpine' | 'cascade';
 export const BIOME_GROUND: Partial<Record<MapId, BiomeGround>> = {
-  village: 'valley', commons: 'fields', further: 'woodland', road: 'upland',
+  village: 'valley', slipway: 'valley', commons: 'fields', further: 'woodland', road: 'upland',
   echoCave: 'cavern', highMeadow: 'alpine', waterfall: 'cascade', dam: 'alpine',
   gorge: 'alpine', icefall: 'alpine',
 };

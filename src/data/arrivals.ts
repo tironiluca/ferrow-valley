@@ -43,6 +43,10 @@ export const ARRIVALS: readonly Arrival[] = [
   { to: ['highMeadow'], when: ({ flags }) => !flags.highSeen, lines: () => t().story.highMeadow, sets: 'highSeen' },
   { to: ['waterfall'], when: ({ flags }) => !flags.laboursSeen, lines: () => t().story.labours.arrive, sets: 'laboursSeen' },
 
+  // Not in the months when the pile has something more important to say.
+  { to: ['guild'], when: ({ flags }) => flags.millRunning && !flags.knockHeard && !flags.metNoa && (!flags.beatTollwether || flags.damMended), lines: () => t().boat.newPlea, sets: 'knockHeard' },
+  { to: ['slipway'], when: ({ flags }) => !flags.metNoa && !(flags.adelaAnswered && !flags.damMended), lines: () => t().boat.arrive },
+
   // Chapter four starts when you go home, whenever that is.
   { to: ['village', 'guild'], when: ({ flags }) => flags.beatTollwether && !flags.homeAgain, card: () => t().later.chapterFour, lines: (to) => (to === 'village' ? t().later.autumn.flooded : []), sets: 'homeAgain' },
   { to: ['guild'], when: ({ flags }) => flags.beatTollwether && !flags.millDrained && !flags.cellarOpen, lines: () => t().mill.gurgle },

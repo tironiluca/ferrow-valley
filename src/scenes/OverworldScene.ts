@@ -69,6 +69,7 @@ import { calm, shake } from './screen.ts';
 import { footfall, travelLift, type Stride } from './actorPresentation.ts';
 import { WorldCamera } from './WorldCamera.ts';
 import { GROUND_DEPTH, groundTint, treeRustle } from './worldPresentation.ts';
+import { Boatshed } from './Boatshed.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
@@ -108,6 +109,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private readonly ui: Ui;
   private readonly menus: Menus;
   private readonly pieces: SetPieces;
+  private readonly boatshed: Boatshed;
 
   private world: Phaser.GameObjects.GameObject[] = [];
   private worldCamera!: WorldCamera;
@@ -179,6 +181,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.ui = ui;
     this.menus = new Menus(this, ui);
     this.pieces = new SetPieces(this, ui);
+    this.boatshed = new Boatshed(this, ui);
   }
 
   private get projection(): Projection {
@@ -242,9 +245,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.moveCat();
   }
 
-  /** The mill, on days when the river lets it. The one up the hill always does. */
+  /** The mill, on days when the river lets it. The one up the hill always does. And one of them has a bolt through it. */
   private get isTurning(): boolean {
     const { map, flags } = this.session;
+    if (map === 'slipway') return flags.boltOut;
     return map === 'highMeadow' || (flags.millRunning && (!flags.homeAgain || flags.damMended));
   }
 
@@ -1176,6 +1180,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       case 'letter': await this.pieces.letter(); break;
       case 'night': await this.pieces.night(); break;
       case 'heads': await this.pieces.heads(); break;
+      case 'askAround': await this.boatshed.askAround(); break;
+      case 'cogs': await this.boatshed.cogs(); break;
     }
     return undefined;
   }

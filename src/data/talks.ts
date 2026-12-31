@@ -2,13 +2,14 @@ import { teamOf } from '../core/team.ts';
 import type { ItemId, SpeciesId, Want } from '../core/types.ts';
 import { t } from '../text/index.ts';
 import { KEEPERS, won, type ChallengerId } from './challengers.ts';
+import { rootOf } from './creatures.ts';
 import { onTheWayDown } from './descent.ts';
 import { beast, isBeast, solved, type BeastId } from './legends.ts';
 import { lampId, lampsOf } from './map.ts';
 import { RELAYS, relayCount } from './lanterns.ts';
 import { befriended, type FriendId } from './secrets.ts';
 import type { ShadeNpc } from './shades.ts';
-import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
+import { has, hasWeirling, isAddressee, PLEAS, THANKS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
 import { cameUpAlone, friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
 /*
@@ -22,7 +23,9 @@ export type Outcome =
   /** Somebody in your party reads a plea to you, in the only way it can. */
   | 'plea' | 'catLeaves' | 'night' | 'catWakes' | 'letter' | 'catJoins'
   /** One dog, three vows. */
-  | 'heads';
+  | 'heads'
+  /** Noa's boat: somebody gets asked, or somebody turns the cogwheels. */
+  | 'askAround' | 'cogs';
 
 export interface Card {
   title: string;
@@ -142,6 +145,29 @@ function daring(id: ChallengerId, s: StoryState, today?: readonly string[]): Tal
   return { lines: today ?? later, choice: { prompt: again.prompt, options: [no, { ...fight, label: again.label }] } };
 }
 
+// ---------------------------------------------------------------- the boat
+
+/** What you can say to somebody who says that it isn't finished. Only what you have seen with your own eyes. */
+function reasons({ flags, shed, party }: StoryState): Choice[] {
+  const { varnish, pegs, question, sawNo, thinksOfNo, goOn } = t().boat.noa;
+  const [no] = shed?.no ?? [];
+  // It may have gone back to the Guild since then. She remembers it all the same.
+  const remembers = no ? [(party.some(({ species }) => rootOf(species) === no) ? sawNo : thinksOfNo)(no)] : [];
+  const steps = { sets: 'noaReady' as const, after: [...question, ...remembers, ...goOn] };
+  return [...(flags.boatSeen ? [{ ...varnish, ...steps }] : []), ...(flags.nailsSeen ? [{ ...pegs, ...steps }] : [])];
+}
+/** What the year has to say about boats. */
+function thisYear({ flags }: StoryState): string | undefined {
+  const { autumn, winter, spring } = t().boat.later;
+  return flags.damMended ? spring : flags.catLeft ? winter : flags.homeAgain ? autumn : undefined;
+}
+/** Hild knows more about it than she lets on. She has been counting nails for nine years. The last of her usual lines is always about nails. */
+function hildSays({ flags }: StoryState, usual: readonly string[]): readonly string[] {
+  const { before, askedOut, thursday } = t().boat.hild;
+  if (flags.hildAsked) return [...usual.slice(0, -1), thursday];
+  return [...(flags.boatOut ? askedOut : flags.metNoa ? [before] : []), ...usual];
+}
+
 // ---------------------------------------------------------------- everybody, on an ordinary day
 
 /** Not in here: whoever only turns up at the end, and whoever you have to go down for. Those are in descent.ts. */
@@ -177,7 +203,32 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   // Not needed for the quest either, but every fight brings something she wants.
   smith: (s) => {
     const says = t().story.smith;
-    return s.flags.metSmith ? { lines: says.again, then: 'shop' } : { lines: says.hello, sets: 'metSmith', then: 'shop' };
+    return s.flags.metSmith ? { lines: hildSays(s, says.again), then: 'shop' } : { lines: says.hello, sets: 'metSmith', then: 'shop' };
+  },
+  noa: (s) => {
+    const { flags } = s;
+    const { noa: says, asked, later } = t().boat;
+    if (flags.hildAsked) return { lines: flags.shedOpens ? later.opens : later.builds, ...(thisYear(s) && { after: [thisYear(s)!] }) };
+    // In front of the forge. The other one has said no already, and is still standing there.
+    if (flags.boatOut) {
+      const { builds, opens, prompt, after } = asked;
+      const thanks = after(THANKS.hildAsked!.nails);
+      // You closed the game while she was counting.
+      if (flags.shedBuilds || flags.shedOpens) return { lines: thanks, sets: 'hildAsked' };
+      return {
+        lines: [...asked.noa, asked.hild],
+        choice: { prompt, options: [{ ...builds, sets: 'shedBuilds' }, { ...opens, sets: 'shedOpens' }] },
+        after: thanks,
+        sets: 'hildAsked',
+      };
+    }
+    if (!flags.metNoa) return { lines: says.hello, choice: { prompt: says.prompt, options: [says.door, says.missing] }, after: says.after, sets: 'metNoa' };
+    if (flags.noaReady) return { lines: says.ready };
+    if (flags.frontUp) return { lines: says.light, choice: { prompt: says.between, options: [...reasons(s), says.allRight] } };
+    if (flags.boltOut) return { lines: says.turning };
+    if (!flags.boltSeen) return { lines: says.waiting };
+    const again = (s.shed?.no.length ?? 0) > 0;
+    return { lines: again ? says.stillAsking : says.bolt, choice: { prompt: says.ask, options: [{ ...says.somebody, lines: [], then: 'askAround' }, says.notNow] } };
   },
 
   // Not needed for the quest. She is how you learn that lighting a lamp matters to somebody.
@@ -405,7 +456,7 @@ function atTheDam(npc: NpcId, s: StoryState): Talk {
 function inSpring(npc: NpcId, s: StoryState): Talk | undefined {
   const { springtime, ending } = t().later;
   if (npc === 'lancelynx') return { lines: ending.never, choice: { prompt: ending.hands, options: [{ ...ending.ask, lines: ending.asked, then: 'catWakes' }] }, knows: true };
-  if (npc === 'smith') return { lines: springtime.smith, sets: 'metSmith', then: 'shop' };
+  if (npc === 'smith') return { lines: hildSays(s, springtime.smith), sets: 'metSmith', then: 'shop' };
   if (isKeeper(npc)) return daring(npc, s, springtime.keepers[npc]);
   if (npc === 'wilmot' || npc === 'ottoline' || npc === 'corvin' || npc === 'tollwether') return daring(npc, s, springtime[npc]);
   return npc in springtime ? { lines: springtime[npc as 'odda'] } : undefined;

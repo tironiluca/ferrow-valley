@@ -22,9 +22,11 @@ import { calm } from '../motion.ts';
 import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
 import { drawPaper } from './papers.ts';
+import { gearPanel } from './gears.ts';
 import { lanternPanel } from './lantern.ts';
 import { comparePanel, type Comparison } from './compare.ts';
 import type { Relay } from '../data/lanterns.ts';
+import type { BoardId } from '../data/slipway.ts';
 import type { Mirrors } from '../core/lantern.ts';
 
 /*
@@ -734,6 +736,16 @@ export class Ui {
   lanternBoard(relay: Relay): Promise<Mirrors | undefined> {
     return new Promise((resolve) => {
       const { panel, focus } = lanternPanel(relay, resolve);
+      this.open(panel);
+      this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
+      focus.focus({ preventScroll: true });
+    });
+  }
+
+  /** Put loose cogwheels on a board until everything turns the right way round. True if it does. */
+  gearBoard(id: BoardId): Promise<boolean> {
+    return new Promise((resolve) => {
+      const { panel, focus } = gearPanel(id, resolve);
       this.open(panel);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       focus.focus({ preventScroll: true });

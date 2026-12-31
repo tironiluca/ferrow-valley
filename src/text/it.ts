@@ -13,6 +13,7 @@ import { atlas } from './atlas.it.ts';
 import { ends, places } from './ends.it.ts';
 import { notebook } from './notebook.it.ts';
 import { secrets } from './secrets.it.ts';
+import { boat } from './boat.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
 import { peaceful } from './peaceful.it.ts';
@@ -1760,6 +1761,7 @@ export const it: Messages = {
   legends,
   caves,
   mill,
+  boat,
   gorge,
   places,
   atlas,

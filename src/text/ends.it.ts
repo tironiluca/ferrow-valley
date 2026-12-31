@@ -7,6 +7,7 @@ export const places: Record<MapId, string> = {
   jospers: 'casa di Josper', echoCave: 'la Grotta dell’Eco', firstGlass: 'il primo specchio', secondGlass: 'il secondo specchio', pool: 'la pozza nella montagna', highMeadow: 'l’Alto Prato',
   waterfall: 'le Fatiche', gorge: 'la gola ghiacciata', icefall: 'la cascata di ghiaccio', dam: 'la diga', lords: 'la piramide, dai sei signori', counting: 'la piramide, sul pavimento dei conti',
   landing: 'l’approdo', asphodel: 'il prato di sotto', hill: 'la collina di Sid', hilltop: 'la cima della collina di Sid', loom: 'il telaio', lethe: 'il fiume Lete', farBank: 'l’altra riva del Lete',
+  slipway: 'lo scivolo delle barche', boatshed: 'la rimessa di Noa',
   stairs: 'le scale', lastStairs: 'le ultime scale',
   darkHouse: 'la piramide, al buio', jaguars: 'la piramide, tra i giaguari', roof: 'il tetto della piramide',
 };

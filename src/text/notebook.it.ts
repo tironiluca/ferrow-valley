@@ -1,4 +1,5 @@
 import type { Messages } from './en.ts';
+import { boat } from './boat.it.ts';
 
 /** The Hero never says "sono andato" or "sono andata" in here. Nobody has asked. */
 export const notebook: Messages['notebook'] = {
@@ -13,6 +14,7 @@ export const notebook: Messages['notebook'] = {
     handbook: 'Odda aveva il manuale dell’ultimo eroe. Adesso ce l’ho io.',
     mill: 'Il mulino gira. Ci pensa un Weirling, solo di mattina.',
     gate: 'Bram ha avuto il suo pane. Il cancello era già aperto, dice lui.',
+    cake: boat.notebook.done,
     josper: 'Conosciuto Josper Quill, nell’unica casa di Tallow con la luce accesa.',
     tobin: 'Battuto Tobin Rook. Le sue creature hanno fatto tutto quello che diceva.',
     half: 'Un Sootkit mi ha dato metà del suo patto, e si è tenuto l’altra metà.',
@@ -54,5 +56,7 @@ export const notebook: Messages['notebook'] = {
     groove: 'Il solco nel ghiaccio è drittissimo, e finisce contro una roccia. Perché proprio lì?',
     answers: 'Cinque risposte, e su nessuna c’è scritto per chi è. Meglio guardare bene chi si ha davanti.',
     back: 'Josper dice di non voltarsi, risalendo. Non sa perché.',
+    knocking: boat.notebook.knocking,
+    asking: boat.notebook.asking,
   },
 };

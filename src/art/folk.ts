@@ -60,6 +60,9 @@ const LOOKS: Record<PersonId, Look> = {
   adela: { skin: '#e8c6ac', hair: '#aab0c2', iris: '#4a5f86', build: 'slim', tall: 3, eyes: 'keen', brows: 'stern', nose: 'long', mouth: 'small', style: 'bun', old: true, top: '#3c4266', skirt: '#33385a', legs: '#2b2e45', shoes: '#23222d', chain: true, holds: 'seal' },
   smith: { skin: '#a36a48', hair: '#2e2733', iris: '#6a4028', build: 'broad', eyes: 'keen', brows: 'bushy', mouth: 'smirk', style: 'bun', hat: ['band', '#d04a40'], top: '#6b7890', legs: '#544a58', shoes: '#33293a', apron: '#8a5636', arms: 'hips', holds: 'hammer' },
 
+  // Dressed for the weather in here. The wood shavings are from this morning.
+  noa: { skin: '#dfae8c', hair: '#b9a58c', iris: '#4a7a8a', build: 'plain', tall: 1, eyes: 'bright', brows: 'worried', nose: 'long', mouth: 'small', style: 'braid', freckles: true, hat: ['kerchief', '#3f7f8a'], top: '#e6d6b4', legs: '#4f6076', shoes: '#5a4034', apron: '#b07a4a', arms: 'front', holds: 'mallet' },
+
   wilmot: { skin: '#f8d3ae', hair: '#e0953f', iris: '#5a7a3a', build: 'small', tall: 2, eyes: 'bright', brows: 'worried', nose: 'round', mouth: 'smile', style: 'mop', freckles: true, hat: ['pan', '#8b95a8'], top: '#73994f', legs: '#7a6450', shoes: '#553828', cape: '#d2ab50', holds: 'spoon' },
   ottoline: { skin: '#efc4a2', hair: '#2b2838', iris: '#7a3a5a', build: 'slim', tall: 2, eyes: 'keen', brows: 'raised', mouth: 'smirk', style: 'long', top: '#8f3553', legs: '#4f4666', shoes: '#2f2836', cape: '#37788f', holds: 'sword' },
   corvin: { skin: '#cc9468', hair: '#262230', iris: '#4a3a7a', build: 'slim', tall: 3, eyes: 'calm', brows: 'raised', nose: 'long', mouth: 'smirk', style: 'crop', beard: 'moustache', hat: ['magician', '#332b46'], top: '#5a478c', legs: '#33375a', shoes: '#231f2c', cape: '#7a3a80', holds: 'suitcase' },
