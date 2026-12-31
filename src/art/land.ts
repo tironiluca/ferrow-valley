@@ -16,7 +16,7 @@ import { shadowOf, type Shade } from './voxels.ts';
 
 const GROUND: Partial<Record<Tile, Material>> = {
   ':': 'path', G: 'path', '=': 'bridge', '~': 'water', w: 'water', o: 'tall', r: 'reeds', c: 'wheat', y: 'wheat', R: 'rug', x: 'mat', '^': 'rock', '-': 'ice',
-  '%': 'cliff', '|': 'falls', t: 'steps',
+  '%': 'cliff', '|': 'falls', t: 'steps', ')': 'path',
   Q: 'hole', K: 'rugCorner', v: 'upstairs', '+': 'cobbles',
   A: 'wallTop', C: 'wallTop', W: 'wallTop', V: 'wallTop', '0': 'wallTop',
 };
@@ -51,6 +51,8 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
       // Woodland floor only where trees close in on all sides. A lone tree stands on grass.
       if (down[cell.y] && tile !== 't') return tile === '|' ? 'water' : 'scree';
       if (tile === 'T' && SIDES.every((side) => 'T~'.includes(at(neighbour(cell, side))))) return 'woods';
+      // Afloat, or on trestles.
+      if (tile === '<') return indoor ? 'floor' : 'water';
       if (tile === ':' && paved) return carved ? 'stone' : 'cobbles';
       // Put down on the rug, in the one place that somebody has walked around for a year.
       if (tile === '$' && at(neighbour(cell, 'right')) === 'R') return 'rug';
@@ -75,9 +77,9 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
 
 /** Letters that make up one building together. */
 const GROUPS: readonly (readonly [tiles: string, name: Building | 'town' | 'burrow'])[] = [
-  ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'], ['zZ', 'burrow'], ['+', 'dam'],
+  ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'], ['zZ', 'burrow'], ['+', 'dam'], ['()', 'shedShut'], ['<', 'boatDry'], ['>', 'keel'],
 ];
-const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard', '?': 'tablet', '0': 'templeDoor' };
+const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard', '?': 'tablet', '0': 'templeDoor', '#': 'cogs' };
 const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', y: 'pole', q: 'floodStone', B: 'barrel', L: 'lantern', '&': 'cart', $: 'shield', O: 'rolledRug' };
 export const propAt = (tile: Tile): Prop | undefined => PROP[tile];
 export const tuftAt = (tile: Tile): Tuft | undefined => (tile === 'o' ? 'tall' : tile === 'r' ? 'reeds' : tile === 'c' ? 'wheat' : undefined);
@@ -124,6 +126,8 @@ export function buildingAt(map: MapId, cell: Cell, view: View, flags: Flags): Bu
     if (name === 'burrow') return `burrow${(cell.x + cell.y) % 3}` as Building;
     if (name === 'pyramid') return flags.damMended ? 'pyramidOpen' : 'pyramid';
     if (name === 'dam') return flags.damMended ? 'damMended' : 'dam';
+    if (name === 'shedShut') return flags.shedOpens ? 'shedTable' : flags.shedBuilds ? 'shedKeel' : flags.boatOut ? 'shedEmpty' : flags.frontUp ? 'shedBoat' : name;
+    if (name === 'boatDry') return MAPS[map].indoor ? name : 'boatAfloat';
     return name === 'town' ? (`town${(cell.x + cell.y * 2) % 4}` as Building) : name;
   }
   if (isFlatWall(view, tile, cell) || (tile === 'V' && view === 'iso')) return undefined;

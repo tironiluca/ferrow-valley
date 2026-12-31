@@ -5,6 +5,7 @@ import { BEASTS, isBeast, type BeastId } from './legends.ts';
 import { postOf, type MapId, type Place } from './map.ts';
 import { befriended, type FriendId } from './secrets.ts';
 import { HAUNTS, shadeOf, told, type Shade, type ShadeNpc } from './shades.ts';
+import { AT_THE_FORGE, NOA } from './slipway.ts';
 import { isAwake, type StoryState } from './story.ts';
 
 /*
@@ -12,7 +13,7 @@ import { isAwake, type StoryState } from './story.ts';
  * so it can't get out of step with it. Everybody has one place for most of the year, and the end of the story moves them.
  */
 
-export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'wilmot' | 'ottoline' | 'corvin' | 'narcissus' | 'sharon' | 'sid' | 'clotilde' | 'laura' | 'attie' | 'founder' | KeeperId;
+export type PersonNpc = 'odda' | 'pim' | 'bram' | 'nell' | 'josper' | 'tobin' | 'adela' | 'smith' | 'noa' | 'wilmot' | 'ottoline' | 'corvin' | 'narcissus' | 'sharon' | 'sid' | 'clotilde' | 'laura' | 'attie' | 'founder' | KeeperId;
 export type Volunteer = 'gableback' | 'bruinoche' | 'lampyre' | 'scarecrew' | 'weirwolf';
 export type NpcId =
   | PersonNpc | 'boundThatchling' | 'boundWeirling' | 'boundWickit' | 'sootkit'
@@ -49,6 +50,7 @@ export const NPCS: Record<NpcId, Npc> = {
   pim: { name: 'Pim', map: 'village', cell: { x: 10, y: 6 } },
   bram: { name: 'Bram', map: 'village', cell: { x: 13, y: 2 } },
   smith: { name: 'Hild', map: 'village', cell: { x: 16, y: 17 } },
+  noa: { name: 'Noa', ...NOA },
   nell: { name: 'Nell', map: 'tallow', cell: { x: 6, y: 13 } },
   josper: { name: 'Josper', map: 'jospers', cell: { x: 5, y: 3 } },
   tobin: { name: 'Tobin', map: 'tallow', cell: { x: 11, y: 10 } },
@@ -129,7 +131,7 @@ export const NPC_IDS = Object.keys(NPCS) as NpcId[];
 /** The one evening on which everybody is in the same place, and nobody was told to come. */
 const EVERYBODY_AT_THE_DAM: Partial<Record<NpcId, readonly [x: number, y: number]>> = {
   adela: [14, 8], josper: [8, 8], tollwether: [6, 8], odda: [9, 10], oldWeirling: [8, 10], pim: [10, 11], singer: [9, 11], bram: [15, 10], gateLifter: [16, 10],
-  tobin: [17, 9], boundThatchling: [18, 9], boundWeirling: [19, 10], smith: [6, 10], nell: [5, 11], wilmot: [7, 12], ottoline: [8, 13], corvin: [16, 12],
+  tobin: [17, 9], boundThatchling: [18, 9], boundWeirling: [19, 10], smith: [6, 10], nell: [5, 11], wilmot: [7, 12], ottoline: [8, 13], corvin: [16, 12], noa: [11, 14],
   gableback: [3, 8], bruinoche: [4, 9], lampyre: [10, 15], scarecrew: [14, 12], weirwolf: [5, 6], roofer: [2, 11], lighter: [10, 13], sootkitHome: [14, 16],
   oracle: [4, 12], sphinx: [5, 13], norn: [3, 14], labyrinth: [6, 14], loki: [7, 15], cyclops: [15, 14], rainbow: [16, 15], heel: [18, 12], pandora: [17, 13], atlas: [18, 14],
 };
@@ -177,6 +179,7 @@ export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc |
   const now: Npc = npc === 'boundThatchling' && flags.tobinAnswered ? { ...home, creature: 'gableback' } : home;
   const there = atDam && EVERYBODY_AT_THE_DAM[npc];
   if (there) return { ...now, map: 'dam', cell: { x: there[0], y: there[1] }, looksAway: false };
+  if (npc === 'noa' && flags.boatOut && !flags.hildAsked) return { ...now, ...AT_THE_FORGE };
   if (npc === 'josper' && spring) return { ...now, map: 'guild', cell: { x: 2, y: 2 } };
   if (npc === 'josper' && flags.homeAgain) return { ...now, map: 'cellar', cell: { x: 4, y: 3 } };
   if (npc === 'adela' && spring) return { ...now, map: 'commons', cell: { x: 17, y: 11 }, looksAway: false };

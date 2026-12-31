@@ -62,7 +62,7 @@ function rank(map: MapId, tile: Tile, cell: Cell, { flags }: StoryState): number
 
 export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined {
   const tile = tileAt(map, cell, s.flags);
-  const talk = map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && !MAPS[map].below && tile === '^' ? visit('echo', s, shouting()) : undefined;
+  const talk = map === 'slipway' || map === 'boatshed' ? atTheBoat(map, tile, s) : map === 'guild' ? inTheGuild(tile, s) : map === 'cellar' ? inTheCellar(tile, cell, s) : MAPS[map].carved ? inThePyramid(map, tile, cell, s) : MAPS[map].cave && !MAPS[map].below && tile === '^' ? visit('echo', s, shouting()) : undefined;
   if (talk) return withoutCat(talk, s);
   const { homeAgain, adelaAnswered } = s.flags;
   if (map === 'landing' && !s.flags.mayBoard && obstaclesOn(map, { ...s, opened: [] }).some(({ kind, cell: { x, y } }) => kind === 'boat' && x === cell.x && y === cell.y)) return { lines: [t().below.landing.boat] };
@@ -86,6 +86,10 @@ function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined 
     return { lines: autumn.rug, choice: { prompt: autumn.draught, options: [{ ...autumn.look, sets: 'cellarOpen', after: autumn.openStairs }, autumn.leave] } };
   }
   if (tile === 'R' && flags.cellarOpen) return { lines: autumn.rugMoved };
+  // It goes on lying there until somebody has been to see her.
+  if (tile === 'p' && flags.millRunning && !flags.metNoa) {
+    return { lines: [...t().boat.plea, ...(flags.damMended ? springtime.pleas : t().story.examine.pleas)], sets: 'knockHeard' };
+  }
   if (tile === 'D' && flags.pleasTaken && !flags.sealed) return { lines: pleas.seal, sets: 'sealed' };
   if (!flags.damMended) return undefined;
   if (tile === 'S') {
@@ -112,6 +116,27 @@ function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined 
     ? [{ ...ending.leave, lines: [] }, vows, letter]
     : [{ ...ending.sleep, lines: [] }, { ...ending.come, lines: [], then: 'catJoins' }, vows, letter];
   return { lines: cat ? ending.emptyDrawer : ending.asleep, choice: { prompt: ending.what, options }, knows: true };
+}
+
+/** What there is to find out about a boat that isn't finished. */
+function atTheBoat(map: MapId, tile: Tile, s: StoryState): Talk | undefined {
+  const { flags, shed } = s;
+  const { look, cogs } = t().boat;
+  if (tile === 'w') return flags.boltOut ? { lines: look.wheelTurns } : { lines: look.wheel, sets: 'boltSeen' };
+  if (tile === '#') {
+    if (!flags.boltOut) return { lines: cogs.still };
+    if (flags.boatOut) return { lines: cogs.done };
+    // The whole valley is up there, and she has been asked.
+    if (flags.adelaAnswered && !flags.damMended) return { lines: cogs.away };
+    if (flags.frontUp && !flags.noaReady) return { lines: cogs.hers };
+    return { lines: [flags.frontUp ? cogs.invitation.winch : cogs.invitation.wall], then: 'cogs' };
+  }
+  const found: Finds = map === 'boatshed'
+    ? { '>': look.keel, u: flags.shedOpens ? look.mugsOpen : look.mugs, S: look.tins }
+    : { '(': flags.frontUp ? look.frontUp : look.front, i: flags.shedOpens ? look.signOpen : look.signBoats, X: look.timber, u: look.tableOut, L: look.lantern };
+  if (tile === '<') return map === 'boatshed' ? { lines: look.boat, sets: 'boatSeen' } : { lines: [...look.afloat, ...(shed?.yes ? [look.print(shed.yes)] : [])] };
+  if (tile === 'X' && map === 'boatshed') return flags.hildAsked ? { lines: look.nailsAgain } : { lines: look.nails, sets: 'nailsSeen' };
+  return found[tile] && { lines: found[tile] };
 }
 
 /** Nobody is making fun of anybody down here. */

@@ -9,6 +9,7 @@ import { befriended, FRIEND_IDS, type Visits } from './secrets.ts';
 import { SHADES, told } from './shades.ts';
 import { beast, BEAST_IDS, heard, joined, solved, type BeastId } from './legends.ts';
 import type { MapId } from './map.ts';
+import type { Shed } from './slipway.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
 import { RELAYS, relayCount } from './lanterns.ts';
 
@@ -44,6 +45,8 @@ export const FLAGS = [
   ...FRIEND_IDS.map(befriended),
   // The pyramid
   'lordsGreeted', 'darkCrossed', 'jaguarFed', 'roofSeen',
+  // Noa's boat
+  'knockHeard', 'metNoa', 'boatSeen', 'nailsSeen', 'boltSeen', 'boltOut', 'frontUp', 'noaReady', 'boatOut', 'shedBuilds', 'shedOpens', 'hildAsked',
   // Everybody you have beaten in a duel
   ...CHALLENGER_IDS.map(won),
   // The beasts, and what they wanted to know first
@@ -61,6 +64,8 @@ export interface StoryState {
   items?: Readonly<Partial<Record<ItemId, number>>>;
   /** Who you have been to see, and how often. */
   visits?: Readonly<Visits>;
+  /** Who has said what about a bolt. */
+  shed?: Readonly<Shed>;
 }
 
 /** Grown-up creatures count as what they were, and it doesn't matter who stayed at home. */
@@ -111,6 +116,7 @@ export const THANKS: Partial<Record<Flag, Prize>> = {
   riverCrossed: { points: 1, nails: 0 },
   wayDownDone: { points: 2, nails: 0, vows: { gold: 2 } },
   roofSeen: { points: 3, nails: 0 },
+  hildAsked: { points: 2, nails: 30, vows: { gold: 1 } },
 };
 
 export interface Objective {

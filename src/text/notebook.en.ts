@@ -1,4 +1,5 @@
 import type { HappenedId, OpenId } from '../data/notebook.ts';
+import { boat } from './boat.en.ts';
 
 /** The Hero's own handwriting. It says what happened and what isn't clear yet, and it never says what any of it means. */
 export const notebook = {
@@ -14,6 +15,7 @@ export const notebook = {
     handbook: 'Odda had the last hero’s handbook. Now I have it.',
     mill: 'The mill is turning. A Weirling does that, mornings only.',
     gate: 'Bram got his bread. The gate was open when I got there, he says.',
+    cake: boat.notebook.done,
     josper: 'Met Josper Quill, in the one house in Tallow with a light on.',
     tobin: 'Beat Tobin Rook. His creatures did everything he said.',
     half: 'A Sootkit gave me half of its pact, and kept the other half.',
@@ -55,5 +57,7 @@ export const notebook = {
     groove: 'The groove in the ice is very straight, and it ends at a rock. Why there?',
     answers: 'Five answers, and none of them says who it’s for. Best to have a good look at people first.',
     back: 'Josper says not to look back on the way up. He doesn’t know why.',
+    knocking: boat.notebook.knocking,
+    asking: boat.notebook.asking,
   } satisfies Record<OpenId, string> as Record<OpenId, string>,
 };

@@ -1,5 +1,6 @@
 import { blend, grain, hash, hills, int, palette, shaded, times, tone } from './colour.ts';
 import { BELOW_MODELS } from './below.ts';
+import { boatAfloat, boatDry, inTheShed, keel } from './boats.ts';
 import { OBSTACLE_MODELS } from './obstacles.ts';
 import { TEMPLE_MODELS, withDoor } from './temple.ts';
 import { T, type Face, type Model } from './voxels.ts';
@@ -301,6 +302,69 @@ const forge = (() => {
   } satisfies Model;
 })();
 
+/**
+ * Noa's shed. The door is for people, and the rest of the front is for something else: it is on hinges, and it goes up like the lid of a box.
+ * `inside`: what you see once it is open.
+ */
+const shed = (inside: 'shut' | 'boat' | 'empty' | 'keel' | 'table') => {
+  const front = 2 * T - 4;
+  const [left, right, top] = [6, 3 * T - 3, 39];
+  const boards = boardsOf('#9a8466');
+  const lid = boardsOf('#4f8a8c');
+  const base = house({ size: [4, 2], door: 3, wall: 50, pitch: 0.62, walls: (a, z, high) => (z < 6 ? GREY(a, z, high) : boards(a, z, high)), roof: shinglesOf('#8a6a52'), glass: DAYLIGHT, trim: '#5d4436', leaf: '#8a5a3c' });
+  const gate = (x: number, z: number) => x >= left && x <= right && z <= top;
+  const hinge = (x: number) => Math.abs(((x - left) % 30) - 15) < 2.5;
+  const back = 12;
+  const [LID, STRAP, FLOOR, THING, LAMP] = [WOOD, IRON, STEP, DARK, EMBER];
+  // As far forward as it goes, or all you see of it is the edge under the lid.
+  const [deep, low] = [28, 3];
+  const thing = (x: number, y: number, z: number): number => {
+    const [v, h] = [y - deep - T / 2, z - low];
+    if (h < 0) return 0;
+    if (inside === 'boat') return inTheShed.hull(x, y - deep, h);
+    // A beam on two blocks, and ribs on one half of it.
+    if (inside === 'keel') return x > 12 && x < 88 && Math.abs(v) < 2 && h > 3 && h < 8 ? 1 : x > 20 && x < 58 && x % 9 < 3 && h > 7 && h < 24 && Math.abs(Math.abs(v) - 3 - Math.sqrt(h - 7) * 2) < 1.6 ? 3 : Math.abs(v) < 5 && h < 4 && (Math.abs(x - 22) < 4 || Math.abs(x - 78) < 4) ? 5 : 0;
+    // One long table, and nobody has to sit at the end of it.
+    if (inside === 'table') return x > 22 && x < 80 && Math.abs(v) < 9 ? (h > 11 && h < 15 ? 3 : h > 14 && h < 19 && x % 12 < 5 && Math.abs(Math.abs(v) - 4) < 2.5 ? 2 : h < 12 && (x < 27 || x > 75) ? 5 : 0) : 0;
+    return 0;
+  };
+  return {
+    ...base,
+    margin: 14,
+    bright: new Set([ROOF, GLASS, EMBER]),
+    solid: (x: number, y: number, z: number) => {
+      if (inside === 'shut') {
+        if (gate(x, z) && y > front && y <= front + 2) return hinge(x) && z > top - 12 ? STRAP : y === front + 1 ? LID : 0;
+        const what = base.solid(x, y, z);
+        // No windows in the lid.
+        return gate(x, z) && y > front - 5 && (what === GLASS || what === 0) && y <= front ? WALL : gate(x, z) && y > front ? 0 : what;
+      }
+      // Up, and held by two poles.
+      if (x >= left && x <= right && y > front && y < front + 13 && z > top + 1 && z <= top + 3) return hinge(x) ? STRAP : LID;
+      if ((Math.abs(x - left - 2) < 1.2 || Math.abs(x - right + 2) < 1.2) && y > front + 9 && y < front + 12 && z <= top + 1) return TRIM;
+      if (gate(x, z) && y > back && y <= front) {
+        if (inside === 'table' && Math.hypot(x - 50, (y - 40), (z - 31) * 0.9) < 3.4) return LAMP;
+        return thing(x, y, z) ? THING : z === 0 ? FLOOR : 0;
+      }
+      if (gate(x, z) && y > front) return 0;
+      const what = base.solid(x, y, z);
+      return what === GLASS && gate(x, z) ? WALL : what;
+    },
+    paint: (what: number, x: number, y: number, z: number, face: Face) => {
+      if (what === LID) return inside === 'shut' ? times(lid(x, z, 0), z === 2 || z === 20 ? 0.78 : 1) : times(lid(x, y * 2, 0), face === 'top' ? 1.04 : 0.8);
+      if (what === STRAP) return int('#3d3a46');
+      if (what === LAMP) return int('#ffcf6a');
+      if (inside !== 'shut') {
+        const lit = inside === 'table' ? 0.12 : 0.28;
+        if (what === THING) return shaded(inTheShed.paintBoat(thing(x, y, z), x, y - deep, z - low, face === 'top'), lit * 0.3);
+        if (what === FLOOR && y <= front && gate(x, 0)) return shaded(times(int('#a98a62'), 0.86 + grain(x >> 1, y) * 0.14 - (y % 8 === 7 ? 0.16 : 0)), lit * (1.5 - (y - back) / 60));
+        if (what === WALL && y <= back && face === 'south' && gate(x, z)) return shaded(boards(x, z, 50), lit + 0.2);
+      }
+      return base.paint(what, x, y, z, face);
+    },
+  } satisfies Model;
+};
+
 // ---------------------------------------------------------------- the pyramid
 
 /** Three storeys, a staircase, and a small house on top. The Hero has already been told not to climb it. */
@@ -397,6 +461,20 @@ const hook = wallWith((a, z) => {
   if (down >= 0 && down < 3 && dx < 1.5) return int(down === 0 ? '#c9d0da' : '#3a3645');
   if (down === 3 && dx < 3) return int('#3a3645');
   return down > 5 && down < 31 && dx < 3.5 + (down - 5) * 0.34 ? int(dx > 2.4 + (down - 5) * 0.34 ? '#f3e9d2' : '#fdf6e6') : undefined;
+});
+
+/** Cogwheels on a board full of holes. Which of them are turning is something that you only see from close up. */
+const cogs = wallWith((a, z) => {
+  const [u, v] = [a - 3, 39 - z];
+  if (u < 0 || u > 25 || v < 0 || v > 25) return undefined;
+  if (u === 0 || u === 25 || v === 0 || v === 25) return int('#5d4030');
+  for (const [cx, cy, r] of [[7, 8, 5.4], [16.4, 8, 3.4], [18, 17, 5.4], [7, 19, 3.4]] as const) {
+    const [dx, dy] = [u - cx, v - cy];
+    const far = Math.hypot(dx, dy);
+    if (far < 1.3) return int('#3d3a46');
+    if (far < r - 1 || (far < r + 0.9 && Math.cos(Math.atan2(dy, dx) * Math.round(r * 2)) > -0.1)) return times(int(r > 4 ? '#c9953f' : '#a9b2bd'), far < r - 2 ? 0.86 : 1.04);
+  }
+  return times(int('#8a6446'), u % 5 === 2 && v % 5 === 3 ? 0.55 : 0.94 + grain(u, v) * 0.1);
 });
 
 /** Nobody ever meant to show this one to anybody. */
@@ -824,6 +902,7 @@ export const BUILDINGS = {
   burrow0: burrow('#e0b45a', PETALS), burrow1: burrow('#c98a4a', PETALS), burrow2: burrow('#a3b45e', PETALS),
   hut, mill, warm, hall, forge, pyramid, pyramidOpen: withDoor(pyramid),
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
+  shedShut: shed('shut'), shedBoat: shed('boat'), shedEmpty: shed('empty'), shedKeel: shed('keel'), shedTable: shed('table'), boatDry, boatAfloat, keel, cogs,
   crate, signpost, noticeBoard, chest, ...OBSTACLE_MODELS, ...TEMPLE_MODELS, ...WATERWORKS, ...BELOW_MODELS,
   wall: wallWith(), vault, dam: damWall(false), damMended: damWall(true), corner, call, hook, gate, table, stove, ballads, jars, pleas, drawing, empty, bench, desk, anvil,
 } satisfies Record<string, Model>;

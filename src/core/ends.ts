@@ -30,7 +30,7 @@ export interface LooseEnd {
 }
 
 /** Places that the story goes around if you do. */
-const DETOURS: readonly (readonly [map: MapId, until: Flag])[] = [['mill', 'millDrained'], ['gorge', 'gorgeCrossed'], ['roof', 'roofSeen']];
+const DETOURS: readonly (readonly [map: MapId, until: Flag])[] = [['mill', 'millDrained'], ['gorge', 'gorgeCrossed'], ['roof', 'roofSeen'], ['slipway', 'hildAsked']];
 
 /** The one in the tall grass isn't in any particular place. She was seen on the Commons. */
 const LEGENDS = (Object.keys(SPECIES) as SpeciesId[]).filter((id) => SPECIES[id].legendary);

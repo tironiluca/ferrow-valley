@@ -1,5 +1,6 @@
 import type { SpeciesId } from '../core/types.ts';
 import { SPECIES } from '../data/creatures.ts';
+import { boat } from './boat.en.ts';
 
 /*
  * Chapters four to six, and the ending. A file of its own, because the tone is its own as well.
@@ -314,6 +315,7 @@ export const later = {
   dam: {
     arrive: ['(You had imagined the dam larger. You had imagined whoever is leaning on it smaller.)'],
     crowd: {
+      noa: boat.dam,
       odda: ['I’ve brought bread. I didn’t know how many we’d be, so I’ve brought all of it.'],
       oldWeirling: ['(The old Weirling has brought its toolbox. It hasn’t put it down since Thursday.)'],
       pim: ['I’ve drawn a picture for the box. It’s all of us. I ran out of green.'],

@@ -13,6 +13,7 @@ import { GORGES } from './gorge.ts';
 import { MILL_FLOOR } from './mill.ts';
 import { groundOf, TRIALS } from './trials.ts';
 import { relayLights } from './lanterns.ts';
+import { AFLOAT, BOATS_WANTED, BOATSHED, EMPTY_SHED, FULL_SHED, NEXT_BOAT, OPEN_HOUSE, SLIPWAY } from './slipway.ts';
 
 /*
  * One character per tile. Edit a map and the game changes.
@@ -27,6 +28,7 @@ import { relayLights } from './lanterns.ts';
  *   f smithy, F its fire          l anvil     B barrel     X crate
  *   z creature house, Z its door  L lantern   % cliff      | falling water   t stairs
  *   + the dam    ! a notice   & the noon cart   - ice
+ *   ( boat shed, ) its door   < a boat, in it or on the water
  *   What is in your way on purpose is not in here, see obstacles.ts. Water without a bridge is.
  *
  * Indoors
@@ -35,6 +37,7 @@ import { relayLights } from './lanterns.ts';
  *   V wall towards the camera: drawn from above, left out in isometric so you can see into the room
  *   Q what was under the rug     v the way back up     Y shelf of pleas   E the same, with a drawing on top   U empty shelf
  *   K rug with a corner folded back             $ a small shield             O a rug, rolled up
+ *   # cogwheels on the wall    > a boat that has only been started
  *   g somebody made of wood, on a bench         ? a stone with writing on it 0 a door without a handle
  */
 
@@ -58,7 +61,7 @@ const VILLAGE = [
   'T..hhh.....::..*..~~rrrT',
   'T..hdh..k..::..,..~~rrrT',
   'TTi.:......::.....~~.rrT',
-  '::::::::::::::::::==::rT',
+  '::::::::::::::::::==::::',
   'T.....,....:*.....~~.rrT',
   'TT..T....,.:......~~rrrT',
   'T...,......:..fff.~~.rrT',
@@ -68,6 +71,9 @@ const VILLAGE = [
   'TTTTT..T..,..T..TT~~TTTT',
   'TTTTTTTTTTTTTTTTTT~~TTTT',
 ] as const;
+
+/** Before the mill, nobody has walked past the reeds for a while. */
+const FIRST_DAY = change(VILLAGE, [22, 12, 'rT']);
 
 /** Late in the year. The river has come over the far bank, and most of the reeds are standing in it. */
 const FLOODED = change([
@@ -368,7 +374,7 @@ const DAM = [
 
 /** Chapter seven, from the shore to the last step. */
 export type Depth = 'landing' | 'asphodel' | 'hill' | 'hilltop' | 'loom' | 'lethe' | 'farBank' | 'stairs' | 'lastStairs';
-export type MapId = 'village' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
+export type MapId = 'village' | 'slipway' | 'boatshed' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
   /** Under the mountain, on the way up. See caves.ts. */
   | 'gorge' | 'icefall' | 'mill' | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
   /** Inside of the pyramid, from the ground up. See houses.ts. */
@@ -471,14 +477,15 @@ const INSIDE = { indoor: true, vault: true, carved: true, catWaits: false } as c
 
 export const MAPS: Record<MapId, GameMap> = {
   village: {
-    tiles: VILLAGE,
-    later: [{ since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'damMended', tiles: VILLAGE }, { since: 'repliesTaken', tiles: WAY_DOWN }],
+    tiles: FIRST_DAY,
+    later: [{ since: 'millRunning', tiles: VILLAGE }, { since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'damMended', tiles: VILLAGE }, { since: 'repliesTaken', tiles: WAY_DOWN }],
     indoor: false,
     gate: 'gateOpen',
     exits: [
       { at: { x: 4, y: 10 }, to: 'guild', arrive: { x: 4, y: 5 }, facing: 'up' },
       { at: { x: 16, y: 6 }, to: 'mill', arrive: { x: 6, y: 11 }, facing: 'up', needs: 'millAsked' },
       { at: { x: 0, y: 12 }, to: 'commons', arrive: { x: 24, y: 8 }, facing: 'left' },
+      { at: { x: 23, y: 12 }, to: 'slipway', arrive: { x: 1, y: 6 }, facing: 'right', needs: 'millRunning' },
       { at: { x: 11, y: 20 }, to: 'landing', arrive: { x: 9, y: 1 }, facing: 'down', needs: 'repliesTaken' },
       { at: { x: 11, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
       { at: { x: 12, y: 0 }, to: 'road', arrive: { x: 11, y: 24 }, facing: 'up', rest: CAMP },
@@ -498,6 +505,22 @@ export const MAPS: Record<MapId, GameMap> = {
       { at: { x: 4, y: 6 }, to: 'village', arrive: { x: 4, y: 11 }, facing: 'down' },
       { at: { x: 3, y: 3 }, to: 'cellar', arrive: { x: 5, y: 17 }, facing: 'up', needs: 'cellarOpen' },
     ],
+  },
+  // Over the bridge, past the reeds. See slipway.ts.
+  slipway: {
+    tiles: SLIPWAY,
+    later: [{ since: 'boatOut', tiles: AFLOAT }, { since: 'shedBuilds', tiles: BOATS_WANTED }, { since: 'shedOpens', tiles: OPEN_HOUSE }],
+    indoor: false,
+    exits: [
+      { at: { x: 0, y: 6 }, to: 'village', arrive: { x: 22, y: 12 }, facing: 'left' },
+      { at: { x: 8, y: 4 }, to: 'boatshed', arrive: { x: 8, y: 5 }, facing: 'up' },
+    ],
+  },
+  boatshed: {
+    tiles: BOATSHED,
+    later: [{ since: 'boatOut', tiles: EMPTY_SHED }, { since: 'shedBuilds', tiles: NEXT_BOAT }, { since: 'shedOpens', tiles: FULL_SHED }],
+    indoor: true,
+    exits: [{ at: { x: 8, y: 6 }, to: 'slipway', arrive: { x: 8, y: 5 }, facing: 'down' }],
   },
   // Under the mill, as long as the river is in there. Afterwards it is a dry cellar with a nice echo, and a drain.
   mill: {
@@ -836,7 +859,7 @@ export const MAPS: Record<MapId, GameMap> = {
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | '-' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | '-' | '(' | ')' | '<' | '>' | '#' | ' ';
 
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R', 'K']);
 
