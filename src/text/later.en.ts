@@ -49,7 +49,7 @@ export const later = {
   },
   spring: {
     title: 'The second drawer',
-    lines: ['Spring. The room you started in.', 'Somebody has rolled up the rug.'],
+    lines: ['The Oxbough slept for six weeks. When it turned over, it was spring.', 'The room you started in. Somebody has rolled up the rug.'],
     button: 'Come in',
   },
 
@@ -139,7 +139,7 @@ export const later = {
       shows: 'He turns a sheet round, so that you can see it. It’s one word, over and over.',
       learning: { label: 'You’re learning to read them', detail: 'So that’s where the oil went', lines: ['At my age. Yes. I’ve got as far as one word.', 'It’s at the bottom of every single one. I’ll let you work it out. You’ve got better eyes.'] },
       quiet: { label: 'Say nothing', detail: 'He isn’t finished', lines: ['I come at night. Nobody asks an old man where he’s going with a lamp.', 'I’ve got as far as one word. It’s at the bottom of every single one.'] },
-      after: ['It could read them, you know. The cat. It carried every one.', '(You look back at the stairs. It’s very quiet up there.)', 'Don’t be hard on it. It brought them to a hero. That’s what you’re supposed to do with a plea.'],
+      after: ['It could read them, you know. The cat. It carried every one.', 'And every time it stayed next to the desk until I had put the seal on. I thought that it wanted its supper.', 'I never asked. A hero doesn’t have his letters read to him by his squire.', '(You look back at the stairs. It’s very quiet up there.)', 'Don’t be hard on it. It brought them to a hero. That’s what you’re supposed to do with a plea.'],
       again: ['Go on up. It’ll be waiting for you.', 'I came to see them one last time. Now I can’t seem to leave.'],
     },
   },
@@ -294,6 +294,8 @@ export const later = {
         'There was an Oxbough in the river, the largest there has ever been. It saw the wall move. And it leaned in.',
         'He vowed that it would only be until we mended it. Then it was spring, and there were fields to plant. That was a hundred years ago.',
         'It’s still standing there. The mill, the village, Tallow, you. All of it is behind one shoulder.',
+        'As long as somebody minded the sluices, it only had half a river to hold. Then everybody walked out, in one night.',
+        'So I ordered them back before the snow. Nobody says no to an order. I thought that was the good thing about it.',
         'I measure the river every morning. I’ve given orders. I’ve written prophecies. I have never once gone up there and said what it is.',
       ],
       question: 'If I ask, it can say no. If it says no, there is no valley. So tell me, hero. How do I ask?',

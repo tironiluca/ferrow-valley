@@ -1068,7 +1068,7 @@ export const it: Messages = {
         'TALLOW, 2 ORE. Sotto, con il gesso: PORTATE UNA LUCE. Ancora sotto, a impronte di zampa, qualcosa di molto più lungo.',
         '(Lancelynx lo legge, e sbuffa. Non ti dice cosa c’è scritto.)',
       ],
-      floodStone: ['Una pietra delle piene. Accanto a ogni tacca c’è un anno. La più alta è vecchia quanto la diga.', 'L’acqua le ha superate tutte.'],
+      floodStone: ['Una pietra delle piene. Accanto a ogni tacca c’è un anno. La più alta è vecchia quanto la diga.', 'L’acqua le ha superate tutte.', '(Accanto a ogni anno, tranne questo, c’è scritto PARATOIE APERTE, con un’impronta di zampa.)'],
       townDoor: ['Non risponde nessuno. Si muove una tenda.'],
       hall: ['Il municipio. Un avviso sulla porta dice: LE PROFEZIE VANNO APPROVATE PRIMA CHE SI AVVERINO.', 'Non l’ha approvato nessuno.'],
       oil: ['Olio per lampade. Undici bottiglie.', 'Nella stanza c’è una sola lampada.'],
@@ -1077,7 +1077,7 @@ export const it: Messages = {
       lantern: ['Una lanterna di carta. Su ogni lato qualcuno ne ha dipinta un’altra, nel caso questa si spenga.'],
       smallDoor: ['Una porta tonda, alta esattamente quanto un Thatchling. Bussi con le ginocchia.', '(Dentro qualcuno abbassa la musica, e aspetta che tu te ne vada.)'],
       longTable: ['Una tavola apparecchiata per tutti. In fondo c’è un posto in più, e non ci siede nessuno.', '(La tazza è pulita. Qualcuno la lava ogni giorno.)'],
-      looseWheel: ['Una ruota da mulino. Non è attaccata a niente.', '(Lancelynx dice che a loro piace il rumore.)'],
+      looseWheel: ['Una ruota da mulino. Non è attaccata a niente.', '(Lancelynx dice che a loro piace il rumore.)', '(Sul mozzo c’è una targhetta: PARATOIA SEI. È molto consumata. Qualcuno deve averla girata tutti i giorni.)'],
       meadowSign: ['Sono tutte impronte di zampa, con un disegno accanto a ogni riga. Un sole. Un letto. Una pagnotta. Un letto.', '(Lancelynx dice che sono i comandamenti.)'],
       labours: {
         sign: ['LE DIECI FATICHE. INIZIATE CENTO ANNI FA, PER RIPARARLA. ERCOLE CI HA MESSO MENO.', '(Sotto, una freccia che punta in giù. Le scale vanno anche in su, ma nessun mito ne parla.)'],

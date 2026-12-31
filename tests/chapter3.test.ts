@@ -11,6 +11,7 @@ import type { Creature, Gifts, SpeciesId } from '../src/core/types.ts';
 import { challenger, CHALLENGER_IDS, KEEPERS, won, type ChallengerId } from '../src/data/challengers.ts';
 import { BEAST_IDS, joined } from '../src/data/legends.ts';
 import { SPECIES } from '../src/data/creatures.ts';
+import { examine } from '../src/data/finds.ts';
 import { lampId, landingOf, lampsOf, LEGENDARY, ledgeAt, MAPS, type Flags, type MapId } from '../src/data/map.ts';
 import { maxRank, SKILL_IDS, SLOTS } from '../src/data/skills.ts';
 import { GEAR_IDS, improvements } from '../src/data/smithy.ts';
@@ -148,6 +149,28 @@ describe('the High Meadow and the Waterfall', () => {
     expect(isHere('sootkitHome', after())).toBe(false);
     expect(isHere('sootkitHome', after('sootkitAsked'))).toBe(false);
     expect(isHere('sootkitHome', after('sootkitLeft'))).toBe(true);
+  });
+
+  it('hints at who minded the sluices, long before anybody says why it matters', () => {
+    const sluice = { en: /sluice/i, it: /paratoi/i };
+    for (const language of Object.keys(LANGUAGES) as Language[]) {
+      setLanguage(language);
+      const lines = (map: MapId, tile: string, ...flags: Flag[]) => {
+        const y = MAPS[map].tiles.findIndex((row) => row.includes(tile));
+        return examine(map, { x: MAPS[map].tiles[y]!.indexOf(tile), y }, after(...flags))!.lines.join(' ');
+      };
+      // Neither of them needs a laurel, and neither of them gives away who is standing at the top.
+      for (const clue of [lines('road', 'q', 'roadSeen'), lines('highMeadow', 'w', 'highSeen')]) {
+        expect(clue).toMatch(sluice[language]);
+        expect(clue).not.toMatch(/oxbough|hoof|zoccolo/i);
+      }
+      const { adela } = t().later.pleas;
+      expect(adela.after.filter((line) => sluice[language].test(line))).toHaveLength(1);
+      // She hasn't told anybody yet when she sends you up the hill.
+      expect(JSON.stringify(t().story.adela)).not.toMatch(sluice[language]);
+      // In spring the stone has a line about something else, because this one is no longer true.
+      expect(lines('road', 'q', 'damMended')).not.toMatch(sluice[language]);
+    }
   });
 
   it('hide the clues in both languages', () => {
