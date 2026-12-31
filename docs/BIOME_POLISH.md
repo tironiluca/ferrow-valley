@@ -78,3 +78,17 @@ The sum of these medians fell from 3,864 to 3,692 ms (about 4% faster overall); 
 to paint, including the large top-down waterfall (+51.5 ms) and the Gorge (+8.3 ms). None gains any ongoing rendering
 layer or animated particles. This is a startup/redraw microbenchmark under a shared test runtime; independent device
 profiling is still useful.
+
+For the browser audit, 22 matching scene/projection/viewport pairs (44 screenshots total) loaded in headless Chromium
+without page errors. Controls, wildlife signs, creature silhouettes, paths, shorelines and the ice puzzle were inspected
+in the comparison plates. Each of the following is a 45-frame animation-frame sample in a software-rendered browser
+with reduced motion; median / p95 milliseconds, before → after:
+
+| View | Riverbank | High Meadow |
+| --- | ---: | ---: |
+| Desktop isometric | 66.6 / 216.6 → 16.8 / 216.6 | 33.4 / 116.7 → 16.7 / 116.7 |
+| Emulated mobile isometric | 16.7 / 33.4 → 16.7 / 16.8 | 16.7 / 49.9 → 16.7 / 50.0 |
+
+The samples are noisy (software rendering in a shared runtime); no sustained slowdown was observed in the sampled
+views. They do not establish an actual device's frame rate or replace a human full-story playtest. The full production
+build and all 725 tests in 43 test files passed.
