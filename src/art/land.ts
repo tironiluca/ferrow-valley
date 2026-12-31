@@ -65,6 +65,7 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
     // In spring, somebody has been scattering seeds in all the places where nothing used to grow.
     flowers: (cell) => at(cell) === ',' || (season === 'spring' && at(cell) === '.' && hash(cell.x, cell.y, 12) > 0.66),
     snowy: season === 'winter',
+    season,
   };
 }
 

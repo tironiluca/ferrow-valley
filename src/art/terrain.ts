@@ -1,5 +1,6 @@
 import type { View } from '../core/projection.ts';
 import type { Cell } from '../core/world.ts';
+import type { Season } from '../data/map.ts';
 import { blend, grain, hash, hills, int, palette, shaded, snow, times, tone as pickTone } from './colour.ts';
 import { T, type Shade } from './voxels.ts';
 
@@ -29,6 +30,7 @@ export interface Land {
   trees: readonly Cell[];
   flowers: (cell: Cell) => boolean;
   snowy?: boolean;
+  season?: Season;
   /** Rows that are the foot of a cliff, for the view in which cliffs stand up. See ledges.ts. */
   down?: readonly boolean[];
 }
@@ -50,7 +52,9 @@ const WOODS = palette('#2c5539', '#335f3f', '#3b6945', '#44744b');
 /** Grass that has heard of green. */
 const ASHEN = palette('#6d6884', '#77728f', '#827d9a', '#8e89a5', '#9c97b1');
 const STYX = palette('#221f3d', '#2a2849', '#343357', '#434468', '#5b5f83');
-const TALL = palette('#3f7a3f', '#4a8845', '#55944b', '#61a052');
+const TALL = palette('#416c3f', '#4e7c42', '#5a8b48', '#669a50');
+const TALL_AUTUMN = palette('#6c693c', '#777440', '#85834a', '#92914f');
+const TALL_SPRING = palette('#437444', '#52854a', '#639653', '#75a85e');
 const REEDS = palette('#5f7343', '#6d824b', '#7b9054', '#899d5e');
 const WHEAT = palette('#a88140', '#b89049', '#c69f53', '#d2ad5f');
 const PATH = palette('#c9a772', '#d4b37e', '#dfc08b', '#e8cc99');
@@ -134,7 +138,8 @@ const water: Shader = (x, y, edge) => {
 };
 
 const wild: Record<'tall' | 'reeds', Shader> = {
-  tall: (x, y) => pickTone(TALL, hills(x, y, 18, 12) * 0.6 + grain(x, y) * 0.25 + blades(x, y, 0.8, 13) * 0.22 + 0.08),
+  tall: (x, y, _edge, land) => pickTone(land.season === 'autumn' ? TALL_AUTUMN : land.season === 'spring' ? TALL_SPRING : TALL,
+    hills(x, y, 18, 12) * 0.68 + grain(x, y) * 0.18 + blades(x, y, 0.65, 13) * 0.14 + 0.08),
   reeds: (x, y) => {
     // Wet between the stalks.
     const puddle = hills(x, y * 1.6, 13, 14);

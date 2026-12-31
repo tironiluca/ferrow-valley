@@ -4,6 +4,7 @@ import { BATTLERS } from '../art/battlers.ts';
 import { looksLike, type Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
 import { BUSHES } from '../art/figures.ts';
+import { TUFT_RESOLUTION, tuftLayout, tuftSway } from '../art/vegetation.ts';
 import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
@@ -1577,10 +1578,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     const tuft = tuftAt(tile);
     if (!tuft) return;
-    const blades = ([[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]] as const).map(([dx, dy], i) => {
+    const blades = tuftLayout(cell).map(({ dx, dy, variant, flip }) => {
       const at = this.projection.toScreen({ x: cell.x + dx, y: cell.y + dy });
-      const variant = Math.floor(hash(cell.x * 2 + i, cell.y, 8) * 4);
-      return stand(look.tuft(this, tuft, variant, snowy), Math.round(at.x - x), Math.round(at.y - y), 3).setFlipX(hash(cell.x, cell.y * 2 + i, 9) > 0.5);
+      return stand(look.tuft(this, tuft, variant, season), Math.round(at.x - x), Math.round(at.y - y), 3)
+        .setScale(FINE / TUFT_RESOLUTION).setFlipX(flip);
     });
     this.tufts.set(`${cell.x},${cell.y}`, blades);
   }
@@ -1627,7 +1628,13 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private rustle({ x, y }: Cell): void {
     const blades = this.tufts.get(`${x},${y}`);
     if (!blades || calm()) return;
-    blades.forEach((blade, i) => this.tweens.add({ targets: blade, angle: i % 2 ? 13 : -13, duration: 95, yoyo: true, repeat: 1, ease: 'Sine.inOut', onComplete: () => blade.setAngle(0) }));
+    const centre = this.projection.toScreen({ x, y }).x;
+    blades.forEach((blade, i) => {
+      // Re-entering a tile restarts its movement instead of accumulating competing tweens.
+      this.tweens.killTweensOf(blade);
+      blade.setAngle(0);
+      this.tweens.add({ targets: blade, angle: tuftSway(blade.x - centre, i), duration: 135, yoyo: true, ease: 'Sine.inOut', onComplete: () => blade.setAngle(0) });
+    });
   }
 
   private buildNpc(id: NpcId, { creature, looksAway, cell, size }: Npc): Phaser.GameObjects.Sprite {

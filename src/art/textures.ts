@@ -69,7 +69,7 @@ export const look = {
   scroll: (scene: Phaser.Scene, name: keyof typeof SCROLLS) => once(scene, `scroll/${name}`, () => draw(SCROLLS[name])),
   tree: (scene: Phaser.Scene, variant: number) => once(scene, `tree/${variant}`, () => draw(TREES[variant]!)),
   bush: (scene: Phaser.Scene, variant: number, snowy = false) => once(scene, `bush/${variant}${snowy ? '/snow' : ''}`, () => draw(snowy ? snowed(BUSHES[variant]!) : BUSHES[variant]!)),
-  tuft: (scene: Phaser.Scene, kind: Tuft, variant: number, snowy = false) => once(scene, `tuft/${kind}/${variant}${snowy ? '/snow' : ''}`, () => tuft(kind, variant, snowy)),
+  tuft: (scene: Phaser.Scene, kind: Tuft, variant: number, season: Season) => once(scene, `tuft/${kind}/${variant}/${season}`, () => tuft(kind, variant, season)),
   oxbough: (scene: Phaser.Scene, asleep: boolean) =>
     hang(scene, `oxbough/${asleep ? 'asleep' : 'awake'}`, () => {
       const { size, pixels } = render(asleep ? OXBOUGH_ASLEEP : OXBOUGH, false, DETAIL);
