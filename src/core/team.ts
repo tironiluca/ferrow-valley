@@ -1,6 +1,7 @@
-import { challenger, KEEPERS, type ChallengerId } from '../data/challengers.ts';
+import { challenger, KEEPERS, type ChallengerId, type Fighter } from '../data/challengers.ts';
 import { SPECIES } from '../data/creatures.ts';
 import { AWE } from '../data/legends.ts';
+import { rematch, type RematchId } from '../data/rematches.ts';
 import type { Flags } from '../data/map.ts';
 import { awake, createCreature, grownAt, MAX_LEVEL, promiseOf, statsOf, strengthOf } from './formulas.ts';
 import { seasoned } from './practice.ts';
@@ -65,16 +66,29 @@ const reflected = (party: readonly Creature[]): Creature[] => party.map((c) => {
 /** Whoever a challenger brings. They grew up at random like everybody else, but it is the same people every time: a second try is worth something. */
 export function teamOf(rival: ChallengerId, party: readonly Creature[] = []): Creature[] {
   if (rival === 'narcissus' && party.length > 0) return reflected(party);
-  const more = levelOf(rival, party) - topOf(rival);
-  const awe = aweOf(rival, party);
-  return challenger(rival).team.map(({ species, level, gifts }, i) => {
-    // Whoever has a story of their own stays who they are.
-    const who = more > 0 && !gifts ? grownAt(species, level + more) : species;
-    return seasoned(createCreature(who, level + more, 'company', awe ? braced(gifts ?? evenGifts(), awe) : gifts), seededRng(i + 1));
-  });
+  return bring(challenger(rival).team, levelOf(rival, party) - topOf(rival), aweOf(rival, party));
+}
+const bring = (team: readonly Fighter[], more: number, awe: number): Creature[] => team.map(({ species, level, gifts }, i) => {
+  // Whoever has a story of their own stays who they are.
+  const who = more > 0 && !gifts ? grownAt(species, level + more) : species;
+  return seasoned(createCreature(who, level + more, 'company', awe ? braced(gifts ?? evenGifts(), awe) : gifts), seededRng(i + 1));
+});
+
+/**
+ * For a duel with a rule of its own. These are always as strong as you are: being stronger is what the first ten were for, and a rule
+ * that you can walk through isn't one.
+ */
+export function rematchTeam(rival: RematchId, party: readonly Creature[] = []): Creature[] {
+  const { team } = rematch(rival);
+  const top = Math.max(...team.map(({ level }) => level));
+  return bring(team, Math.max(0, partyReadiness(party) - top), aweOf(rival, party));
 }
 
 /** Ways to put the Guild in order. Taking in the same creature twice is allowed, so sooner or later somebody has to look for the better one. */
+/** After three against three: whoever went in is back in their own place, and whoever was watching never left it. */
+export const backTogether = (party: readonly Creature[], chosen: readonly number[], back: readonly Creature[]): Creature[] =>
+  party.map((creature, index) => back[chosen.indexOf(index)] ?? creature);
+
 export const SORTS = ['level', 'strength', 'promise', 'grade', 'element', 'newest'] as const;
 export type Sort = (typeof SORTS)[number];
 export function sorted(lodge: readonly Creature[], by: Sort): Creature[] {
