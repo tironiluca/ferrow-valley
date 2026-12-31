@@ -18,6 +18,7 @@ const SITES = {
   tallow: { x: 5, y: -53, rooms: ['jospers'] },
   echoCave: { x: 15, y: -75, rooms: ['firstGlass', 'secondGlass', 'pool'] },
   highMeadow: { x: 17, y: -100, rooms: [] },
+  oldPath: { x: -5, y: -92, rooms: [] },
   waterfall: { x: 50, y: -94, rooms: [] },
   gorge: { x: 29, y: -116, rooms: ['icefall'] },
   dam: { x: 54, y: -126, rooms: [] },

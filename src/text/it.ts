@@ -14,6 +14,7 @@ import { ends, places } from './ends.it.ts';
 import { notebook } from './notebook.it.ts';
 import { secrets } from './secrets.it.ts';
 import { boat } from './boat.it.ts';
+import { works } from './works.it.ts';
 import { challenges } from './challenges.it.ts';
 import { mill } from './mill.it.ts';
 import { pyramid } from './pyramid.it.ts';
@@ -1763,6 +1764,7 @@ export const it: Messages = {
   caves,
   mill,
   boat,
+  works,
   challenges,
   gorge,
   places,

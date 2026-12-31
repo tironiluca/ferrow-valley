@@ -15,11 +15,12 @@ import type { SkillBook } from './data/skills.ts';
 import type { Outfit } from './data/smithy.ts';
 import { nobodyAsked, type Shed } from './data/slipway.ts';
 import { FLAGS, type Flag } from './data/story.ts';
+import type { Works } from './data/works.ts';
 import { bestLanguage, setLanguage, type Language } from './text/index.ts';
 
 /** Everything that must survive closing the tab. Plain JSON, no class instances. */
 export interface Session {
-  version: 25;
+  version: 26;
   /** Up to placesIn() creatures (src/core/team.ts). The rest live in the lodge. */
   party: Creature[];
   lodge: Creature[];
@@ -68,6 +69,8 @@ export interface Session {
   surprises: string[];
   /** Who has said what about a bolt. */
   shed: Shed;
+  /** The odd jobs you have started, and how far you got. */
+  works: Works;
 }
 
 /** Lucky and quick, and no talent for flattery. It adds up to exactly average, which nobody has told it. */
@@ -88,7 +91,7 @@ export function goTo(session: Session, map: MapId, cell: Cell): void {
 
 export function newSession(): Session {
   return {
-    version: 25,
+    version: 26,
     party: [createCreature('lancelynx', 5, 'company', CAT)],
     lodge: [],
     away: null,
@@ -118,6 +121,7 @@ export function newSession(): Session {
     visits: {},
     surprises: [],
     shed: nobodyAsked(),
+    works: {},
   };
 }
 
@@ -340,6 +344,15 @@ const MIGRATIONS: Record<number, (save: any) => Save> = {
   },
   // Until version 24 a keeper only had one duel in them.
   24: (save) => ({ ...save, version: 25, flags: { ...save.flags, bestedSphinx: false, bestedLabyrinth: false, bestedCyclops: false } }),
+  // Until version 25 a plea was over as soon as somebody had read it out. Whatever you are already past counts as done, or you would be standing
+  // behind a door that has only just been built. Whatever is still ahead of you is new.
+  25: (save) => {
+    const { beatTollwether, homeAgain, adelaAnswered, damMended } = save.flags;
+    const meadow = Object.fromEntries(['pathShown', 'halfFound', 'pageFound', 'pageShown'].map((flag) => [flag, !!beatTollwether || !!homeAgain]));
+    const kept = Object.fromEntries(['wheelMended', 'gatePropped', 'verseFound', 'roofCleared'].map((flag) => [flag, !!adelaAnswered]));
+    const wall = Object.fromEntries(['pagesLaid', 'waterRouted', 'hoovesDry', 'wallShored'].map((flag) => [flag, !!damMended]));
+    return { ...save, version: 26, works: {}, flags: { ...save.flags, ...meadow, ...kept, ...wall } };
+  },
 };
 
 /** Returns undefined if it is not a save, or comes from a newer version of the game. */

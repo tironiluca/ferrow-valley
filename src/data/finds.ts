@@ -38,7 +38,7 @@ function always(map: MapId, tile: Tile): readonly string[] | undefined {
   const found: Finds = {
     F: forge, l: anvil, X: crate, B: barrel, A: call, R: rug, D: desk, S: shelves, p: pleas,
     i: sign, a: pyramid, s: stairs, y: emptyPole, q: floodStone, N: townDoor, I: hall, H: hall, C: hook, u: table, L: lantern, Z: smallDoor,
-    '!': autumn.notice, '&': winter.cart, $: leaving.shield, O: springtime.rug,
+    '/': t().works.gate.look, '!': autumn.notice, '&': winter.cart, $: leaving.shield, O: springtime.rug,
   };
   return here[map]?.[tile] ?? found[tile];
 }
@@ -74,9 +74,19 @@ export function examine(map: MapId, cell: Cell, s: StoryState): Talk | undefined
   }
   if (map === 'tallow' && tile === 'B') return visit('barrel', s, { lines: t().secrets.barrelLeft });
   if (map === 'village' && tile === 'M' && homeAgain && !s.flags.millAsked) return { lines: t().mill.padlock };
+  if (map === 'oldPath') return onTheOldPath(tile, s);
+  if (map === 'highMeadow' && tile === 'w' && s.flags.halfFound && !s.flags.pageFound) return withoutCat({ lines: [...always(map, tile)!, ...t().works.path.looseWheel], then: 'page' }, s);
   if (map === 'highMeadow' && tile === 'G' && !adelaAnswered) return { lines: t().later.pleas.sealedGate };
   const lines = since(map, tile, s) ?? always(map, tile);
   return lines && withoutCat({ lines, ...(tile === 'D' && { then: 'vows' as const }) }, s);
+}
+
+/** The stone at the end has been waiting for somebody to go and look. It doesn't mind whether they were sent. */
+function onTheOldPath(tile: Tile, { flags }: StoryState): Talk | undefined {
+  const { sign, signDone, stone, stoneLater } = t().works.path;
+  if (tile === 'i') return { lines: flags.halfFound ? signDone : sign };
+  if (tile !== '?') return undefined;
+  return flags.halfFound ? { lines: stoneLater } : { lines: stone, sets: 'halfFound' };
 }
 
 function inTheGuild(tile: Tile, { flags, party }: StoryState): Talk | undefined {

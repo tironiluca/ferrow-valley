@@ -8,7 +8,7 @@ import { T } from './voxels.ts';
 export type BiomeGround = 'valley' | 'fields' | 'woodland' | 'upland' | 'cavern' | 'alpine' | 'cascade';
 export const BIOME_GROUND: Partial<Record<MapId, BiomeGround>> = {
   village: 'valley', slipway: 'valley', commons: 'fields', further: 'woodland', road: 'upland',
-  echoCave: 'cavern', highMeadow: 'alpine', waterfall: 'cascade', dam: 'alpine',
+  echoCave: 'cavern', highMeadow: 'alpine', oldPath: 'alpine', waterfall: 'cascade', dam: 'alpine',
   gorge: 'alpine', icefall: 'alpine',
 };
 

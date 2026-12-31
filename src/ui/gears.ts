@@ -2,13 +2,7 @@ import { change, run, spare, type Cog, type Fitted, type Size, type Turn } from 
 import { BOARDS, NOTHING_FITTED, type BoardId } from '../data/slipway.ts';
 import { t } from '../text/index.ts';
 import { el } from './dom.ts';
-
-const SVG = 'http://www.w3.org/2000/svg';
-const svg = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Readonly<Record<string, string | number>>): SVGElementTagNameMap[K] => {
-  const node = document.createElementNS(SVG, name);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
-  return node;
-};
+import { svg } from './svg.ts';
 
 const TAU = Math.PI * 2;
 /** Eight teeth for every hole between the middle and the edge, so that any two of them fit together. */

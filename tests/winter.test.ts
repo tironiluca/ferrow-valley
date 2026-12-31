@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { isWork, WORK_DONE } from '../src/data/works.ts';
 import { createCreature } from '../src/core/formulas.ts';
 import { seasoned } from '../src/core/practice.ts';
 import { rollGifts } from '../src/core/gifts.ts';
-import { balanceOf, isOver, nightfall, rested, takeTurn, TROUBLES, workOf, type Night } from '../src/core/night.ts';
+import { balanceOf, fitOf, isOver, nightfall, rested, takeTurn, TROUBLES, UNPREPARED, workOf, type Night, type Preparation } from '../src/core/night.ts';
 import { progressOf } from '../src/core/progress.ts';
 import { pick, seededRng } from '../src/core/rng.ts';
 import { canSendHome, hasGap, PARTY_LIMIT, placesIn } from '../src/core/team.ts';
@@ -13,7 +14,7 @@ import { CHALLENGER_IDS, won } from '../src/data/challengers.ts';
 import { SPECIES } from '../src/data/creatures.ts';
 import { examine } from '../src/data/finds.ts';
 import { editionOf, exitAt, isWalkable, lampId, lampsOf, MAPS, tileAt, tilesOf, wayTo, type MapId } from '../src/data/map.ts';
-import { ADDRESSEES, FLAGS, isAddressee, objective, PLEAS, unanswered, type Addressee, type Flag } from '../src/data/story.ts';
+import { ADDRESSEES, DOERS, FLAGS, isAddressee, isOpen as isPromised, objective, PLEAS, PROMISED, PROMISES, unanswered, unsettled, type Addressee, type Flag } from '../src/data/story.ts';
 import { concede, pleaTo, talkTo, type Outcome, type Reader, type Talk } from '../src/data/talks.ts';
 import { nearestCell, NPC_IDS, whereIs, type NpcId } from '../src/data/whereabouts.ts';
 import { migrate, newSession, type Session } from '../src/state.ts';
@@ -100,6 +101,8 @@ class Walker {
       this.raise('catLeft');
     }
     if (then === 'plea') this.raise(PLEAS[npc as Addressee]);
+    // How the boards are solved is a question for works.test.ts.
+    if (then && isWork(then)) this.raise(WORK_DONE[then]);
     if (then === 'night') { this.raise('damMended'); Object.assign(s, { map: 'guild', cell: { x: 4, y: 5 } }); }
     if (then === 'catWakes') this.raise('catAsked');
     if (then === 'letter') this.raise('letterOpened');
@@ -441,8 +444,20 @@ describe('the pleas', () => {
         expect(talkTo(npc, session).then).toBe('plea');
         session.flags[PLEAS[npc]] = true;
         expect(talkTo(npc, session).then).toBeUndefined();
+        // Some do it at once, and some read all of them first.
+        if (order.indexOf(npc) % 2 === 0) session.flags[WORK_DONE[PROMISES[npc]]] = true;
       }
       expect(unanswered(session)).toEqual(['adela']);
+      for (const npc of PROMISED.filter((one) => isPromised(one, session))) {
+        // Read out loud isn't the same as done, and she can tell.
+        expect(talkTo('adela', session).sets).toBeUndefined();
+        const offer = talkTo(npc, session).choice!.options;
+        expect(offer.map(({ then }) => then)).toEqual([PROMISES[npc], undefined]);
+        expect(talkTo(DOERS[npc], session).choice?.options[0]!.then).toBe(PROMISES[npc]);
+        session.flags[WORK_DONE[PROMISES[npc]]] = true;
+        expect(talkTo(npc, session).choice).toBeUndefined();
+      }
+      expect(unsettled(session)).toEqual(['adela']);
       expect(talkTo('adela', session).sets).toBe('adelaAnswered');
     }
   });
@@ -459,9 +474,9 @@ describe('the night on the dam', () => {
     return list.map(([species, level]) => seasoned(createCreature(species, level, 'rest', rollGifts(rng)), rng));
   };
   type Player = 'careful' | 'careless';
-  const hold = (crew: readonly Creature[], player: Player, seed: number): Night => {
+  const hold = (crew: readonly Creature[], player: Player, seed: number, ready = UNPREPARED): Night => {
     const rng = seededRng(seed);
-    let night = nightfall(rng);
+    let night = nightfall(rng, ready);
     while (!isOver(night)) {
       if (night.hour > 40) throw new Error('This night never ends');
       const free = rested(night, crew);
@@ -475,8 +490,8 @@ describe('the night on the dam', () => {
   };
   const SIX = [['weirwolf', 20], ['gableback', 19], ['lampyre', 18], ['clockatoo', 18], ['tarmole', 17], ['quetzel', 15]] as const;
   const MANY = [...SIX, ...(['thatchling', 'wickit', 'peatchick', 'hedgelock', 'bobbinsect', 'doughmouse', 'stewt', 'potmole', 'dingbat', 'fawneral', 'owlphabet', 'weirling'] as const).map((id) => [id, 8] as const)];
-  const clean = (list: readonly (readonly [SpeciesId, number])[], player: Player): number => {
-    const nights = Array.from({ length: 80 }, (_, i) => hold(crewOf(list, i + 1), player, i * 7 + 3));
+  const clean = (list: readonly (readonly [SpeciesId, number])[], player: Player, ready = UNPREPARED): number => {
+    const nights = Array.from({ length: 80 }, (_, i) => hold(crewOf(list, i + 1), player, i * 7 + 3, ready));
     return nights.filter(({ leans }) => leans === 0).length / nights.length;
   };
 
@@ -502,6 +517,39 @@ describe('the night on the dam', () => {
     const strong = SIX.map(([id]) => [id, 100] as const);
     expect(Math.abs(clean(strong, 'careless') - clean(SIX, 'careless'))).toBeLessThan(0.3);
     expect(clean(strong, 'careful')).toBeGreaterThan(0.9);
+  });
+
+  it('is easier for whoever has stopped for people on the way, and never over before it has begun', () => {
+    const all: Preparation = { mended: 10, lit: true, nailed: true, dry: true };
+    const each: Preparation[] = [{ ...UNPREPARED, mended: 10 }, { ...UNPREPARED, lit: true }, { ...UNPREPARED, nailed: true }, { ...UNPREPARED, dry: true }];
+    // Every bit of it helps somebody who isn't thinking ahead, or at least does no harm, and even all of it doesn't do the thinking for you.
+    for (const ready of each) expect(clean(SIX, 'careless', ready), JSON.stringify(ready)).toBeGreaterThanOrEqual(clean(SIX, 'careless') - 0.05);
+    expect(clean(SIX, 'careless', all)).toBeGreaterThan(clean(SIX, 'careless'));
+    expect(clean(SIX, 'careless', all)).toBeLessThan(0.95);
+    expect(clean(SIX, 'careful', all)).toBeGreaterThan(0.9);
+    for (const list of [[['thatchling', 5]], SIX, MANY] as (readonly (readonly [SpeciesId, number])[])[]) for (const ready of [...each, all]) for (let seed = 0; seed < 12; seed++) {
+      const { hour } = hold(crewOf(list, seed + 1), 'careful', seed, ready);
+      expect(hour - 1).toBeGreaterThan(3);
+      expect(hour - 1).toBeLessThan(18);
+    }
+  });
+
+  it('has light enough for everybody, if the street with the lamps has come', () => {
+    const shy = (Object.keys(SPECIES) as SpeciesId[]).map((id) => createCreature(id, 20)).filter((c) => fitOf(c, 'dusk') === 'bad');
+    expect(shy.length).toBeGreaterThan(3);
+    for (const creature of shy) for (const trouble of TROUBLES) {
+      expect(fitOf(creature, trouble, { ...UNPREPARED, lit: true })).toBe(trouble === 'dusk' ? 'usual' : fitOf(creature, trouble));
+    }
+  });
+
+  it('puts the wall up straighter if somebody can lean in with dry feet', () => {
+    for (const dry of [false, true]) {
+      const crew = crewOf([['thatchling', 5]], 1);
+      const night: Night = { ...nightfall(seededRng(1), { ...UNPREPARED, dry }), hour: 12, wall: 1 };
+      const { leaned, night: then } = takeTurn(night, crew, 0, 0, seededRng(2));
+      expect(leaned).toBe(true);
+      expect(then.wall).toBe(dry ? 65 : 50);
+    }
   });
 
   it('gives everybody one turn before anybody gets two', () => {
@@ -539,7 +587,7 @@ describe('an old save', () => {
     const old = JSON.parse(JSON.stringify({ ...rest, version: 8, flags, map: 'waterfall', cell: { x: 5, y: 2 } }));
     const now = migrate(old)!;
     expect(away).toBeNull();
-    expect(now).toMatchObject({ version: 25, away: null, map: 'waterfall' });
+    expect(now).toMatchObject({ version: 26, away: null, map: 'waterfall' });
     expect(Object.keys(now.flags).sort()).toEqual([...FLAGS].sort());
     expect(now.flags.beatTollwether).toBe(true);
     expect(now.flags.homeAgain).toBe(false);

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { prepareIllustrationActions } from '../art/illustrations.ts';
 import { feetOf, look, PAINTED, stamp, texture } from '../art/textures.ts';
-import { balanceOf, fitOf, isOver, nightfall, rested, takeTurn, type Night, type Trouble, type Turn } from '../core/night.ts';
+import { balanceOf, fitOf, isOver, nightfall, rested, takeTurn, type Night, type Preparation, type Trouble, type Turn } from '../core/night.ts';
 import { MAX_SPEND } from '../core/battle.ts';
 import type { Light } from '../core/light.ts';
 import type { Creature, SpeciesId } from '../core/types.ts';
@@ -45,22 +45,29 @@ export class NightOnTheDam {
   private readonly scene: DamStage;
   private readonly ui: Ui;
   private readonly crew: readonly Creature[];
+  private readonly ready: Preparation;
   private weather: Phaser.GameObjects.Particles.ParticleEmitter | undefined;
 
-  constructor(scene: DamStage, ui: Ui, crew: readonly Creature[]) {
+  constructor(scene: DamStage, ui: Ui, crew: readonly Creature[], ready: Preparation) {
     this.scene = scene;
     this.ui = ui;
     this.crew = crew;
+    this.ready = ready;
   }
 
   async perform(): Promise<void> {
     const text = t().later.night;
+    // What you did beforehand is told beforehand, in one breath.
+    const { mended, lit, nailed, dry } = this.ready;
+    const { ready } = text;
+    const brought = [...(mended > 0 ? [ready.mended(mended)] : []), ...(lit ? [ready.lit] : []), ...(nailed ? [ready.nailed] : []), ...(dry ? [ready.dry] : [])];
     await this.ui.card(text.title, text.how, text.begin);
+    if (brought.length > 0) await this.ui.card(ready.title, brought, ready.go);
     this.ui.showHud(false);
     this.look();
     await this.fade(0, DARK, 1600);
 
-    let night = nightfall(Math.random);
+    let night = nightfall(Math.random, this.ready);
     while (!isOver(night)) {
       this.ui.showNight(night);
       this.blow(night.now);
@@ -122,10 +129,10 @@ export class NightOnTheDam {
       const options = able.map((index): Option<number> => {
         const creature = this.crew[index]!;
         const { element } = SPECIES[creature.species];
-        const fits = fitOf(creature, night.now);
+        const fits = fitOf(creature, night.now, night.ready);
         return {
           label: t().common.creature(creature.species, creature.level),
-          detail: [`${text[fits]}, ${this.outcome(night, index, 0)}`, ...(fitOf(creature, night.next) === 'good' ? [text.alsoNext] : [])].join(' · '),
+          detail: [`${text[fits]}, ${this.outcome(night, index, 0)}`, ...(fitOf(creature, night.next, night.ready) === 'good' ? [text.alsoNext] : [])].join(' · '),
           element,
           active: fits === 'good',
           picture: () => stamp(creature.species),

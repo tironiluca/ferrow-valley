@@ -916,6 +916,122 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
   .lantern-board { width: min(100%, 250px); }
 }
 
+/* The odd jobs. One board for all of them: a picture, what you can press in it, and what you can press below it. */
+.menu.workbench { width: min(500px, calc(100% - 16px)); padding: 14px; }
+.workbench h2 { margin: 0 0 7px; color: var(--gold); font-size: 1.15em; }
+.workbench .bench-how, .workbench .bench-status { grid-column: 1 / -1; margin: 0; font-size: var(--note); line-height: 1.35; }
+.workbench .bench-status { min-height: 2.7em; padding-left: 10px; border-left: 3px solid #ffffff40; }
+.workbench .bench-status.bad { border-color: #ff9c7d; color: #ffc3ae; }
+.choices.bench-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.bench-board {
+  grid-column: 1 / -1; position: relative; aspect-ratio: var(--shape); width: min(100%, 46dvh * var(--shape)); margin: 0 auto;
+  border-radius: 8px; background: radial-gradient(circle at 50% 30%, #3a4f6b, #1c2a42); box-shadow: inset 0 0 0 1px #ba9b57, inset 0 0 18px #0a1020;
+}
+.bench-board svg { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.bench-tools { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--tools), minmax(0, 1fr)); gap: 6px; }
+.bench-tools[hidden] { display: none; }
+.choices .bench-tool { min-height: 46px; padding: 5px 8px; text-align: center; }
+.bench-tool small { display: block; }
+.bench-tool svg { display: block; width: 100%; height: 42px; margin: 0 auto 2px; }
+.bench-tool.off { opacity: 0.55; }
+.choices .bench-spot { position: absolute; translate: -50% -50%; min-width: 0; min-height: 0; padding: 0; border-radius: 6px; background: none; box-shadow: none; }
+.choices .bench-spot.round { border-radius: 50%; }
+.choices .bench-spot.active { background: none; box-shadow: inset 0 0 0 2px var(--gold); }
+.choices .bench-spot:hover { background: #ffffff1f; box-shadow: inset 0 0 0 2px #ffe49a; }
+.choices .bench-spot:focus-visible { outline: 3px solid #fff3a7; outline-offset: 0; background: #ffffff1f; }
+.bench-choices > :is(.slim, .back) { min-height: 42px; padding: 5px 10px; }
+.bench-choices > .slim:not(.bench-done) { grid-column: auto; text-align: center; }
+.choices .bench-done, .bench-choices > .back { grid-column: auto; text-align: center; }
+.choices button.bench-done:not(:disabled) { background: linear-gradient(#ffe9a8, #e8b84a); color: #23263a; text-shadow: none; font-weight: 700; }
+.choices button.bench-done:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(#fff4c9, #f7cb62); }
+.bench-label { font-weight: 700; text-anchor: middle; fill: #fff; stroke: #1b2032; stroke-width: 0.16; paint-order: stroke; }
+/* On Thursday. */
+.bench-choices .river { fill: #4f93b8; opacity: 0.9; }
+.bench-choices .rim { fill: none; stroke: #8a6236; stroke-width: 0.42; }
+.bench-choices .spoke { stroke: #7a5530; stroke-width: 0.26; }
+.bench-choices .paddle { fill: #b98a52; stroke: #38271a; stroke-width: 0.09; }
+.bench-choices .paddle.loose { fill: #d8a45f; stroke-dasharray: 0.22 0.14; stroke: #fff; }
+.bench-choices .paddle.mended { fill: #e8cf98; }
+.bench-choices .chalk { fill: none; stroke: #fff; stroke-width: 0.15; stroke-linecap: round; }
+.bench-choices .hub { fill: #6b4a2c; stroke: #38271a; stroke-width: 0.1; }
+.bench-choices .stone { fill: #a3a9b5; stroke: #2a2f3d; stroke-width: 0.08; }
+.bench-choices .stone-mark { stroke: #4b5160; stroke-width: 0.1; }
+.bench-choices .arrow-wheel { fill: #ffe49a; stroke: #38271a; stroke-width: 0.09; }
+.bench-choices .arrow-stone { fill: #fff; stroke: #2a2f3d; stroke-width: 0.09; }
+.bench-choices .hammer-handle { stroke: #c79a62; stroke-width: 0.24; stroke-linecap: round; }
+.bench-choices .hammer-head { fill: #cfd6e2; stroke: #2a2f3d; stroke-width: 0.08; }
+.bench-choices .bench-label.hammer { fill: #ffe49a; }
+/* For the nights. */
+.bench-choices .beam { fill: #a8794a; stroke: #38271a; stroke-width: 0.08; }
+.bench-choices .pillar { fill: #7d8796; stroke: #232a3a; stroke-width: 0.08; }
+.bench-choices .pin { fill: #e8cf98; stroke: #38271a; stroke-width: 0.08; }
+.bench-choices .rope { stroke: #e3d3ae; stroke-width: 0.13; fill: none; }
+.bench-choices .rope.thin { stroke-width: 0.06; stroke-dasharray: 0.14 0.08; }
+.bench-choices .hook { stroke: #cfd6e2; stroke-width: 0.12; fill: none; stroke-linecap: round; }
+.bench-choices .half-gate { fill: #8a6236; stroke: #38271a; stroke-width: 0.1; }
+.bench-choices .gate-bar { stroke: #5c3f22; stroke-width: 0.14; }
+.bench-choices .weight { fill: #59627a; stroke: #dfe6f2; stroke-width: 0.07; stroke-linejoin: round; }
+.bench-choices .tick { fill: none; stroke: #b7f5c4; stroke-width: 0.24; stroke-linecap: round; stroke-linejoin: round; }
+.bench-choices .snow { fill: #f2f8ff; stroke: #9db6d3; stroke-width: 0.06; }
+/* In the snow. */
+.bench-choices .rail { stroke: #ffffff33; stroke-width: 0.06; }
+.bench-choices .track { fill: #fff; stroke: #1b2032; stroke-width: 0.06; }
+.bench-choices .track-line { fill: none; stroke: #ffe49a; stroke-width: 0.13; stroke-linejoin: round; }
+.bench-choices .old-track { fill: #b9c9dd; stroke: #1b2032; stroke-width: 0.06; }
+.bench-choices .old-track-line { fill: none; stroke: #8fa6c2; stroke-width: 0.12; stroke-linejoin: round; }
+.bench-choices .here { fill: none; stroke: #ffd35c; stroke-width: 0.14; stroke-dasharray: 0.3 0.16; }
+.bench-choices .swept { fill: #ffffff12; stroke: #fff; stroke-width: 0.07; stroke-dasharray: 0.35 0.22; }
+.bench-choices .drawn { fill: none; stroke: #fff; stroke-width: 0.13; stroke-linecap: round; stroke-linejoin: round; }
+/* On the roof. */
+.bench-choices .roof { fill: #8b4f43; stroke: #3a201c; stroke-width: 0.1; }
+.bench-choices .roof-edge { stroke: #3a201c; stroke-width: 0.08; }
+.bench-choices .shovel { fill: none; stroke: #e0b577; stroke-width: 0.17; stroke-linecap: round; }
+.bench-choices .blade { fill: #dfe6f2; stroke: #2a2f3d; stroke-width: 0.08; }
+.bench-choices .flake { stroke: #fff; stroke-width: 0.12; stroke-linecap: round; }
+
+.bench-choices .paper { fill: #efe3c4; stroke: #8f7b55; stroke-width: 0.06; }
+.bench-choices .ink { fill: none; stroke: #2c2a44; stroke-width: 0.2; }
+.bench-choices .blot { fill: #2c2a44; }
+
+.bench-choices .dam-wall { fill: #5b6478; }
+.bench-choices .stream { fill: none; stroke: #7fc4e6; stroke-linecap: round; }
+.bench-choices .board { stroke: #d9ab6a; stroke-width: 0.34; stroke-linecap: round; }
+.bench-choices .board-end { fill: #ffe49a; stroke: #38271a; stroke-width: 0.06; }
+.bench-choices .channel { fill: #232b40; stroke: #a9b4c9; stroke-width: 0.13; }
+.bench-choices .pool { fill: #4f93b8; }
+.bench-choices .flood { fill: #c9604a; }
+.bench-choices .somebody { fill: #ffe0b0; stroke: #1b2032; stroke-width: 0.08; }
+.bench-choices .hoof { fill: #b79a73; stroke: #1b2032; stroke-width: 0.1; stroke-linejoin: round; }
+.bench-choices .wave { fill: none; stroke: #9fdcff; stroke-width: 0.15; stroke-linecap: round; }
+
+.bench-choices .mortar { fill: none; stroke: #465068; stroke-width: 0.05; }
+.bench-choices .gap { fill: #171b2a; }
+.bench-choices .gap-edge { fill: none; stroke: #0c0f1a; stroke-width: 0.1; stroke-linecap: round; }
+.bench-choices .gap-cell { fill: none; stroke: #ffffff30; stroke-width: 0.04; stroke-dasharray: 0.14 0.1; }
+.bench-choices .rock { fill: #b9ad9a; }
+.bench-choices .rock-edge { fill: none; stroke: #33302f; stroke-width: 0.1; stroke-linecap: round; }
+.bench-choices .corner { fill: #ffd35c; stroke: #23263a; stroke-width: 0.08; }
+.bench-choices .glove { fill: #8f3f4f; stroke: #f3d9dd; stroke-width: 0.05; stroke-linejoin: round; }
+/* Wider than high: the picture on the left, and everything else next to it. */
+@media (min-width: 620px) and (max-height: 720px) {
+  .menu.workbench { width: min(900px, calc(100% - 16px)); padding: 10px 14px; }
+  .choices.bench-choices { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(auto, 1fr) auto auto; column-gap: 14px; }
+  .bench-board { grid-column: 1; grid-row: 1 / span 5; align-self: safe center; position: sticky; top: 0; width: min(52vw, (100dvh - 86px) * var(--shape), 480px * var(--shape)); }
+  .workbench :is(.bench-how, .bench-status), .bench-tools { grid-column: 2 / -1; }
+  /* Always the same rows, whether there are tools or not. Otherwise the buttons take the room that is left. */
+  .bench-choices .bench-how { grid-row: 1; }
+  .bench-choices .bench-tools { grid-row: 2; }
+  .bench-choices .bench-status { grid-row: 3; }
+  .bench-choices > .slim:not(.bench-done) { grid-row: 4; }
+  .bench-choices > :is(.bench-done, .back) { grid-row: 5; }
+}
+
+@media (max-width: 370px), (max-height: 400px) {
+  .bench-tools.terse small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bench-tools.terse svg { height: 32px; }
+  .choices .bench-tool { padding: 3px 5px; }
+}
+
 /* Cogwheels on a board full of holes. The picture is one drawing, and every hole in it is a button. */
 .menu.gear-panel { width: min(480px, calc(100% - 16px)); padding: 14px; }
 .gear-panel h2 { font-size: 1.15em; color: var(--gold); margin: 0 0 7px; }

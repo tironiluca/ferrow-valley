@@ -13,6 +13,8 @@ import type { MapId } from './map.ts';
 import type { Shed } from './slipway.ts';
 import type { NpcId, PersonNpc } from './whereabouts.ts';
 import { RELAYS, relayCount } from './lanterns.ts';
+import { SIX } from './oldPath.ts';
+import { WORK_DONE, type WorkId, type Works } from './works.ts';
 
 /*
  * How far the story is, and what you are supposed to do next.
@@ -30,13 +32,13 @@ export const FLAGS = [
   'roadSeen', 'savingExplained', 'lampExplained', 'inTallow', 'metJosper', 'metTobin',
   'sootkitAsked', 'sootkitLeft', 'lampsThanked', 'orderRead', 'chapterTwoDone',
   // Chapter three
-  'echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'highSeen', 'metTollwether', 'prophecyTold', 'laboursSeen',
+  'echoSeen', 'firstGlassDone', 'secondGlassDone', 'pebbleThrown', 'highSeen', 'metTollwether', 'prophecyTold', 'pathShown', 'halfFound', 'pageFound', 'pageShown', 'laboursSeen',
   // Chapter four
   'homeAgain', 'millAsked', 'hiccupsGone', 'millDrained', 'cellarOpen', 'josperTold', 'catLeft',
   // Chapter five
-  'snowSeen', 'pleasTaken', 'sealed', 'oddaAnswered', 'bramAnswered', 'pimAnswered', 'tobinAnswered', 'adelaAnswered',
+  'snowSeen', 'pleasTaken', 'sealed', 'oddaAnswered', 'wheelMended', 'bramAnswered', 'gatePropped', 'pimAnswered', 'verseFound', 'tobinAnswered', 'roofCleared', 'adelaAnswered',
   // Chapter six
-  'gorgeSeen', 'gorgeCrossed', 'stepsFound', 'damSeen', 'voted', 'oxboughAsked', 'damMended',
+  'gorgeSeen', 'gorgeCrossed', 'stepsFound', 'damSeen', 'voted', 'oxboughAsked', 'pagesLaid', 'waterRouted', 'hoovesDry', 'wallShored', 'damMended',
   // The second drawer
   'catAsked', 'letterOpened',
   // Chapter seven. Five answers that come too late, and the way there.
@@ -69,6 +71,8 @@ export interface StoryState {
   visits?: Readonly<Visits>;
   /** Who has said what about a bolt. */
   shed?: Readonly<Shed>;
+  /** How far the odd jobs are. Older saves have never done any. */
+  works?: Readonly<Works>;
 }
 
 /** Grown-up creatures count as what they were, and it doesn't matter who stayed at home. */
@@ -105,6 +109,17 @@ export const ADDRESSEES = Object.keys(PLEAS) as Addressee[];
 export const isAddressee = (npc: NpcId): npc is Addressee => npc in PLEAS;
 export const unanswered = ({ flags }: Pick<StoryState, 'flags'>): Addressee[] => ADDRESSEES.filter((npc) => !flags[PLEAS[npc]]);
 
+/** What four of them asked for takes more than reading it out loud. The fifth one only wanted to know something. */
+export const PROMISES = { odda: 'wheel', bram: 'gate', pim: 'verse', tobin: 'roof' } as const satisfies Partial<Record<Addressee, WorkId>>;
+export type Promised = keyof typeof PROMISES;
+export const PROMISED = Object.keys(PROMISES) as Promised[];
+/** Who is standing next to it, with whatever it takes. */
+export const DOERS = { odda: 'oldWeirling', bram: 'gateLifter', pim: 'singer', tobin: 'tobin' } as const satisfies Record<Promised, NpcId>;
+/** Somebody has heard it, and now it has to be done. */
+export const isOpen = (npc: Promised, { flags }: Pick<StoryState, 'flags'>): boolean => flags[PLEAS[npc]] && !flags[WORK_DONE[PROMISES[npc]]];
+/** Whoever is still waiting, for the words or for the deed. Hers comes after all of them. */
+export const unsettled = (s: Pick<StoryState, 'flags'>): Addressee[] => ADDRESSEES.filter((npc) => !s.flags[PLEAS[npc]] || (npc !== 'adela' && isOpen(npc, s)));
+
 /** Some things people don't let you do for nothing. */
 export const THANKS: Partial<Record<Flag, Prize>> = {
   millRunning: { points: 2, nails: 0, vows: { gold: 1 } },
@@ -137,6 +152,13 @@ export function objective(s: StoryState): Objective {
   const { flags } = s;
   const { goals } = t().story;
   if (flags.beatTollwether) return lateObjective(s);
+  if (flags.metTollwether && !flags.pageShown) {
+    const { look, half, show } = t().works.path.goals;
+    if (flags.pageFound) return { text: show, npc: 'tollwether' };
+    // The round mark is all there is to go on. Whoever has been round the meadow has seen what fits it.
+    if (flags.halfFound) return { text: half };
+    if (flags.pathShown) return { text: look, at: { map: 'oldPath', cell: SIX } };
+  }
   if (flags.highSeen) return { text: goals.meetTollwether, npc: 'tollwether' };
   if (flags.echoSeen) return { text: flags.secondGlassDone ? goals.meetYourself : goals.throughTheCave };
   if (flags.chapterTwoDone) return { text: goals.followTracks, at: { map: 'echoCave' } };
@@ -175,10 +197,17 @@ function lateObjective(s: StoryState): Objective {
   if (flags.adelaAnswered) {
     if (!flags.damSeen) return { text: flags.gorgeSeen ? late.overTheIce : late.upTheHill, at: { map: 'dam' } };
     if (!flags.voted) return { text: late.vote, npc: 'ballotross' };
-    return { text: flags.oxboughAsked ? late.holdOut : late.askOxbough, npc: 'oxbough' };
+    if (!flags.oxboughAsked) return { text: late.askOxbough, npc: 'oxbough' };
+    const { goals: pages } = t().works.pages;
+    if (!flags.pagesLaid) return { text: pages.pages, npc: 'tollwether' };
+    if (!flags.wallShored) return { text: flags.waterRouted ? pages.crack : pages.spillways, npc: 'adela' };
+    return { text: late.holdOut, npc: 'oxbough' };
   }
   if (flags.sealed) {
-    const [next, ...others] = unanswered(s);
+    // First what you have begun, and then whatever is still in your bag.
+    const open = PROMISED.find((npc) => isOpen(npc, s));
+    if (open) return { text: t().works.goals[PROMISES[open]], npc: DOERS[open] };
+    const [next, ...others] = unsettled(s);
     return { text: others.length > 0 ? late.deliver(ADDRESSEES.length - 1 - others.length) : late.lastPlea, npc: next };
   }
   if (flags.pleasTaken) return { text: late.otherSeal, at: DESK };

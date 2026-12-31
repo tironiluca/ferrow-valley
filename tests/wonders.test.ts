@@ -338,7 +338,7 @@ describe('the whole valley', () => {
       const id = placeId(map, cell);
       expect(taken.has(id), id).toBe(false);
       taken.add(id);
-      const wet = kind === 'stone' || kind === 'sinking' || kind === 'fake';
+      const wet = kind === 'slab' || kind === 'stone' || kind === 'sinking' || kind === 'fake';
       if (kind === 'plate' || kind === 'step' || kind === 'candle') expect(tileAt(map, cell, flags), id).toBe(' ');
       else if (wet) expect(tileAt(map, cell, flags), id).toBe('~');
       // The drain hangs on a wall, because the wall is what it goes through.
@@ -381,7 +381,7 @@ describe('an old save', () => {
 
   it('keeps everything, and has everything still to learn', () => {
     const now = migrate(old('village', { x: 8, y: 12 }))!;
-    expect(now).toMatchObject({ version: 25, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
+    expect(now).toMatchObject({ version: 26, cell: { x: 8, y: 12 }, entry: { x: 8, y: 12 }, opened: [], board: { moved: {}, filled: [], sunk: [] } });
     expect(now.skills).toMatchObject({ points: 7, ranks: { silverTongue: 3 }, wins: 0 });
     for (const id of TAUGHT) expect(now.flags[WONDERS[id].flag!]).toBe(false);
     expect(Object.keys(now).sort()).toEqual(Object.keys(newSession()).sort());

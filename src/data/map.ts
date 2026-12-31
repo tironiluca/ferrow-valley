@@ -11,6 +11,7 @@ import { CAVES } from './caves.ts';
 import { HOUSES } from './houses.ts';
 import { GORGES } from './gorge.ts';
 import { MILL_FLOOR } from './mill.ts';
+import { OLD_PATH } from './oldPath.ts';
 import { groundOf, TRIALS } from './trials.ts';
 import { relayLights } from './lanterns.ts';
 import { AFLOAT, BOATS_WANTED, BOATSHED, EMPTY_SHED, FULL_SHED, NEXT_BOAT, OPEN_HOUSE, SLIPWAY } from './slipway.ts';
@@ -92,6 +93,8 @@ const FLOODED = change([
 const WAY_DOWN = change(VILLAGE, [11, 18, ':'], [11, 19, ':'], [11, 20, ':']);
 /** The cart from the first day. This time there is nobody in its way. */
 const SNOWED_IN = change(FLOODED, [14, 11, '&']);
+/** Next to the gate, where a tree used to be. It doesn't get tired. */
+const propped = (rows: readonly string[]): readonly string[] => change(rows, [13, 1, '/']);
 
 /** The straight line from the call to the door runs over the rug, so everybody crosses it in the first minute. */
 const GUILD = [
@@ -262,7 +265,7 @@ const HIGH_MEADOW = [
   '^TT..zzz:.......:..~~ooooTT^',
   '^.,..zZz:...u...:,.~~oooo.T^',
   '^.....:.:.......:..~~roo..T^',
-  '^.....:::::::::::.~~rr.,..T^',
+  ':::::::::::::::::.~~rr.,..T^',
   '^T...,....:....,..~~r....TT^',
   '^TT.......:..i...~~~...TTT^^',
   '^^TTT..,..:......~~.TTTT^^^^',
@@ -374,7 +377,7 @@ const DAM = [
 
 /** Chapter seven, from the shore to the last step. */
 export type Depth = 'landing' | 'asphodel' | 'hill' | 'hilltop' | 'loom' | 'lethe' | 'farBank' | 'stairs' | 'lastStairs';
-export type MapId = 'village' | 'slipway' | 'boatshed' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'waterfall' | 'dam'
+export type MapId = 'village' | 'slipway' | 'boatshed' | 'guild' | 'cellar' | 'commons' | 'further' | 'road' | 'tallow' | 'jospers' | 'highMeadow' | 'oldPath' | 'waterfall' | 'dam'
   /** Under the mountain, on the way up. See caves.ts. */
   | 'gorge' | 'icefall' | 'mill' | 'echoCave' | 'firstGlass' | 'secondGlass' | 'pool'
   /** Inside of the pyramid, from the ground up. See houses.ts. */
@@ -458,7 +461,7 @@ export function sceneryAt(map: MapId, cell: Cell, flags: Flags): Scenery {
   const season = seasonOf(map, flags);
   if (season === 'winter') return 'winter';
   if (map === 'tallow' || map === 'jospers') return 'town';
-  if (map === 'highMeadow') return season === 'spring' ? 'meadow' : 'heights';
+  if (map === 'highMeadow' || map === 'oldPath') return season === 'spring' ? 'meadow' : 'heights';
   if (map === 'waterfall') return 'falls';
   if (tileAt(map, cell, flags) === 'c') return 'gold';
   return map === 'further' ? 'jungle' : 'meadow';
@@ -478,7 +481,7 @@ const INSIDE = { indoor: true, vault: true, carved: true, catWaits: false } as c
 export const MAPS: Record<MapId, GameMap> = {
   village: {
     tiles: FIRST_DAY,
-    later: [{ since: 'millRunning', tiles: VILLAGE }, { since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'damMended', tiles: VILLAGE }, { since: 'repliesTaken', tiles: WAY_DOWN }],
+    later: [{ since: 'millRunning', tiles: VILLAGE }, { since: 'homeAgain', tiles: FLOODED }, { since: 'catLeft', tiles: SNOWED_IN }, { since: 'gatePropped', tiles: propped(SNOWED_IN) }, { since: 'damMended', tiles: propped(VILLAGE) }, { since: 'repliesTaken', tiles: propped(WAY_DOWN) }],
     indoor: false,
     gate: 'gateOpen',
     exits: [
@@ -653,8 +656,16 @@ export const MAPS: Record<MapId, GameMap> = {
     exits: [
       { at: { x: 18, y: 0 }, to: 'gorge', arrive: { x: 6, y: 9 }, facing: 'up' },
       { at: { x: 10, y: 19 }, to: 'echoCave', arrive: { x: 12, y: 1 }, facing: 'down', rest: STOVE },
+      { at: { x: 0, y: 14 }, to: 'oldPath', arrive: { x: 17, y: 6 }, facing: 'left' },
       { at: { x: 27, y: 8 }, to: 'waterfall', arrive: { x: 1, y: 2 }, facing: 'right', rest: { map: 'waterfall', cell: { x: 2, y: 3 } } },
     ],
+  },
+  oldPath: {
+    tiles: OLD_PATH,
+    indoor: false,
+    autumn: true,
+    rapids: true,
+    exits: [{ at: { x: 18, y: 6 }, to: 'highMeadow', arrive: { x: 1, y: 14 }, facing: 'right' }],
   },
   waterfall: {
     tiles: fallsAfter(0),
@@ -859,7 +870,7 @@ export const MAPS: Record<MapId, GameMap> = {
 export type Tile =
   | 'T' | '.' | ',' | ':' | '=' | '~' | 'o' | 'r' | 'h' | 'd' | 'm' | 'M' | 'w' | 'k' | 'G' | '*'
   | 'c' | 'y' | 'a' | 'b' | 'P' | 's' | '^' | 'i' | 'q' | 'n' | 'N' | 'j' | 'J' | 'H' | 'I'
-  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | '-' | '(' | ')' | '<' | '>' | '#' | ' ';
+  | 'f' | 'F' | 'l' | 'B' | 'X' | 'z' | 'Z' | 'L' | '%' | '|' | 't' | '+' | '!' | '&' | 'K' | 'Q' | 'v' | 'Y' | 'E' | 'U' | '$' | 'O' | 'W' | 'A' | '_' | 'R' | 'x' | 'S' | 'D' | 'p' | 'V' | 'C' | 'u' | 'e' | 'g' | '?' | '0' | '-' | '(' | ')' | '<' | '>' | '#' | '/' | ' ';
 
 const WALKABLE = new Set<Tile>(['.', ',', ':', '=', 'o', 'r', 'c', 't', '_', 'R', 'K']);
 

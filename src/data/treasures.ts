@@ -88,6 +88,8 @@ export const TREASURES: readonly Treasure[] = [
 
   at('highMeadow', 25, 3, { items: { fig: 1 } }),
   at('highMeadow', 2, 15, { items: { spark: 1 }, buried: true }),
+  // On the far side of the slabs. Somebody meant to come back for it.
+  at('oldPath', 2, 3, { items: { tea: 2 }, nails: 15 }),
   at('highMeadow', 25, 14, { items: { net: 2 } }),
   at('highMeadow', 7, 13, { items: { feather: 1 }, nails: 20, since: 'catLeft' }),
 

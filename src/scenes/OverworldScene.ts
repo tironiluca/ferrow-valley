@@ -41,6 +41,8 @@ import {
   catCell, editionOf, exitAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
   type Exit, type MapId, type Sky, type Tile, type WildlifeSite, projectionOf, wildlifeSites,
 } from '../data/map.ts';
+import { SIGNS } from '../data/oldPath.ts';
+import { readyFor } from '../data/evening.ts';
 import { bouldersOn, doneAt, entryAt, fieldOf, numberAt, obstaclesOn, staysFilled, unlit, waterIn, type Obstacle } from '../data/obstacles.ts';
 import { asOneDoor } from '../data/routes.ts';
 import { shadeOf } from '../data/shades.ts';
@@ -72,6 +74,7 @@ import { footfall, travelLift, type Stride } from './actorPresentation.ts';
 import { WorldCamera } from './WorldCamera.ts';
 import { GROUND_DEPTH, groundTint, treeRustle } from './worldPresentation.ts';
 import { Boatshed } from './Boatshed.ts';
+import { Works } from './Works.ts';
 import { SetPieces, type Stage } from './SetPieces.ts';
 
 const STEP_MS = 170;
@@ -100,6 +103,12 @@ const MARKER_DEPTH = 2_000_000;
 
 /** Pictures have more pixels than the map has units. */
 const FINE = 1 / ART;
+/** What the old path says if you get it wrong. It counts in pictures. */
+const slabs = () => {
+  const { signs, fell, start, again } = t().works.path;
+  const of = (n: number) => signs[SIGNS[n - 1]!];
+  return { fell, start: (next: number) => start(of(next)), again: (last: number, next: number) => again(of(last), of(next)) };
+};
 /** Ten tiles of ox, and where its feet are on its own picture. */
 const OXBOUGH_SCALE = 0.24;
 const OXBOUGH_FEET = 0.95;
@@ -112,6 +121,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   private readonly menus: Menus;
   private readonly pieces: SetPieces;
   private readonly boatshed: Boatshed;
+  private readonly works: Works;
 
   private world: Phaser.GameObjects.GameObject[] = [];
   private worldCamera!: WorldCamera;
@@ -186,6 +196,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.menus = new Menus(this, ui);
     this.pieces = new SetPieces(this, ui);
     this.boatshed = new Boatshed(this, ui);
+    this.works = new Works(this, ui);
   }
 
   private get projection(): Projection {
@@ -581,8 +592,11 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.tweens.add({ targets: this.player, alpha: 0, y: '+=14', angle: 24, duration: 320, ease: 'Quad.in' });
     await this.wait(460);
     const [last, next] = [from, to].map((cell) => numberAt(this.session.map, cell));
-    await this.ui.say('', !this.heard.has('tipped') ? text.fell : [last === undefined ? text.start(next!) : text.again(last, next!)]);
-    this.heard.add('tipped');
+    const { fell, start, again } = this.session.map === 'oldPath' ? slabs() : text;
+    // Two rooms do this, and you have to be told about both of them.
+    const told = `tipped:${this.session.map}`;
+    await this.ui.say('', !this.heard.has(told) ? fell : [last === undefined ? start(next!) : again(last, next!)]);
+    this.heard.add(told);
     await this.startOver();
   }
 
@@ -1193,6 +1207,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       case 'heads': await this.pieces.heads(); break;
       case 'askAround': await this.boatshed.askAround(); break;
       case 'cogs': await this.boatshed.cogs(); break;
+      default: await this.works.run(then);
     }
     return undefined;
   }
@@ -1432,7 +1447,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   holdTheWall(): Promise<void> {
     const { party, lodge } = this.session;
     this.marker.setVisible(false);
-    return new NightOnTheDam(this, this.ui, [...party, ...lodge]).perform();
+    return new NightOnTheDam(this, this.ui, [...party, ...lodge], readyFor(this.session)).perform();
   }
   setNight(night: OverworldScene['night']): void {
     this.night = night;

@@ -4,6 +4,7 @@ import { notebook, type Notebook } from '../src/data/notebook.ts';
 import { befriended, FRIEND_IDS } from '../src/data/secrets.ts';
 import { ADDRESSEES, FLAGS, objective, PLEAS, type Flag } from '../src/data/story.ts';
 import { SHADES, told } from '../src/data/shades.ts';
+import { roundsOf, WORK_DONE, WORK_IDS } from '../src/data/works.ts';
 import { newSession, type Session } from '../src/state.ts';
 import { LANGUAGES, setLanguage, t, type Language } from '../src/text/index.ts';
 
@@ -13,6 +14,8 @@ const languages = Object.keys(LANGUAGES) as Language[];
 const after = (...flags: Flag[]): Session => {
   const session = newSession();
   for (const flag of flags) session.flags[flag] = true;
+  // Nobody gets one of these flags without having done the work, except for saves from before there was any. Those are in expansion.test.ts.
+  for (const id of WORK_IDS) if (session.flags[WORK_DONE[id]]) session.works[id] = roundsOf(id);
   return session;
 };
 /** FLAGS keeps all duels together at the end. Two of them are part of the story, so here they are where they happen. */

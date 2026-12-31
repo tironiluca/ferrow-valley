@@ -6,6 +6,7 @@ import { SHADES } from './shades.ts';
 import { PLEAS, ADDRESSEES, has, objective, type Flag, type StoryState } from './story.ts';
 import { NPCS } from './whereabouts.ts';
 import { RELAYS, relayCount } from './lanterns.ts';
+import { roundsOf, type WorkId } from './works.ts';
 
 /*
  * The Hero's Notebook: where you were, for whoever comes back after a month. It is worked out from the story every time you open it, so it can't
@@ -21,14 +22,17 @@ import { RELAYS, relayCount } from './lanterns.ts';
 type When = Flag | ((s: StoryState) => boolean);
 const holds = (when: When, s: StoryState): boolean => (typeof when === 'function' ? when(s) : s.flags[when]);
 
+/** Saves from before there was anything to do have a mended wheel as well. But nobody writes down what they weren't there for. */
+const didIt = (id: WorkId, { works }: StoryState): boolean => (works?.[id] ?? 0) >= roundsOf(id);
+
 /** What happened. It stays true, so it stays on the page. In the order in which it happens. */
 const HAPPENED = [
   { call: 'introSeen', cart: 'tookCart', handbook: 'metOdda', mill: 'millRunning', gate: 'gateOpen', cake: 'hildAsked' },
   { josper: 'metJosper', tobin: 'beatTobin', half: 'sootkitAsked', torn: 'sootkitLeft', lamps: 'lampsThanked', prophecy: 'orderRead' },
-  { mountain: ({ flags }) => flags.echoSeen && flags.highSeen, everybody: 'highSeen', bell: 'beatTollwether', labours: 'laboursSeen', window: 'beatAtlas' },
+  { mountain: ({ flags }) => flags.echoSeen && flags.highSeen, everybody: 'highSeen', page: (s) => s.flags.pageShown && didIt('page', s), bell: 'beatTollwether', labours: 'laboursSeen', window: 'beatAtlas' },
   { home: 'homeAgain', drain: 'millDrained', cellar: 'josperTold', shield: 'catLeft' },
-  { pleas: 'pleasTaken', dam: 'adelaAnswered' },
-  { ice: 'gorgeCrossed', slip: 'voted', no: 'oxboughAsked', night: 'damMended', cat: 'catAsked', letter: 'letterOpened' },
+  { pleas: 'pleasTaken', wheel: (s) => didIt('wheel', s), beam: (s) => didIt('gate', s), verse: (s) => didIt('verse', s), snow: (s) => didIt('roof', s), dam: 'adelaAnswered' },
+  { ice: 'gorgeCrossed', slip: 'voted', no: 'oxboughAsked', water: (s) => didIt('spillways', s), crack: (s) => didIt('crack', s), night: 'damMended', cat: 'catAsked', letter: 'letterOpened' },
   { boat: 'belowSeen', dog: 'threeHeads', up: 'upAgain', field: 'wayDownDone' },
 ] as const satisfies readonly Record<string, When>[];
 type KeysOf<T> = T extends unknown ? keyof T : never;
@@ -39,6 +43,8 @@ const OPEN = {
   letter: { since: 'introSeen', until: 'letterOpened' },
   vote: { since: 'millRunning', until: (s) => s.flags.voted || has(s, 'ballotross') },
   drawer: { since: 'metJosper', until: 'josperTold' },
+  mark: { since: 'halfFound', until: 'pageFound' },
+  mend: { since: (s) => didIt('page', s), until: 'adelaAnswered' },
   pile: { since: 'beatTollwether', until: 'cellarOpen' },
   it: { since: won('sphinx'), until: 'adelaAnswered' },
   hoof: { since: won('atlas'), until: 'adelaAnswered' },
