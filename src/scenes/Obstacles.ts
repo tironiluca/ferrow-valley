@@ -45,6 +45,7 @@ function modelOf({ map, kind, cell, teaches, number }: Obstacle, water: number |
   switch (kind) {
     case 'warp': return `warp${n}` as Building;
     case 'plate': return `plate${number}` as Plate;
+    case 'slab': return `slab${number as 1 | 2 | 3}`;
     case 'glass': return glassAt(map);
     case 'wall': return 'kerb';
     case 'race': return `race${n}${runsDown(cell) ? 'Down' : 'Over'}${water === n ? 'Full' : 'Dry'}`;

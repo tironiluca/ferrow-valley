@@ -79,7 +79,7 @@ export function landOf(map: MapId, view: View, flags: Flags): Land {
 const GROUPS: readonly (readonly [tiles: string, name: Building | 'town' | 'burrow'])[] = [
   ['hd', 'hut'], ['mM', 'mill'], ['nN', 'town'], ['jJ', 'warm'], ['HI', 'hall'], ['fF', 'forge'], ['abPs', 'pyramid'], ['zZ', 'burrow'], ['+', 'dam'], ['()', 'shedShut'], ['<', 'boatDry'], ['>', 'keel'],
 ];
-const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard', '?': 'tablet', '0': 'templeDoor', '#': 'cogs' };
+const SINGLES: Partial<Record<Tile, Building>> = { G: 'gate', W: 'wall', V: 'wall', A: 'call', C: 'hook', S: 'jars', D: 'desk', u: 'table', e: 'stove', l: 'anvil', Y: 'pleas', E: 'drawing', U: 'empty', X: 'crate', i: 'signpost', '!': 'noticeBoard', '?': 'tablet', '0': 'templeDoor', '#': 'cogs', '/': 'beam' };
 const PROP: Partial<Record<Tile, Prop>> = { k: 'kettle', p: 'pleas', y: 'pole', q: 'floodStone', B: 'barrel', L: 'lantern', '&': 'cart', $: 'shield', O: 'rolledRug' };
 export const propAt = (tile: Tile): Prop | undefined => PROP[tile];
 export const tuftAt = (tile: Tile): Tuft | undefined => (tile === 'o' ? 'tall' : tile === 'r' ? 'reeds' : tile === 'c' ? 'wheat' : undefined);

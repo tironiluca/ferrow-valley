@@ -101,6 +101,7 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 | Rivals | They look for the best move, save up glory and spend it. Tobin's four never do | A better opponent isn't only a bigger number |
 | The one that stands alone | The Tollwether has nearly three times the usual HP, and fights all six of you | The numbers say who is in the wrong |
 | No tall grass ambushes | Up on the meadow, volunteers still come to you. Beyond the repaired bridge there are optional wildlife signs. | The rule you know, turned round |
+| The old path | Stepping stones with a hand, a hoof or a cup on them. There is an order, and it is written on a sign. Whoever gets it wrong gets wet, and starts again | The first thing up there that asks you to look, and not to win |
 | The Ten Labours | Ten ledges down a waterfall, level 15 to 96. Each keeper wants to see the laurel of the one before, and there is a puzzle between you and them: stones that hold once, boulders, stones that aren't there. You can start over whenever you like, and after the duel the bridge is back | A long road that you can see to the end of |
 | Progress | A waterfall chart: every bar starts where the one above it stopped. Pick a bar to see what is in it | "How far am I?" always has an answer |
 
@@ -117,6 +118,8 @@ Creatures under a pact are past the level where they would evolve, and haven't. 
 | No | The Oxbough's vow menu has a fourth button, and the answer to it is no | Pillar 1, for the last time |
 | The night | No enemy. One trouble an hour, and you see the next one coming. Everybody you recruited gets one turn before anybody gets two. Glory is shared | "Who is the strongest?" becomes "who can wait?" |
 | Help you can see | If the wall gives, the Oxbough holds it, and the night goes on | You can do badly. You can't be sent away |
+| The odd jobs | One board, seven kinds of rule: a clock, a beam, a tune, a crew with habits, torn paper, water and stones. Small programs looked for the boards. Every step can be taken back, and you can leave at any time. See [the odd jobs](STORY_EXPANSION.md) | Understanding what somebody wants is half of it. This is the other half |
+| What you bring | Laurels, lanterns, nails and dry hooves each make the night a little easier, and a card says which of them came | Whoever stopped for somebody finds out that they have come |
 
 **The night in numbers.** A simulated player who thinks one hour ahead gets six creatures through it without the wall giving way in more than nine nights out of
 ten. One who picks at random manages it about every second time. A level 100 team is no better at it than a level 20 one, because work is measured against your own best

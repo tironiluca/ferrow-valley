@@ -35,8 +35,23 @@ const MOST = 14;
 /** Everybody else on the hill, every hour, without being told. They get better at it. */
 const NEIGHBOURS = 4;
 const PRACTICE = 0.7;
-/** Where the wall stands after somebody has leaned in. */
+/** Where the wall stands after somebody has leaned in, and where it stands if they can do it with dry feet. */
 const LEANED = 50;
+const LEANED_DRY = 65;
+/** What a great many nails are good for, every hour, if they aren't in a boat. */
+const NAILED = 1;
+
+/** What has been done beforehand. The night can be won without any of it, and none of it wins the night. */
+export interface Preparation {
+  /** How much is mended before it even gets dark. */
+  mended: number;
+  /** There are so many lights that nobody has to be afraid of the dark. */
+  lit: boolean;
+  nailed: boolean;
+  /** The Oxbough isn't standing in the water. */
+  dry: boolean;
+}
+export const UNPREPARED: Preparation = { mended: 0, lit: false, nailed: false, dry: false };
 
 export interface Night {
   hour: number;
@@ -50,6 +65,7 @@ export interface Night {
   tired: readonly number[];
   /** How often the Oxbough had to help after all. */
   leans: number;
+  ready: Preparation;
 }
 
 /** What one turn did, for the scene to show. */
@@ -68,25 +84,25 @@ export type Fit = 'good' | 'usual' | 'bad';
 /** Never the same trouble twice in a row: a forecast that says "the same again" isn't one. */
 const another = (last: Trouble | undefined, rng: Rng): Trouble => pick(TROUBLES.filter((trouble) => trouble !== last), rng);
 
-export function nightfall(rng: Rng): Night {
+export function nightfall(rng: Rng, ready: Preparation = UNPREPARED): Night {
   const now = another(undefined, rng);
-  return { hour: 1, wall: WALL, mended: 0, glory: 1, now, next: another(now, rng), tired: [], leans: 0 };
+  return { hour: 1, wall: WALL, mended: ready.mended, glory: 1, now, next: another(now, rng), tired: [], leans: 0, ready };
 }
 
 export const isOver = ({ mended }: Night): boolean => mended >= MENDED;
 export const riverAt = (hour: number): number => Math.min(HIGHEST, RIVER + RISING * (hour - 1));
 
-export function fitOf(creature: Creature, trouble: Trouble): Fit {
+export function fitOf(creature: Creature, trouble: Trouble, { lit } = UNPREPARED): Fit {
   const { element } = SPECIES[creature.species];
-  return BEATS[element].includes(trouble) ? 'good' : BEATS[trouble].includes(element) ? 'bad' : 'usual';
+  return BEATS[element].includes(trouble) ? 'good' : BEATS[trouble].includes(element) && !(trouble === 'dusk' && lit) ? 'bad' : 'usual';
 }
 
 /** Compared with the best six you have, and not with a number of ours. Whoever comes up this hill has done enough to be here. */
-export function workOf(creature: Creature, crew: readonly Creature[], trouble: Trouble, spend: number): number {
+export function workOf(creature: Creature, crew: readonly Creature[], trouble: Trouble, spend: number, ready = UNPREPARED): number {
   const best = crew.map(({ level }) => level).sort((a, b) => b - a).slice(0, 6);
   const usual = best.reduce((sum, level) => sum + level, 0) / best.length;
   const grown = Math.max(0.6, Math.min(1.2, creature.level / usual));
-  const fit = { good: FITS, usual: 1, bad: SUITS_NOT }[fitOf(creature, trouble)];
+  const fit = { good: FITS, usual: 1, bad: SUITS_NOT }[fitOf(creature, trouble, ready)];
   return WORK * grown * powerOf(creature) * fit * (1 + BOOST * spend);
 }
 
@@ -95,7 +111,7 @@ export const rested = (night: Night, crew: readonly Creature[]): number[] => cre
 
 /** More than 0 gets mended, less than 0 is what the wall loses. */
 export const balanceOf = (night: Night, crew: readonly Creature[], who: number, spend: number): number =>
-  Math.min(MOST, Math.round(workOf(crew[who]!, crew, night.now, spend) - riverAt(night.hour)));
+  Math.min(MOST, Math.round(workOf(crew[who]!, crew, night.now, spend, night.ready) - riverAt(night.hour)));
 
 export function takeTurn(night: Night, crew: readonly Creature[], who: number, spend: number, rng: Rng): Turn {
   const creature = crew[who];
@@ -107,20 +123,21 @@ export function takeTurn(night: Night, crew: readonly Creature[], who: number, s
   const tired = [...night.tired, who];
   const allRested = tired.length >= crew.length;
   return {
-    fits: fitOf(creature, night.now),
+    fits: fitOf(creature, night.now, night.ready),
     lost,
     gained,
     leaned,
     allRested,
     night: {
       hour: night.hour + 1,
-      wall: leaned ? LEANED : night.wall - lost,
-      mended: Math.min(MENDED, night.mended + gained + Math.round(NEIGHBOURS + PRACTICE * (night.hour - 1))),
+      wall: leaned ? (night.ready.dry ? LEANED_DRY : LEANED) : night.wall - lost,
+      mended: Math.min(MENDED, night.mended + gained + Math.round(NEIGHBOURS + PRACTICE * (night.hour - 1)) + (night.ready.nailed ? NAILED : 0)),
       glory: Math.min(MAX_GLORY, night.glory - spent + 1),
       now: night.next,
       next: another(night.next, rng),
       tired: allRested ? [] : tired,
       leans: night.leans + (leaned ? 1 : 0),
+      ready: night.ready,
     },
   };
 }

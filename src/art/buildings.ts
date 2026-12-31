@@ -1,7 +1,9 @@
 import { blend, grain, hash, hills, int, palette, shaded, times, tone } from './colour.ts';
 import { BELOW_MODELS } from './below.ts';
 import { boatAfloat, boatDry, inTheShed, keel } from './boats.ts';
+import { BEAM_MODELS } from './beam.ts';
 import { OBSTACLE_MODELS } from './obstacles.ts';
+import { SLAB_MODELS } from './slabs.ts';
 import { TEMPLE_MODELS, withDoor } from './temple.ts';
 import { T, type Face, type Model } from './voxels.ts';
 import { WATERWORKS } from './waterworks.ts';
@@ -903,7 +905,7 @@ export const BUILDINGS = {
   hut, mill, warm, hall, forge, pyramid, pyramidOpen: withDoor(pyramid),
   town0: town(0), town1: town(1), town2: town(2), town3: town(3),
   shedShut: shed('shut'), shedBoat: shed('boat'), shedEmpty: shed('empty'), shedKeel: shed('keel'), shedTable: shed('table'), boatDry, boatAfloat, keel, cogs,
-  crate, signpost, noticeBoard, chest, ...OBSTACLE_MODELS, ...TEMPLE_MODELS, ...WATERWORKS, ...BELOW_MODELS,
+  crate, signpost, noticeBoard, chest, ...OBSTACLE_MODELS, ...SLAB_MODELS, ...BEAM_MODELS, ...TEMPLE_MODELS, ...WATERWORKS, ...BELOW_MODELS,
   wall: wallWith(), vault, dam: damWall(false), damMended: damWall(true), corner, call, hook, gate, table, stove, ballads, jars, pleas, drawing, empty, bench, desk, anvil,
 } satisfies Record<string, Model>;
 export type Building = keyof typeof BUILDINGS;

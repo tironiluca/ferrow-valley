@@ -21,6 +21,7 @@ import { ends, places } from './ends.en.ts';
 import { notebook } from './notebook.en.ts';
 import { secrets } from './secrets.en.ts';
 import { boat } from './boat.en.ts';
+import { works } from './works.en.ts';
 import { challenges } from './challenges.en.ts';
 import { mill } from './mill.en.ts';
 import { pyramid } from './pyramid.en.ts';
@@ -1834,6 +1835,7 @@ export const en = {
   caves,
   mill,
   boat,
+  works,
   challenges,
   gorge,
   places,

@@ -162,10 +162,10 @@ describe('an old save', () => {
     const now = migrate(old((s) => {
       for (const flag of FLAGS) s.flags[flag] = true;
     }))!;
-    // There was nothing over the bridge in those days.
-    expect(ids(now)).toEqual(SITE_IDS.filter((id) => id !== 'slipway'));
+    // There was nothing over the bridge in those days, and nobody had walked the old path for a hundred years.
+    expect(ids(now)).toEqual(SITE_IDS.filter((id) => id !== 'slipway' && id !== 'oldPath'));
     // The pool is on the way for some and not for others, and nothing in the story remembers which.
-    expect(ALL.filter((map) => !now.visited.includes(map))).toEqual(['slipway', 'boatshed', 'pool']);
+    expect(ALL.filter((map) => !now.visited.includes(map))).toEqual(['slipway', 'boatshed', 'pool', 'oldPath']);
     expect(migrate(JSON.parse(asText(now)))).toEqual(now);
   });
 

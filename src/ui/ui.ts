@@ -23,6 +23,7 @@ import { NPCS } from '../data/whereabouts.ts';
 import { el, tint } from './dom.ts';
 import { drawPaper } from './papers.ts';
 import { gearPanel } from './gears.ts';
+import { workbench, type Bench } from './workbench.ts';
 import { lanternPanel } from './lantern.ts';
 import { comparePanel, type Comparison } from './compare.ts';
 import type { Relay } from '../data/lanterns.ts';
@@ -746,6 +747,16 @@ export class Ui {
   gearBoard(id: BoardId): Promise<boolean> {
     return new Promise((resolve) => {
       const { panel, focus } = gearPanel(id, resolve);
+      this.open(panel);
+      this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
+      focus.focus({ preventScroll: true });
+    });
+  }
+
+  /** One round of an odd job. Hands back how you left it, or nothing if you want to come back later. */
+  workbench<S>(bench: Bench<S>): Promise<S | undefined> {
+    return new Promise((resolve) => {
+      const { panel, focus } = workbench(bench, resolve);
       this.open(panel);
       this.root.style.setProperty('--menu', `${panel.offsetHeight}px`);
       focus.focus({ preventScroll: true });

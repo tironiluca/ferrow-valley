@@ -139,9 +139,13 @@ describe('the High Meadow and the Waterfall', () => {
   });
 
   it('let you read them the prophecy. Nobody reminds you, and you can only do it once', () => {
-    const talk = (...flags: Flag[]) => talkTo('tollwether', after('highSeen', 'metTollwether', ...flags)).choice!.options;
+    const talk = (...flags: Flag[]) => talkTo('tollwether', after('highSeen', 'metTollwether', ...flags)).choice?.options ?? [];
     expect(talk().filter((option) => option.sets === 'prophecyTold')).toHaveLength(1);
     expect(talk('prophecyTold').filter((option) => option.sets === 'prophecyTold')).toHaveLength(0);
+    // It doesn't matter when. Before the old path, or after it, or in the middle.
+    const path = ['pathShown', 'halfFound', 'pageFound', 'pageShown'] as const;
+    for (const n of [1, 2, 4]) expect(talk(...path.slice(0, n)).filter((option) => option.sets === 'prophecyTold'), path[n - 1]).toHaveLength(1);
+    expect(talk(...path, 'prophecyTold').filter((option) => option.sets === 'prophecyTold')).toHaveLength(0);
     for (const flag of FLAGS.slice(FLAGS.indexOf('highSeen') + 1)) expect(objective(after(...everyFlagBefore(flag))).text, flag).not.toMatch(/prophecy/i);
   });
 

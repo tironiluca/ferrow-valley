@@ -354,6 +354,22 @@ avoid translating, because the ram has put its hoof on the badge on your cape: t
 **Hook:** *we asked first.* But you have been through that whole pile of pleas, and there wasn't one paw print in it. So there must be
 another pile.
 
+### The old path
+
+The Tollwether won't fight you yet. It points at its eyes, and then at the far end of the meadow. *Go and look first.* It adds that this isn't an order.
+
+West of the meadow is the way everybody used to come up, a hundred years ago. The river has gone round the stepping stones so often that they stand in the middle of
+it, and each has a hand on it, or a hoof, or a cup. *A slab for you. A slab for me. One to sit down. Then you again.* Walk it like that, and it holds. At the end there is a stone with a
+six on it, an axle with nothing on it, and half a sheet of paper with a large round mark in the middle.
+
+You have seen something large and round. There is a mill wheel in the meadow that isn't attached to anything, and the label on its hub says SLUICE SIX. The other half is behind it. A mouse has been at them.
+Put back together it says PAGE ONE OF ELEVEN, and TO MEND THE, and then there is a hole. *First tell everybody. Then one page for each of ten.* Under it, side by side in the ink, a hand and a
+hoof.
+
+The Tollwether puts its own hoof next to the one on the paper. It's a good deal smaller. You ask what this is a page of. *(Lancelynx says that it didn't say.)*
+
+*What it is for: whoever walks down the ten ledges afterwards could know what they are. Nobody will tell them.*
+
 ### The Ten Labours
 
 *Next to the High Meadow, as soon as you have the bell. Not on the way to anything: chapter four doesn't wait for it.*
@@ -475,6 +491,17 @@ Tobin asks to see his twice. He unrolls his pacts and hands every one of them ba
 Five of the eight stay. Number four, a Thatchling that has been level eleven for as long as anybody can remember, takes the number off its
 chest and grows.
 
+Then they do something about it. Reading it out was the easy part.
+
+- **Thursday.** The old Weirling is standing by the wheel with a toolbox. It can fix the squeak, if somebody holds the river still, and says when. You do both. At the end there is no sound at all.
+  *I thought that was the sound of a mill.* It holds out her hammer to her, handle first. She asks whether it would like to keep it.
+- **A prop for the nights.** The gate gets a beam, so that the Portcupine can go home. It lets go with one paw, and then with the other, and doesn't know what to do with them. *Eight years. I don't even
+  know where that is, home. I never asked.* At six the next morning, there it is again.
+- **Verse three.** The Thatchling has walked it in the snow, because it can't write. There is a wheel in it, a box with a slot, a lamp, a hill, a table with many legs, and somebody small in a helmet
+  that's much too big. The last line is a box with nothing in it. *It's left the end out.* They both look at you. *Oh. It hasn't been yet.*
+- **Nobody says go.** There is snow on Tobin's roof, and he has a list with eleven orders on it. What does he tell them? Nothing. He sits on a chair and holds on to it, while everybody up there looks at each other and
+  makes up their own minds. *I'd like to ask them how they do it. I don't know how you begin.* He finds out at the dam. Somebody has made him a second chair.
+
 Adela Ferrow's plea comes last, because Josper asked for that. Nobody acts it out. She takes it from your hands and goes pale,
 because she does recognise the hoof. She has known for years. She tells you about the dam, and about the one creature
 nobody dares to ask. For as long as creatures minded the sluices, it only had half a river to hold. On the night they walked out it got the other half, and
@@ -528,6 +555,13 @@ hill behind everyone, reads out the rest:
 > *(It says no. It says it wants to go and lie down in a field.)*
 > *(It says it can wait until you've mended the wall.)*
 > *(It says: thank you for asking.)*
+
+The Tollwether takes something out of its wool, and puts it down in the snow. Page one. It taps the last line: *put them together.* The ten from the stairs look at each other, and start going through
+their pockets. Eleven pages, side by side. It isn't ten labours. It never was. It's one wall.
+
+Before the sun is down there is time for two of them. **Page two** turns the water aside, so that people can stand in front of the wall. Where it is wider, somebody is in the way. *I measured that water every
+morning. I never once wrote down who was standing in it.* If you find a way to keep its hooves dry as well, it lifts one of them, looks at the ground, and puts it down again. **Page seven** is a drawing of a branch, and it isn't
+a branch. Adela puts her hand into the crack to see how deep it is, and takes it out without the glove. It stays in there. The other nine pages only say what to do with your hands, and that takes all night.
 
 **The last battle is not against anyone.** The wall has to hold through one night. Every hour the river tries something else: high water, storm,
 rockfall, darkness, ice, fire. Every creature you ever recruited takes a turn, the ones from the Guild included, and nobody gets a second one
@@ -687,6 +721,7 @@ A twist is only fair if the player could have seen it coming.
 | --- | --- | --- |
 | The cellar | Ch. 1: the rug without dust. Lancelynx walks around it | Ch. 4 |
 | Somebody decides what counts as a quest | Ch. 1: every plea in the pile is sealed QUEST. Ch. 2: so is the prophecy, and there are "two seals in that box". Ch. 3: "we asked first", and not one paw print in the pile | Ch. 4, the cellar |
+| The Ten Labours are one plan, and it is for the dam | Ch. 3: page one of eleven, *one page for each of ten*, and a hole where the word was | Ch. 6, when they lie side by side |
 | Creatures had been writing for years | Ch. 1: "It's all paw prints. I can't read it." | Ch. 4, the cellar |
 | Lancelynx knew | Ch. 1: "It goes very still." Ch. 3: the short translation | Ch. 4, Josper |
 | Josper was the hero | Ch. 1: the drawer, the handbook, the unfinished ballad. Ch. 2: he asks about the drawer, and knows what capes do in doors. The shape of one on his wall | Ch. 4 |
@@ -703,6 +738,7 @@ A twist is only fair if the player could have seen it coming.
 | You never asked Lancelynx | It is beside you from the first second | The ending |
 | The boat has been finished for years | The hinges on the shed are oiled every week. Nine coats of varnish. 468 nails, and not one in the boat. A second mug with the price still on | When the front of the shed is up, and there is light on it |
 | Somebody is behind the gate | Ch. 1: Odda, about Bram's good mornings. Ch. 4: "a very polite gate" | Ch. 5, his plea |
+| There is a last line to the ballad | Ch. 5: the box around the gap, and two people looking at you | The credits |
 | Somebody is listening to the ballad | Ch. 1: two verses, and Thatchlings who "slept through both" | Ch. 5, Pim's plea |
 | You do the same as they did | Ch. 1: the letter you'll open "later" | Ch. 4, and the ending |
 
@@ -731,6 +767,8 @@ The strongest moments are the ones where a rule the player already knows suddenl
 | Tall grass means you go looking for creatures | In the High Meadow, they look for you |
 | Creatures save up glory and boost | Creatures under a pact never do. Their row of stars is there, and it stays empty |
 | You use your best six against whoever you meet | The Tollwether stands there alone. You are the one who brought a crowd |
+| A puzzle is right or wrong | At the dam there is an answer that is good enough, and one that is kind. The game takes both |
+| Somebody gives you a quest, and you do it for them | In chapter five you hold the river still, and they do it themselves |
 | Whoever waits at the Guild sits out the story | On the dam, everybody counts. It is the one evening on which it matters how many you asked |
 | The final battle is against the strongest enemy | There is no enemy, and everyone you were kind to turns up |
 

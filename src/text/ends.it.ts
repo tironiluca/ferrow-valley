@@ -4,7 +4,7 @@ import type { Messages } from './en.ts';
 /** Every place in the game, in the middle of a sentence. */
 export const places: Record<MapId, string> = {
   village: 'il villaggio', guild: 'la Gilda', cellar: 'la cantina', mill: 'sotto il mulino', commons: 'le Terre Comuni', further: 'Poco più in là', road: 'la strada a nord', tallow: 'Tallow',
-  jospers: 'casa di Josper', echoCave: 'la Grotta dell’Eco', firstGlass: 'il primo specchio', secondGlass: 'il secondo specchio', pool: 'la pozza nella montagna', highMeadow: 'l’Alto Prato',
+  jospers: 'casa di Josper', echoCave: 'la Grotta dell’Eco', firstGlass: 'il primo specchio', secondGlass: 'il secondo specchio', pool: 'la pozza nella montagna', highMeadow: 'l’Alto Prato', oldPath: 'il vecchio sentiero',
   waterfall: 'le Fatiche', gorge: 'la gola ghiacciata', icefall: 'la cascata di ghiaccio', dam: 'la diga', lords: 'la piramide, dai sei signori', counting: 'la piramide, sul pavimento dei conti',
   landing: 'l’approdo', asphodel: 'il prato di sotto', hill: 'la collina di Sid', hilltop: 'la cima della collina di Sid', loom: 'il telaio', lethe: 'il fiume Lete', farBank: 'l’altra riva del Lete',
   slipway: 'lo scivolo delle barche', boatshed: 'la rimessa di Noa',

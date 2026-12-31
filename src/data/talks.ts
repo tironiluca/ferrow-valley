@@ -10,7 +10,8 @@ import { RELAYS, relayCount } from './lanterns.ts';
 import { bested, hasRematch } from './rematches.ts';
 import { befriended, type FriendId } from './secrets.ts';
 import type { ShadeNpc } from './shades.ts';
-import { has, hasWeirling, isAddressee, PLEAS, THANKS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
+import { has, hasWeirling, isAddressee, isOpen, PLEAS, PROMISES, THANKS, unsettled, type Flag, type Promised, type StoryState } from './story.ts';
+import type { WorkId } from './works.ts';
 import { cameUpAlone, friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
 /*
@@ -26,7 +27,9 @@ export type Outcome =
   /** One dog, three vows. */
   | 'heads'
   /** Noa's boat: somebody gets asked, or somebody turns the cogwheels. */
-  | 'askAround' | 'cogs';
+  | 'askAround' | 'cogs'
+  /** An odd job: somebody has asked for something, and now you do it. */
+  | WorkId;
 
 export interface Card {
   title: string;
@@ -308,6 +311,13 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
       return { lines: says.hello, choice: { prompt: says.slate, options: [says.whatAnswer, says.missed] }, after: says.sizesUp, sets: 'metTollwether', then: 'more' };
     }
     const prophecy = { ...says.prophecy, sets: 'prophecyTold' as const, then: 'more' as const };
+    // Nobody up here fights with somebody who hasn't been to have a look.
+    const path = t().works.path;
+    if (!s.flags.pageShown) {
+      if (s.flags.pageFound) return { lines: path.showIt, sets: 'pageShown', then: 'more' };
+      const lines = s.flags.halfFound ? path.half : s.flags.pathShown ? path.looking : path.goAndLook;
+      return { lines, sets: 'pathShown', ...(!s.flags.prophecyTold && { choice: { prompt: t().works.path.waits, options: [{ ...path.go, lines: [] }, prophecy] } }) };
+    }
     return { lines: says.again, choice: { prompt: says.waits, options: [{ ...says.spar, detail: sizeOf('tollwether', s), then: 'duel' }, ...(s.flags.prophecyTold ? [] : [prophecy]), says.notNow] } };
   },
   // It says nothing. See visit().
@@ -320,9 +330,9 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
     if (!cameUpAlone(s)) return { lines: upHere.sootkit };
     return { lines: upHere.sootkitAlone, choice: { prompt: pacts.itIsWaiting, options: [pacts.wait, { ...pacts.ask, sets: 'sootkitAsked', then: 'sootkitJoins' }] } };
   },
-  oldWeirling: () => ({ lines: t().later.winter.oldWeirling }),
-  gateLifter: () => ({ lines: t().later.winter.gateLifter }),
-  singer: () => ({ lines: t().later.winter.singer }),
+  oldWeirling: (s) => atWork('odda', s, t().works.wheel.weirling, t().later.winter.oldWeirling),
+  gateLifter: (s) => atWork('bram', s, t().works.gate.lifter, t().later.winter.gateLifter),
+  singer: (s) => atWork('pim', s, t().works.verse.singer, t().later.winter.singer),
   // Two ways past it, and only one of them is in the sagas.
   jaguar: (s) => {
     const talk = daring('jaguar', s, s.flags.jaguarFed ? t().pyramid.jaguars.later : undefined);
@@ -369,7 +379,7 @@ function lately(npc: Regular, s: StoryState): Talk | undefined {
   const { autumn, winter, pleas } = t().later;
   if (!flags.homeAgain) return undefined;
   if (isAddressee(npc)) {
-    if (flags[PLEAS[npc]]) return npc === 'adela' ? { lines: pleas.adela.gate } : { lines: pleas[npc].later };
+    if (flags[PLEAS[npc]]) return npc === 'adela' ? { lines: pleas.adela.gate } : promised(npc, s);
     if (flags.sealed) return npc === 'adela' ? hers(s) : { lines: pleas[npc].brings, then: 'plea' };
     if (flags.catLeft) return { lines: winter[npc] };
     if (npc === 'odda' && !flags.cellarOpen) {
@@ -383,10 +393,21 @@ function lately(npc: Regular, s: StoryState): Talk | undefined {
   return undefined;
 }
 
+/** They know what it says by now. Whether you have the time is another question, and it is an honest one: nothing happens if you haven't. */
+function promised(npc: Promised, s: StoryState, lines: readonly string[] = t().later.pleas[npc].later): Talk {
+  const id = PROMISES[npc];
+  const { offer, later } = t().works[id];
+  if (!isOpen(npc, s)) return { lines: later };
+  const { prompt, go, no } = offer;
+  return { lines, choice: { prompt, options: [{ ...go, lines: go.lines(s.party[0]!.species), then: id }, no] } };
+}
+/** The same offer, from the one who is going to do most of it. */
+const atWork = (npc: Promised, s: StoryState, waiting: readonly string[], done: readonly string[]): Talk => (isOpen(npc, s) ? promised(npc, s, waiting) : { lines: done });
+
 /** The oldest one, and the only one that nobody can read to you. */
 function hers(s: StoryState): Talk {
   const says = t().later.pleas.adela;
-  if (unanswered(s).length > 1) return { lines: says.others };
+  if (unsettled(s).length > 1) return { lines: says.others };
   return {
     lines: says.brings,
     paper: { mark: 'hoof', lines: [], button: t().later.pleas.showHer },
@@ -399,7 +420,7 @@ function hers(s: StoryState): Talk {
   };
 }
 
-export type Reader = Exclude<Addressee, 'adela'>;
+export type Reader = Promised;
 export interface Plea {
   acts: readonly string[];
   /** Three ways to understand it. Somebody has thought about the wrong ones as well. */
@@ -421,7 +442,14 @@ export function pleaTo(npc: Reader): Plea {
 // ---------------------------------------------------------------- chapter six
 
 /** The first time in a hundred years that anybody waits for the answer. */
-const nightfall = ({ party, lodge }: StoryState): Talk['choice'] => {
+const nightfall = ({ flags, party, lodge }: StoryState): Talk['choice'] => {
+  // First the water, then the crack, and then everything else.
+  if (!flags.pagesLaid) return undefined;
+  const next = !flags.waterRouted ? 'spillways' : !flags.wallShored ? 'crack' : undefined;
+  if (next) {
+    const { prompt, go, no } = t().works[next].offer;
+    return { prompt, options: [{ ...go, lines: [], then: next }, { ...no, lines: [] }] };
+  }
   const { sunset, ready, notYet } = t().later.dam;
   return { prompt: sunset, options: [{ ...ready, detail: ready.detail(party.length + lodge.length), lines: [], then: 'night' }, { ...notYet, lines: [] }] };
 };
@@ -440,7 +468,7 @@ function atTheDam(npc: NpcId, s: StoryState): Talk {
         sets: 'voted',
       };
     case 'oxbough': {
-      if (flags.oxboughAsked) return { lines: dam.waits, choice: nightfall(s) };
+      if (flags.oxboughAsked) return flags.pagesLaid ? { lines: dam.waits, choice: nightfall(s) } : { lines: t().works.pages.waits };
       if (!flags.voted) return { lines: dam.oxbough };
       // Three vows that have worked on everybody else, and the one thing that nobody has tried.
       const vow = (want: Want): Choice => ({ label: t().offers[want].label, detail: t().offers[want].detail, lines: dam.vows[want], then: 'more' });
@@ -452,7 +480,11 @@ function atTheDam(npc: NpcId, s: StoryState): Talk {
       };
     }
     case 'lancelynx': return { lines: dam.cat, knows: true };
-    case 'adela': return flags.oxboughAsked ? { lines: [], choice: nightfall(s) } : { lines: crowd.adela };
+    case 'tollwether':
+      if (!flags.oxboughAsked) return { lines: crowd.tollwether };
+      return flags.pagesLaid ? { lines: t().works.pages.tollwether, choice: nightfall(s) } : { lines: t().works.pages.unfold, sets: 'pagesLaid', then: 'more' };
+    case 'singer': return { lines: flags.oxboughAsked ? t().works.verse.hums : crowd.singer };
+    case 'adela': return flags.pagesLaid ? { lines: [], choice: nightfall(s) } : { lines: crowd.adela };
     default: return { lines: npc in crowd ? crowd[npc as keyof typeof crowd] : [] };
   }
 }

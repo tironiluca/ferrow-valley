@@ -8,6 +8,7 @@ import { ICEFALL_WITH_BOULDERS } from './gorge.ts';
 import { AT_FIRST, MILL, WORKS } from './mill.ts';
 import { exitAt, isWalkable, landingOf, LEDGE, ledgeAt, MAPS, placeId, postOf, tileAt, type Flags, type MapId, type Place } from './map.ts';
 import { laurels, type Flag, type StoryState } from './story.ts';
+import { comesAfter, SLABS } from './oldPath.ts';
 import { TREASURES } from './treasures.ts';
 import { TRIALS } from './trials.ts';
 import { canDo, type WonderId } from './wonders.ts';
@@ -19,12 +20,12 @@ import { canDo, type WonderId } from './wonders.ts';
  * stele that is about thorns is on the far bank, where nobody has sent you.
  */
 
-export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'mark' | 'pit' | 'race' | 'raft' | 'step' | 'candle' | 'warp' | 'boat';
+export type ObstacleKind = Thing | 'stone' | 'sinking' | 'fake' | 'plate' | 'slab' | 'mark' | 'pit' | 'race' | 'raft' | 'step' | 'candle' | 'warp' | 'boat';
 export interface Obstacle extends Place {
   kind: ObstacleKind;
   /** For steles. */
   teaches?: WonderId;
-  /** For plates and beads, and in the mill: which channel. */
+  /** For plates, slabs and beads, and in the mill: which channel. */
   number?: number;
   /** It is gone once this has happened. */
   until?: Flag;
@@ -60,6 +61,7 @@ export const OBSTACLES: readonly Obstacle[] = [
   // The nearest water is an hour from here. Somebody ordered the wrong stele, and nobody has wanted to be the one to say so.
   stele('tallow', 13, 8, 'ferry'),
   stele('waterfall', 5, 1, 'leap'),
+  ...SLABS.rows.flatMap((row, y) => row.flatMap((number, x): Obstacle[] => (number ? [{ map: 'oldPath', kind: 'slab', number, cell: { x: SLABS.x + x, y: SLABS.y + y } }] : []))),
   ...FALLS,
   ...PLATES,
   ...laid('darkHouse', DARK_HOUSE),
@@ -97,8 +99,8 @@ export const obstaclesOn = (map: MapId, { flags, opened }: Pick<Trail, 'flags' |
 
 const key = ({ x, y }: Cell): string => `${x},${y}`;
 
-/** What is written on a plate. */
-export const numberAt = (map: MapId, cell: Cell): number | undefined => OBSTACLES.find((one) => one.kind === 'plate' && one.map === map && key(one.cell) === key(cell))?.number;
+/** What is written on a plate, or carved into a slab. */
+export const numberAt = (map: MapId, cell: Cell): number | undefined => OBSTACLES.find((one) => (one.kind === 'plate' || one.kind === 'slab') && one.map === map && key(one.cell) === key(cell))?.number;
 
 /** Where the boulders are now, and where each of them started. */
 export function bouldersOn({ map, board, ...s }: Trail): { home: string; cell: Cell }[] {
@@ -161,6 +163,8 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
     else if (kind === 'step' || kind === 'candle') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'gone' : 'sinking');
     else if (kind === 'warp') stones.set(key(cell), 'warp');
     else if (kind === 'sinking') stones.set(key(cell), board.sunk.includes(key(cell)) ? 'water' : 'sinking');
+    // They were only waiting for somebody to remember how it goes.
+    else if (kind === 'slab') stones.set(key(cell), flags.halfFound ? 'stone' : 'plate');
     else if (kind === 'stone' || kind === 'fake' || kind === 'plate' || kind === 'pit') stones.set(key(cell), kind);
     if (number !== undefined) numbers.set(key(cell), number);
   }
@@ -178,6 +182,8 @@ export function fieldOf(trail: Trail, isFree: (cell: Cell) => boolean = () => tr
     // One more or one less, and nothing else. From the ground you begin at the beginning, or at the end if you are on your way back.
     holds: (from, to) => {
       const [last, next] = [numbers.get(key(from)), numbers.get(key(to))!];
+      // Always in the same direction, over and over, and from the grass you begin with the hand.
+      if (map === 'oldPath') return next === (last === undefined ? 1 : comesAfter(last));
       return last === undefined ? ENDS.has(next) : Math.abs(next - last) === 1;
     },
     rapids: !!MAPS[map].rapids,
