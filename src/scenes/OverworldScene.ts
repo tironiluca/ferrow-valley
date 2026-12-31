@@ -46,7 +46,8 @@ import { objective, THANKS, type Flag, type Objective } from '../data/story.ts';
 import { concede, speaker, talkTo, type Outcome, type Talk } from '../data/talks.ts';
 import { glitters, isRare, treasureAt, treasureId, treasuresOn, type Treasure } from '../data/treasures.ts';
 import { nearestCell, NPC_IDS, NPCS, standsOn, whereIs, type Npc, type NpcId, type PersonNpc } from '../data/whereabouts.ts';
-import { visibleWildlife, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt } from '../data/wildEncounters.ts';
+import { approach, beginPeaceful, offerPeaceful, PAPER, paperCost, peacefulOdds, peacefulPilot, type Pilot } from '../data/peaceful.ts';
+import { visibleWildlife, wildlifeMeetingAt, wildlifeSearch, wildMeetingAt, type WildMeeting } from '../data/wildEncounters.ts';
 import { canDo, helpersFor, knows, WONDERS, type TaughtId } from '../data/wonders.ts';
 import { canKeep, keep } from '../saves.ts';
 import { goTo, meet, newSession, saveSession, see, type Session, wantsPad } from '../state.ts';
@@ -873,7 +874,75 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!meeting) return;
     const { map, flags } = this.session;
     const sky = ['wheat', 'maize'].includes(site.habitat.haunt) && seasonOf(map, flags) !== 'winter' ? 'gold' : sceneryAt(map, site.cell, flags);
+    const pilot = peacefulPilot(this.session, site, meeting);
+    if (pilot) {
+      let spar = false;
+      await this.pause(async () => { spar = await this.peacefulEncounter(site, meeting, pilot); });
+      if (!spar) return;
+    }
     await this.startBattle(meeting.wild, { foe: meeting.foe }, sky);
+  }
+
+  /** A sign may lead to a conversation instead of a battle. The same creature may still spar
+   * if invited at the start; after a refusal, nobody pursues it. */
+  private async peacefulEncounter(site: WildlifeSite, meeting: WildMeeting, pilot: Pilot): Promise<boolean> {
+    const words = t();
+    const text = words.peaceful;
+    const { wild } = meeting;
+    const name = SPECIES[wild.species].name;
+    const face = creatureFace(wild.species);
+    let trust = beginPeaceful(this.session, pilot);
+    this.refresh();
+    await this.ui.say('', [text.invitation(name)], face);
+    const intent = await this.ui.choose(text.intent, [
+      { label: text.observe, value: 'observe' },
+      { label: text.spar, value: 'spar' },
+      { label: text.leave, value: 'leave', back: true },
+    ], { columns: 1 });
+    if (intent !== 'observe') return intent === 'spar';
+    const design = text.designs[pilot];
+    while (trust.status === 'approaching') {
+      const stage = design.steps[trust.step]!; // The bilingual designs have one prompt per step (tested).
+      const choice = await this.ui.choose(stage.clue, [
+        ...stage.actions.map((label, value) => ({ label, value })),
+        { label: text.leave, value: -1, back: true },
+      ], { columns: 1 });
+      if (choice < 0) return false;
+      trust = approach(trust, choice);
+      if (trust.status === 'refused') {
+        await this.ui.say('', [text.refused], face);
+        return false;
+      }
+    }
+    await this.ui.say('', [design.tells[wild.want]], face);
+    if (!PAPER.some((kind) => this.session.vows[kind] >= paperCost(kind))) {
+      await this.ui.say('', [text.noPaper]);
+      return false;
+    }
+    const want = await this.ui.choose<typeof WANTS[number] | undefined>(`${design.tells[wild.want]} ${text.ready}`, [
+      ...WANTS.map((value) => ({ label: words.offers[value].label, detail: words.offers[value].detail, value })),
+      { label: text.leave, value: undefined, back: true },
+    ], { columns: 1 });
+    if (!want) return false;
+    const paper = await this.ui.choose<VowKind | undefined>(text.paper, [
+      ...PAPER.map((value) => ({
+        label: words.vows[value], value,
+        detail: text.cost(paperCost(value), this.session.vows[value], Math.round(100 * peacefulOdds(value))),
+        disabled: this.session.vows[value] < paperCost(value),
+      })),
+      { label: text.leave, value: undefined, back: true },
+    ], { columns: 1 });
+    if (!paper) return false;
+    const result = offerPeaceful(this.session, site, meeting, trust, want, paper, Math.random);
+    // Persist the spent paper and any new companion before narrating the result.
+    this.refresh();
+    if (result.kind === 'joined') {
+      await this.ui.say('', [text.joined(name)], face);
+      await this.reveal(result.creature);
+      const left = await this.menus.offerGoodbye(result.creature);
+      if (result.lodged && !left) await this.ui.say('', [words.team.sentHome(wild.species)]);
+    } else await this.ui.say('', [result.kind === 'refused' ? text.refused : text.noPaper], face);
+    return false;
   }
 
   private onTap(pointer: Phaser.Input.Pointer): void {

@@ -3,7 +3,7 @@
 Ferrow Valley's streets, cottages, shops and main story routes are not hunting grounds. The wild parts of its maps now have
 small, fixed signs: a pair of tracks, ripples in or near the water, or the mouth of a burrow. The signs belong to ordinary
 solid ground off the route. Walk beside one and press Space/A (or interact from the sign), or tap it from nearby.
-Choosing **Investigate** starts one encounter; choosing **Leave in peace** simply returns to the world.
+Choosing **Investigate** starts one encounter; choosing **Leave in peace** simply returns to the world. After the mill runs, three common species may invite a [peaceful encounter](PEACEFUL_ENCOUNTERS.md) instead of sparring.
 The signs have distinct silhouettes and are static in both camera views, including reduced motion.
 
 ## Every map, audited
@@ -42,4 +42,4 @@ while being carried across water or sliding on ice would interrupt a wonder/puzz
 - Roll of Honour hints and the generated bestiary use the same habitat tables as the game; atlas and illustration preloading include all potential species in the current story edition, including the ones revealed by lighting lamps.
 - Optional searches create zero extra encounters when ignored, even when walking over the markers. The theoretical default wait between ambient encounters on eligible ground is 4 + 1/0.16 = 10.25 steps, close to the sign's ten-step minimum. Real routes normally take longer. The simulation tests exercise readiness and rarity; a longer human playtest is still useful for tuning.
 
-No new creature designs or assets were required. This is the encounter foundation for #30 (biome visuals) and #24 (peaceful encounters).
+No new creature designs or assets were required. This is the encounter foundation for #30 (biome visuals) and [#24 (peaceful encounters)](PEACEFUL_ENCOUNTERS.md).
