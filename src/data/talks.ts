@@ -8,7 +8,7 @@ import { lampId, lampsOf } from './map.ts';
 import { befriended, type FriendId } from './secrets.ts';
 import type { ShadeNpc } from './shades.ts';
 import { has, hasWeirling, isAddressee, PLEAS, unanswered, type Addressee, type Flag, type StoryState } from './story.ts';
-import { friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
+import { cameUpAlone, friendAt, isKeeper, NPCS, whereIs, type NpcId, type Volunteer } from './whereabouts.ts';
 
 /*
  * When things are said. The words themselves are in src/text, one file per language.
@@ -255,7 +255,12 @@ const TALKS: Record<Regular, (s: StoryState) => Talk> = {
   strawman: () => ({ lines: [] }),
   roofer: () => ({ lines: t().story.upHere.roofer }),
   lighter: () => ({ lines: t().story.upHere.lighter }),
-  sootkitHome: () => ({ lines: t().story.upHere.sootkit }),
+  // It is still waiting for the same question. The two wrong answers are gone: it has gone up the hill already, and without being told.
+  sootkitHome: (s) => {
+    const { pacts, upHere } = t().story;
+    if (!cameUpAlone(s)) return { lines: upHere.sootkit };
+    return { lines: upHere.sootkitAlone, choice: { prompt: pacts.itIsWaiting, options: [pacts.wait, { ...pacts.ask, sets: 'sootkitAsked', then: 'sootkitJoins' }] } };
+  },
   oldWeirling: () => ({ lines: t().later.winter.oldWeirling }),
   gateLifter: () => ({ lines: t().later.winter.gateLifter }),
   singer: () => ({ lines: t().later.winter.singer }),
@@ -420,8 +425,11 @@ export function visit(friend: FriendId, s: StoryState, usual: Talk): Talk {
   if (time === talks.length - 1) return { lines, visit: { friend, joins: true } };
   return { ...usual, lines: lines.length > 0 ? lines : usual.lines, visit: { friend, joins: false } };
 }
-/** The one with the bell has a job to do until spring. After that it has time, and doesn't know yet what people do with it. */
-const isFree = (friend: FriendId, { flags }: StoryState): boolean => friend !== 'tollwether' || flags.damMended;
+/**
+ * The one with the bell has a job to do until spring. After that it has time, and doesn't know yet what people do with it.
+ * And nine visits are for making up for something. Whoever never got a wrong answer only needs to be asked.
+ */
+const isFree = (friend: FriendId, { flags }: StoryState): boolean => (friend === 'tollwether' ? flags.damMended : friend === 'sootkit' ? flags.sootkitLeft : true);
 
 export function talkTo(npc: NpcId, s: StoryState): Talk {
   if (isBeast(npc)) return beforeA(npc, s);

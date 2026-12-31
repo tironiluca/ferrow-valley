@@ -139,6 +139,12 @@ const NEWCOMERS = { oldWeirling: 'oddaAnswered', gateLifter: 'bramAnswered', sin
 /** Who might come along one day. The other two aren't anybody you can see from here. */
 export const friendAt = (npc: NpcId): FriendId | undefined => (npc === 'sootkitHome' ? 'sootkit' : npc === 'strawman' || npc === 'tollwether' ? npc : undefined);
 
+/**
+ * You never asked the Sootkit, and you never decided for it either. It waits for as long as the others are still in line. Once Tobin has given
+ * back their pacts, it decides for itself, and goes where everybody went. Nobody sent it, so nobody has anything to make up for.
+ */
+export const cameUpAlone = ({ flags }: Pick<StoryState, 'flags'>): boolean => flags.tobinAnswered && !flags.sootkitAsked && !flags.sootkitLeft;
+
 /** Where they are now. Undefined if they are nowhere you could go. */
 export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc | undefined {
   const home = NPCS[npc];
@@ -148,11 +154,11 @@ export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc |
   if (shade) return flags.threeHeads ? undefined : flags[told(shade)] ? { ...home, map: 'asphodel', cell: HAUNTS[shade].queue } : home;
   const [atDam, spring] = [flags.adelaAnswered && !flags.damMended, flags.damMended];
   switch (npc) {
-    // Everybody stays put, except the one who gets to decide. If you told it to go, you can see where it went.
     // It never moves, and then it only moves over.
     case 'gatekeeper': return flags.wayDownDone ? undefined : flags.threeHeads ? { ...home, cell: home.aside! } : home;
     case 'founder': return flags.threeHeads ? undefined : flags.toldOx ? { ...home, cell: home.aside! } : home;
-    case 'sootkit': return flags.sootkitAsked || flags.sootkitLeft ? undefined : home;
+    // Everybody stays put, except the one who gets to decide. If you told it to go, or never told it anything, you can see where it went.
+    case 'sootkit': return flags.sootkitAsked || flags.sootkitLeft || cameUpAlone({ flags }) ? undefined : home;
     case 'ballotross': return atDam ? home : undefined;
     // On one half of the field, later on. The other half is taken.
     case 'oxbough': return spring ? { ...home, map: 'commons', cell: { x: 18, y: flags.wayDownDone ? 11 : 10 }, size: [5, 2] } : atDam ? home : undefined;
@@ -165,7 +171,7 @@ export function whereIs(npc: NpcId, { flags }: Pick<StoryState, 'flags'>): Npc |
   // Those who are with you by now, because you kept coming by.
   const friend = friendAt(npc);
   if (friend && flags[befriended(friend)]) return undefined;
-  if (npc === 'sootkitHome' && !flags.sootkitLeft) return undefined;
+  if (npc === 'sootkitHome' && !flags.sootkitLeft && !cameUpAlone({ flags })) return undefined;
   if (npc in NEWCOMERS && !flags[NEWCOMERS[npc as keyof typeof NEWCOMERS]]) return undefined;
 
   const now: Npc = npc === 'boundThatchling' && flags.tobinAnswered ? { ...home, creature: 'gableback' } : home;

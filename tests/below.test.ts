@@ -230,6 +230,60 @@ describe('five answers', () => {
   });
 });
 
+describe('what the first Ferrow said', () => {
+  /** Five answers, the gate and the stairs, the way you would play it. He has something to say from the moment the ox has its answer until the gate opens. */
+  const upAgain = (stopsToListen: boolean): Session => {
+    const session = spring('repliesTaken', 'landingSeen', 'mayBoard', 'belowSeen', 'hillClimbed', 'topReached', 'firstWeave', 'secondWeave', 'loomWoven', 'letheCrossed', 'riverCrossed');
+    for (const id of SHADES) talk(shadeNpc(id), session);
+    expect(touches(session, 'founder')).toBe(true);
+    if (stopsToListen) expect(talk('founder', session).lines).toEqual(t().below.founder.after);
+    // The gate counts answers. It doesn't ask who else you have talked to.
+    expect(talk('gatekeeper', session).then).toBe('heads');
+    for (const flag of ['threeHeads', 'firstFlight', 'upAgain', 'lookedBack'] as const) session.flags[flag] = true;
+    expect(whereIs('founder', session)).toBeUndefined();
+    return session;
+  };
+  /** To the very end, with Adela asked at every step. */
+  const finish = (session: Session): Talk[] => {
+    const said = [talk('adela', session)];
+    talk('josper', session, () => true);
+    said.push(talk('adela', session));
+    expect(talk('oxbough', session).card).toEqual(t().below.end);
+    said.push(talk('adela', session));
+    return said;
+  };
+
+  it.each(EVERY_LANGUAGE)('gets to Adela once, if you stopped to hear it, in "%s"', (language) => {
+    setLanguage(language);
+    const session = upAgain(true);
+    expect(session.flags.wallPutDown).toBe(true);
+    const [first, ...later] = finish(session);
+    expect(first).toMatchObject({ lines: t().below.adela, sets: 'adelaKnows' });
+    for (const { lines } of later) expect(lines).toEqual(t().later.springtime.adela);
+    setLanguage('en');
+  });
+
+  it.each(EVERY_LANGUAGE)('is not made up if you walked past him, and nothing waits for it, in "%s"', (language) => {
+    setLanguage(language);
+    const session = upAgain(false);
+    expect(session.flags.wallPutDown).toBe(false);
+    for (const { lines, sets } of finish(session)) expect([lines, sets]).toEqual([t().later.springtime.adela, undefined]);
+    expect([session.flags.adelaKnows, session.flags.wayDownDone]).toEqual([false, true]);
+    expect(Object.values(t().below.goals)).not.toContain(objective(session).text);
+    setLanguage('en');
+  });
+
+  it('is only what an old save has really heard', () => {
+    const reopened = (session: Session) => migrate(JSON.parse(JSON.stringify(session)))!;
+    expect(talkTo('adela', reopened(upAgain(true))).sets).toBe('adelaKnows');
+    expect(talkTo('adela', reopened(upAgain(false))).sets).toBeUndefined();
+    // Saved after she had thanked you for something you never heard. It can't be unsaid, but it isn't said twice.
+    const thanked = upAgain(false);
+    thanked.flags.adelaKnows = true;
+    expect(talkTo('adela', reopened(thanked)).lines).toEqual(t().later.springtime.adela);
+  });
+});
+
 it('a save from version 20 has everything down there still ahead of it, and loses nothing', () => {
   const session = spring();
   const flags = Object.fromEntries(Object.entries(session.flags).filter(([flag]) => !/below|landing|mayBoard|hillC|topR|Weave|loom|lethe|river|^told|wallPut|threeH|firstFl|upAgain|lookedB|yourMove|adelaKnows|wayDown|Cerberest|replies/.test(flag)));

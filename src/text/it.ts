@@ -1440,6 +1440,7 @@ export const it: Messages = {
       roofer: ['(Il Thatchling sta mettendo un secondo tetto a una casa che ne ha già uno. Pare che lo faccia per divertimento.)'],
       lighter: ['(Il Wickit accende una lanterna, fa tre passi indietro e guarda. Poi la spegne, e la rifà meglio.)'],
       sootkit: ['(Il Sootkit è seduto sul bordo del prato. Non ha più nessun numero appuntato addosso.)', '(Ti vede, e si sposta un po’, così c’è posto. Però non si alza.)'],
+      sootkitAlone: ['(Il Sootkit è seduto sul bordo del prato. Nessuno gli ha detto di venire quassù. L’ha deciso da solo.)', '(Ha ancora in mano le due metà del suo patto.)'],
     },
 
     labours: {

@@ -281,6 +281,10 @@ creature in the game that the player can lose by assuming, and there are two kin
 No Sootkit lives anywhere else in the valley. One that you lost can be found again in chapter three. It has no number on it any more, and it
 moves over to make room for you. It doesn't get up. Not the first time.
 
+You can also walk away without saying anything. Then it goes on waiting in the square until Tobin gives the other eight their pacts back, in chapter
+five. After that it makes up its own mind, and goes up to the High Meadow. Nobody sent it, so there is nothing to make up for: it still has both
+halves of its pact, and is still waiting for the same question.
+
 **Adela Ferrow** stands by the top gate, with her back to you. She has a prophecy: with the first snow,
 every creature returns to its post. Signed, A. Ferrow. Prophecies don't usually come signed. She keeps looking up the hill, towards the dam. "You're the hero. That makes it a quest." She
 has a seal for that, and she uses it. You put the prophecy in your bag, next to the letter that isn't for the valley. If you say that they can't read it:
@@ -612,7 +616,7 @@ measures, and looks at you, and says not to worry: it is longer than the ballad.
 
 **The other half of the yoke.** An oxbow is half of something. There were always two of them, and nobody upstairs ever asked where the other one was. It has been leaning against a wall for a hundred years, because nobody down here had heard that there
 isn't one any more. At the other end of that wall stands the first Ferrow, who told the first one "only until we mend it", went to fetch a hammer, and caught a cold. They can both put it down now. "Is there still one of us up there? Tell her it was
-never her turn." You can tell Adela. She knew. She just hadn't heard it from anybody.
+never her turn." If you stopped to hear him, you can tell Adela. She knew. She just hadn't heard it from anybody. If you walked past him, she never brings it up, and neither do you.
 
 **The gate.** It has a dog with three heads in front of it, and it doesn't open for one or two. When all five are there, you make three vows: dinner, a night off, and that you will be back. They go in one after the other. Right at the end, somebody
 in an old coat turns round, waves, and runs to catch up.

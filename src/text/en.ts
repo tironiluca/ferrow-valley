@@ -1490,6 +1490,8 @@ export const en = {
       roofer: ['(The Thatchling is putting a second roof on a house that already has one. It seems to be for fun.)'],
       lighter: ['(The Wickit lights a lantern, takes three steps back, and looks. Then it blows it out and does it better.)'],
       sootkit: ['(The Sootkit is sitting on the edge of the meadow. There’s no number pinned to it any more.)', '(It sees you, and moves over, so that there’s room. It doesn’t get up.)'],
+      /** The one that nobody asked, and nobody sent away. */
+      sootkitAlone: ['(The Sootkit is sitting on the edge of the meadow. Nobody told it to come up here. It made up its own mind.)', '(It’s still holding the two halves of its pact.)'],
     },
 
     /**
