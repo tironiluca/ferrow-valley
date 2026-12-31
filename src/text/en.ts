@@ -5,6 +5,7 @@ import { SPECIES } from '../data/creatures.ts';
 import { BEASTS } from '../data/legends.ts';
 import type { Grade } from '../core/gifts.ts';
 import type { StepId } from '../core/progress.ts';
+import type { Search } from '../core/search.ts';
 import type { Sort } from '../core/team.ts';
 import type { SkillId } from '../data/skills.ts';
 import type { TaughtId, WonderId } from '../data/wonders.ts';
@@ -607,6 +608,8 @@ export const en = {
     title: (met: number, all: number, seen: number, legends: number, of: number) => `Roll of Honour. ${met} of ${all} met, ${seen} seen.${legends > 0 ? `\nLegends: ${legends} of ${of}.` : ''}`,
     unknown: '???',
     onlySeen: 'Seen, not met.',
+    /** Nothing fits what you are looking for. */
+    nobody: 'Nobody like that. Not yet, anyway.',
     /** What somebody gets better at by beating one of these. */
     teaches: (stat: TrainedStat) => `Teaches: ${stats[stat].name}`,
     /** Where to look for somebody you haven't met. An empty page with a hint on it is an invitation. */
@@ -636,10 +639,33 @@ export const en = {
     } satisfies Record<Haunt, string> as Record<Haunt, string>,
   },
 
+  /** Looking for somebody, at the Guild or in the Roll of Honour. */
+  search: {
+    look: 'Look for somebody',
+    lookDetail: (looking: boolean): string => (looking ? 'Press to look for somebody else' : 'By name, by element, and so on'),
+    looking: ({ name: called, favourites, status, element, wonder }: Search): string =>
+      `Looking for: ${[called && `“${called}”`, favourites && 'favourites', status && { met: 'met', seen: 'only seen', unknown: 'not found yet' }[status], element && elements[element], wonder && wonders[wonder]].filter(Boolean).join(', ')}`,
+    title: { guild: 'Who are you looking for at the Guild?', book: 'Who are you looking for in the Roll of Honour?' },
+    name: 'Name',
+    called: (called: string) => `“${called}”`,
+    nameDetail: 'Press to type',
+    nameAbout: { guild: 'A few letters will do. It also works with what they were called when they were small.', book: 'A few letters will do. You get the whole family, as far as you know them.' },
+    find: 'Look',
+    fits: (n: number) => `${n}`,
+    favourites: 'Favourites',
+    status: { met: 'Met', seen: 'Only seen', unknown: 'Not found yet' },
+    byElement: 'Element',
+    element: (element: ElementId) => `${elements[element][0]!.toUpperCase()}${elements[element].slice(1)}`,
+    byWonder: 'Can help you with',
+    everybody: 'Everybody again',
+    show: (n: number): string => (n === 0 ? 'Nobody fits' : `Show ${n}`),
+  },
+
   team: {
     title: 'The whole team. Press somebody to swap them, change their moves, or have a word.',
     party: (count: number, limit: number) => `With you: ${count} of ${limit}`,
     lodge: (count: number) => `At the Guild: ${count}`,
+    lodgeFound: (shown: number, all: number) => `At the Guild: ${shown} of ${all}`,
     sort: (by: Sort): string => `Sorted by ${{ level: 'level', grade: 'grade', strength: 'strength today', promise: 'strength at level 100', element: 'element', newest: 'arrival' }[by]}`,
     sortDetail: 'Press for another order',
     swap: 'Swap in',
@@ -648,6 +674,10 @@ export const en = {
     goodbye: 'Say goodbye',
     goodbyeDetail: 'It goes back to its own saga',
     cannotLeave: 'It isn’t going anywhere',
+    favourite: 'Favourite',
+    favouriteOn: 'Marked. Press to take that back',
+    favouriteOff: 'Keeps it safe from goodbyes',
+    favouriteStays: 'Not while it’s a favourite',
     goodbyeSure: (id: SpeciesId, level: number) => `${name(id)}, level ${level}, leaves for good. Are you sure?`,
     goodbyeYes: 'Goodbye, and thank you',
     goodbyeNo: 'No, stay',
@@ -661,7 +691,7 @@ export const en = {
     below: (id: SpeciesId, grade: Grade, wanted: Grade) => `${name(id)} is a grade ${grade}, and you asked for ${wanted} or better. It has already unpacked. What do you say?`,
     belowStays: 'A grade isn’t everything',
     clear: (n: number) => `Say goodbye to ${n}`,
-    clearDetail: (grade: Grade) => `Everybody at the Guild below ${grade}`,
+    clearDetail: (grade: Grade, favourites: boolean) => `Everybody at the Guild below ${grade}${favourites ? ', except your favourites' : ''}`,
     clearSure: (names: readonly string[], more: number) => `${names.join('; ')}${more > 0 ? `; and ${more} more` : ''}. They leave for good. Are you sure?`,
     clearYes: (n: number) => (n === 1 ? 'Yes, goodbye' : `Yes, goodbye to all ${n}`),
     clearNo: 'No, everybody stays',

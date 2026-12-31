@@ -15,8 +15,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | --- | --- | --- | --- |
 | 0. Broken continuity | #10, #12 | `fix/sootkit-and-founder-continuity` (PR #23) | Ready to merge |
 | 1. Lines that explain too little | #9, #11, #14 | `story/continuity-lines` | Done |
-| 2. Finding somebody at the Guild | #25, first half | `feature/guild-favourites-and-filters` | Next |
-| 3. Knowing where you were | #27, then #29 | | Planned |
+| 2. Finding somebody at the Guild | #25, first half | `feature/guild-favourites-and-filters` | Done |
+| 3. Knowing where you were | #27, then #29 | `feature/heros-notebook` | Next |
 | 4. Looking at it properly | #21, #4 | | Planned |
 | 5. Room to build | #5 | | Planned |
 | 6. More creatures in more places | #22, #30, then #24 | | Planned |
@@ -27,7 +27,7 @@ Each phase is a branch of its own, on top of the one before, because several of 
 
 ## Why this order
 
-**#25 before #27 and #29.** All three add to the menu. #25 also adds the first new thing to the save format, and is the one that protects players from losing somebody by accident.
+**#25 before #27 and #29.** All three add to the menu, and #25 is the one that protects players from losing somebody by accident. Its first half is favourites and searching. Comparing two of them, presets, and searching by role in battle are the second.
 
 **#27 before #29.** The notebook can be worked out from what a save already knows. The atlas has to remember where you have been, and the notebook then has somewhere to point.
 
