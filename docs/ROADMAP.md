@@ -23,8 +23,8 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | | #4 | `feature/accessibility` | Done, see [the findings](ACCESSIBILITY.md) |
 | 5. Room to build | #5 | `refactor/overworld-encounters-and-routing` | Done (PR #40) |
 | 6. More creatures in more places | #22 | `enhance/biome-wildlife` | Done (PR #41) |
-| | #30 | `enhance/biome-transitions` | Ready for review |
-| | #24 | | Planned |
+| | #30 | `enhance/biome-transitions` | Done (PR #42) |
+| | #24 | `feature/peaceful-encounters` | Ready for review, see [peaceful encounters](PEACEFUL_ENCOUNTERS.md) |
 | 7. One of each, to try out | #15, #26, #28 | | After a playtest |
 | 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
 | Alongside | #2, #3, #6 | | Needs players |
