@@ -2,6 +2,7 @@ import type { View } from '../core/projection.ts';
 import type { Cell } from '../core/world.ts';
 import { blend, grain, hash, hills, int, palette, shaded, snow, times, tone as pickTone } from './colour.ts';
 import { T, type Shade } from './voxels.ts';
+import { featherField, featherColour, GRASS_PIGMENTS, DRY_PIGMENTS, PATH_PIGMENTS, WOOD_PIGMENTS, WATER_PIGMENTS, paintGroundDetails, type BiomeGround, type GroundDetail } from './habitatGround.ts';
 
 /*
  * The ground of a whole map, painted as one picture. Tiles are how the rules see the world; nothing says you have to see them too.
@@ -28,6 +29,9 @@ export interface Land {
   /** Trunks, in tiles. Trees throw a round shadow. */
   trees: readonly Cell[];
   flowers: (cell: Cell) => boolean;
+  /** Optional natural-ground pigments and fixed flat accents, shared between both projections. */
+  biome?: BiomeGround;
+  details?: readonly GroundDetail[];
   snowy?: boolean;
   /** Late in the year. Whatever is tall has turned as well. */
   dry?: boolean;
@@ -86,10 +90,10 @@ function blades(x: number, y: number, rate: number, salt: number): -1 | 0 | 1 {
   return ly === 5 && lx >= 3 && lx <= 5 ? -1 : 0;
 }
 
-const meadow = (tones: readonly number[], salt: number): Shader => (x, y) => {
+const meadow = (tones: readonly number[], salt: number): Shader => (x, y, _, land) => {
   const lie = hills(x, y, 46, salt) * 0.6 + hills(x, y, 15, salt + 1) * 0.4;
   const blade = blades(x, y, 0.42, salt);
-  return pickTone(tones, 0.12 + lie * 0.66 + (grain(x, y) - 0.5) * 0.16 + blade * 0.22);
+  return pickTone(land.biome ? (salt === 1 ? GRASS_PIGMENTS[land.biome] : salt === 2 ? DRY_PIGMENTS[land.biome] : undefined) ?? tones : tones, 0.12 + lie * 0.66 + (grain(x, y) - 0.5) * 0.16 + blade * 0.22);
 };
 
 /** Small stones: lit from the top left, with a shadow under them. */
@@ -103,11 +107,15 @@ function pebble(x: number, y: number, rate: number, salt: number): -2 | 0 | 1 | 
   return ((x - cx - 1) / size) ** 2 + ((y - cy - 1.2) / (size * 0.75)) ** 2 < 1 ? -2 : 0;
 }
 
-const dirt: Shader = (x, y, edge) => {
+const dryMeadow = meadow(DRY, 2);
+
+const dirt: Shader = (x, y, edge, land) => {
   const lie = hills(x, y, 30, 5) * 0.55 + hills(x, y, 9, 6) * 0.45;
-  const stone = pebble(x, y, 0.32, 21);
+  // Less grit on cultivated trails, more stones where a road has been cut into the mountain.
+  const rate = land.biome === 'fields' || land.biome === 'woodland' ? 0.19 : land.biome === 'upland' || land.biome === 'alpine' ? 0.43 : 0.32;
+  const stone = pebble(x, y, rate, 21);
   if (stone > 0) return stone === 2 ? int('#efe2c4') : int('#b7a183');
-  const tone = pickTone(PATH, 0.1 + lie * 0.85 + (grain(x, y) - 0.5) * 0.2);
+  const tone = pickTone(land.biome ? PATH_PIGMENTS[land.biome] ?? PATH : PATH, 0.1 + lie * 0.85 + (grain(x, y) - 0.5) * 0.2);
   return stone < 0 || edge < 2 ? times(tone, 0.8) : edge < 4 ? times(tone, 0.91) : tone;
 };
 
@@ -127,22 +135,28 @@ const cobbles: Shader = (x, y, edge) => {
   return times(int('#a39ba0'), tone * lit * (edge < 2 ? 0.85 : 1) * (0.97 + grain(x, y) * 0.06));
 };
 
-const water: Shader = (x, y, edge) => {
-  if (edge < 2.4 + hills(x, y, 7, 8) * 1.6) return int('#cdeee8');
+const water: Shader = (x, y, edge, land) => {
+  const tones = land.biome ? WATER_PIGMENTS[land.biome] : WATER;
+  if (edge < 2.4 + hills(x, y, 7, 8) * 1.6) {
+    if (!land.biome || land.snowy) return int('#cdeee8');
+    // Broken pale reflections, with clear turquoise shallows in between rather than a hard white outline.
+    return blend(tones[4]!, int('#d8e8d8'), 0.18 + hills(x, y * 1.8, 8, 185) * 0.68);
+  }
   const depth = Math.min(1, edge / 26);
   // Long flat streaks: that is how you see that it is lying down.
   const streak = hills(x, y * 3.4, 17, 9);
   const tone = 0.95 - depth * 0.72 + (streak - 0.5) * 0.34;
-  if (edge > 9 && streak > 0.8 && y % 3 !== 1) return pickTone(WATER, tone + 0.24);
-  return edge < 5 && grain(x, y) > 0.7 ? int('#9cd9da') : pickTone(WATER, tone);
+  if (edge > 9 && streak > 0.8 && y % 3 !== 1) return pickTone(tones, tone + 0.24);
+  return edge < 5 && grain(x, y) > 0.7 ? (land.biome ? tones[4]! : int('#9cd9da')) : pickTone(tones, tone);
 };
 
 const wild: Record<'tall' | 'reeds', Shader> = {
   tall: (x, y, _, { dry }) => pickTone(dry ? TALL_DRY : TALL, hills(x, y, 18, 12) * 0.6 + grain(x, y) * 0.25 + blades(x, y, 0.8, 13) * 0.22 + 0.08),
-  reeds: (x, y, _, { dry }) => {
+  reeds: (x, y, _, land) => {
+    const { dry } = land;
     // Wet between the stalks.
     const puddle = hills(x, y * 1.6, 13, 14);
-    if (puddle > 0.72) return pickTone(WATER, 0.5 + (puddle - 0.72));
+    if (puddle > 0.72) return pickTone(land.biome ? WATER_PIGMENTS[land.biome] : WATER, 0.5 + (puddle - 0.72));
     return puddle > 0.68 ? int('#54653b') : pickTone(dry ? REEDS_DRY : REEDS, puddle * 0.7 + grain(x, y) * 0.3 + blades(x, y, 0.6, 15) * 0.2);
   },
 };
@@ -159,13 +173,13 @@ type Paintable = Exclude<Material, 'nothing' | 'rug' | 'rugCorner'>;
 const SHADERS: Record<Paintable, Shader> = {
   grass: meadow(GRASS, 1),
   dry: (x, y, edge, land) => {
-    const leaf = pebble(x, y, 0.2, 41);
-    return leaf > 0 ? LEAVES[Math.floor(hash(Math.floor(x / 15), Math.floor(y / 13), 45) * 3)]! : meadow(DRY, 2)(x, y, edge, land);
+    const leaf = pebble(x, y, land.biome === 'alpine' || land.biome === 'upland' ? 0.08 : 0.2, 41);
+    return leaf > 0 ? LEAVES[Math.floor(hash(Math.floor(x / 15), Math.floor(y / 13), 45) * 3)]! : dryMeadow(x, y, edge, land);
   },
-  woods: (x, y) => {
+  woods: (x, y, _, land) => {
     const litter = pebble(x, y, 0.3, 51);
     if (litter > 0) return int(litter === 2 ? '#6f7a45' : '#5d6a3d');
-    return pickTone(WOODS, hills(x, y, 17, 4) * 0.8 + grain(x, y) * 0.25);
+    return pickTone(land.biome ? WOOD_PIGMENTS[land.biome] ?? WOODS : WOODS, hills(x, y, 17, 4) * 0.8 + grain(x, y) * 0.25);
   },
   ...wild,
   wheat: field,
@@ -414,25 +428,37 @@ export function paintLand(land: Land, view: View): Plane {
   const isEdge = (row: number) => !!land.down?.[row] && !land.down[row - 1];
   const cellAt = (x: number, y: number): Material => cells[Math.max(0, Math.min(size.y - 1, Math.floor(y / T)))]![Math.max(0, Math.min(size.x - 1, Math.floor(x / T)))]!;
 
-  // In the middle of a meadow there is no border to wobble. That is most of every map.
-  const calm = cells.map((row, y) => row.map((own, x) => STRAIGHT.has(own) || [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => (cells[y + dy]?.[x + dx] ?? own) === own))));
+  // The maximum wobble is nine pixels sideways and ten up/down. If none of the
+  // neighbours within that reach differs, the two noise calculations cannot change
+  // the material. This also pays for the new feather pass on large outdoor maps.
+  const sides = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]] as const;
+  const nearby = cells.map((row, y) => row.map((own, x) => STRAIGHT.has(own) ? 0
+    : sides.reduce((mask, [dx, dy], i) => (cells[y + dy]?.[x + dx] ?? own) === own ? mask : mask | (1 << i), 0)));
+  const bands = Array.from({ length: T }, (_, v) => Uint8Array.from({ length: T }, (_, u) => {
+    const left = u < 9, right = u >= T - 9, up = v < 10, down = v >= T - 10;
+    return Number(left) | (Number(right) << 1) | (Number(up) << 2) | (Number(down) << 3)
+      | (Number(left && up) << 4) | (Number(right && up) << 5) | (Number(left && down) << 6) | (Number(right && down) << 7);
+  }));
   const what: Material[] = new Array(width * height);
   for (let y = 0; y < height; y++) {
+    const cy = Math.floor(y / T);
+    const row = cells[cy]!, neighbours = nearby[cy]!, band = bands[y - cy * T]!;
     for (let x = 0; x < width; x++) {
-      const own = cellAt(x, y);
-      if (calm[Math.floor(y / T)]![Math.floor(x / T)]) {
+      const cx = Math.floor(x / T), own = row[cx]!;
+      if (!(neighbours[cx]! & band[x - cx * T]!)) {
         what[y * width + x] = own;
         continue;
       }
       // Look a few pixels to the side, a different few everywhere, and borders start to wander. Blades of grass make them ragged.
       const dx = (hills(x, y, 13, 23) - 0.5) * 15 + (grain(x, y >> 2, 24) - 0.5) * 3;
       const dy = (hills(x, y, 13, 25) - 0.5) * 15 + (grain(x >> 1, 7, 26) - 0.5) * 5;
-      const [from, to] = [Math.floor(y / T), Math.floor((y + dy) / T)];
-      const seen = cellAt(x + dx, from !== to && isEdge(Math.max(from, to)) ? y : y + dy);
+      const to = Math.floor((y + dy) / T);
+      const seen = cellAt(x + dx, cy !== to && isEdge(Math.max(cy, to)) ? y : y + dy);
       what[y * width + x] = STRAIGHT.has(seen) ? own : seen;
     }
   }
 
+  const feather = land.biome ? featherField(what, width, height, !!land.snowy) : undefined;
   const wet = distances(width, height, (at) => WET.has(what[at]!));
   const trodden = distances(width, height, (at) => INSIDE.has(what[at]!));
   const shadow = shadows(land, view, width, height);
@@ -472,15 +498,20 @@ export function paintLand(land: Land, view: View): Plane {
           let down = 1;
           while (down < north && !dry(0, down) && !dry(Math.min(west, down), 0)) down++;
           colour = down === 1 ? (land.snowy ? snow(x, y, 0.2) : int('#3d6b3a')) : times(int('#7a5f45'), 1.05 - (down / north) * 0.45 - (hash(x >> 1, 3, 27) > 0.8 ? 0.12 : 0));
-        } else if (dry(0, north + 3) || dry(west + 3, 0)) colour = int(hills(x, y, 7, 8) > 0.35 ? '#d8f3ec' : '#8fd2d6');
+        } else if (dry(0, north + 3) || dry(west + 3, 0)) colour = land.biome && !land.snowy
+          ? blend(WATER_PIGMENTS[land.biome][4]!, int('#d8f3ec'), hills(x, y, 7, 8) * 0.7)
+          : int(hills(x, y, 7, 8) > 0.35 ? '#d8f3ec' : '#8fd2d6');
       }
       if (land.snowy) colour ??= winter(material as Paintable, x, y, material === 'water' ? wet[at]! : trodden[at]!, land);
       colour ??= SHADERS[material as Paintable](x, y, material === 'water' || material === 'styx' ? wet[at]! : trodden[at]!, land);
+      const trim = feather?.[at];
+      if (trim) colour = featherColour(colour, trim, x, y);
       if ((material === 'grass' || material === 'dry' || material === 'ash') && !shadow[at] && !land.snowy) colour = blossom(x, y, land) ?? colour;
       // The top of a wall is higher than anything that stands next to it.
       pixels[at] = shadow[at] && material !== 'wallTop' ? shaded(colour, shadow[at]!) : colour;
     }
   }
+  if (land.details?.length) paintGroundDetails(pixels, what, shadow, width, land.details, !!land.snowy);
   return { width, height, pixels, isDeep: (x, y) => x >= 0 && y >= 0 && x < width && y < height && ['water', 'styx'].includes(what[Math.floor(y) * width + Math.floor(x)]!) && wet[Math.floor(y) * width + Math.floor(x)]! > 9 };
 }
 
@@ -505,7 +536,9 @@ function winter(material: Paintable, x: number, y: number, edge: number, land: L
   // Somebody small was here before you.
   const [column, row] = [Math.floor(x / 9), Math.floor(y / 9)];
   const print = hash(column >> 1, row >> 3, 148) > 0.965 && (column + row) % 2 === 0 && Math.hypot((x % 9) - 4, ((y % 9) - 4) * 1.3) < 1.7;
-  return print ? snow(x, y, -0.46) : snow(x, y);
+  // Wind packs the open alpine snow unevenly. Keep the existing crisp ice shader and stop line.
+  const wind = land.biome === 'alpine' ? (hills(x * 0.6, y * 1.8, 24, 187) - 0.5) * 0.21 : 0;
+  return print ? snow(x, y, -0.46) : snow(x, y, wind);
 }
 
 /** Many where the map says so, and one here and there anywhere else. */

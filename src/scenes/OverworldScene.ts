@@ -3,8 +3,7 @@ import { CHIMNEYS, WHEEL_FRAMES, type Building } from '../art/buildings.ts';
 import { BATTLERS } from '../art/battlers.ts';
 import { looksLike, type Facing } from '../art/cast.ts';
 import { hash } from '../art/colour.ts';
-import { BUSHES } from '../art/figures.ts';
-import { buildingAt, openSides, propAt, sizeOf, treeAt, tuftAt, tuftsAt } from '../art/land.ts';
+import { buildingAt, fringeBushAt, openSides, propAt, sizeOf, treeAt, tuftAt, tuftsAt } from '../art/land.ts';
 import type { Plane } from '../art/terrain.ts';
 import { SPRING } from '../art/ledges.ts';
 import { prepareIllustrationActions, warmIllustrations } from '../art/illustrations.ts';
@@ -1593,10 +1592,10 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     }
     if (tile === 'T') {
       const [dx, dy] = [Math.round(hash(cell.x, cell.y, 1) * 4 - 2), Math.round(hash(cell.x, cell.y, 2) * 3 - 1)];
-      stand(look.tree(this, treeAt(cell, season)), dx, dy, 6).setFlipX(hash(cell.x, cell.y, 5) > 0.5);
+      stand(look.tree(this, treeAt(cell, season, map)), dx, dy, 6).setFlipX(hash(cell.x, cell.y, 5) > 0.5);
       // Where the trees end there is room for something smaller.
-      const kind = Math.floor(hash(cell.x, cell.y, 6) * BUSHES.length * 3.4);
-      if (kind < BUSHES.length && this.tile(neighbour(cell, 'down')) !== 'T') stand(look.bush(this, kind, snowy), hash(cell.x, cell.y, 7) > 0.5 ? 6 : -6, 3);
+      const kind = fringeBushAt(map, cell, flags);
+      if (kind !== undefined) stand(look.bush(this, kind, snowy), hash(cell.x, cell.y, 7) > 0.5 ? 6 : -6, 3);
     }
     const prop = propAt(tile);
     if (prop) stand(look.prop(this, prop, snowy));

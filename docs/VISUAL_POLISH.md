@@ -987,6 +987,13 @@ fetched for whoever is about to fight, evolve or work on the dam:
 `npm run build:offline` writes the page as it was before: one file with everything in it, for a double-click. Browsers don't let a
 page from a disk read the files next to it, so there the normal build only has the stamps.
 
+## 41. Ground that belongs to a place
+
+The existing ground painter now gives each natural region its own pigments and softens only appropriate material
+joins. Small hashed accents stay on blocked tree and rock tiles, using the existing models and the same sprite count.
+Firs are more common in the heights and woodland margins favor stumps and mushrooms. No changes to the encounter
+map, puzzles, weather or save rules. See [the terrain audit, comparison plates and test results](BIOME_POLISH.md).
+
 ## Future illustration maintenance
 
 For larger batches, the preview exporter supports up to 18 species in a single comparison,
