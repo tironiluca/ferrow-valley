@@ -1,10 +1,19 @@
 # Ferrow Valley
 
-*[Read this in English](README.md)*
+**Le creature hanno smesso di lavorare. La valle ha bisogno di un eroe. Chiedi, non catturare.**
 
-Un piccolo gioco di ruolo per il browser, con una storia originale: qui le creature non si catturano, si convincono.
+Ferrow Valley è un gioco di ruolo gratuito per il browser: un'avventura eroicomica originale,
+con creature da convincere, battaglie tattiche a turni ed enigmi ambientali. Tutti e sette i capitoli sono giocabili.
 
-**[Gioca qui](https://tironiluca.github.io/ferrow-valley/?lang=it)**. Non c'è niente da installare e funziona anche sul telefono.
+**[Gioca in italiano](https://tironiluca.github.io/ferrow-valley/?lang=it) · [Play in English](https://tironiluca.github.io/ferrow-valley/?lang=en) · [README in English](README.md)**
+
+107 creature illustrate · 10 elementi · 200 mosse · 7 capitoli · 4 stagioni
+
+Browser su computer e telefono · Tastiera e comandi touch · Nessuna installazione o account
+
+[![Test e pubblicazione](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml)
+
+[Caratteristiche](#caratteristiche) · [Immagini](#immagini-dal-gioco) · [Comandi](#comandi) · [Provalo sul tuo computer](#provalo-sul-tuo-computer)
 
 ![Il villaggio: la Gilda degli Eroi, un mulino, un fiume e l'erba alta](public/preview.png)
 
@@ -15,6 +24,15 @@ e il nuovo eroe sei tu, in una valle che non sapeva di averne ordinato uno. Drag
 Non puoi costringere nessuno a tornare: devi capire che cosa vogliono, e chiederlo.
 
 Il tono è eroicomico: una grande saga, piena di oracoli, patti e profezie, che continua a inciampare nel proprio mantello.
+
+## Immagini dal gioco
+
+| | |
+| --- | --- |
+| ![Un giuramento a una creatura selvatica](docs/images/offer.png) | ![La strada di montagna di notte](docs/images/road.png) |
+| ![Le Dieci Fatiche lungo la cascata](docs/images/labours.png) | ![Il villaggio sotto la neve](docs/images/winter.png) |
+
+## Caratteristiche
 
 - **Chiedi, non catturare.** Osserva come si comporta una creatura, giurale la cosa giusta e decidi con quanta solennità.
 - **Una fortuna che si può governare.** Metti da parte la gloria per potenziare una mossa o un giuramento, e scegli le abilità
@@ -57,6 +75,8 @@ I sette capitoli si possono giocare tutti, dalla prima lettera all'ultima.
 | Il prossimo della squadra | Da 1 a 6 | Scorri a destra o a sinistra, o tocca un ritratto |
 | Cambiare vista | V, fuori dalle battaglie | Pulsante Vista |
 
+## Grafica e accessibilità
+
 La squadra mostra ritratti, salute ed esperienza sugli schermi grandi; sui telefoni, ritratti compatti con un anello per la salute.
 Chi guida ha un bordo dorato. Nel menu principale le voci scritte sono accompagnate da simboli.
 Nelle case piccole la stanza resta interamente in vista, più da vicino quando lo schermo lo consente.
@@ -69,6 +89,8 @@ Le creature in attesa, in battaglia e sulla mappa, battono le palpebre e muovono
 Ogni paesaggio ha luce e atmosfera proprie, dai petali dei prati alla nebbia della cascata e ai fiocchi d’inverno.
 Una nuova partita si apre con una copertina illustrata; con un salvataggio già avviato si torna direttamente nella valle.
 Il profilo di una creatura mostra prima l’essenziale, con i grafici dettagliati a richiesta; l’Albo d’Onore è un registro illustrato.
+## Salvataggi e squadra
+
 Tocca un membro della squadra per metterlo in testa. Il gioco si salva da solo, nel tuo browser. Niente account e niente
 tracciamento. La lingua si cambia dal menu.
 "Salva", nel menu, ha tre posti che cambiano solo quando lo dici tu, e "Carica" ti riporta indietro. Resta conservato anche il punto in cui eri prima di caricare.
@@ -79,13 +101,18 @@ Un salvataggio si può anche copiare come testo, e incollare in un altro browser
 Serve Node 22.18 o successivo.
 
 ```bash
-npm install
+npm ci
 npm run dev       # gioca su http://localhost:5173
 npm test          # regole, mappa, storia, traduzioni e bilanciamento
 npm run progression # confronto della progressione e del recupero dei compagni
 npm run build     # per un server: dist/index.html, e in dist/creatures un disegno per ogni creatura
 npm run build:offline # un solo file, si apre con un doppio clic: dist-offline/index.html
 ```
+
+## Segnalazioni
+
+Hai trovato un errore o hai un'idea? [Apri una segnalazione su GitHub](https://github.com/tironiluca/ferrow-valley/issues/new).
+In caso di errore, indica il browser, il dispositivo, la lingua del gioco e i passaggi per riprodurlo.
 
 ## Licenza
 

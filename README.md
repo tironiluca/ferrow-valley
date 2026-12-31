@@ -1,11 +1,19 @@
 # Ferrow Valley
 
-*[Leggi in italiano](README.it.md)*
+**The creatures have walked off the job. The valley needs a hero. Ask, don't capture.**
 
-A small creature-recruiting RPG for the browser, with an original story.
+Ferrow Valley is a free, storybook creature-recruiting RPG with an original mock-epic adventure,
+tactical turn-based battles and environmental puzzles. All seven chapters are playable.
 
-**[Play it here](https://tironiluca.github.io/ferrow-valley/)**. There is nothing to install, it works on phones,
-and you can play in English or [Italian](https://tironiluca.github.io/ferrow-valley/?lang=it).
+**[Play in English](https://tironiluca.github.io/ferrow-valley/?lang=en) · [Gioca in italiano](https://tironiluca.github.io/ferrow-valley/?lang=it) · [README in italiano](README.it.md)**
+
+107 illustrated creatures · 10 elements · 200 moves · 7 chapters · 4 seasons
+
+Desktop and mobile browsers · Keyboard and touch · No installation or account
+
+[![Test and deploy](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml)
+
+[Features](#features) · [Screenshots](#screenshots) · [Controls](#controls) · [Run locally](#run-it-yourself) · [Design lessons](#learn-from-it)
 
 ![The village: the Heroes' Guild, a mill, a river, and long grass](public/preview.png)
 
@@ -17,7 +25,9 @@ to come back: you have to work out what they want, and ask.
 
 The tone is mock-epic: a grand heroic saga, full of oracles, pacts and prophecies, that keeps tripping over its own cape.
 
-Screenshots from the visual-enhancement branch, using the current game and staged example save states.
+## Screenshots
+
+Gameplay captures from the illustrated edition, using staged example save states. The last row shows late-game creatures.
 
 | | |
 | --- | --- |
@@ -25,6 +35,8 @@ Screenshots from the visual-enhancement branch, using the current game and stage
 | ![Ten ledges down a waterfall, with a keeper on each](docs/images/labours.png) | ![The progress page: a waterfall chart and ten labours](docs/images/progress.png) |
 | ![A mountain village in autumn, built by the creatures themselves](docs/images/meadow.png) | ![The first village again, under the first snow](docs/images/winter.png) |
 | ![A black shape in front of a black sun, and a name in gold: Ragnarook, the end of the world](docs/images/legend.png) | ![Krakendelabra, a kraken with a candle on every arm, facing a creature on a dark shore](docs/images/beast.png) |
+
+## Features
 
 - **Ask, don't capture.** Watch how a creature behaves, vow it the right thing, and choose how solemnly.
 - **Luck you can manage.** Save up glory to boost a move or a vow, and equip skills that change the odds.
@@ -67,6 +79,8 @@ design decisions are written down as [lessons](#learn-from-it).
 | The next one in your team | 1 to 6 | Swipe left or right, or tap a face |
 | Switch view | V, outside battle | View button |
 
+## Visual polish and accessibility
+
 The party HUD shows portraits, health and experience on larger screens, and compact health-ring portraits on phones.
 The active leader has a gold outline. The main menu uses familiar symbols beside the written options.
 Small houses are framed as complete rooms, with a closer view when the screen allows.
@@ -78,6 +92,8 @@ Creature portraits use warm, matte paint, coloured ink and subdued ordinary eye 
 The scenery has its own light and weather, from meadow petals to waterfall mist and drifting winter flakes.
 A new game opens with an illustrated title cover; an existing save takes you directly back to the valley.
 Creature profiles show the essentials first, with detailed training charts available on demand; the Roll of Honour is an illustrated register.
+## Saves and party selection
+
 Tap a party member to put it in the lead. The game saves by itself, in your browser. There are no accounts and no tracking.
 "Save" in the menu has three slots that only change when you say so, and "Load" takes you back. Where you were before you loaded is kept as well.
 You can also copy a save as text, and paste it into another browser.
@@ -87,7 +103,7 @@ You can also copy a save as text, and paste it into another browser.
 You need Node 22.18 or newer.
 
 ```bash
-npm install
+npm ci
 npm run dev       # play at http://localhost:5173
 npm test          # rules, map, story and balance
 npm run progression # compare the late XP curve and uneven-party catch-up
@@ -108,7 +124,7 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 | `src/core` | The rules: battles, formulas, encounters, grid | No |
 | `src/scenes` | What you see: asks `core` what happened, then animates it | Yes |
 | `src/ui` | Menus and text, as plain DOM | No |
-| `src/art` | Everything you see, painted by code: maps, buildings, people, portraits, skies, sparks | Barely |
+| `src/art` | Procedural scenery, illustrated creature atlases, portraits, skies and effects | Barely |
 
 Adaptive encounters and rivals now scale to the strongest three travelling creatures, not the Guild collection; native and story limits remain.
 
@@ -143,6 +159,11 @@ articles and plurals. The game picks the language of your browser, and you can c
 - [The full story](docs/STORY.md) (**spoilers**, ending included)
 
 These documents are in English only.
+
+## Feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/tironiluca/ferrow-valley/issues/new).
+For a bug, include the browser, device, game language and steps to reproduce it.
 
 ## Licence
 
