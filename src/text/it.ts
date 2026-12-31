@@ -1081,6 +1081,7 @@ export const it: Messages = {
     lampLit: (id) => `(${name(id)} si arrampica, starnutisce, e il lampione è acceso.)`,
     lampSafe: '(Alla luce nessuno ti salta addosso. Preferiscono vedere chi arriva.)',
     lampByDay: '(È pieno giorno, quindi non cambia proprio niente. Però fa tutta un’altra figura.)',
+    lampAtNight: '(Tutta la strada alza gli occhi. Al buio ci aveva fatto l’abitudine.)',
     lampLast: (kind) => `(Era l’ultimo. Qualcuno teneva da parte una cosa per chi ci fosse riuscito: un ${vows[kind].toLowerCase()}.)`,
     lampFound: (kind) => `(Al buio qualcuno ha perso qualcosa: un ${vows[kind].toLowerCase()}.)`,
     tooDark: ['(Non ti vedi nemmeno gli stivali. Nemmeno il tuo scudiero si muove.)', '(Ti serve qualcuno che faccia luce.)'],

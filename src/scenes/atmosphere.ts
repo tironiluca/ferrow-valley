@@ -1,3 +1,4 @@
+import type { Air } from '../core/air.ts';
 import type { Scenery, Sky } from '../data/map.ts';
 
 /** What the wind carries: in which colours, and whether it falls or floats. */
@@ -46,6 +47,30 @@ export const WEATHER: Record<Scenery, Weather> = {
   winter: { sun: [0xe0ebff, 0.13], clouds: 5, shade: [0x556b93, 0.14], count: 20, carrier: 'petal', wind: [2, 8], fall: [9, 15], size: [0.10, 0.22], sway: 4, opacity: 0.78 },
   night: { sun: [0, 0], clouds: 0, shade: [0, 0], count: 11, carrier: 'glow', wind: [1, 4], fall: [0, 0], size: [0.09, 0.19], sway: 7, opacity: 0.74 },
 };
+
+type Rgb = readonly [red: number, green: number, blue: number];
+const NIGHT: Rgb = [0.4, 0.5, 0.77];
+const LOW_SUN: Rgb = [1, 0.86, 0.72];
+const OVERCAST: Rgb = [0.73, 0.79, 0.88];
+/**
+ * The colour of the light, to multiply the picture with. Multiplying makes everything darker and leaves every colour the colour it is; a sheet of
+ * grey on top would only wash them out. Even the darkest night lets nearly half of the light through, so you never lose sight of a path.
+ */
+export function gradeOf({ dark, warm, cloud }: Air): Rgb {
+  // At night there is nothing left for a cloud to take away.
+  const dull = cloud * (1 - dark * 0.75);
+  return [0, 1, 2].map((i) => (1 - (1 - NIGHT[i]!) * dark) * (1 - (1 - LOW_SUN[i]!) * warm * (1 - cloud * 0.6)) * (1 - (1 - OVERCAST[i]!) * dull)) as unknown as Rgb;
+}
+
+export const MAX_DROPS = 120;
+export const MAX_RINGS = 26;
+export const MAX_BANKS = 6;
+export const MAX_FIREFLIES = 12;
+/** How something falls: world pixels per second, and how big it is. Rain is quick and thin, snow takes its time. */
+export const FALLING = {
+  rain: { fall: [250, 340], wind: [-62, -44], size: [0.7, 1], sway: 0, opacity: 0.85 },
+  snow: { fall: [16, 30], wind: [-9, 7], size: [0.09, 0.2], sway: 4, opacity: 0.9 },
+} as const;
 
 /** The fixed pool is shared across maps, and static light remains readable with reduced motion. */
 export function weatherVisibility(place: Scenery | undefined, reducedMotion: boolean): { clouds: number; particles: number; sun: boolean } {

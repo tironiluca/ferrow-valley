@@ -34,6 +34,7 @@ import { featOf } from '../data/descent.ts';
 import { examine } from '../data/finds.ts';
 import { KETTLE_TEA } from '../data/items.ts';
 import { RELAYS, relayAt, relayCount, relayLit, relayReady, restoreRelay, type Relay } from '../data/lanterns.ts';
+import { airOver, nightLights } from '../data/climate.ts';
 import { AWE, beast, isBeast, joined, type BeastId } from '../data/legends.ts';
 import {
   catCell, editionOf, exitAt, locals, isGateOpen, isPitchDark, lampId, lampsOf, LEGENDARY, LEGENDARY_TALENT, lightsOn, MAPS, placeId, sceneryAt, seasonOf, START, tileAt, tilesOf, wayTo,
@@ -218,7 +219,8 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
   }
 
   override update(now: number): void {
-    this.ambience.move(now);
+    const glow = glowOf(this.session.party);
+    this.ambience.move(now, glow > 0 ? { x: this.player.x, y: this.player.y, size: glow * 2 * TILE } : undefined);
     // Water never stops, unless somebody has asked for less movement. Then it stops the way it does in a painting.
     const flow = calm() ? 0 : now;
     for (const { tree, phase } of this.rustling) tree.setAngle(treeRustle(now, phase, calm()));
@@ -1090,7 +1092,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     this.buildWorld(this.cat.cell);
     const lines = [text.lampLit(lighter.species)];
     const isLast = lampsOf(map).every((lamp) => lamps.includes(lampId(map, lamp)));
-    if (!MAPS[map].darkness) lines.push(text.lampByDay);
+    if (!MAPS[map].darkness) lines.push((this.ambience.air?.dark ?? 0) > 0.5 ? text.lampAtNight : text.lampByDay);
     else if (!flags.lampExplained) {
       lines.push(text.lampSafe);
       flags.lampExplained = true;
@@ -1477,6 +1479,7 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
       setup,
       history,
       sky: sky ?? sceneryAt(map, this.session.cell, flags),
+      ...(!sky && { air: this.ambience.air }),
       lessons: { boost: !flags.boostExplained, saving: !flags.savingExplained, stats: !flags.statsExplained, vows: !flags.vowsExplained },
       onLesson: (lesson) => (flags[`${lesson}Explained`] = true),
     };
@@ -1598,11 +1601,22 @@ export class OverworldScene extends Phaser.Scene implements MenuHost, Stage, Dam
     if (!calm()) {
       this.tweens.add({ targets: this.marker, scaleY: 0.85 * FINE, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
-    this.ambience.settle(MAPS[this.session.map].indoor ? undefined : sceneryAt(this.session.map, this.session.cell, this.session.flags));
+    this.settleSky();
     this.ui.showHud(!MAPS[this.session.map].silent, true);
     this.worldCamera.follow(this.session, this.player);
     this.refresh();
     this.expect();
+  }
+
+  private settleSky(): void {
+    const { map, cell, flags, lamps } = this.session;
+    this.ambience.settle({
+      map,
+      place: MAPS[map].indoor ? undefined : sceneryAt(map, cell, flags),
+      // The night on the dam has a light of its own.
+      air: () => (this.night ? undefined : airOver(this.session.map, this.session.flags, Date.now())),
+      lights: nightLights(map, flags, lamps).map(({ cell: spot, radius }) => ({ ...this.projection.toScreen(spot), size: radius * 2.4 * TILE })),
+    });
   }
 
   /** Whoever could fight here soon is fetched while you look around. Whoever stands here goes first: they would like to blink. */

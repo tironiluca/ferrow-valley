@@ -28,6 +28,7 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | 7. One of each, to try out | #15 | `feature/last-lantern` | Optional pilot ready for review, see [The Last Lantern](LAST_LANTERN.md) |
 | | #26, #28 | | After a playtest |
 | 8. The long expansion | #13, #16 to #20, #8 | | Needs a decision |
+| A living valley | no issue, asked for directly | `feature/weather-and-daylight` | Done, see [the notes](VISUAL_POLISH.md#day-night-sun-clouds-rain-and-fog) |
 | Alongside | #2, #3, #6 | | Needs players |
 | Not scheduled | #1 | | Needs a decision |
 

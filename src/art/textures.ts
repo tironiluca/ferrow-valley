@@ -159,7 +159,7 @@ export function forestFloor(scene: Phaser.Scene, season: Season): string {
   return once(scene, `woods/${snowy}`, () => paintLand({ size, material: () => 'woods', shades: [], things: [], trees: [], flowers: () => false, snowy }, 'topdown'));
 }
 
-export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun', cascade: 'cascade', star: 'star' };
+export const texture = { shadow: 'shadow', bigShadow: 'bigShadow', glint: 'glint', puff: 'puff', leaf: 'leaf', petal: 'petal', glow: 'glow', gust: 'gust', shade: 'shade', sun: 'sun', cascade: 'cascade', star: 'star', drop: 'drop', ring: 'ring', bank: 'bank' };
 
 type Rgba = Uint8ClampedArray<ArrayBuffer>;
 function print(width: number, height: number, pixels: Rgba): HTMLCanvasElement {
@@ -447,6 +447,10 @@ export function registerTextures(scene: Phaser.Scene): void {
   // The shadow of a cloud, and sunlight that comes in from the top right.
   haze(texture.shade, 160, 90, (x, y) => (1 - Math.hypot(x, y) + (hills((x + 1) * 80, (y + 1) * 45, 26, 5) - 0.5) * 0.9) * 2.4 * Math.min(1, (1 - Math.max(Math.abs(x), Math.abs(y))) * 4));
   haze(texture.sun, 64, 64, (x, y) => (Math.max(0, x - y) / 2) ** 1.4 * (0.72 + 0.28 * Math.sin((x + y) * 7 + Math.sin((x + y) * 17))));
+  // Weather: a streak of rain with its thick end down, what it leaves on the ground, and a bank of fog.
+  haze(texture.drop, 3, 26, (x, y) => (1 - Math.abs(x) * 0.8) * ((y + 1) / 2) ** 1.5);
+  haze(texture.ring, 24, 12, (x, y) => 1 - Math.abs(Math.hypot(x, y) - 0.72) * 5);
+  haze(texture.bank, 200, 90, (x, y) => (1 - Math.hypot(x, y)) ** 1.3 * (0.75 + 0.5 * hills((x + 1) * 90, (y + 1) * 42, 30, 9)));
   add(texture.shadow, oval(24, 10, 'rgba(20, 26, 46, 0.38)'));
   add(texture.puff, oval(12, 11, '#f4efe6'));
   add(texture.leaf, paint(4, 3, (x, y) => ((x + y) % 4 === 0 ? undefined : x > 1 ? '#e0913a' : '#c9622a')));
