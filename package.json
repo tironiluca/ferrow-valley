@@ -18,6 +18,7 @@
     "balance": "node scripts/balance.ts",
     "progression": "node scripts/progression.ts",
     "challenges": "node scripts/challenges.ts",
+    "icons": "node scripts/app-icon.ts",
     "bestiary": "node scripts/bestiary.ts",
     "bestiary:art": "node scripts/bestiary-art.ts",
     "bestiary:register": "node scripts/register-atlas.ts",

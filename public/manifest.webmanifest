@@ -1,0 +1,19 @@
+{
+  "name": "Ferrow Valley",
+  "short_name": "Ferrow Valley",
+  "description": "A small mock-epic RPG. Every creature in the valley walked off the job on the same night, and you are the new Hero. There is no dragon.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2c5a45",
+  "theme_color": "#2c5a45",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "preview.png", "sizes": "1200x940", "type": "image/png", "form_factor": "wide", "label": "The village: the Heroes' Guild, a mill, a river, and long grass" }
+  ]
+}
