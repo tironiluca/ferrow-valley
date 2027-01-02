@@ -1,4 +1,5 @@
 import type { SpeciesId } from '../core/types.ts';
+import { sparing } from '../install.ts';
 import { cellSizeOf, frameCell, framedEyes, framingOf, isIllustratedSpecies, STAMP_DETAIL, STAMPS, type Framing, type IllustrationPose } from './illustrationFrames.ts';
 import { ACTION_ATLAS_LIMIT, IllustrationCache } from './illustrationCache.ts';
 import type { Picture } from './sculpt.ts';
@@ -131,7 +132,7 @@ const warmed = new Set<SpeciesId>();
  * asked their browser to save data, they get what they need and not what they might need.
  */
 export function warmIllustrations(species: readonly SpeciesId[]): void {
-  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  if (sparing()) return;
   for (const id of species) {
     const source = sheetOf(id);
     if (!source || source.startsWith('data:') || warmed.has(id)) continue;

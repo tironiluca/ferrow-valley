@@ -6,6 +6,7 @@ import { BattleScene } from './scenes/BattleScene.ts';
 import { EvolutionScene } from './scenes/EvolutionScene.ts';
 import { OverworldScene } from './scenes/OverworldScene.ts';
 import { density, fillWindow } from './scenes/screen.ts';
+import { settleIn } from './install.ts';
 import { loadMotion } from './motion.ts';
 import { loadLanguage, loadSession } from './state.ts';
 import { Ui } from './ui/ui.ts';
@@ -27,4 +28,5 @@ void prepareIllustrations().then(() => {
     audio: { noAudio: true },
     scene: [new OverworldScene(loadSession(), ui), new BattleScene(ui), new EvolutionScene(ui)],
   }));
+  void settleIn();
 });

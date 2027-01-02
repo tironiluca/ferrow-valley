@@ -31,6 +31,7 @@ Each phase is a branch of its own, on top of the one before, because several of 
 | | #28 | `feature/tactical-challenges` | Optional pilot ready for review, see [duels with a rule](TACTICAL_CHALLENGES.md). Built before the playtest that rule 3 asks for: it is three fights that nobody has to find, and it can be taken out again |
 | 8. The long expansion | #13, #16 to #20, #8 | `feature/story-expansion` | Ready to be played, see [the odd jobs](STORY_EXPANSION.md). In the smaller versions from [the table below](#what-was-decided). How long it takes is for players to say |
 | A living valley | no issue, asked for directly | `feature/weather-and-daylight` | Done, see [the notes](VISUAL_POLISH.md#day-night-sun-clouds-rain-and-fog) |
+| Playing on a train | no issue, asked for directly | `claude/sleepy-edison-5pghzi` | Done: the game can be installed and opens without internet |
 | Alongside | #2, #3, #6 | | Needs players |
 | Not scheduled | #1 | | Needs a decision |
 

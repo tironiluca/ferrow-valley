@@ -9,7 +9,7 @@ tactical turn-based battles and environmental puzzles. All seven chapters are pl
 
 107 illustrated creatures · 10 elements · 200 moves · 7 chapters · 4 seasons
 
-Desktop and mobile browsers · Keyboard and touch · No installation or account
+Desktop and mobile browsers · Keyboard and touch · No account · Installable, and works offline
 
 [![Test and deploy](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml)
 
@@ -105,6 +105,20 @@ Tap a party member to put it in the lead. The game saves by itself, in your brow
 "Save" in the menu has three slots that only change when you say so, and "Load" takes you back. Where you were before you loaded is kept as well.
 You can also copy a save as text, and paste it into another browser.
 
+## Install it, or play without internet
+
+Once you have opened the game, it opens without internet as well, with every creature whose big drawing it has already needed. Anybody else
+is a little blurred until you are back online.
+
+If you install it, it gets an icon and a window of its own, and it fetches all the drawings in the background: about 28 MB, unless your browser
+is set to save data.
+
+- **Chrome and Edge:** the install button in the address bar, or "Install app" in the menu of the browser.
+- **iPhone and iPad:** Share, then "Add to Home Screen". The installed game keeps its own saves and can't see the ones in Safari, so
+  copy yours as text first, and paste it there.
+
+A new version is fetched while you play the old one, and is there the next time you open the game.
+
 ## Run it yourself
 
 You need Node 22.18 or newer.
@@ -118,7 +132,8 @@ npm run balance   # simulate thousands of battles; try: npm run balance 5 6 stea
 npm run challenges # the three duels with a rule: who wins if they read the card, and who if they don't
 npm run bestiary  # write docs/BESTIARY.md again, after you have changed a creature
 npm run bestiary:art # regenerate all creature portraits and stamps (ImageMagick with WebP support)
-npm run build     # for a server: dist/index.html, and dist/creatures with a drawing for everybody who can fight
+npm run icons     # draw the app icons again (ImageMagick with WebP support)
+npm run build     # for a server: dist/index.html, dist/creatures with a drawing for everybody who can fight, and dist/sw.js for playing offline
 npm run build:offline # one self-contained file that opens by double-click: dist-offline/index.html
 ```
 
@@ -135,6 +150,8 @@ game on GitHub Pages ([workflow](.github/workflows/pages.yml)).
 | `src/art` | Procedural scenery, illustrated creature atlases, portraits, skies and effects | Barely |
 
 Adaptive encounters and rivals now scale to the strongest three travelling creatures, not the Guild collection; native and story limits remain.
+
+`src/worker.ts` is the service worker, a program of its own that keeps the page and the drawings. `src/install.ts` is the game's side of it. Neither runs in `npm run dev`: to try them, use `npm run build` and `npm run preview`.
 
 Overworld camera and room geometry live in `src/scenes/WorldCamera.ts` and `roomFraming.ts`, independently of the movement and story controller. Projection changes replace the old camera bounds before following the player.
 

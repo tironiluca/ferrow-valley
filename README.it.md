@@ -9,7 +9,7 @@ con creature da convincere, battaglie tattiche a turni ed enigmi ambientali. Tut
 
 107 creature illustrate · 10 elementi · 200 mosse · 7 capitoli · 4 stagioni
 
-Browser su computer e telefono · Tastiera e comandi touch · Nessuna installazione o account
+Browser su computer e telefono · Tastiera e comandi touch · Nessun account · Si può installare, e funziona anche offline
 
 [![Test e pubblicazione](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/tironiluca/ferrow-valley/actions/workflows/pages.yml)
 
@@ -102,6 +102,20 @@ tracciamento. La lingua si cambia dal menu.
 "Salva", nel menu, ha tre posti che cambiano solo quando lo dici tu, e "Carica" ti riporta indietro. Resta conservato anche il punto in cui eri prima di caricare.
 Un salvataggio si può anche copiare come testo, e incollare in un altro browser.
 
+## Installarlo, o giocare senza internet
+
+Dopo la prima volta il gioco si apre anche senza internet, con tutte le creature di cui ha già avuto bisogno in grande. Le altre restano un po'
+sfocate finché non torni online.
+
+Se lo installi, ha un'icona e una finestra tutte sue, e scarica tutti i disegni in sottofondo: circa 28 MB, a meno che il browser
+non sia impostato per risparmiare dati.
+
+- **Chrome ed Edge:** il pulsante di installazione nella barra degli indirizzi, oppure "Installa app" nel menu del browser.
+- **iPhone e iPad:** Condividi, poi "Aggiungi alla schermata Home". Il gioco installato ha i suoi salvataggi e non vede quelli di Safari:
+  prima copia il tuo come testo, poi incollalo lì.
+
+Una nuova versione si scarica mentre giochi con quella vecchia, e la trovi alla prossima apertura.
+
 ## Provalo sul tuo computer
 
 Serve Node 22.18 o successivo.
@@ -111,7 +125,7 @@ npm ci
 npm run dev       # gioca su http://localhost:5173
 npm test          # regole, mappa, storia, traduzioni e bilanciamento
 npm run progression # confronto della progressione e del recupero dei compagni
-npm run build     # per un server: dist/index.html, e in dist/creatures un disegno per ogni creatura
+npm run build     # per un server: dist/index.html, in dist/creatures un disegno per ogni creatura, e dist/sw.js per giocare offline
 npm run build:offline # un solo file, si apre con un doppio clic: dist-offline/index.html
 ```
 
